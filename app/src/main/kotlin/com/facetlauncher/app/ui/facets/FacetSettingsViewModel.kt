@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.facets
 
+import com.facetlauncher.app.data.model.FacetLayoutPreset
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,10 @@ import com.facetlauncher.app.domain.ActivateFacetByIdUseCase
 import com.facetlauncher.app.domain.ObservePlacedItemsUseCase
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.model.Facet
+import com.facetlauncher.app.data.model.FacetNotifications
+import com.facetlauncher.app.data.model.notificationsFor
+import com.facetlauncher.app.data.NotificationAccessRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.facetlauncher.app.domain.ResolvedFacetStyle
 import com.facetlauncher.app.domain.resolveFacetStyle
 import com.facetlauncher.app.data.model.AppListColumnAlignment
@@ -25,6 +30,8 @@ import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.ListContentMode
 import com.facetlauncher.app.data.model.PlacedItem
+import com.facetlauncher.app.data.model.notifications
+import kotlinx.coroutines.flow.first
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,9 +51,15 @@ data class FacetSettingsUiState(
     /** This facet's own dock. */
     val dockApps: List<PlacedItem> = emptyList(),
     val settings: LauncherSettings = LauncherSettings(),
+    val notificationAccessGranted: Boolean = false,
 ) {
+    val notifications: FacetNotifications get() = notificationsFor(facet, settings)
+
     /** Gates the header's "Apply facet" button — see [FacetSettingsHeader]'s own doc. */
     val isActive: Boolean get() = facet?.id == activeFacetId
+
+    /** The layout this facet is still arranged as, or `null` once changed by hand. */
+    val layout: FacetLayoutPreset? get() = facet?.let(FacetLayoutPreset::of)
 
     private val style: ResolvedFacetStyle by lazy(LazyThreadSafetyMode.NONE) { resolveFacetStyle(facet, settings) }
     val clockTemplateId: ClockTemplateId get() = style.clock.templateId
@@ -80,28 +93,42 @@ class FacetSettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val observePlacedItems: ObservePlacedItemsUseCase,
     private val activateFacetById: ActivateFacetByIdUseCase,
+    private val notificationAccessRepository: NotificationAccessRepository,
 ) : ViewModel() {
 
     val facetId: Long = checkNotNull(savedStateHandle["facetId"])
+
+    private val notificationAccessGranted = MutableStateFlow(notificationAccessRepository.isGranted())
 
     val uiState: StateFlow<FacetSettingsUiState> = combine(
         facetRepository.observeFacets(),
         settingsRepository.settings,
         observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, facetId)),
         observePlacedItems.items(PlacementTarget(PlacementList.DOCK, facetId)),
-    ) { facets, settings, favorites, dockApps ->
+        notificationAccessGranted,
+    ) { facets, settings, favorites, dockApps, accessGranted ->
         FacetSettingsUiState(
             facet = facets.find { it.id == facetId },
             activeFacetId = settings.activeFacetId,
             favorites = favorites,
             dockApps = dockApps,
             settings = settings,
+            notificationAccessGranted = accessGranted,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FacetSettingsUiState())
+
+    /** Notification access has no grant-change callback: the screen calls this on resume. */
+    fun refreshNotificationAccess() {
+        notificationAccessGranted.value = notificationAccessRepository.isGranted()
+    }
 
     fun renameFacet(newName: String) {
         val facet = uiState.value.facet ?: return
         viewModelScope.launch { facetRepository.renameFacet(facet.id, newName) }
+    }
+
+    fun applyLayout(preset: FacetLayoutPreset) {
+        viewModelScope.launch { facetRepository.applyLayout(facetId, preset, settingsRepository.settings.first().notifications) }
     }
 
     /** The header's "Apply facet" button — mirrors `ManageFacetsViewModel.applyFacet`. A no-op if already active (button is disabled in that state, but guard here too since it's cheap). */

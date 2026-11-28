@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.onboarding
 
+import com.facetlauncher.app.data.FacetRepository
+import com.facetlauncher.app.ui.facets.LAYOUT_PREVIEW_APPS
 import com.facetlauncher.app.domain.ObservePlacedItemsUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,6 +14,13 @@ import com.facetlauncher.app.data.model.DrawerFolderDisplayMode
 import com.facetlauncher.app.data.model.DrawerPresentation
 import com.facetlauncher.app.data.model.ListContentMode
 import com.facetlauncher.app.data.model.PlacedItem
+import com.facetlauncher.app.data.DefaultAppRepository
+import com.facetlauncher.app.data.WallpaperRepository
+import com.facetlauncher.app.data.model.FacetLayoutPreset
+import com.facetlauncher.app.data.model.HomeWallpaper
+import com.facetlauncher.app.domain.SelectPreviewAppsUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.facetlauncher.app.data.model.notifications
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
@@ -36,8 +45,8 @@ import com.facetlauncher.app.data.model.SearchBarPosition
 /**
  * Backs the whole onboarding flow (`ui/onboarding/OnboardingScreen.kt`) — one instance shared
  * across all three steps (obtained once at the host level, same as [com.facetlauncher.app.ui.launcher.HomeDrawerRoute]
- * obtains its child ViewModels once and passes state down as stateless parameters). Only the
- * home-setup step (step 2) mutates anything, and only the dock/favorites reordering and content
+ * obtains its child ViewModels once and passes state down as stateless parameters). The Layout step arranges the first facet; the
+ * home-setup step changes only the dock/favorites reordering and content
  * mode — adding/removing apps happens on the full-screen pickers reused from Settings, which own
  * their own ViewModels and write to the same lists, the first facet's own.
  * The "make Facet your home screen" prompt (formerly a fourth step here) now lives on the real
@@ -50,6 +59,10 @@ class OnboardingViewModel @Inject constructor(
     private val observePlacedItems: ObservePlacedItemsUseCase,
     private val settingsRepository: SettingsRepository,
     private val applyFacetDefaults: ApplyFacetDefaultsUseCase,
+    private val facetRepository: FacetRepository,
+    private val wallpaperRepository: WallpaperRepository,
+    private val defaultAppRepository: DefaultAppRepository,
+    selectPreviewApps: SelectPreviewAppsUseCase,
     appRepository: AppRepository,
 ) : ViewModel() {
 
@@ -65,7 +78,12 @@ class OnboardingViewModel @Inject constructor(
     private suspend fun target(list: PlacementList): PlacementTarget? =
         facetId.first()?.let { PlacementTarget(list, it) }
 
-    val uiState: StateFlow<OnboardingUiState> = combine(
+    private val selectedLayout = MutableStateFlow(FacetLayoutPreset.CLASSIC)
+
+    private val homeWallpaper = MutableStateFlow<HomeWallpaper>(HomeWallpaper.Unavailable)
+    private val preferredPreviewPackages = MutableStateFlow<List<String>>(emptyList())
+
+    private val setupState = combine(
         apps(PlacementList.FAVORITES),
         apps(PlacementList.DOCK),
         settingsRepository.settings,
@@ -83,8 +101,42 @@ class OnboardingViewModel @Inject constructor(
             searchSettingsEnabled = settings.searchSettingsEnabled,
             drawerFolderDisplayMode = settings.drawerFolderDisplayMode,
             installedApps = installedApps.toImmutableList(),
+            settings = settings,
+        )
+    }
+
+    val uiState: StateFlow<OnboardingUiState> = combine(
+        setupState,
+        selectedLayout,
+        homeWallpaper,
+        preferredPreviewPackages,
+    ) { state, layout, wallpaper, preferred ->
+        state.copy(
+            layout = layout,
+            homeWallpaper = wallpaper,
+            layoutPreviewApps = selectPreviewApps(state.installedApps, preferred, LAYOUT_PREVIEW_APPS).toImmutableList(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OnboardingUiState())
+
+    init {
+        viewModelScope.launch { homeWallpaper.value = wallpaperRepository.currentHomeWallpaper() }
+        viewModelScope.launch { preferredPreviewPackages.value = defaultAppRepository.getDefaultAppPackages() }
+    }
+
+    fun selectLayout(preset: FacetLayoutPreset) {
+        selectedLayout.value = preset
+    }
+
+    /** Arranges the first facet as chosen; hiding keeps its lists, so this is safe to repeat. */
+    fun applyLayout() {
+        // Read now: the cards can move again before the write runs.
+        val preset = selectedLayout.value
+        viewModelScope.launch { writeLayout(preset) }
+    }
+
+    private suspend fun writeLayout(preset: FacetLayoutPreset) {
+        facetId.first()?.let { facetRepository.applyLayout(it, preset, settingsRepository.settings.first().notifications) }
+    }
 
     fun setListContentMode(mode: ListContentMode) {
         viewModelScope.launch { settingsRepository.setListContentMode(mode) }
@@ -138,6 +190,8 @@ class OnboardingViewModel @Inject constructor(
      */
     fun finish(onDone: () -> Unit) {
         viewModelScope.launch {
+            // Skip can leave from the Layout step itself.
+            writeLayout(selectedLayout.value)
             facetId.first()?.let { applyFacetDefaults(it, FacetDefaultsScope.APPS_LIST) }
             onDone()
         }

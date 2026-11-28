@@ -94,7 +94,7 @@ flowchart TB
   Home's test tags go through `LocalHomeTagPrefix` (`homeTag(...)`), empty on Home itself and
   `appearance_preview_` / `facet_preview_` in a preview, so a preview's tags (for example
   `facet_preview_home_clock_block`, `facet_preview_home_app_icon_<pkg>`) never collide with the Home
-  beneath the carousel. When "show media player on Home" is on, a paused sample player marks where the
+  beneath the carousel. When the facet shows the media player, a paused sample player marks where the
   media row sits; the alarm and battery accessories are not shown.
   Home's content padding reads the raw system-bar insets (`asPaddingValues`) instead of consuming them,
   so a preview inside a screen that already applied insets still gets the same padding as Home.
@@ -398,11 +398,13 @@ expanded, trimmed and cut to 300 characters by `notificationTitleAndText`), `pos
 ### Media player row
 
 The same notification-access grant also backs Home's media player row, opt-in via "Show media player in home screen"
-(`show_media_player_on_home`, default off; `show_media_skip_buttons`, default on) on the same Notifications page.
+(default off, skip buttons default on) on a facet's Notifications page.
+
+**Notification settings are each facet's** (`Facet.notifications`: badges, badge style, the in-app menu, the media player, its skip buttons and its glass). `null` follows the stored launcher values (`LauncherSettings.notifications`), which only onboarding and a backup restore still write; the first change on a facet (a layout included) saves all six (`FacetRepository.updateNotifications`). Onboarding writes the launcher values and also the first facet's own, if its layout gave it some. A switch turned on without access is saved before the access screen opens; granting access changes no setting. `resolveFacetStyle` carries them and the Home state builder applies them, so Home and every preview agree, while `ObserveHomeScreenStateUseCase` gates only on the access grant. The app drawer, the app menu's notification zone and `ObserveGlassInUseUseCase` follow the facet too.
 
 ### Glass panels
 
-Four components can sit on a frosted panel, each with its own background style, set from a *Dock background*, *List item background*, *Calendar background* or *Media player background* dropdown (`GlassStyle`: Off, Light frost, Dark frost, Clear glass, Dark glass, Bright, Dim, Accent; over a wallpaper copy Light frost brightens and Dark frost darkens the backdrop slightly, Bright and Dim more, Dim being Bright's counterpart for dark), drawn by `Modifier.glassBackground` (`ui/components/GlassBackground.kt`). The styles tint rather than blur, since Compose cannot blur the wallpaper behind the window; with a wallpaper copy the dock also blurs it ([21](21-flow-wallpaper-glass.md)). The dock (`Facet.dockGlass`, Dock screen) and the apps list items (`Facet.appsListGlass`, Apps list screen) are each facet's own; the calendar events (`ClockCalendarConfig.glass`, the calendar settings sheet) follow the clock's config; the media row (`LauncherSettings.mediaPlayerGlass`, Notifications page) is launcher-wide. `ResolvedFacetStyle` carries the dock and apps list styles and `CalendarDisplayOptions.glass` the calendar's into `HomeScreenState`; the dock and apps list previews draw them too. Glass list items sit `GlassRowGap` (4dp) apart, between rows and, in the two-column list, between the columns too (half on each column's inner side, inside its drop bounds); without glass neither has a gap. The gap above the media row and the one below it are the same, `HOME_MEDIA_ROW_GAP` (12dp), so a panel behind the row sits evenly between the calendar and the list.
+Four components can sit on a frosted panel, each with its own background style, set from a *Dock background*, *List item background*, *Calendar background* or *Media player background* dropdown (`GlassStyle`: Off, Light frost, Dark frost, Clear glass, Dark glass, Bright, Dim, Accent; over a wallpaper copy Light frost brightens and Dark frost darkens the backdrop slightly, Bright and Dim more, Dim being Bright's counterpart for dark), drawn by `Modifier.glassBackground` (`ui/components/GlassBackground.kt`). The styles tint rather than blur, since Compose cannot blur the wallpaper behind the window; with a wallpaper copy the dock also blurs it ([21](21-flow-wallpaper-glass.md)). The dock (`Facet.dockGlass`, Dock screen) and the apps list items (`Facet.appsListGlass`, Apps list screen) are each facet's own; the calendar events (`ClockCalendarConfig.glass`, the calendar settings sheet) follow the clock's config; the media row (`FacetNotifications.mediaPlayerGlass`, Notifications page) is the facet's too. `ResolvedFacetStyle` carries the dock and apps list styles and `CalendarDisplayOptions.glass` the calendar's into `HomeScreenState`; the dock and apps list previews draw them too. Glass list items sit `GlassRowGap` (4dp) apart, between rows and, in the two-column list, between the columns too (half on each column's inner side, inside its drop bounds); without glass neither has a gap. The gap above the media row and the one below it are the same, `HOME_MEDIA_ROW_GAP` (12dp), so a panel behind the row sits evenly between the calendar and the list.
 
 ```mermaid
 sequenceDiagram
@@ -412,7 +414,7 @@ sequenceDiagram
     participant UC as ObserveHomeScreenStateUseCase
     participant VM as HomeViewModel
     participant UI as MediaPlayerRow
-    UC->>MSR: observe() only when setting on and NotificationAccessRepository.isGranted()
+    UC->>MSR: observe() only when some facet shows it and NotificationAccessRepository.isGranted()
     MSR->>MSM: addOnActiveSessionsChangedListener(FacetNotificationListenerService component)
     MSM-)MSR: sessions changed / metadata / playback state callbacks
     NBR-)MSR: mediaNotificationPackages changes (media notification posted or swiped away)
@@ -433,10 +435,10 @@ sequenceDiagram
 - Turning the setting on without access stores it and routes through `NotificationAccessExplanationScreen`; the switch
   reads on only when the stored value and the real grant both hold, like the badges switch.
 - Art comes from the session's bitmap, else a `content:`/`file:` art URI decoded off the main thread (no network).
-- The page is reached from the main Settings screen's Customization card, whose "Notifications and media" row carries a
+- The page is reached from a facet's settings, whose "Notifications and media" row carries a
   subtext that follows the page: "Dot badges"/"Count badges"/"Badges off", then "Media player on"/"off", joined by " · ".
   Without notification access it says "Needs notification access" instead, since both switches read off then.
-  `SettingsViewModel` holds the access flag and `SettingsScreen` re-reads it on resume (`refreshNotificationAccess`); `AppearanceSettingsViewModel` still has a method of the same name that no screen calls any more.
+  `FacetSettingsViewModel` holds the access flag and `FacetSettingsScreen` re-reads it on resume (`refreshNotificationAccess`); `AppearanceSettingsViewModel` still has a method of the same name that no screen calls any more.
 - The progress line is always Material's `LinearWavyProgressIndicator`; its amplitude eases to 0 (a flat line) when
   playback stops and back up when it resumes. It only exists from Material3 1.5, so `app/build.gradle.kts` overrides the
   BOM's 1.4.0 with `1.5.0-beta01` (drop the override once a BOM pins a stable 1.5). No OS-version gating (minSdk 30).
@@ -447,9 +449,9 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    START["LauncherActivity\nonboarding_completed == false"] --> INTRO["OnboardingIntroPage"]
-    INTRO --> FACETS["OnboardingFacetsPage\n(explains facets)"]
-    FACETS --> SETUP["OnboardingHomeSetupPage\n(OnboardingViewModel: list mode, apps-to-show,\nreorder/clear dock & favorites)"]
+    START["LauncherActivity\nonboarding_completed == false"] --> FACETS["OnboardingFacetsPage\n(logo, explains facets)"]
+    FACETS --> LAYOUT["OnboardingLayoutPage\n(pick a FacetLayoutPreset for the first facet,\neach card a ScaledHomeScreen)"]
+    LAYOUT -- "Next / Skip applies it (FacetRepository.applyLayout)" --> SETUP["OnboardingHomeSetupPage\n(OnboardingViewModel: list mode, apps-to-show,\nreorder/clear dock & favorites)"]
     SETUP --> DRAWER["OnboardingDrawerSetupPage\n(drawer presentation, search bar position, contacts/settings search, folders in drawer,\nAppDrawerSettingsPreview)"]
     DRAWER --> NOTIF["OnboardingNotificationsPage\n(NotificationSettingsViewModel: badges on/off, badge style,\nHome media player; access note)"]
     NOTIF -- "Continue / Skip / swipe" --> FIN["LauncherViewModel.completeOnboarding()\n→ setOnboardingCompleted(true)"]
@@ -461,9 +463,30 @@ flowchart LR
 
 - The gate is `LauncherUiState.onboardingCompleted: Boolean?`, fed by its own settings collector (not the apps/work-profile
   `combine`): `null` shows the blank frame, only `false` shows onboarding, and the 3s loading timeout resolves `null` to `true`.
+- **Chrome.** `OnboardingScreen` owns the progress bar with Skip (`OnboardingHeader`) and the Back/Next row
+  (`OnboardingBottomBar`: no Back on the first step, "Continue" on the last), so only the page between them slides.
+  There is no intro page: the gestures are taught by the hint overlay on Home afterwards.
+- **Layouts and hidden parts.** A facet has three switches, `showWidgetStack`, `showAppList` and `showDock`
+  (`facets` columns, backed up). Hiding never removes anything; `resolveFacetStyle` leaves a hidden stack empty and the
+  Home state builder drops a hidden list or dock, so Home and every preview agree. `FacetLayoutPreset` (`CLASSIC`,
+  `FOCUS`, `CENTERED`, `GRID`, `GLANCE`: only the widget stack, `BLANK`: nothing) is only values for existing `Facet`
+  fields, those three included, applied with `FacetRepository.applyLayout`. Each also sets badges (dots: Classic and
+  Centered; counts: Grid; off: Focus, Glance, Blank) and the media player (on: Classic, Centered, Grid, Glance), leaving
+  the other notification settings as they were. `FacetLayoutPreset.of` ignores notification settings, so changing them
+  keeps the layout's name. The previews draw made-up unread counts so the three badge looks can be told apart.
+- **Onboarding's Layout step** previews sample apps and applies the choice on leaving forwards or on Skip. A layout
+  without apps skips the Home setup step; one without a dock hides that step's Dock section.
+- **Adding a facet** (Manage facets, the carousel's Add page) and **changing one** (facet settings, the Layout row,
+  "Custom" once it matches no preset) open `FacetLayoutSheet`. Adding also offers "Use my defaults"; at the facet limit the
+  Pro screen opens instead. The player also needs notification access.
+- **Show switches** sit at the top of a facet's Dock, Apps list and Widgets screens (`ShowOnHomeCard`).
+- **Adding to a hidden part** from outside those screens asks first (`HiddenPartDialog`): add and show, add and keep
+  hidden, or cancel, saying what the part already holds. Lists: `AddToActiveListUseCase.hiddenContent`, from the drawer
+  and Home menus and the folder screen. Widgets: Home's "Add widget" (`HomeHiddenPartDialogs`); a full stack only
+  offers to show it.
 - The setup page's App drawer card mirrors the top of `AppDrawerSettingsScreen`. Turning on "Search contacts" launches
   the `READ_CONTACTS` request from `OnboardingScreen` and persists only on grant, so onboarding asks for nothing unless that switch is flipped.
-- The last step, `OnboardingNotificationsPage`, reuses Settings' `NotificationSettingsViewModel`, `NotificationPreview` and the
+- The last step, `OnboardingNotificationsPage`, reuses `NotificationSettingsViewModel` (with no facet, so it writes the launcher values), `NotificationPreview` and the
   `BadgeSettingsCard`/`MediaPlayerSettingsCard` (their in-app-menu and skip-buttons rows are omitted by passing a null callback). Its
   body text is the disclosure for notification listener access. Turning badges or the media player on without access persists the
   setting and opens `ACTION_NOTIFICATION_LISTENER_SETTINGS` directly (no `NotificationAccessExplanationScreen` — there is no nav

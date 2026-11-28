@@ -1594,4 +1594,53 @@ class FacetDatabaseMigrationTest {
             "dock_folder_placements", "facet_dock_folder_placements", "favorite_folder_placements", "default_favorite_folder_placements",
         )
     }
+
+    @Test
+    fun migration54To55ShowsEveryPartOfAnExistingFacet() {
+        // Given a v54 database with a facet
+        val db54 = helper.createDatabase(TEST_DB, 54)
+        db54.execSQL(
+            "INSERT INTO facets (id, name, position, clockPlacementOwn, clockAlignment, appRowPosition, appRowPresentation, listContentMode, " +
+                "appsToShowCount, appListVerticalAlignment, appListLayout, appListColumnAlignment, appListGridColumns, appListGridDisplayMode, " +
+                "appListShrinkToFit, dockDisplayMode, dockGlass, appsListGlass, allowLandscape, uuid) VALUES (2, 'Work', 1, 0, 'LEFT', 'LEFT', " +
+                "'ICON_AND_TEXT', 'FAVORITES', 6, 'BOTTOM', 'SINGLE_COLUMN', 'BOTH_LEFT', 'FOUR', 'ICONS', 'OFF', 'ICONS', 'OFF', 'OFF', 1, 'work-uuid')",
+        )
+        db54.close()
+
+        // When migrating to v55 (Room validates the result against the exported v55 schema)
+        val db55 = helper.runMigrationsAndValidate(TEST_DB, 55, true)
+
+        // Then the facet shows its widget stack, apps list and dock
+        db55.query("SELECT showWidgetStack, showAppList, showDock FROM facets WHERE id = 2").use {
+            assertTrue(it.moveToFirst())
+            assertEquals(1, it.getInt(0))
+            assertEquals(1, it.getInt(1))
+            assertEquals(1, it.getInt(2))
+        }
+    }
+
+    @Test
+    fun migration55To56LeavesAnExistingFacetFollowingTheLaunchersNotificationSettings() {
+        // Given a v55 database with a facet
+        val db55 = helper.createDatabase(TEST_DB, 55)
+        db55.execSQL(
+            "INSERT INTO facets (id, name, position, clockPlacementOwn, clockAlignment, appRowPosition, appRowPresentation, listContentMode, " +
+                "appsToShowCount, appListVerticalAlignment, appListLayout, appListColumnAlignment, appListGridColumns, appListGridDisplayMode, " +
+                "appListShrinkToFit, dockDisplayMode, dockGlass, appsListGlass, allowLandscape, uuid) VALUES (2, 'Work', 1, 0, 'LEFT', 'LEFT', " +
+                "'ICON_AND_TEXT', 'FAVORITES', 6, 'BOTTOM', 'SINGLE_COLUMN', 'BOTH_LEFT', 'FOUR', 'ICONS', 'OFF', 'ICONS', 'OFF', 'OFF', 1, 'work-uuid')",
+        )
+        db55.close()
+
+        // When migrating to v56 (Room validates the result against the exported v56 schema)
+        val db56 = helper.runMigrationsAndValidate(TEST_DB, 56, true)
+
+        // Then the facet has none of its own
+        db56.query(
+            "SELECT notificationBadgesEnabled, notificationBadgeStyle, showNotificationsInAppMenu, showMediaPlayer, " +
+                "showMediaSkipButtons, mediaPlayerGlass FROM facets WHERE id = 2",
+        ).use {
+            assertTrue(it.moveToFirst())
+            assertTrue((0 until 6).all { column -> it.isNull(column) })
+        }
+    }
 }

@@ -30,7 +30,6 @@ import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.LabeledDropdownRow
 import com.facetlauncher.app.ui.components.SettingsCard
 import com.facetlauncher.app.ui.components.SettingsToggleRow
-import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.settings.AppDrawerSettingsPreview
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import com.facetlauncher.app.ui.theme.Ink
@@ -48,8 +47,6 @@ fun OnboardingDrawerSetupPage(
     onSearchContactsToggle: (Boolean) -> Unit,
     onSearchSettingsToggle: (Boolean) -> Unit,
     onDrawerFolderDisplayModeChange: (DrawerFolderDisplayMode) -> Unit,
-    onBack: () -> Unit,
-    onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val previewSettings = remember(uiState.drawerPresentation, uiState.searchBarPosition, uiState.drawerFolderDisplayMode) {
@@ -60,7 +57,7 @@ fun OnboardingDrawerSetupPage(
         )
     }
     Column(modifier = modifier.fillMaxSize().testTag("onboarding_drawer_setup_page")) {
-        Column(modifier = Modifier.padding(horizontal = 24.dp).padding(top = 48.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 24.dp).padding(top = 12.dp)) {
             Text(text = stringResource(R.string.onboarding_drawer_setup_headline), style = MaterialTheme.typography.headlineSmall, color = Ink)
             Spacer(modifier = Modifier.height(4.dp))
             Text(text = stringResource(R.string.onboarding_drawer_setup_subhead), style = MaterialTheme.typography.bodyLarge, color = Muted)
@@ -81,27 +78,6 @@ fun OnboardingDrawerSetupPage(
                 )
             }
             item { Spacer(modifier = Modifier.height(96.dp)) }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 34.dp, top = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OnboardingDots(step = 3, totalSteps = ONBOARDING_STEP_COUNT)
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TextActionButton(
-                    text = stringResource(R.string.action_back),
-                    onClick = onBack,
-                    color = Muted,
-                    modifier = Modifier.testTag("onboarding_back"),
-                )
-                TextActionButton(
-                    text = stringResource(R.string.action_next),
-                    onClick = onNext,
-                    modifier = Modifier.testTag("onboarding_next"),
-                )
-            }
         }
     }
 }
@@ -173,8 +149,6 @@ private fun OnboardingDrawerSetupPagePreview() {
             onSearchContactsToggle = {},
             onSearchSettingsToggle = {},
             onDrawerFolderDisplayModeChange = {},
-            onBack = {},
-            onNext = {},
         )
     }
 }

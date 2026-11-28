@@ -1,12 +1,15 @@
 package com.facetlauncher.app.domain
 
 import android.os.UserHandle
+import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.NotificationAccessRepository
 import com.facetlauncher.app.data.NotificationBadgeRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.model.NotificationInfo
+import com.facetlauncher.app.data.model.activeNotifications
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -30,10 +33,12 @@ class ObserveAppNotificationsUseCase @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val notificationBadgeRepository: NotificationBadgeRepository,
     private val notificationAccessRepository: NotificationAccessRepository,
+    private val facetRepository: FacetRepository,
 ) {
     operator fun invoke(packageName: String, userHandle: UserHandle): Flow<AppNotificationsState> =
-        settingsRepository.settings
-            .map { it.showNotificationsInAppMenu }
+        combine(settingsRepository.settings, facetRepository.observeFacets()) { settings, facets ->
+            activeNotifications(facets, settings).showInAppMenu
+        }
             .distinctUntilChanged()
             .flatMapLatest { enabled ->
                 when {

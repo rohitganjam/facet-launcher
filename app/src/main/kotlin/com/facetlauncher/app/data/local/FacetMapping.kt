@@ -2,6 +2,7 @@ package com.facetlauncher.app.data.local
 
 import com.facetlauncher.app.data.model.ClockStackItem
 import com.facetlauncher.app.data.model.Facet
+import com.facetlauncher.app.data.model.FacetNotifications
 
 internal fun FacetEntity.toFacet(clockStack: List<ClockStackItem> = emptyList()): Facet = Facet(
     id = id,
@@ -31,6 +32,19 @@ internal fun FacetEntity.toFacet(clockStack: List<ClockStackItem> = emptyList())
     dockDisplayMode = dockDisplayMode,
     dockGlass = dockGlass,
     appsListGlass = appsListGlass,
+    showWidgetStack = showWidgetStack,
+    showAppList = showAppList,
+    showDock = showDock,
+    notifications = notifications(),
+)
+
+private fun FacetEntity.notifications(): FacetNotifications? = FacetNotifications(
+    badgesEnabled = notificationBadgesEnabled ?: return null,
+    badgeStyle = notificationBadgeStyle ?: return null,
+    showInAppMenu = showNotificationsInAppMenu ?: return null,
+    showMediaPlayer = showMediaPlayer ?: return null,
+    showMediaSkipButtons = showMediaSkipButtons ?: return null,
+    mediaPlayerGlass = mediaPlayerGlass ?: return null,
 )
 
 internal fun Facet.toEntity(): FacetEntity = FacetEntity(
@@ -60,4 +74,13 @@ internal fun Facet.toEntity(): FacetEntity = FacetEntity(
     dockDisplayMode = dockDisplayMode,
     dockGlass = dockGlass,
     appsListGlass = appsListGlass,
+    showWidgetStack = showWidgetStack,
+    showAppList = showAppList,
+    showDock = showDock,
+    notificationBadgesEnabled = notifications?.badgesEnabled,
+    notificationBadgeStyle = notifications?.badgeStyle,
+    showNotificationsInAppMenu = notifications?.showInAppMenu,
+    showMediaPlayer = notifications?.showMediaPlayer,
+    showMediaSkipButtons = notifications?.showMediaSkipButtons,
+    mediaPlayerGlass = notifications?.mediaPlayerGlass,
 )

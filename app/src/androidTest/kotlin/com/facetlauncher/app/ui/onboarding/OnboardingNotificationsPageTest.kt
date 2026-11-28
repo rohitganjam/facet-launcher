@@ -33,8 +33,6 @@ class OnboardingNotificationsPageTest {
                     onBadgeStyleChange = {},
                     onShowMediaPlayerChange = onShowMediaPlayerChange,
                     onGrantAccess = onGrantAccess,
-                    onBack = {},
-                    onNext = {},
                 )
             }
         }

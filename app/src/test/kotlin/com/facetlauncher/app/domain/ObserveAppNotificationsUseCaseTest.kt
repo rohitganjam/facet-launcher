@@ -1,6 +1,9 @@
 package com.facetlauncher.app.domain
 
 import android.os.UserHandle
+import com.facetlauncher.app.data.FacetRepository
+import com.facetlauncher.app.data.model.Facet
+import com.facetlauncher.app.data.model.FacetNotifications
 import com.facetlauncher.app.data.NotificationAccessRepository
 import com.facetlauncher.app.data.NotificationBadgeRepository
 import com.facetlauncher.app.data.SettingsRepository
@@ -29,10 +32,23 @@ class ObserveAppNotificationsUseCaseTest {
     private val settings = MutableStateFlow(LauncherSettings(showNotificationsInAppMenu = true))
     private val badges = NotificationBadgeRepository().also { it.setActiveNotifications(listOf(message)) }
 
+    private val facets = MutableStateFlow(emptyList<Facet>())
+
     private fun useCase(granted: Boolean): ObserveAppNotificationsUseCase {
         val settingsRepository = mock(SettingsRepository::class.java).also { `when`(it.settings).thenReturn(settings) }
         val access = mock(NotificationAccessRepository::class.java).also { `when`(it.isGranted()).thenReturn(granted) }
-        return ObserveAppNotificationsUseCase(settingsRepository, badges, access)
+        val facetRepository = mock(FacetRepository::class.java).also { `when`(it.observeFacets()).thenReturn(facets) }
+        return ObserveAppNotificationsUseCase(settingsRepository, badges, access, facetRepository)
+    }
+
+    @Test
+    fun `the active facet's own setting wins over the launcher's`() = runTest {
+        // Given the launcher on, and the active facet with the menu switched off
+        settings.value = LauncherSettings(showNotificationsInAppMenu = true, activeFacetId = 2L)
+        facets.value = listOf(Facet(id = 2L, name = "Work", position = 0, notifications = FacetNotifications(showInAppMenu = false)))
+
+        // Then the zone is hidden
+        assertEquals(AppNotificationsState(enabled = false), useCase(granted = true)("com.chat", handle).first())
     }
 
     @Test

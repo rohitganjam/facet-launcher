@@ -793,15 +793,6 @@
     <!-- OnboardingScreen -->
     <string name="onboarding_skip">Überspringen</string>
 
-    <!-- OnboardingIntroPage -->
-    <string name="onboarding_intro_headline">Ein Startbildschirm, der sich auf dich konzentriert.</string>
-    <string name="onboarding_intro_subhead">Kein Symbolraster. Nur deine Uhr, was als Nächstes ansteht, und ein paar Apps, die du wirklich nutzt.</string>
-    <string name="onboarding_intro_diagram_clock_time">9:41</string>
-    <string name="onboarding_intro_diagram_clock_label">Uhr</string>
-    <string name="onboarding_intro_diagram_apps_label">Deine Apps</string>
-    <string name="onboarding_intro_gesture_drawer">Wische jederzeit nach oben für alle deine Apps.</string>
-    <string name="onboarding_intro_gesture_widgets">Wische nach rechts für deine Widgets.</string>
-    <string name="onboarding_intro_gesture_facets">Wische nach links, um die Facette zu wechseln.</string>
 
     <!-- OnboardingHomeSetupPage -->
     <string name="onboarding_home_setup_headline">Richte deine erste Facette ein</string>
@@ -838,8 +829,8 @@
     <string name="set_default_launcher_cta">Als Standard festlegen</string>
     <string name="set_default_launcher_permissions_note">Berechtigungen kommen später, eine nach der anderen, nur wenn eine Funktion sie benötigt.</string>
 
-    <!-- OnboardingDots -->
-    <string name="onboarding_dots_step_content_description">Schritt %1$d von %2$d</string>
+    <!-- OnboardingChrome -->
+    <string name="onboarding_progress_content_description">Schritt %1$d von %2$d</string>
 
     <!-- AppDrawerScreen -->
     <string name="drawer_tab_personal">Privat</string>
@@ -891,7 +882,7 @@
     <string name="facet_carousel_facet_settings">Facetteneinstellungen</string>
     <string name="facet_carousel_delete_facet">Facette löschen</string>
     <string name="facet_carousel_add_facet">Facette hinzufügen</string>
-    <string name="facet_carousel_add_facet_subtitle">Startet mit einer Uhr, den Standardapps deines Geräts im Dock und dem Look deines Launchers.</string>
+    <string name="facet_carousel_add_facet_subtitle">Wähle ein Layout und passe es dann an.</string>
     <string name="facet_carousel_add_glyph">+</string>
 
     <!-- ManageFacetsScreen -->
@@ -945,7 +936,7 @@
     <string name="clock_adjust_align_top">Oben ausrichten</string>
     <string name="clock_adjust_align_middle">Mittig ausrichten</string>
     <string name="clock_adjust_align_bottom">Unten ausrichten</string>
-    <string name="home_sheet_facet_settings_subtitle">Facettenspezifische Widgets, App-Liste und Dock</string>
+    <string name="home_sheet_facet_settings_subtitle">Widgets, Apps, Dock und Mitteilungen dieser Facette</string>
     <string name="home_sheet_switch_facet">Facette wechseln</string>
     <string name="home_sheet_switch_facet_subtitle">Facetten durchsehen und eine anwenden</string>
 
@@ -974,6 +965,7 @@
     <string name="hub_header_title">Widgets</string>
     <string name="hub_header_subtitle">%1$d von %2$d Widgets</string>
     <string name="hub_header_add">Hinzufügen</string>
+    <string name="action_add">Hinzufügen</string>
 
     <!-- HubGrid -->
     <string name="hub_grid_resize_widget">Widget-Größe ändern</string>
@@ -1333,5 +1325,53 @@
     <plurals name="vault_move_message">
         <item quantity="one">%1$d der gewählten Apps ist auf dem Startbildschirm oder in einem Ordner. Sie wird in jedem Facet aus Favoriten, Dock und Ordnern entfernt.</item>
         <item quantity="other">%1$d der gewählten Apps sind auf dem Startbildschirm oder in Ordnern. Sie werden in jedem Facet aus Favoriten, Dock und Ordnern entfernt.</item>
+    </plurals>
+    <string name="onboarding_layout_headline">Layout wählen</string>
+    <string name="onboarding_layout_subhead">So sieht der Startbildschirm deiner ersten Facette aus. Du kannst das später ändern.</string>
+    <string name="layout_preset_classic">Klassisch</string>
+    <string name="layout_preset_classic_description">Uhr, App-Liste und Dock. Der vertraute Aufbau.</string>
+    <string name="layout_preset_focus">Fokus</string>
+    <string name="layout_preset_focus_description">Nur App-Namen. Keine Badges, keine Ablenkung.</string>
+    <string name="layout_preset_centered">Zentriert</string>
+    <string name="layout_preset_centered_description">Alles in der Mitte, darunter ein Dock.</string>
+    <string name="layout_preset_grid">Raster</string>
+    <string name="layout_preset_grid_description">Mehr Apps im Blick, mit Anzahl der Mitteilungen.</string>
+    <string name="layout_sheet_title">Layout wählen</string>
+    <string name="add_facet_sheet_subtitle">Du kannst das alles später ändern.</string>
+    <string name="layout_sheet_use_layout">„%1$s“ verwenden</string>
+    <string name="add_facet_sheet_use_defaults">Meine Standards verwenden</string>
+    <string name="facet_settings_layout_title">Layout</string>
+    <string name="facet_settings_layout_custom">Eigenes</string>
+    <string name="change_layout_sheet_subtitle">Ändert, was der Startbildschirm dieser Facette zeigt und wie. Nichts wird entfernt.</string>
+    <string name="layout_preset_glance">Kurzer Blick</string>
+    <string name="layout_preset_glance_description">Uhrzeit und laufende Musik. Sonst nichts.</string>
+    <string name="layout_preset_blank">Leere Fläche</string>
+    <string name="layout_preset_blank_description">Nur dein Hintergrund. Apps sind einen Wisch entfernt.</string>
+    <string name="show_on_home_title">Auf dem Startbildschirm anzeigen</string>
+    <string name="show_on_home_hidden_subtitle">Ausgeblendet. Der Inhalt bleibt erhalten.</string>
+    <string name="facet_settings_hidden">Ausgeblendet</string>
+    <string name="hidden_dock_title">Das Dock ist ausgeblendet</string>
+    <string name="hidden_apps_title">Die App-Liste ist ausgeblendet</string>
+    <string name="hidden_widgets_title">Der Widget-Stapel ist ausgeblendet</string>
+    <string name="hidden_dock_content">Im Dock dieser Facette liegen bereits %1$s. Auf dem Startbildschirm anzeigen?</string>
+    <string name="hidden_apps_content">Die App-Liste dieser Facette enthält bereits %1$s. Auf dem Startbildschirm anzeigen?</string>
+    <string name="hidden_widgets_content">Der Widget-Stapel dieser Facette enthält bereits %1$s. Auf dem Startbildschirm anzeigen?</string>
+    <string name="hidden_dock_empty">Das Dock dieser Facette ist leer. Auf dem Startbildschirm anzeigen?</string>
+    <string name="hidden_apps_empty">Die App-Liste dieser Facette ist leer. Auf dem Startbildschirm anzeigen?</string>
+    <string name="hidden_widgets_empty">Der Widget-Stapel dieser Facette ist leer. Auf dem Startbildschirm anzeigen?</string>
+    <string name="hidden_part_add_and_show">Hinzufügen und anzeigen</string>
+    <string name="hidden_part_keep_hidden">Hinzufügen, ausgeblendet lassen</string>
+    <string name="hidden_part_show">Anzeigen</string>
+    <string name="hidden_dock_added">Zum ausgeblendeten Dock hinzugefügt.</string>
+    <string name="hidden_apps_added">Zur ausgeblendeten App-Liste hinzugefügt.</string>
+    <string name="hidden_widgets_kept">Der Widget-Stapel bleibt ausgeblendet.</string>
+    <string name="format_and">%1$s und %2$s</string>
+    <plurals name="format_count_folders">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordner</item>
+    </plurals>
+    <plurals name="format_count_items">
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
     </plurals>
 </resources>

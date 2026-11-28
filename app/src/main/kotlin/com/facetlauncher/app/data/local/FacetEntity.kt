@@ -1,5 +1,6 @@
 package com.facetlauncher.app.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -21,6 +22,7 @@ import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.GlassStyle
 import com.facetlauncher.app.data.model.ListContentMode
+import com.facetlauncher.app.data.model.NotificationBadgeStyle
 import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.data.model.newFacetUuid
 
@@ -63,4 +65,17 @@ data class FacetEntity(
     // Glass panels
     val dockGlass: GlassStyle = GlassStyle.OFF,
     val appsListGlass: GlassStyle = GlassStyle.OFF,
+
+    // Which parts of Home show
+    @ColumnInfo(defaultValue = "1") val showWidgetStack: Boolean = true,
+    @ColumnInfo(defaultValue = "1") val showAppList: Boolean = true,
+    @ColumnInfo(defaultValue = "1") val showDock: Boolean = true,
+
+    // Notifications: all six together, or all `null` to follow the launcher's
+    val notificationBadgesEnabled: Boolean? = null,
+    val notificationBadgeStyle: NotificationBadgeStyle? = null,
+    val showNotificationsInAppMenu: Boolean? = null,
+    val showMediaPlayer: Boolean? = null,
+    val showMediaSkipButtons: Boolean? = null,
+    val mediaPlayerGlass: GlassStyle? = null,
 )

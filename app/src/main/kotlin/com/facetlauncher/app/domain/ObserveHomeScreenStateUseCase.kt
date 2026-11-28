@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import com.facetlauncher.app.data.model.notificationsFor
 import com.facetlauncher.app.data.model.PlacementList
 import com.facetlauncher.app.data.model.placementTarget
 
@@ -115,22 +116,21 @@ class ObserveHomeScreenStateUseCase @Inject constructor(
 
         val eventsAndDisplay = observeCalendarEventsAndDisplay(activeFacet)
 
-        // Gated on both the "Notification badges" setting and the real grant — the listener
-        // repository keeps running regardless, so this is where "off" actually takes effect.
-        val badgeCounts = combine(settingsRepository.settings, notificationBadgeRepository.badgeCounts) { settings, counts ->
-            if (settings.notificationDotsEnabled && notificationAccessRepository.isGranted()) counts else emptyMap()
+        // Gated only on the grant here; each facet's own switch is applied by the Home state builder, previews included.
+        val badgeCounts = combine(settingsRepository.settings, notificationBadgeRepository.badgeCounts) { _, counts ->
+            if (notificationAccessRepository.isGranted()) counts else emptyMap()
         }
 
         // Paired with badgeCounts (rather than added as a 7th argument below) purely to stay
         // within the combine() overload's supported arity — unrelated to badgeCounts otherwise.
         val badgeCountsAndAccessories = combine(badgeCounts, observeClockAccessories()) { badges, accessories -> badges to accessories }
 
-        // Only subscribes to the framework while the setting is on and access is granted; refreshTrigger
+        // Only subscribes to the framework while some facet shows the player and access is granted; refreshTrigger
         // re-evaluates the grant on resume.
-        val mediaPlayer = combine(
-            settingsRepository.settings.map { it.showMediaPlayerOnHome }.distinctUntilChanged(),
-            refreshTrigger,
-        ) { enabled, _ -> enabled }.flatMapLatest { enabled ->
+        val anyFacetShowsPlayer = combine(settingsRepository.settings, facetRepository.observeFacets()) { settings, facets ->
+            facets.ifEmpty { listOf(null) }.any { notificationsFor(it, settings).showMediaPlayer }
+        }.distinctUntilChanged()
+        val mediaPlayer = combine(anyFacetShowsPlayer, refreshTrigger) { enabled, _ -> enabled }.flatMapLatest { enabled ->
             if (enabled && notificationAccessRepository.isGranted()) mediaSessionRepository.observe() else flowOf(null)
         }
 

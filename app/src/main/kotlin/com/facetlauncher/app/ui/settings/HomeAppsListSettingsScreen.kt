@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.settings
 
+import com.facetlauncher.app.ui.components.AddAppsRow
+import com.facetlauncher.app.ui.components.ShowOnHomeCard
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -108,6 +109,7 @@ fun HomeAppsListSettingsScreen(
             onAllowLandscapeChange = viewModel::setAllowLandscape,
             onGlassChange = viewModel::setAppsListGlass,
         ),
+        onShownChange = viewModel::setShownOnHome,
         modifier = modifier,
     )
 }
@@ -123,6 +125,7 @@ private fun HomeAppsListSettingsContent(
     lookActions: AppListLookActions,
     modifier: Modifier = Modifier,
     onCopyFromFacet: (Long) -> Unit = {},
+    onShownChange: (Boolean) -> Unit = {},
 ) {
     StickyHeaderLayout(
         modifier = modifier,
@@ -137,6 +140,8 @@ private fun HomeAppsListSettingsContent(
                     .padding(horizontal = 24.dp),
                 contentPadding = PaddingValues(top = headerHeight, bottom = 24.dp),
             ) {
+                // There from the first frame, so nothing below jumps when the facet loads.
+                item { ShowOnHomeCard(uiState.facet?.showAppList ?: true, onShownChange, Modifier.padding(bottom = 16.dp)) }
                 item {
                     HomeSurfacePreview(
                         appList = uiState.previewApps,
@@ -205,7 +210,7 @@ private fun LazyListScope.listContentItem(
                 )
             }
             CardDivider()
-            HomeAppsListClickableRow(
+            AddAppsRow(
                 title = stringResource(R.string.home_apps_list_favorites_facet),
                 subtitle = uiState.favoritesLabel,
                 onClick = onEditFavorites,
@@ -240,27 +245,6 @@ private fun HomeAppsListSettingsHeader(onBack: () -> Unit, modifier: Modifier = 
             style = MaterialTheme.typography.headlineSmall,
             color = Ink,
         )
-    }
-}
-
-@Composable
-private fun HomeAppsListClickableRow(title: String, subtitle: String?, onClick: () -> Unit, testTag: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .testTag(testTag)
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = LocalSettingsRowInset.current, vertical = 13.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = Ink)
-            if (subtitle != null) {
-                Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = Muted)
-            }
-        }
-        Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Muted)
     }
 }
 

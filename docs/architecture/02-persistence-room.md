@@ -4,7 +4,7 @@
 
 | Store | Location | What it holds | Written by | Survives |
 |---|---|---|---|---|
-| Room `FacetDatabase` | `facet.db` (schema **v54**, `exportSchema = true` → `app/schemas/…/1.json … 54.json`) | Facets + every *placement*: favorites, dock, folders, folder membership, widget grid positions, plus the facet automation rules (`automation_rules`) the weather cache (`weather_hours`, `weather_meta`), each facet's clock stack (`clock_stack_items`) and the launch history (`app_launches`, `app_launch_days`, `search_picks`: which apps were opened from Facet and picked from search; not in backups) and per-app custom icons (`icon_overrides`, with PNG snapshots in `filesDir/icon_overrides/`) | 9 repositories (§2): `FacetRepository`, `PlacementRepository`, `FolderRepository`, `WidgetPlacementRepository`, `AutomationRuleRepository`, `WeatherRepository` (through `RoomWeatherStore`), `ClockStackRepository`, `LaunchHistoryRepository`, `IconOverrideRepository` | Reinstall-over-upgrade (migrations); **not** downgrade (dropped) |
+| Room `FacetDatabase` | `facet.db` (schema **v56**, `exportSchema = true` → `app/schemas/…/1.json … 56.json`) | Facets + every *placement*: favorites, dock, folders, folder membership, widget grid positions, plus the facet automation rules (`automation_rules`) the weather cache (`weather_hours`, `weather_meta`), each facet's clock stack (`clock_stack_items`) and the launch history (`app_launches`, `app_launch_days`, `search_picks`: which apps were opened from Facet and picked from search; not in backups) and per-app custom icons (`icon_overrides`, with PNG snapshots in `filesDir/icon_overrides/`) | 9 repositories (§2): `FacetRepository`, `PlacementRepository`, `FolderRepository`, `WidgetPlacementRepository`, `AutomationRuleRepository`, `WeatherRepository` (through `RoomWeatherStore`), `ClockStackRepository`, `LaunchHistoryRepository`, `IconOverrideRepository` | Reinstall-over-upgrade (migrations); **not** downgrade (dropped) |
 | `DataStore<Preferences>` | `facet_settings` (`datastore/facet_settings.preferences_pb`) | **All launcher-wide settings and defaults** — clock/app-list/dock design defaults (the calendar events strip has no design defaults of its own — see below), theme, drawer, search, permission-prompt flags, onboarding/seed/coach-mark flags, active facet id, the clock accessory switches, weather units and location, the icon pack and size — 82 keys (§5) | `SettingsRepository` only | Any upgrade (missing keys fall back to `LauncherSettings()` defaults) |
 | `DataStore<Preferences>` | `facet_entitlement` (`datastore/facet_entitlement.preferences_pb`) | The cached Pro state (`pro_purchased`; excluded from Android backups and device transfer by `res/xml/data_extraction_rules.xml`), so Pro works offline and at cold start; debug builds also keep `debug_entitlement_mode` here | `PlayEntitlementRepository`, only from an explicit Google Play answer | Same as `facet_settings`; **not** in the backup file, so a restore can never grant Pro |
 | `DataStore<Preferences>` | `facet_automation` (`datastore/facet_automation.preferences_pb`) | Facet-automation bookkeeping: the baseline facet, the ordered active rule ids, the suppressed rule ids (§5.7) | `AutomationStateRepository` (via `ActivateFacetByIdUseCase`) | Same as `facet_settings`; **not** in the backup file |
@@ -55,6 +55,15 @@ erDiagram
         boolean allowLandscape "default true; off = this facet is portrait only"
         string dockGlass "GlassStyle, default OFF; the glass behind the dock"
         string appsListGlass "GlassStyle, default OFF; the glass behind each apps list item"
+        boolean showWidgetStack "default true; off = Home hides the widget stack"
+        boolean showAppList "default true; off = Home hides the apps list"
+        boolean showDock "default true; off = Home hides the dock"
+        boolean notificationBadgesEnabled "nullable; the six notification columns are all null = follow the launcher"
+        string notificationBadgeStyle "nullable NotificationBadgeStyle"
+        boolean showNotificationsInAppMenu "nullable"
+        boolean showMediaPlayer "nullable"
+        boolean showMediaSkipButtons "nullable"
+        string mediaPlayerGlass "nullable GlassStyle"
         string appRowPosition
         string appRowPresentation
         string listContentMode
@@ -466,6 +475,8 @@ Room.databaseBuilder(context, FacetDatabase::class.java, "facet.db")
 | 51→52 | **Auto-migration** (`@AutoMigration(from = 51, to = 52)`): adds the empty `icon_overrides` table (per-app custom icons). Nothing else changes. `FacetDatabaseMigrationTest.migration51To52AddsEmptyIconOverridesAndKeepsLaunchHistory`. |
 | 52→53 | **Manual** (`Migrations.MIGRATION_52_53`): `facets` gains `uuid TEXT NOT NULL`, each existing row gets its own random UUID, then a unique index (`index_facets_uuid`). New facets get one from `Facet`'s default; backed-up automation rules point at it. `FacetDatabaseMigrationTest.migration52To53GivesEveryFacetItsOwnUuid`. |
 | 53→54 | **Auto** (`AutoMigration(53, 54)`): `automation_rules` gains four nullable location columns (`locationName`, `locationLatitude`, `locationLongitude`, `locationRadiusM`); no data changes. `FacetDatabaseMigrationTest.migration53To54AddsLocationColumnsAndKeepsExistingRules`. |
+| 54→55 | **Auto** (`AutoMigration(54, 55)`): `facets` gains `showWidgetStack`, `showAppList` and `showDock`, each `NOT NULL DEFAULT 1`, so an existing facet shows everything. `FacetDatabaseMigrationTest.migration54To55ShowsEveryPartOfAnExistingFacet`. |
+| 55→56 | **Auto** (`AutoMigration(55, 56)`): `facets` gains six nullable notification columns (`notificationBadgesEnabled`, `notificationBadgeStyle`, `showNotificationsInAppMenu`, `showMediaPlayer`, `showMediaSkipButtons`, `mediaPlayerGlass`), mapped together to `Facet.notifications`; an existing facet has none and keeps following the stored launcher values. `FacetDatabaseMigrationTest.migration55To56LeavesAnExistingFacetFollowingTheLaunchersNotificationSettings`. |
 
 The landscape twins are handled as one `LandscapeOverrides` group (clock alignment, divider, row position, vertical and column alignment; every field nullable). Settings hold it as `LauncherSettings.landscape`, read from the five `landscape_*` keys and written only through `updateLandscape`. A facet keeps the flat columns above (so the schema is unchanged) and exposes the group as `FacetEntity.landscape` / `withLandscape(...)`, written through `FacetRepository.updateLandscape`. `resolveLandscape` is the one resolution rule (see [17](17-flow-home-layout.md) §1.0).
 
@@ -665,18 +676,18 @@ DataStore serialises writes and is main-safe; callers `viewModelScope.launch { }
 | `setRecentlyInstalledPosition(RecentlyInstalledPosition)` | `recently_installed_position` | set | `AppDrawerSettingsViewModel` |
 | `setSearchContactsEnabled(Boolean)` | `search_contacts_enabled` | set | `AppDrawerSettingsViewModel`, `DrawerViewModel`, `OnboardingViewModel`, `ImportBackupUseCase` (restore) |
 | `setSearchSettingsEnabled(Boolean)` | `search_settings_enabled` | set | `AppDrawerSettingsViewModel`, `OnboardingViewModel`, `ImportBackupUseCase` (restore) |
-| `setNotificationDotsEnabled(Boolean)` | `notification_dots_enabled` | set | `NotificationSettingsViewModel`, `NotificationAccessExplanationViewModel` |
+| `setNotificationDotsEnabled(Boolean)` | `notification_dots_enabled` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setHomeOpensSearch(Boolean)` | `home_opens_search` | set | `GesturesViewModel` |
 | `setDoubleTapToLock(Boolean)` | `double_tap_to_lock` | set | `GesturesViewModel` |
 | `setSwipeAction(SwipeDirection, SwipeAction)` | `swipe_up_action`, `swipe_down_action`, `swipe_left_action`, `swipe_right_action` | set all four (read-modify-write in one `edit`; refused if it takes the app drawer off its only swipe) | `GesturesViewModel` |
 | `setSwipeActions(SwipeActions)` | the same four | set all four (`normalized()`) | `ImportBackupUseCase` |
-| `setNotificationBadgeStyle(NotificationBadgeStyle)` | `notification_badge_style` | set | `NotificationSettingsViewModel` |
-| `setShowMediaPlayerOnHome(Boolean)` | `show_media_player_on_home` | set | `NotificationSettingsViewModel` |
-| `setShowMediaSkipButtons(Boolean)` | `show_media_skip_buttons` | set | `NotificationSettingsViewModel` |
-| `setMediaPlayerGlass(GlassStyle)` | `media_player_glass_style` | set | `NotificationSettingsViewModel` |
+| `setNotificationBadgeStyle(NotificationBadgeStyle)` | `notification_badge_style` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
+| `setShowMediaPlayerOnHome(Boolean)` | `show_media_player_on_home` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
+| `setShowMediaSkipButtons(Boolean)` | `show_media_skip_buttons` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
+| `setMediaPlayerGlass(GlassStyle)` | `media_player_glass_style` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setWallpaperCopySystemId(Int)` | `wallpaper_copy_system_id` | set (-1 clears it) | `SetWallpaperFromPhotoUseCase`, `RemoveWallpaperCopyUseCase` |
 | `setWallpaperPromptDismissed(Boolean)` | `wallpaper_prompt_dismissed` | set | none yet (the "Not now" choice of the first-use prompt, not built) |
-| `setShowNotificationsInAppMenu(Boolean)` | `show_notifications_in_app_menu` | set | `NotificationSettingsViewModel` |
+| `setShowNotificationsInAppMenu(Boolean)` | `show_notifications_in_app_menu` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setCalendarPermissionRequested(Boolean)` | `calendar_permission_requested` | set | `PermissionsViewModel` |
 | `setContactsPermissionRequested(Boolean)` | `contacts_permission_requested` | set | `PermissionsViewModel` |
 | `setBluetoothPermissionRequested(Boolean)` | `bluetooth_permission_requested` | set | `PermissionsViewModel`, `RuleEditorViewModel` |
@@ -913,6 +924,7 @@ all four `*_permission_requested` flags and `onboarding_completed`, `coach_marks
 clock stack (`Facet.clockStack`, the rows of `clock_stack_items`): an `AppWidgetHost` id is not
 portable, so the widgets are re-added by hand. `BackupCoverageTest` fails when a `Facet` or `LauncherSettings`
 field is neither exported nor in its list of exclusions, so a new column can't be left out of a backup silently.
+`BackupFacet.showWidgetStack`, `showAppList` and `showDock` (default true) and `BackupFacet.notifications` (`BackupFacetNotifications`, null = follow the bundle's `settings`) are additive and defaulted too.
 The clock look and placement, the app list's vertical alignment, `recently_installed_position`,
 `search_settings_enabled` and the landscape clock and list values were added later as defaulted fields,
 without a version bump.

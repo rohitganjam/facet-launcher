@@ -25,8 +25,13 @@ class FacetMappingTest {
             "clockWidgetAppWidgetId", "clockWidgetWidthDp", "clockWidgetHeightDp",
             "landscapeClockWidgetWidthDp", "landscapeClockWidgetHeightDp",
         )
-        val entityColumns = fieldNames(FacetEntity::class.java) - "selectedCalendarIdsCsv" - retiredWidgetColumns
-        val facetFields = fieldNames(Facet::class.java) - "selectedCalendarIds" - "clockStack"
+        // (the six notification columns are one group on Facet, round-tripped below)
+        val notificationColumns = setOf(
+            "notificationBadgesEnabled", "notificationBadgeStyle", "showNotificationsInAppMenu",
+            "showMediaPlayer", "showMediaSkipButtons", "mediaPlayerGlass",
+        )
+        val entityColumns = fieldNames(FacetEntity::class.java) - "selectedCalendarIdsCsv" - retiredWidgetColumns - notificationColumns
+        val facetFields = fieldNames(Facet::class.java) - "selectedCalendarIds" - "clockStack" - "notifications"
 
         // Then they match, so a column added to the entity can't be silently dropped by the mapper
         assertEquals(entityColumns, facetFields)
@@ -52,6 +57,14 @@ class FacetMappingTest {
             appsToShowCount = 5,
             appListLayout = AppListLayout.GRID,
             dockDisplayMode = DockDisplayMode.TEXT,
+            notifications = com.facetlauncher.app.data.model.FacetNotifications(
+                badgesEnabled = false,
+                badgeStyle = com.facetlauncher.app.data.model.NotificationBadgeStyle.COUNT,
+                showInAppMenu = false,
+                showMediaPlayer = true,
+                showMediaSkipButtons = false,
+                mediaPlayerGlass = com.facetlauncher.app.data.model.GlassStyle.FROST,
+            ),
         )
 
         // When mapped to the Room row and back

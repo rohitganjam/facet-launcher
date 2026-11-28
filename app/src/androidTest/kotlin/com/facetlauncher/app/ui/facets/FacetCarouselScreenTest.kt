@@ -131,7 +131,7 @@ class FacetCarouselScreenTest {
                         calendarRepository,
                     ),
                     testAutomation(context, database, facetRepository, settingsRepository, entitlement).activate,
-                    AddFacetUseCase(facetRepository, entitlement, mock(ApplyFacetDefaultsUseCase::class.java)),
+                    AddFacetUseCase(facetRepository, entitlement, mock(ApplyFacetDefaultsUseCase::class.java), settingsRepository),
                     entitlement,
                 )
             }

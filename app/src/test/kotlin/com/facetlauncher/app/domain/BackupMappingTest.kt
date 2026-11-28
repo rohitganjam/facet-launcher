@@ -248,4 +248,26 @@ class BackupMappingTest {
         assertTrue(first.uuid.isNotBlank())
         assertNotEquals(first.uuid, second.uuid)
     }
+
+    @Test
+    fun `which parts of Home a facet hides survive a backup round trip`() {
+        val original = facet.copy(showWidgetStack = false, showAppList = false, showDock = false)
+
+        val restored = original.toBackupFacet(favorites = emptyList(), dockApps = emptyList()).toFacet()
+
+        assertEquals(listOf(false, false, false), listOf(restored.showWidgetStack, restored.showAppList, restored.showDock))
+    }
+
+    @Test
+    fun `a facet's own notification settings survive a backup round trip and none stays none`() {
+        val own = com.facetlauncher.app.data.model.FacetNotifications(
+            badgesEnabled = false,
+            badgeStyle = com.facetlauncher.app.data.model.NotificationBadgeStyle.COUNT,
+            showMediaPlayer = true,
+        )
+        fun roundTrip(original: com.facetlauncher.app.data.model.Facet) = original.toBackupFacet(favorites = emptyList(), dockApps = emptyList()).toFacet()
+
+        assertEquals(own, roundTrip(facet.copy(notifications = own)).notifications)
+        assertEquals(null, roundTrip(facet.copy(notifications = null)).notifications)
+    }
 }

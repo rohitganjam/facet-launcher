@@ -807,15 +807,6 @@
     <!-- OnboardingScreen -->
     <string name="onboarding_skip">Pular</string>
 
-    <!-- OnboardingIntroPage -->
-    <string name="onboarding_intro_headline">Uma tela inicial focada em você.</string>
-    <string name="onboarding_intro_subhead">Sem grade de ícones. Só seu relógio, o que vem a seguir e alguns apps que você realmente usa.</string>
-    <string name="onboarding_intro_diagram_clock_time">9:41</string>
-    <string name="onboarding_intro_diagram_clock_label">Relógio</string>
-    <string name="onboarding_intro_diagram_apps_label">Seus apps</string>
-    <string name="onboarding_intro_gesture_drawer">Deslize para cima a qualquer momento para ver todos os seus apps.</string>
-    <string name="onboarding_intro_gesture_widgets">Deslize para a direita para ver seus widgets.</string>
-    <string name="onboarding_intro_gesture_facets">Deslize para a esquerda para trocar de faceta.</string>
 
     <!-- OnboardingHomeSetupPage -->
     <string name="onboarding_home_setup_headline">Configure sua primeira faceta</string>
@@ -852,8 +843,8 @@
     <string name="set_default_launcher_cta">Definir como padrão</string>
     <string name="set_default_launcher_permissions_note">As permissões vêm depois, uma de cada vez, só quando um recurso precisar delas.</string>
 
-    <!-- OnboardingDots -->
-    <string name="onboarding_dots_step_content_description">Etapa %1$d de %2$d</string>
+    <!-- OnboardingChrome -->
+    <string name="onboarding_progress_content_description">Etapa %1$d de %2$d</string>
 
     <!-- AppDrawerScreen -->
     <string name="drawer_tab_personal">Pessoal</string>
@@ -906,7 +897,7 @@
     <string name="facet_carousel_facet_settings">Configurações da faceta</string>
     <string name="facet_carousel_delete_facet">Excluir faceta</string>
     <string name="facet_carousel_add_facet">Adicionar faceta</string>
-    <string name="facet_carousel_add_facet_subtitle">Começa com um relógio, os apps padrão do seu dispositivo no Dock e o visual do seu launcher.</string>
+    <string name="facet_carousel_add_facet_subtitle">Escolha um layout e depois deixe do seu jeito.</string>
     <string name="facet_carousel_add_glyph">+</string>
 
     <!-- ManageFacetsScreen -->
@@ -961,7 +952,7 @@
     <string name="clock_adjust_align_top">Alinhar ao topo</string>
     <string name="clock_adjust_align_middle">Alinhar ao meio</string>
     <string name="clock_adjust_align_bottom">Alinhar embaixo</string>
-    <string name="home_sheet_facet_settings_subtitle">Widgets, lista de apps e dock específicos da faceta</string>
+    <string name="home_sheet_facet_settings_subtitle">Widgets, apps, dock e notificações da faceta</string>
     <string name="home_sheet_switch_facet">Mudar de faceta</string>
     <string name="home_sheet_switch_facet_subtitle">Explore as facetas e aplique uma</string>
 
@@ -991,6 +982,7 @@
     <string name="hub_header_title">Widgets</string>
     <string name="hub_header_subtitle">%1$d de %2$d widgets</string>
     <string name="hub_header_add">Adicionar</string>
+    <string name="action_add">Adicionar</string>
 
     <!-- HubGrid -->
     <string name="hub_grid_resize_widget">Redimensionar widget</string>
@@ -1353,5 +1345,53 @@
     <plurals name="vault_move_message">
         <item quantity="one">%1$d dos apps escolhidos está na tela inicial ou em uma pasta. Ele será removido dos Favoritos, do dock e das pastas em todos os facets.</item>
         <item quantity="other">%1$d dos apps escolhidos estão na tela inicial ou em pastas. Eles serão removidos dos Favoritos, do dock e das pastas em todos os facets.</item>
+    </plurals>
+    <string name="onboarding_layout_headline">Escolha um layout</string>
+    <string name="onboarding_layout_subhead">É assim que ficará a tela inicial da sua primeira faceta. Você pode mudar depois.</string>
+    <string name="layout_preset_classic">Clássico</string>
+    <string name="layout_preset_classic_description">Relógio, lista de apps e dock. O jeito conhecido.</string>
+    <string name="layout_preset_focus">Foco</string>
+    <string name="layout_preset_focus_description">Só nomes dos apps. Sem selos, sem distrações.</string>
+    <string name="layout_preset_centered">Centralizado</string>
+    <string name="layout_preset_centered_description">Tudo no centro, com um dock embaixo.</string>
+    <string name="layout_preset_grid">Grade</string>
+    <string name="layout_preset_grid_description">Mais apps na tela, com a contagem de avisos.</string>
+    <string name="layout_sheet_title">Escolha um layout</string>
+    <string name="add_facet_sheet_subtitle">Você pode mudar tudo isso depois.</string>
+    <string name="layout_sheet_use_layout">Usar %1$s</string>
+    <string name="add_facet_sheet_use_defaults">Usar meus padrões</string>
+    <string name="facet_settings_layout_title">Layout</string>
+    <string name="facet_settings_layout_custom">Personalizado</string>
+    <string name="change_layout_sheet_subtitle">Muda o que a tela inicial desta faceta mostra e como. Nada é removido.</string>
+    <string name="layout_preset_glance">Relance</string>
+    <string name="layout_preset_glance_description">A hora e o que está tocando. Mais nada.</string>
+    <string name="layout_preset_blank">Em branco</string>
+    <string name="layout_preset_blank_description">Só seu papel de parede. Os apps a um deslize.</string>
+    <string name="show_on_home_title">Mostrar na tela inicial</string>
+    <string name="show_on_home_hidden_subtitle">Oculto. O conteúdo é mantido.</string>
+    <string name="facet_settings_hidden">Oculto</string>
+    <string name="hidden_dock_title">O dock está oculto</string>
+    <string name="hidden_apps_title">A lista de apps está oculta</string>
+    <string name="hidden_widgets_title">A pilha de widgets está oculta</string>
+    <string name="hidden_dock_content">O dock desta faceta já tem %1$s. Mostrar na tela inicial?</string>
+    <string name="hidden_apps_content">A lista de apps desta faceta já tem %1$s. Mostrar na tela inicial?</string>
+    <string name="hidden_widgets_content">A pilha de widgets desta faceta já tem %1$s. Mostrar na tela inicial?</string>
+    <string name="hidden_dock_empty">O dock desta faceta está vazio. Mostrar na tela inicial?</string>
+    <string name="hidden_apps_empty">A lista de apps desta faceta está vazia. Mostrar na tela inicial?</string>
+    <string name="hidden_widgets_empty">A pilha de widgets desta faceta está vazia. Mostrar na tela inicial?</string>
+    <string name="hidden_part_add_and_show">Adicionar e mostrar</string>
+    <string name="hidden_part_keep_hidden">Adicionar e manter oculto</string>
+    <string name="hidden_part_show">Mostrar</string>
+    <string name="hidden_dock_added">Adicionado ao dock oculto.</string>
+    <string name="hidden_apps_added">Adicionado à lista de apps oculta.</string>
+    <string name="hidden_widgets_kept">A pilha de widgets continua oculta.</string>
+    <string name="format_and">%1$s e %2$s</string>
+    <plurals name="format_count_folders">
+        <item quantity="one">%1$d pasta</item>
+        <item quantity="other">%1$d pastas</item>
+    </plurals>
+    <plurals name="format_count_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
     </plurals>
 </resources>

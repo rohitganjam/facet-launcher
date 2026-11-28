@@ -1,5 +1,10 @@
 package com.facetlauncher.app.ui.facets
 
+import kotlinx.collections.immutable.toImmutableList
+import com.facetlauncher.app.data.model.PlacedItem
+import com.facetlauncher.app.data.model.FacetLayoutPreset
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.outlined.Dashboard
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +18,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dock
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FormatListBulleted
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.facetlauncher.app.data.model.FacetNotifications
+import com.facetlauncher.app.data.model.NotificationBadgeStyle
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.runtime.Composable
@@ -54,11 +64,16 @@ fun FacetSettingsScreen(
     onNavigateToAppsList: (facetId: Long) -> Unit,
     onNavigateToDockSettings: (facetId: Long) -> Unit,
     onNavigateToWidgets: (facetId: Long) -> Unit,
+    onNavigateToNotifications: (facetId: Long) -> Unit,
     onFacetApply: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FacetSettingsViewModel = hiltViewModel(),
+    layoutViewModel: FacetLayoutPreviewViewModel? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var choosingLayout by rememberSaveable { mutableStateOf(false) }
+    // Access can change while we're away, in system Settings.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshNotificationAccess() }
 
     FacetSettingsContent(
         uiState = uiState,
@@ -66,10 +81,30 @@ fun FacetSettingsScreen(
         onAppsListClick = { onNavigateToAppsList(viewModel.facetId) },
         onDockClick = { onNavigateToDockSettings(viewModel.facetId) },
         onWidgetsClick = { onNavigateToWidgets(viewModel.facetId) },
+        onNotificationsClick = { onNavigateToNotifications(viewModel.facetId) },
         onRename = viewModel::renameFacet,
+        onLayoutClick = { choosingLayout = true },
         onApplyFacet = { viewModel.applyFacet(); onFacetApply() },
         modifier = modifier,
     )
+
+    if (choosingLayout) {
+        FacetLayoutSheet(
+            subtitle = stringResource(R.string.change_layout_sheet_subtitle),
+            onPick = { layout -> choosingLayout = false; viewModel.applyLayout(layout) },
+            onDismiss = { choosingLayout = false },
+            current = uiState.layout,
+            customize = { it.forFacet(uiState) },
+            viewModel = layoutViewModel,
+        )
+    }
+}
+
+/** The previews with this facet's own look, Favorites and dock; sample apps stand in for whatever it has none of. */
+private fun FacetLayoutSamples.forFacet(state: FacetSettingsUiState): FacetLayoutSamples {
+    fun apps(items: List<PlacedItem>) = items.filterIsInstance<PlacedItem.SingleApp>().map { it.app }.toImmutableList()
+    val favorites = apps(state.favorites)
+    return copy(facet = state.facet, apps = favorites.takeIf { it.isNotEmpty() } ?: this.apps, dockApps = apps(state.dockApps))
 }
 
 @Composable
@@ -79,7 +114,9 @@ private fun FacetSettingsContent(
     onAppsListClick: () -> Unit,
     onDockClick: () -> Unit,
     onWidgetsClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
     onRename: (String) -> Unit,
+    onLayoutClick: () -> Unit,
     onApplyFacet: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -119,10 +156,13 @@ private fun FacetSettingsContent(
                 }
 
                 item { SettingsSectionHeader(stringResource(R.string.facet_settings_section_home)) }
-                item { HomeCard(onWidgetsClick) }
+                item { HomeCard(uiState.layout, uiState.facet?.showWidgetStack ?: true, onLayoutClick, onWidgetsClick) }
 
                 item { SettingsSectionHeader(stringResource(R.string.settings_section_home_apps)) }
                 item { HomeAppsCard(uiState, onAppsListClick, onDockClick) }
+
+                item { SettingsSectionHeader(stringResource(R.string.settings_notifications_title)) }
+                item { NotificationsCard(uiState, onNotificationsClick) }
             }
         },
     )
@@ -138,13 +178,21 @@ private fun FacetSettingsContent(
     }
 }
 
-/** What is at the top of this facet's Home: its widgets. */
+/** How this facet's Home is arranged, and what is at the top of it: its widgets. */
 @Composable
-private fun HomeCard(onWidgetsClick: () -> Unit) {
+private fun HomeCard(layout: FacetLayoutPreset?, widgetsShown: Boolean, onLayoutClick: () -> Unit, onWidgetsClick: () -> Unit) {
     SettingsCard(fullBleedRows = true) {
         FacetSettingsRow(
+            title = stringResource(R.string.facet_settings_layout_title),
+            subtitle = stringResource(layout?.displayNameRes ?: R.string.facet_settings_layout_custom),
+            onClick = onLayoutClick,
+            testTag = "facet_layout_row",
+            leadingIcon = { SettingsIconBadge(Icons.Outlined.Dashboard, SettingsSectionHue.APPEARANCE) },
+        )
+        CardDivider(startInset = SettingsIconBadgeInset)
+        FacetSettingsRow(
             title = stringResource(R.string.facet_settings_widgets_title),
-            subtitle = stringResource(R.string.facet_settings_widgets_subtitle),
+            subtitle = hiddenAware(widgetsShown, stringResource(R.string.facet_settings_widgets_subtitle)),
             onClick = onWidgetsClick,
             testTag = "facet_widgets_row",
             leadingIcon = { SettingsIconBadge(Icons.Outlined.Widgets, SettingsSectionHue.APPEARANCE) },
@@ -157,7 +205,7 @@ private fun HomeAppsCard(uiState: FacetSettingsUiState, onAppsListClick: () -> U
     SettingsCard(fullBleedRows = true) {
         FacetSettingsRow(
             title = stringResource(R.string.facet_settings_apps_list_settings_title),
-            subtitle = appsSubtitle(uiState),
+            subtitle = hiddenAware(uiState.facet?.showAppList ?: true, appsSubtitle(uiState)),
             onClick = onAppsListClick,
             testTag = "facet_apps_list_row",
             leadingIcon = { SettingsIconBadge(Icons.Outlined.FormatListBulleted, SettingsSectionHue.HOME_APPS) },
@@ -165,10 +213,13 @@ private fun HomeAppsCard(uiState: FacetSettingsUiState, onAppsListClick: () -> U
         CardDivider(startInset = SettingsIconBadgeInset)
         FacetSettingsRow(
             title = stringResource(R.string.facet_settings_dock_settings_title),
-            subtitle = stringResource(
-                R.string.dot_join_2,
-                uiState.dockDisplayMode.displayLabel(),
-                pluralStringResource(R.plurals.format_count_apps, uiState.dockApps.size, uiState.dockApps.size),
+            subtitle = hiddenAware(
+                uiState.facet?.showDock ?: true,
+                stringResource(
+                    R.string.dot_join_2,
+                    uiState.dockDisplayMode.displayLabel(),
+                    pluralStringResource(R.plurals.format_count_apps, uiState.dockApps.size, uiState.dockApps.size),
+                ),
             ),
             onClick = onDockClick,
             testTag = "facet_dock_settings_row",
@@ -176,6 +227,37 @@ private fun HomeAppsCard(uiState: FacetSettingsUiState, onAppsListClick: () -> U
         )
     }
 }
+
+@Composable
+private fun NotificationsCard(uiState: FacetSettingsUiState, onClick: () -> Unit) {
+    SettingsCard(fullBleedRows = true) {
+        FacetSettingsRow(
+            title = stringResource(R.string.settings_notifications_media_row_title),
+            subtitle = notificationsSummary(uiState.notifications, uiState.notificationAccessGranted),
+            onClick = onClick,
+            testTag = "facet_notifications_row",
+            leadingIcon = { SettingsIconBadge(Icons.Outlined.Notifications, SettingsSectionHue.APPEARANCE) },
+        )
+    }
+}
+
+/** "Dot badges · Media player on", and so on; without notification access neither works, so it says that instead. */
+@Composable
+private fun notificationsSummary(notifications: FacetNotifications, accessGranted: Boolean): String {
+    if (!accessGranted) return stringResource(R.string.settings_notifications_needs_access)
+    val badges = when {
+        !notifications.badgesEnabled -> R.string.settings_notifications_summary_badges_off
+        notifications.badgeStyle == NotificationBadgeStyle.COUNT -> R.string.settings_notifications_summary_badges_count
+        else -> R.string.settings_notifications_summary_badges_dot
+    }
+    val media = if (notifications.showMediaPlayer) R.string.settings_notifications_summary_media_on else R.string.settings_notifications_summary_media_off
+    return stringResource(R.string.dot_join_2, stringResource(badges), stringResource(media))
+}
+
+/** A row's subtitle, saying first when Home does not show that part. */
+@Composable
+private fun hiddenAware(shown: Boolean, subtitle: String): String =
+    if (shown) subtitle else stringResource(R.string.dot_join_2, stringResource(R.string.facet_settings_hidden), subtitle)
 
 @Composable
 private fun appsSubtitle(uiState: FacetSettingsUiState): String {
@@ -198,7 +280,9 @@ private fun FacetSettingsScreenPreview() {
             onAppsListClick = {},
             onDockClick = {},
             onWidgetsClick = {},
+            onNotificationsClick = {},
             onRename = {},
+            onLayoutClick = {},
             onApplyFacet = {},
         )
     }

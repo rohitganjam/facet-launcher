@@ -25,6 +25,8 @@ import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.DEFAULT_CLOCK_SCALE
 import com.facetlauncher.app.data.model.Facet
+import com.facetlauncher.app.data.model.FacetNotifications
+import com.facetlauncher.app.data.model.notificationsFor
 import com.facetlauncher.app.data.model.LandscapeOverrides
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.ListContentMode
@@ -89,6 +91,11 @@ data class ResolvedFacetStyle(
     val listAlignment: Oriented<ListAlignment>,
     /** The clock slot's pages in swipe order; empty is the plain native clock. */
     val clockStack: ImmutableList<ResolvedClockItem>,
+    /** Whether Home draws the apps list and the dock; a hidden widget stack is simply an empty [clockStack]. */
+    val showAppList: Boolean = true,
+    val showDock: Boolean = true,
+    /** Badges and media player in force; the grant is checked where the data is read. */
+    val notifications: FacetNotifications = FacetNotifications(),
 )
 
 /** [facet] is `null` when there is none, which yields the launcher-wide values. */
@@ -102,7 +109,11 @@ fun resolveFacetStyle(facet: Facet?, settings: LauncherSettings): ResolvedFacetS
     clockPlacement = resolveClockPlacement(facet, settings),
     listAlignment = resolveListAlignment(facet, settings),
     // No facet (a launcher-wide preview) draws the launcher clock alone.
-    clockStack = (facet?.clockStack ?: listOf(nativeClockPage())).map { it.resolve() }.toImmutableList(),
+    clockStack = (if (facet?.showWidgetStack == false) emptyList() else facet?.clockStack ?: listOf(nativeClockPage()))
+        .map { it.resolve() }.toImmutableList(),
+    showAppList = facet?.showAppList ?: true,
+    showDock = facet?.showDock ?: true,
+    notifications = notificationsFor(facet, settings),
 )
 
 /** A facet's own values; with no facet the launcher-wide ones, which are what a new facet is seeded from. */

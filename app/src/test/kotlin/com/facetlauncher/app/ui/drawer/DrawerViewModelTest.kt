@@ -142,6 +142,7 @@ class DrawerViewModelTest {
             observeAppNotificationsUseCase = observeAppNotifications,
             launchHistoryRepository = launchHistoryRepository,
             listUseCases = DrawerListUseCases(RankBySearchRelevanceUseCase(), GroupAppsByLetterUseCase(), RecentlyInstalledAppsUseCase(), RecentlyChangedAppsUseCase()),
+            facetRepository = mock(com.facetlauncher.app.data.FacetRepository::class.java).also { `when`(it.observeFacets()).thenReturn(flowOf(emptyList())) },
         )
     }
 

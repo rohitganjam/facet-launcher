@@ -31,7 +31,8 @@ class ObserveGlassInUseUseCase @Inject constructor(
 
     internal companion object {
         fun glassInUse(mediaPlayerGlass: GlassStyle, facets: List<Facet>, placements: List<WidgetPlacementEntity>): Boolean =
-            mediaPlayerGlass != GlassStyle.OFF ||
+            // The media row's glass: each facet's own, else the launcher's.
+            facets.map { it.notifications?.mediaPlayerGlass ?: mediaPlayerGlass }.ifEmpty { listOf(mediaPlayerGlass) }.any { it != GlassStyle.OFF } ||
                 facets.any { facet ->
                     facet.dockGlass != GlassStyle.OFF || facet.appsListGlass != GlassStyle.OFF ||
                         facet.clockStack.any { item -> decodeNativeWidgetConfig(item.nativeWidgetConfig).drawsGlass(item.kind == ClockStackItemKind.NATIVE_WIDGET) }

@@ -1,5 +1,8 @@
 package com.facetlauncher.app.ui.onboarding
 
+import com.facetlauncher.app.data.model.LauncherSettings
+import com.facetlauncher.app.data.model.HomeWallpaper
+import com.facetlauncher.app.data.model.FacetLayoutPreset
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppListLimits
 import com.facetlauncher.app.data.model.DrawerFolderDisplayMode
@@ -36,4 +39,10 @@ data class OnboardingUiState(
     val drawerFolderDisplayMode: DrawerFolderDisplayMode = DrawerFolderDisplayMode.DO_NOT_SHOW,
     /** The user's installed apps, for the drawer step's live preview. */
     val installedApps: ImmutableList<AppInfo> = persistentListOf(),
+    val settings: LauncherSettings = LauncherSettings(),
+    /** The layout chosen for the first facet. */
+    val layout: FacetLayoutPreset = FacetLayoutPreset.CLASSIC,
+    val homeWallpaper: HomeWallpaper = HomeWallpaper.Unavailable,
+    /** Sample apps that fill the layout previews. */
+    val layoutPreviewApps: ImmutableList<AppInfo> = persistentListOf(),
 )

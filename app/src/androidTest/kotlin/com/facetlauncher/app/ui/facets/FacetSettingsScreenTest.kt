@@ -1,5 +1,17 @@
 package com.facetlauncher.app.ui.facets
 
+import com.facetlauncher.app.domain.SelectPreviewAppsUseCase
+import com.facetlauncher.app.domain.GetInstalledAppsUseCase
+import com.facetlauncher.app.data.model.PlacementTarget
+import com.facetlauncher.app.data.model.PlacementList
+import com.facetlauncher.app.data.model.AppRowPresentation
+import com.facetlauncher.app.data.getTestableApps
+import com.facetlauncher.app.data.WallpaperRepository
+import com.facetlauncher.app.data.DefaultAppRepository
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performScrollTo
+import android.app.WallpaperManager
 import android.content.pm.LauncherApps
 import android.os.UserManager
 import androidx.compose.runtime.remember
@@ -46,6 +58,8 @@ import com.facetlauncher.app.data.PlacementRepository
  */
 class FacetSettingsScreenTest {
 
+    private lateinit var placementRepository: PlacementRepository
+
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -57,6 +71,9 @@ class FacetSettingsScreenTest {
         onNavigateToDockSettings: (Long) -> Unit = {},
         onNavigateToWidgets: (Long) -> Unit = {},
         onFacetApply: () -> Unit = {},
+        seedDock: Boolean = false,
+        onNavigateToNotifications: (Long) -> Unit = {},
+        notificationAccessGranted: Boolean = true,
     ): FacetRepository {
         lateinit var facetRepository: FacetRepository
         composeRule.setContent {
@@ -72,20 +89,37 @@ class FacetSettingsScreenTest {
                     ),
                 )
                 val facetId = runBlocking { facetRepository.addFacet().id }
+                val placements = PlacementRepository(database.appPlacementDao(), database.folderPlacementDao())
+                placementRepository = placements
+                if (seedDock) {
+                    runBlocking { placements.addApp(PlacementTarget(PlacementList.DOCK, facetId), appRepository.getTestableApps().first(), 0) }
+                }
                 FacetSettingsViewModel(
                     SavedStateHandle(mapOf("facetId" to facetId)),
                     facetRepository,
                     settingsRepository,
                     ObservePlacedItemsUseCase(PlacementRepository(database.appPlacementDao(), database.folderPlacementDao()), FolderRepository(database.folderDao(), appRepository), appRepository),
                     testAutomation(context, database, facetRepository, settingsRepository).activate,
+                    com.facetlauncher.app.ui.settings.FakeNotificationAccessRepository(context, granted = notificationAccessGranted),
+                )
+            }
+            val layoutViewModel = remember {
+                FacetLayoutPreviewViewModel(
+                    settingsRepository,
+                    AppRepository(context.getSystemService(LauncherApps::class.java), context.getSystemService(UserManager::class.java), context),
+                    WallpaperRepository(WallpaperManager.getInstance(context)),
+                    DefaultAppRepository(context),
+                    SelectPreviewAppsUseCase(),
                 )
             }
             FacetLauncherTheme {
                 FacetSettingsScreen(
+                    layoutViewModel = layoutViewModel,
                     onBack = {},
                     onNavigateToAppsList = onNavigateToAppsList,
                     onNavigateToDockSettings = onNavigateToDockSettings,
                     onNavigateToWidgets = onNavigateToWidgets,
+                    onNavigateToNotifications = onNavigateToNotifications,
                     onFacetApply = onFacetApply,
                     viewModel = viewModel,
                 )
@@ -93,6 +127,42 @@ class FacetSettingsScreenTest {
         }
         composeRule.waitForIdle()
         return facetRepository
+    }
+
+    private fun awaitNotificationSubtext(expected: String) {
+        scrollToRow("facet_notifications_row")
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            runCatching { composeRule.onNodeWithTag("facet_notifications_row").assertTextContains(expected, substring = true) }.isSuccess
+        }
+    }
+
+    @Test
+    fun theNotificationsRowSummarisesThisFacetAndNavigates() {
+        // Given access granted and a facet following the launcher defaults
+        var navigated: Long? = null
+        val facets = setContent(onNavigateToNotifications = { navigated = it })
+        awaitFacetLoaded()
+        awaitNotificationSubtext("Dot badges · Media player off")
+
+        // When the facet gets its own values, then the row follows them
+        val facetId = runBlocking { facets.observeFacets().first().first().id }
+        runBlocking {
+            facets.updateNotifications(facetId, com.facetlauncher.app.data.model.FacetNotifications()) {
+                it.copy(badgeStyle = com.facetlauncher.app.data.model.NotificationBadgeStyle.COUNT, showMediaPlayer = true)
+            }
+        }
+        awaitNotificationSubtext("Count badges · Media player on")
+
+        composeRule.onNodeWithTag("facet_notifications_row").performClick()
+        assertEquals(facetId, navigated)
+    }
+
+    @Test
+    fun theNotificationsRowSaysAccessIsNeededWithoutTheGrant() {
+        setContent(notificationAccessGranted = false)
+        awaitFacetLoaded()
+
+        awaitNotificationSubtext("Needs notification access")
     }
 
     private fun awaitFacetLoaded() {
@@ -136,6 +206,28 @@ class FacetSettingsScreenTest {
             runCatching { composeRule.onNodeWithTag("facet_settings_rename_row").assertTextContains("Work") }.isSuccess
         }
         runBlocking { assertEquals("Work", facetRepository.observeFacets().first().first().name) }
+    }
+
+    private fun dockSize() = runBlocking { placementRepository.getRawApps(PlacementTarget(PlacementList.DOCK, 1L)).size }
+
+    /** Opens the Layout row's sheet and moves one card on, from Classic to Focus. */
+    private fun chooseFocus() {
+        composeRule.onNodeWithTag("facet_layout_row").performClick()
+        composeRule.onNodeWithTag("layout_pager").performTouchInput { swipeLeft(startX = width * 0.75f, endX = width * 0.25f) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("layout_sheet_use").performScrollTo().performClick()
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun choosingALayoutWithoutADockHidesItAndKeepsItsApps() {
+        val facetRepository = setContent(seedDock = true)
+        awaitFacetLoaded()
+
+        chooseFocus()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) { runBlocking { !facetRepository.observeFacets().first().first().showDock } }
+        assertEquals(1, dockSize())
     }
 
     @Test

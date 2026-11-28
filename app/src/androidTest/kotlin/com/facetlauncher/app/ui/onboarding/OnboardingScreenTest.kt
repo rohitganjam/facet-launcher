@@ -1,5 +1,8 @@
 package com.facetlauncher.app.ui.onboarding
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.assertTextEquals
 import android.app.WallpaperManager
 import android.content.pm.LauncherApps
 import android.os.UserManager
@@ -35,6 +38,8 @@ import com.facetlauncher.app.data.local.FacetDatabase
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.domain.ApplyFacetDefaultsUseCase
+import com.facetlauncher.app.data.model.AppListLayout
+import com.facetlauncher.app.data.model.AppRowPresentation
 import com.facetlauncher.app.domain.GetInstalledAppsUseCase
 import com.facetlauncher.app.domain.SelectPreviewAppsUseCase
 import com.facetlauncher.app.domain.SortAppsForPickerUseCase
@@ -79,6 +84,9 @@ class OnboardingScreenTest {
         Intents.release()
     }
 
+    private lateinit var facets: FacetRepository
+    private lateinit var placements: PlacementRepository
+
     // A fresh in-memory database numbers its first facet 1.
     private val firstFacetDock = PlacementTarget(PlacementList.DOCK, 1L)
     private val firstFacetFavorites = PlacementTarget(PlacementList.FAVORITES, 1L)
@@ -102,6 +110,8 @@ class OnboardingScreenTest {
                     ),
                 )
                 val facetRepository = FacetRepository(database.facetDao(), database.clockStackItemDao())
+                facets = facetRepository
+                placements = placementRepository
                 // The first facet exists, and is active, before onboarding shows; its lists are the ones set up here.
                 runBlocking {
                     settingsRepository.setActiveFacetId(facetRepository.addFacet().id)
@@ -115,6 +125,10 @@ class OnboardingScreenTest {
                         observePlacedItems,
                         settingsRepository,
                         ApplyFacetDefaultsUseCase(facetRepository, com.facetlauncher.app.domain.SeedFacetDefaultsUseCase(com.facetlauncher.app.data.DefaultAppRepository(context), placementRepository, com.facetlauncher.app.domain.GetInstalledAppsUseCase(appRepository)), settingsRepository),
+                        facetRepository,
+                        WallpaperRepository(WallpaperManager.getInstance(context)),
+                        DefaultAppRepository(context),
+                        SelectPreviewAppsUseCase(),
                         appRepository,
                     ),
                     // Onboarding embeds these full-screen pickers as-is (same as Settings); this
@@ -124,6 +138,8 @@ class OnboardingScreenTest {
                     DockAppPickerViewModel(SavedStateHandle(), getInstalledApps, placementRepository, observePlacedItems, folderRepository, sortAppsForPicker),
                     FavoritesPickerViewModel(SavedStateHandle(), getInstalledApps, placementRepository, observePlacedItems, folderRepository, sortAppsForPicker),
                     NotificationSettingsViewModel(
+                        SavedStateHandle(),
+                        facetRepository,
                         settingsRepository,
                         FakeNotificationAccessRepository(context, granted = false),
                         com.facetlauncher.app.domain.ObserveActiveFacetItemsUseCase(settingsRepository, observePlacedItems),
@@ -147,12 +163,20 @@ class OnboardingScreenTest {
         composeRule.waitForIdle()
     }
 
+    /** Taps Next and waits for the page it should land on, so a second tap is never sent early. */
+    private fun nextTo(pageTag: String) {
+        composeRule.onNodeWithTag("onboarding_next").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) { composeRule.onAllNodesWithTag(pageTag).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.waitForIdle()
+    }
+
+    private fun goToLayout() {
+        nextTo("onboarding_layout_page")
+    }
+
     private fun goToHomeSetup() {
-        repeat(2) {
-            composeRule.onNodeWithTag("onboarding_next").performClick()
-            composeRule.waitForIdle()
-        }
-        composeRule.onNodeWithTag("onboarding_home_setup_page").assertExists()
+        goToLayout()
+        nextTo("onboarding_home_setup_page")
     }
 
     private fun goToDrawerSetup() {
@@ -170,20 +194,25 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `first run shows the intro step`() {
+    fun `first run opens on the facets step with no Back button`() {
         setContent()
 
-        composeRule.onNodeWithTag("onboarding_intro_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_logo").assertExists()
+        composeRule.onNodeWithTag("onboarding_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("onboarding_progress").assertContentDescriptionEquals("Step 1 of 5")
     }
 
     @Test
-    fun `Next advances intro through facets and home setup to notifications then finishes onboarding`() {
+    fun `Next advances through facets layout and home setup to notifications then finishes onboarding`() {
         var finished = false
         setContent(onFinish = { finished = true })
 
+        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
+
         composeRule.onNodeWithTag("onboarding_next").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_layout_page").assertExists()
 
         composeRule.onNodeWithTag("onboarding_next").performClick()
         composeRule.waitForIdle()
@@ -229,14 +258,14 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `Back on the home-setup step returns to facets`() {
+    fun `Back on the home-setup step returns to the layout step`() {
         setContent()
         goToHomeSetup()
 
         composeRule.onNodeWithTag("onboarding_back").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_layout_page").assertExists()
     }
 
     @Test
@@ -262,25 +291,13 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `Back on the facets step returns to intro`() {
-        setContent()
-        composeRule.onNodeWithTag("onboarding_next").performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithTag("onboarding_back").performClick()
-        composeRule.waitForIdle()
-
-        composeRule.onNodeWithTag("onboarding_intro_page").assertExists()
-    }
-
-    @Test
     fun `swiping left advances to the next step`() {
         setContent()
 
         composeRule.onNodeWithTag("onboarding_screen").performTouchInput { swipeLeft() }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_layout_page").assertExists()
     }
 
     @Test
@@ -292,7 +309,7 @@ class OnboardingScreenTest {
         composeRule.onNodeWithTag("onboarding_screen").performTouchInput { swipeRight() }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_layout_page").assertExists()
     }
 
     @Test
@@ -302,7 +319,7 @@ class OnboardingScreenTest {
         composeRule.onNodeWithTag("onboarding_screen").performTouchInput { swipeRight() }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("onboarding_intro_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
     }
 
     @Test
@@ -315,6 +332,17 @@ class OnboardingScreenTest {
         composeRule.waitUntil(timeoutMillis = 3_000) { finished }
 
         assertTrue(finished)
+    }
+
+    @Test
+    fun `the Add button on Favorites opens the favorites picker`() {
+        setContent()
+        goToHomeSetup()
+
+        composeRule.onNodeWithTag("onboarding_edit_favorites_add", useUnmergedTree = true).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("favorites_picker_screen").assertExists()
     }
 
     @Test
@@ -460,7 +488,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `system back from home setup returns to the facets step`() {
+    fun `system back from home setup returns to the layout step`() {
         setContent()
         goToHomeSetup()
         composeRule.onNodeWithTag("onboarding_home_setup_page").assertExists()
@@ -468,11 +496,11 @@ class OnboardingScreenTest {
         pressBack()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_layout_page").assertExists()
     }
 
     @Test
-    fun `Skip on the intro step finishes onboarding`() {
+    fun `Skip on the facets step finishes onboarding`() {
         var finished = false
         setContent(onFinish = { finished = true })
 
@@ -495,17 +523,87 @@ class OnboardingScreenTest {
         assertTrue(finished)
     }
 
+    private fun firstFacet() = runBlocking { facets.getById(1L)!! }
+
+    private fun dockSize() = runBlocking { placements.getRawApps(firstFacetDock).size }
+
+    /** Swipes the layout cards on to the next layout, Focus from the starting Classic. */
+    private fun swipeToFocus() {
+        // About one card's width: a full-width drag would cross two.
+        composeRule.onNodeWithTag("layout_pager").performTouchInput { swipeLeft(startX = width * 0.75f, endX = width * 0.25f) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("layout_name").assertTextEquals("Focus")
+    }
+
+    private fun seededDock(): suspend (AppRepository, PlacementRepository) -> Unit = { apps, placement ->
+        placement.addApp(firstFacetDock, apps.getTestableApps().first(), 0)
+    }
+
     @Test
-    fun `Skip on the facets step finishes onboarding`() {
-        var finished = false
-        setContent(onFinish = { finished = true })
+    fun `swiping the layout cards changes the choice and stays on the layout step`() {
+        setContent()
+        goToLayout()
+
+        swipeToFocus()
+
+        composeRule.onNodeWithTag("onboarding_layout_page").assertExists()
+    }
+
+    @Test
+    fun `Next on a layout without a dock hides it and keeps its apps`() {
+        setContent(seed = seededDock())
+        goToLayout()
+        swipeToFocus()
+
+        composeRule.onNodeWithTag("onboarding_next").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) { !firstFacet().showDock }
+        assertEquals(1, dockSize())
+        composeRule.onNodeWithTag("onboarding_home_setup_page").assertExists()
+        composeRule.onNodeWithTag("onboarding_manage_dock").assertDoesNotExist()
+    }
+
+    @Test
+    fun `keeping Classic leaves the first facet and its dock as they were`() {
+        setContent(seed = seededDock())
+        goToLayout()
+
         composeRule.onNodeWithTag("onboarding_next").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("onboarding_facets_page").assertExists()
+
+        assertEquals(AppRowPresentation.ICON_AND_TEXT, firstFacet().appRowPresentation)
+        assertEquals(AppListLayout.SINGLE_COLUMN, firstFacet().appListLayout)
+        assertEquals(1, dockSize())
+    }
+
+    @Test
+    fun `Skip on the layout step still applies the layout shown`() {
+        var finished = false
+        setContent(onFinish = { finished = true })
+        goToLayout()
+        swipeToFocus()
 
         composeRule.onNodeWithTag("onboarding_skip").performClick()
 
-        composeRule.waitUntil(timeoutMillis = 3_000) { finished }
-        assertTrue(finished)
+        composeRule.waitUntil(timeoutMillis = 5_000) { finished }
+        assertEquals(AppRowPresentation.TEXT_ONLY, firstFacet().appRowPresentation)
+    }
+
+    @Test
+    fun `a layout without apps passes over the apps step in both directions`() {
+        setContent()
+        goToLayout()
+        // Four cards on from Classic is Glance
+        repeat(4) {
+            composeRule.onNodeWithTag("layout_pager").performTouchInput { swipeLeft(startX = width * 0.75f, endX = width * 0.25f) }
+            composeRule.waitForIdle()
+        }
+        composeRule.onNodeWithTag("layout_name").assertTextEquals("Glance")
+
+        nextTo("onboarding_drawer_setup_page")
+        composeRule.onNodeWithTag("onboarding_back").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("onboarding_layout_page").assertExists()
     }
 }

@@ -1,7 +1,10 @@
 package com.facetlauncher.app.domain
 
+import com.facetlauncher.app.data.model.FacetLayoutPreset
 import com.facetlauncher.app.data.EntitlementRepository
 import com.facetlauncher.app.data.FacetRepository
+import com.facetlauncher.app.data.SettingsRepository
+import com.facetlauncher.app.data.model.notifications
 import com.facetlauncher.app.data.model.Facet
 import com.facetlauncher.app.data.model.FacetLimits
 import kotlinx.coroutines.flow.first
@@ -19,12 +22,15 @@ class AddFacetUseCase @Inject constructor(
     private val facetRepository: FacetRepository,
     private val entitlementRepository: EntitlementRepository,
     private val applyFacetDefaults: ApplyFacetDefaultsUseCase,
+    private val settingsRepository: SettingsRepository,
 ) {
-    suspend operator fun invoke(): AddFacetResult {
+    /** The new facet starts from the launcher defaults, then takes [layout] if one was chosen. */
+    suspend operator fun invoke(layout: FacetLayoutPreset? = null): AddFacetResult {
         val count = facetRepository.observeFacets().first().size
         return if (FacetLimits.canAdd(count, entitlementRepository.isPro.value)) {
             val facet = facetRepository.addFacet()
             applyFacetDefaults.applyAll(facet.id)
+            layout?.let { facetRepository.applyLayout(facet.id, it, settingsRepository.settings.first().notifications) }
             AddFacetResult.Added(facet)
         } else {
             AddFacetResult.LimitReached

@@ -156,6 +156,8 @@ the backup did not have. The icon pack is restored by package name as is: when t
 installed on this device, `IconPackRepository.loadApplied` clears it on the next icon scan and apps
 show their own icons (the stored built-in style comes back).
 
+Each `BackupFacet` also carries the layout switches (`showWidgetStack`, `showAppList`, `showDock`, default true) and `notifications`, the facet's own notification settings or null; both are additive, so an older file restores a facet that shows everything and follows the bundle's notification settings.
+
 The weather options are additive and defaulted (`WeatherBackupTest`): the clock accessory switches
 (`showNextAlarm`, `showBatteryPercentage`, `showWeather`, and each facet's `clockShowAlarm`, `clockShowBattery`,
 `clockShowWeather`, `clockWeatherIconStyle`, `clockWeatherLocation` in the widget-location encoding, `null` follows Weather settings), the four units, the icon style, the location mode, and the chosen city as four flat fields (`weatherCityName`,

@@ -268,6 +268,15 @@ fun HomeDrawerRoute(
         )
         val whatsNewVersion by whatsNewPillViewModel.version.collectAsStateWithLifecycle()
         val wallpaperCopyOffer by wallpaperCopyPillViewModel.offer.collectAsStateWithLifecycle()
+        val hiddenAdd by drawerViewModel.hiddenAdd.collectAsStateWithLifecycle()
+        HomeHiddenPartDialogs(
+            homeUiState = homeUiState,
+            state = state,
+            hiddenAdd = hiddenAdd,
+            onConfirmHiddenAdd = drawerViewModel::confirmHiddenAdd,
+            onCancelHiddenAdd = drawerViewModel::cancelHiddenAdd,
+            onShowWidgetStack = homeViewModel::showWidgetStack,
+        )
         HomePromptOverlays(
             homeUiState = homeUiState,
             open = open,

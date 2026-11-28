@@ -1,5 +1,10 @@
 package com.facetlauncher.app.ui.onboarding
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.Image
 import android.content.res.Configuration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -40,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import com.facetlauncher.app.R
 import com.facetlauncher.app.ui.components.AppIcon
-import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.Faint
 import com.facetlauncher.app.ui.theme.Hairline
@@ -57,7 +61,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
 /**
- * Onboarding step 2 — teaches the *concept* of facets with an illustrative mockup, not the
+ * The first step — teaches the *concept* of facets with an illustrative mockup, not the
  * user's own real picks (a fresh install only ever has one real facet at this point, so showing
  * three genuinely different-looking "layouts" needs invented content — same call the original
  * design brief made: invented app names, monogram-tile icons, no real products). A small looping
@@ -66,9 +70,23 @@ import kotlinx.coroutines.isActive
  * automatic (no user input needed to see it).
  */
 @Composable
-fun OnboardingFacetsPage(onBack: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier) {
+fun OnboardingFacetsPage(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize().testTag("onboarding_facets_page").padding(horizontal = 24.dp)) {
-        Column(modifier = Modifier.weight(1f).padding(top = 48.dp)) {
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 12.dp)) {
+            // The first thing a new user sees, so it says whose screen this is.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Image(
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = null,
+                    modifier = Modifier.size(56.dp).testTag("onboarding_logo"),
+                )
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = Ink,
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
             Text(text = stringResource(R.string.onboarding_facets_headline), style = MaterialTheme.typography.headlineSmall, color = Ink)
             Spacer(modifier = Modifier.height(28.dp))
 
@@ -80,27 +98,6 @@ fun OnboardingFacetsPage(onBack: () -> Unit, onNext: () -> Unit, modifier: Modif
                 style = MaterialTheme.typography.bodyLarge,
                 color = Muted,
             )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 34.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OnboardingDots(step = 1, totalSteps = ONBOARDING_STEP_COUNT)
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TextActionButton(
-                    text = stringResource(R.string.action_back),
-                    onClick = onBack,
-                    color = Muted,
-                    modifier = Modifier.testTag("onboarding_back"),
-                )
-                TextActionButton(
-                    text = stringResource(R.string.action_next),
-                    onClick = onNext,
-                    modifier = Modifier.testTag("onboarding_next"),
-                )
-            }
         }
     }
 }
@@ -250,6 +247,6 @@ private fun MockFacetCard(facet: MockFacet, modifier: Modifier = Modifier) {
 @Composable
 private fun OnboardingFacetsPagePreview() {
     FacetLauncherTheme {
-        OnboardingFacetsPage(onBack = {}, onNext = {})
+        OnboardingFacetsPage()
     }
 }

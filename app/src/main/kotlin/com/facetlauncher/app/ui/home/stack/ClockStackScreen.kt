@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.home.stack
 
+import com.facetlauncher.app.ui.components.ShowOnHomeCard
 import android.content.res.Configuration
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -128,6 +129,7 @@ fun ClockStackScreen(
             onReorder = viewModel::reorder,
             onRemove = viewModel::remove,
             onCopyFromFacet = viewModel::copyFromFacet,
+            onShownChange = viewModel::setShownOnHome,
             onConfigure = { row ->
                 val configureIntent = row.appWidgetId?.let { viewModel.configureIntent(it) }
                 when {
@@ -268,6 +270,7 @@ internal fun ClockStackContent(
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
     onCopyFromFacet: (Long) -> Unit = {},
+    onShownChange: (Boolean) -> Unit = {},
 ) {
     // A committed reorder re-emits the list from Room; re-seeding the working copy on identity keeps the drag state from
     // fighting the fresh list, the same pattern the facet list uses.
@@ -286,6 +289,7 @@ internal fun ClockStackContent(
                 onConfigure = onConfigure,
                 onAdd = onAdd,
                 onCopyFromFacet = onCopyFromFacet,
+                onShownChange = onShownChange,
                 contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = headerHeight + 12.dp, bottom = 24.dp),
                 modifier = Modifier
                     .fillMaxSize()
@@ -334,6 +338,7 @@ private fun ClockStackList(
     onConfigure: (ClockStackRow) -> Unit,
     onAdd: () -> Unit,
     onCopyFromFacet: (Long) -> Unit,
+    onShownChange: (Boolean) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -351,6 +356,7 @@ private fun ClockStackList(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(STACK_ROW_SPACING),
     ) {
+        item(key = "show_on_home") { ShowOnHomeCard(uiState.shownOnHome, onShownChange, Modifier.padding(bottom = 8.dp)) }
         item(key = "hint") {
             Text(
                 text = stringResource(if (rows.items.isEmpty()) R.string.clock_stack_empty else R.string.clock_stack_drag_hint),

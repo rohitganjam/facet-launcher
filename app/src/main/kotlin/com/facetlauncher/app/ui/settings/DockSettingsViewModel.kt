@@ -97,6 +97,10 @@ class DockSettingsViewModel @Inject constructor(
         viewModelScope.launch { facetRepository.setDockDisplayMode(facetId, mode) }
     }
 
+    fun setShownOnHome(shown: Boolean) {
+        viewModelScope.launch { facetRepository.setShowDock(facetId, shown) }
+    }
+
     fun setDockGlass(glass: GlassStyle) {
         viewModelScope.launch { facetRepository.setDockGlass(facetId, glass) }
     }

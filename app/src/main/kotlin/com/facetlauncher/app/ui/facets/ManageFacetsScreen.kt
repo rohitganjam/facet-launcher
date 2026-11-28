@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.facets
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -95,8 +96,10 @@ fun ManageFacetsScreen(
     onOpenFacetAutomation: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ManageFacetsViewModel = hiltViewModel(),
+    layoutViewModel: FacetLayoutPreviewViewModel? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var choosingLayout by rememberSaveable { mutableStateOf(false) }
     ManageFacetsContent(
         uiState = uiState,
         onBack = onBack,
@@ -104,11 +107,20 @@ fun ManageFacetsScreen(
         onEditFacet = onEditFacet,
         onApplyFacet = { facetId -> viewModel.applyFacet(facetId); onFacetApply() },
         onDeleteFacet = viewModel::deleteFacet,
-        onAddFacet = viewModel::addFacet,
+        onAddFacet = { choosingLayout = true },
         onOpenFacetPro = onOpenFacetPro,
         onOpenFacetAutomation = onOpenFacetAutomation,
         modifier = modifier,
     )
+    if (choosingLayout) {
+        FacetLayoutSheet(
+            subtitle = stringResource(R.string.add_facet_sheet_subtitle),
+            onPick = { layout -> choosingLayout = false; viewModel.addFacet(layout) },
+            onUseDefaults = { choosingLayout = false; viewModel.addFacet() },
+            onDismiss = { choosingLayout = false },
+            viewModel = layoutViewModel,
+        )
+    }
 }
 
 @Composable

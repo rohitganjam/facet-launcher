@@ -1,5 +1,11 @@
 package com.facetlauncher.app.ui.onboarding
 
+import com.facetlauncher.app.data.FacetRepository
+import com.facetlauncher.app.domain.SelectPreviewAppsUseCase
+import com.facetlauncher.app.data.model.HomeWallpaper
+import com.facetlauncher.app.data.model.FacetLayoutPreset
+import com.facetlauncher.app.data.WallpaperRepository
+import com.facetlauncher.app.data.DefaultAppRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.DrawerPresentation
@@ -61,6 +67,7 @@ class OnboardingViewModelTest {
         val settingsRepository: SettingsRepository,
         val viewModel: OnboardingViewModel,
         val applyFacetDefaults: ApplyFacetDefaultsUseCase,
+        val facetRepository: FacetRepository,
     )
 
     private suspend fun fixture(
@@ -80,15 +87,24 @@ class OnboardingViewModelTest {
         val applyFacetDefaults = mock(ApplyFacetDefaultsUseCase::class.java)
         val appRepository = mock(AppRepository::class.java)
         `when`(appRepository.observeInstalledApps()).thenReturn(flowOf(installedApps))
+        val facetRepository = mock(FacetRepository::class.java)
+        val wallpaperRepository = mock(WallpaperRepository::class.java)
+        `when`(wallpaperRepository.currentHomeWallpaper()).thenReturn(HomeWallpaper.Unavailable)
+        val defaultAppRepository = mock(DefaultAppRepository::class.java)
+        `when`(defaultAppRepository.getDefaultAppPackages()).thenReturn(emptyList())
         val viewModel = OnboardingViewModel(
             placementRepository,
             observePlacedItems,
             settingsRepository,
             applyFacetDefaults,
+            facetRepository,
+            wallpaperRepository,
+            defaultAppRepository,
+            SelectPreviewAppsUseCase(),
             appRepository,
         )
         testDispatcher.scheduler.advanceUntilIdle()
-        return Fixture(favoritesFlow, dockFlow, placementRepository, settingsRepository, viewModel, applyFacetDefaults)
+        return Fixture(favoritesFlow, dockFlow, placementRepository, settingsRepository, viewModel, applyFacetDefaults, facetRepository)
     }
 
     @Test
@@ -276,5 +292,44 @@ class OnboardingViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(f.placementRepository).reorderItems(favoritesTarget, reordered.map { PlacedItem.SingleApp(it) })
+    }
+
+    @Test
+    fun `applyLayout arranges the first facet as chosen`() = runTest {
+        val f = fixture()
+        f.viewModel.selectLayout(FacetLayoutPreset.GRID)
+
+        f.viewModel.applyLayout()
+        // Moving the cards afterwards does not change what Next applied
+        f.viewModel.selectLayout(FacetLayoutPreset.FOCUS)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        verify(f.facetRepository).applyLayout(facetId, FacetLayoutPreset.GRID, com.facetlauncher.app.data.model.FacetNotifications())
+    }
+
+    @Test
+    fun `finish applies a layout chosen but not yet applied`() = runTest {
+        val f = fixture()
+        f.viewModel.selectLayout(FacetLayoutPreset.CENTERED)
+
+        f.viewModel.finish {}
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        verify(f.facetRepository).applyLayout(facetId, FacetLayoutPreset.CENTERED, com.facetlauncher.app.data.model.FacetNotifications())
+    }
+
+    @Test
+    fun `uiState carries the chosen layout and sample apps for its previews`() = runTest {
+        val apps = listOf(appInfo("a"), appInfo("b"))
+        val f = fixture(installedApps = apps)
+        backgroundScope.launch { f.viewModel.uiState.collect {} }
+
+        f.viewModel.selectLayout(FacetLayoutPreset.FOCUS)
+        testDispatcher.scheduler.advanceUntilIdle()
+        runCurrent()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(FacetLayoutPreset.FOCUS, f.viewModel.uiState.value.layout)
+        assertEquals(apps, f.viewModel.uiState.value.layoutPreviewApps.toList())
     }
 }

@@ -139,6 +139,16 @@ class HomeAppsListSettingsScreenTest {
     // appRowPositionPresentationAndVerticalAlignmentRowsChangeTheGlobalSetting.
 
     @Test
+    fun theAddButtonOpensTheFavoritesPicker() {
+        var navigated = false
+        setContent(facetScoped = true, onEditFavorites = { navigated = true })
+        awaitFacetTitle()
+        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("default_favorites_row"))
+        composeRule.onNodeWithTag("default_favorites_row_add", useUnmergedTree = true).performClick()
+        assertEquals(true, navigated)
+    }
+
+    @Test
     fun favoritesRowIsClickable() {
         var navigated = false
         setContent(facetScoped = true, onEditFavorites = { navigated = true })

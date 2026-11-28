@@ -37,6 +37,8 @@ import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import com.facetlauncher.app.data.FacetRepository
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -50,6 +52,9 @@ class NotificationSettingsScreenTest {
         onBack: () -> Unit = {},
         onNavigateToNotificationAccessExplanation: () -> Unit = {},
         accessGranted: Boolean = true,
+        onFacet: ((FacetRepository, Long) -> Unit)? = null,
+        // A facet with its own notification settings made active, with the screen opened for no facet, as onboarding does after a layout
+        onActiveFacet: ((FacetRepository, Long) -> Unit)? = null,
     ): SettingsRepository {
         lateinit var settingsRepository: SettingsRepository
         composeRule.setContent {
@@ -63,7 +68,19 @@ class NotificationSettingsScreenTest {
                 val database = Room.inMemoryDatabaseBuilder(context, FacetDatabase::class.java).allowMainThreadQueries().build()
                 val appRepository = AppRepository(context.getSystemService(LauncherApps::class.java), context.getSystemService(UserManager::class.java), context)
                 val folderRepository = FolderRepository(database.folderDao(), appRepository)
+                val facetRepository = FacetRepository(database.facetDao(), database.clockStackItemDao())
+                // Without [onFacet] the screen has no facet, as in onboarding, and writes the launcher's values.
+                val facetId = onFacet?.let { kotlinx.coroutines.runBlocking { facetRepository.addFacet().id } }
+                if (facetId != null) onFacet.invoke(facetRepository, facetId)
+                if (onActiveFacet != null) kotlinx.coroutines.runBlocking {
+                    val id = facetRepository.addFacet().id
+                    settingsRepository.setActiveFacetId(id)
+                    facetRepository.updateNotifications(id, com.facetlauncher.app.data.model.FacetNotifications()) { it.copy(badgesEnabled = false) }
+                    onActiveFacet(facetRepository, id)
+                }
                 NotificationSettingsViewModel(
+                    androidx.lifecycle.SavedStateHandle(facetId?.let { mapOf("facetId" to it) } ?: emptyMap()),
+                    facetRepository,
                     settingsRepository,
                     FakeNotificationAccessRepository(context, granted = accessGranted),
                     com.facetlauncher.app.domain.ObserveActiveFacetItemsUseCase(
@@ -86,6 +103,43 @@ class NotificationSettingsScreenTest {
         }
         composeRule.waitForIdle()
         return settingsRepository
+    }
+
+    @Test
+    fun onAFacetAChangeSavesToThatFacetAndLeavesTheLauncherValuesAlone() {
+        // Given the screen opened for a facet that still follows the launcher
+        lateinit var facets: FacetRepository
+        var facetId = 0L
+        val settings = setContent(onFacet = { repository, id -> facets = repository; facetId = id })
+
+        // When turning badges off
+        composeRule.onNodeWithTag("notification_badges_toggle").performClick()
+
+        // Then the facet has its own values, and the launcher's still say on
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            kotlinx.coroutines.runBlocking { facets.observeFacets().first().first { it.id == facetId }.notifications?.badgesEnabled == false }
+        }
+        assertEquals(true, kotlinx.coroutines.runBlocking { settings.settings.first() }.notificationDotsEnabled)
+    }
+
+    @Test
+    fun withNoFacetTheChoiceReachesTheActiveFacetsOwnSettingsAndTheLaunchersToo() {
+        // Given a first facet that a layout left with badges off
+        lateinit var facets: FacetRepository
+        var facetId = 0L
+        val settings = setContent(onActiveFacet = { repository, id -> facets = repository; facetId = id })
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            runCatching { composeRule.onNodeWithTag("notification_badges_toggle").assertIsOff() }.isSuccess
+        }
+
+        // When turning badges on
+        composeRule.onNodeWithTag("notification_badges_toggle").performClick()
+
+        // Then the facet has them on, and so do the launcher values new facets follow
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            kotlinx.coroutines.runBlocking { facets.observeFacets().first().first { it.id == facetId }.notifications?.badgesEnabled == true }
+        }
+        assertEquals(true, kotlinx.coroutines.runBlocking { settings.settings.first() }.notificationDotsEnabled)
     }
 
     @Test
@@ -189,7 +243,35 @@ class NotificationSettingsScreenTest {
     }
 
     @Test
-    fun tappingTheOffSwitchWithoutAccessGrantedRoutesToTheExplanationScreenInsteadOfPersisting() {
+    fun onAFacetWithBadgesOffTappingTheSwitchWithoutAccessSavesItAndAsksForAccess() {
+        // Given a facet a layout left with badges off, and no notification access
+        lateinit var facets: FacetRepository
+        var facetId = 0L
+        var navigatedToExplanation = false
+        setContent(
+            onNavigateToNotificationAccessExplanation = { navigatedToExplanation = true },
+            accessGranted = false,
+            onFacet = { repository, id ->
+                facets = repository
+                facetId = id
+                kotlinx.coroutines.runBlocking {
+                    repository.updateNotifications(id, com.facetlauncher.app.data.model.FacetNotifications()) { it.copy(badgesEnabled = false) }
+                }
+            },
+        )
+
+        // When tapping the switch
+        composeRule.onNodeWithTag("notification_badges_toggle").performClick()
+
+        // Then the choice is saved on the facet and the access screen is opened
+        assertEquals(true, navigatedToExplanation)
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            kotlinx.coroutines.runBlocking { facets.observeFacets().first().first { it.id == facetId }.notifications?.badgesEnabled == true }
+        }
+    }
+
+    @Test
+    fun tappingTheOffSwitchWithoutAccessGrantedRoutesToTheExplanationScreen() {
         // Given the screen with the stored preference at its true default but access not
         // granted — the switch already reads off per the gating above, exactly the state a real
         // user lands on before ever visiting the explanation screen
@@ -203,8 +285,7 @@ class NotificationSettingsScreenTest {
         // When tapping it (attempting to turn it on)
         composeRule.onNodeWithTag("notification_badges_toggle").performClick()
 
-        // Then it routes to the explanation screen instead of persisting the setting directly,
-        // and the stored preference is left untouched at its original default
+        // Then it routes to the explanation screen, and the switch stays off until the access is there
         assertEquals(true, navigatedToExplanation)
         composeRule.onNodeWithTag("notification_badges_toggle").assertIsOff()
         composeRule.waitUntil(timeoutMillis = 1_000) {

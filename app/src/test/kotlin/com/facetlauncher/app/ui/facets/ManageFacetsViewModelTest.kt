@@ -96,7 +96,7 @@ class ManageFacetsViewModelTest {
         settings,
         deleteFacetUseCase(facetRepository),
         ActivateFacetByIdUseCase(SelectableFacetsUseCase(facetRepository, entitlement), settings, automationState, mock(RefreshAutomationStateUseCase::class.java)),
-        AddFacetUseCase(facetRepository, entitlement, mock(ApplyFacetDefaultsUseCase::class.java)),
+        AddFacetUseCase(facetRepository, entitlement, mock(ApplyFacetDefaultsUseCase::class.java), mock(com.facetlauncher.app.data.SettingsRepository::class.java)),
         entitlement,
         mock(AutomationRuleRepository::class.java).also {
             `when`(it.observeRules()).thenReturn(flowOf(List(ruleCount) { AutomationRule(it + 1L, 1L, AutomationTrigger.Headphones()) }))

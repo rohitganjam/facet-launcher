@@ -137,6 +137,14 @@ class DockSettingsScreenTest {
     }
 
     @Test
+    fun theAddButtonOpensTheDockPicker() {
+        var navigated = false
+        setContent(onAddDockApp = { navigated = true })
+        composeRule.onNodeWithTag("add_dock_app_row_add", useUnmergedTree = true).performClick()
+        assertEquals(true, navigated)
+    }
+
+    @Test
     fun selectDockAppsRowIsClickable() {
         var navigated = false
         setContent(onAddDockApp = { navigated = true })

@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.facets
 
+import com.facetlauncher.app.data.model.FacetLayoutPreset
 import com.facetlauncher.app.data.FakeClockStackItemDao
 import androidx.lifecycle.SavedStateHandle
 import com.facetlauncher.app.data.AutomationStateRepository
@@ -61,6 +62,16 @@ class FacetSettingsViewModelTest {
     val tempFolder = TemporaryFolder()
 
     // --- FacetSettingsUiState: pure derived-state logic, no ViewModel/repositories involved ---
+
+    @Test
+    fun `layout names the one the facet is arranged as, whatever it holds`() {
+        val facet = Facet(id = 1L, name = "Work", position = 0)
+        val dock = listOf(PlacedItem.SingleApp(AppInfo("com.example.a", ".Main", "A", null)))
+
+        assertEquals(FacetLayoutPreset.CLASSIC, FacetSettingsUiState(facet = facet).layout)
+        assertEquals(FacetLayoutPreset.FOCUS, FacetSettingsUiState(facet = FacetLayoutPreset.FOCUS.applyTo(facet, com.facetlauncher.app.data.model.FacetNotifications()), dockApps = dock).layout)
+        assertEquals(null, FacetSettingsUiState(facet = facet.copy(appRowPosition = AppRowPosition.RIGHT)).layout)
+    }
 
     @Test
     fun `isActive is true only when this facet is the active one`() {
@@ -195,7 +206,21 @@ class FacetSettingsViewModelTest {
         settingsRepository,
         observePlacedItems,
         ActivateFacetByIdUseCase(SelectableFacetsUseCase(facetRepository, FakeEntitlementRepository()), settingsRepository, automationStateRepository, mock(RefreshAutomationStateUseCase::class.java)),
+        mock(com.facetlauncher.app.data.NotificationAccessRepository::class.java),
     )
+
+    @Test
+    fun `the notifications summary reads the facet's own values, else the launcher's`() {
+        val launcher = LauncherSettings(showMediaPlayerOnHome = true)
+        val follows = FacetSettingsUiState(facet = Facet(id = 1L, name = "Work", position = 0), settings = launcher)
+        val own = FacetSettingsUiState(
+            facet = Facet(id = 1L, name = "Work", position = 0, notifications = com.facetlauncher.app.data.model.FacetNotifications(showMediaPlayer = false)),
+            settings = launcher,
+        )
+
+        assertEquals(true, follows.notifications.showMediaPlayer)
+        assertEquals(false, own.notifications.showMediaPlayer)
+    }
 
     /** In-memory fake — enough of [com.facetlauncher.app.data.local.FacetDao] for [FacetRepository]'s needs. */
     private class FakeFacetDao : com.facetlauncher.app.data.local.FacetDao {

@@ -27,6 +27,9 @@ import com.facetlauncher.app.data.model.AppRowPresentation
 import com.facetlauncher.app.data.model.BackupAppEntry
 import com.facetlauncher.app.data.model.BackupGridCells
 import com.facetlauncher.app.data.model.BackupFacet
+import com.facetlauncher.app.data.model.BackupFacetNotifications
+import com.facetlauncher.app.data.model.FacetNotifications
+import com.facetlauncher.app.data.model.NotificationBadgeStyle
 import com.facetlauncher.app.data.model.BackupFolder
 import com.facetlauncher.app.data.model.BackupFolderPlacement
 import com.facetlauncher.app.data.model.BackupWidgetPlacement
@@ -106,6 +109,12 @@ fun Facet.toBackupFacet(
     landscapeAppRowPosition = landscapeAppRowPosition?.name,
     landscapeAppListColumnAlignment = landscapeAppListColumnAlignment?.name,
     allowLandscape = allowLandscape,
+    showWidgetStack = showWidgetStack,
+    showAppList = showAppList,
+    showDock = showDock,
+    notifications = notifications?.let {
+        BackupFacetNotifications(it.badgesEnabled, it.badgeStyle.name, it.showInAppMenu, it.showMediaPlayer, it.showMediaSkipButtons, it.mediaPlayerGlass.name)
+    },
     dockGlass = dockGlass.name,
     appsListGlass = appsListGlass.name,
     appListGridColumns = appListGridColumns.name,
@@ -163,6 +172,19 @@ fun BackupFacet.toFacet(): Facet = Facet(
     landscapeAppRowPosition = landscapeAppRowPosition?.toEnumOrNull(),
     landscapeAppListColumnAlignment = landscapeAppListColumnAlignment?.toEnumOrNull(),
     allowLandscape = allowLandscape,
+    showWidgetStack = showWidgetStack,
+    showAppList = showAppList,
+    showDock = showDock,
+    notifications = notifications?.let {
+        FacetNotifications(
+            badgesEnabled = it.badgesEnabled,
+            badgeStyle = it.badgeStyle.toEnumOrDefault(NotificationBadgeStyle.DOT),
+            showInAppMenu = it.showInAppMenu,
+            showMediaPlayer = it.showMediaPlayer,
+            showMediaSkipButtons = it.showMediaSkipButtons,
+            mediaPlayerGlass = it.mediaPlayerGlass.toEnumOrDefault(GlassStyle.OFF),
+        )
+    },
     dockGlass = dockGlass.toEnumOrDefault(GlassStyle.OFF),
     appsListGlass = appsListGlass.toEnumOrDefault(GlassStyle.OFF),
     appListGridColumns = appListGridColumns.toEnumOrDefault(AppListGridColumns.FOUR),

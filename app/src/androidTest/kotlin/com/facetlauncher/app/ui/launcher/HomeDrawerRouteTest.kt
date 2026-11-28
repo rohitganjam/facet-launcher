@@ -391,7 +391,7 @@ class HomeDrawerRouteTest {
                     notificationBadgeRepository,
                     notificationAccessRepository,
                     RankBySearchRelevanceUseCase(),
-                    AddToActiveListUseCase(ResolveActivePlacementTargetUseCase(settingsRepository, facetRepository), placementRepository, observePlacedItems),
+                    AddToActiveListUseCase(ResolveActivePlacementTargetUseCase(settingsRepository, facetRepository), placementRepository, observePlacedItems, facetRepository),
                     RemoveFromActiveListUseCase(ResolveActivePlacementTargetUseCase(settingsRepository, facetRepository), placementRepository),
                     ReorderActiveListUseCase(ResolveActivePlacementTargetUseCase(settingsRepository, facetRepository), placementRepository),
                     FolderRepository(database.folderDao(), appRepository),
@@ -399,9 +399,10 @@ class HomeDrawerRouteTest {
                     privateSpaceRepository,
                     NotificationActionController(),
                     NotificationOpener(context),
-                    ObserveAppNotificationsUseCase(settingsRepository, notificationBadgeRepository, notificationAccessRepository),
+                    ObserveAppNotificationsUseCase(settingsRepository, notificationBadgeRepository, notificationAccessRepository, facetRepository),
                     testLaunchHistoryRepository(context, appRepository),
                     DrawerListUseCases(RankBySearchRelevanceUseCase(), GroupAppsByLetterUseCase(), RecentlyInstalledAppsUseCase(), RecentlyChangedAppsUseCase()),
+                    facetRepository,
                 )
             }
             val privateSpaceViewModel = remember {
@@ -498,7 +499,7 @@ class HomeDrawerRouteTest {
                         CalendarRepository(context.contentResolver),
                     ),
                     testAutomation(context, database, facetRepository, settingsRepository).activate,
-                    AddFacetUseCase(facetRepository, EntitlementRepository(), mock(ApplyFacetDefaultsUseCase::class.java)),
+                    AddFacetUseCase(facetRepository, EntitlementRepository(), mock(ApplyFacetDefaultsUseCase::class.java), settingsRepository),
                     EntitlementRepository(),
                 )
             }

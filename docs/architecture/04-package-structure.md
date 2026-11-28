@@ -16,7 +16,7 @@ app/src/main/kotlin/com/facetlauncher/app/
 │   ├── local/                     (28)  Room: FacetDatabase, 14 entities in 11 files (WeatherEntities.kt holds two, LaunchHistoryEntities.kt three), 10 DAOs, Converters, Migrations (+ ClockConfigMigration and FacetDefaultsMigration, the DataStore reads three migrations need), FacetMapping, PlacementCells
 │   ├── places/                    (4)   Place names and cities: CityRepository over the bundled CityList (assets/cities.tsv), PlaceGeocoder + AndroidPlaceGeocoder (the device Geocoder), GeoDistance
 │   ├── weather/                   (7)   The weather forecast: MetWeatherApi (the only network code), MetForecastParser, WeatherRefreshPolicy (the refresh gate), WeatherRepository, WidgetWeatherRepository (a Weather widget's own forecast), WeatherStore + RoomWeatherStore (see 18)
-│   ├── model/                     (64)  Immutable value types & enums shared by every layer
+│   ├── model/                     (69)  Immutable value types & enums shared by every layer
 │   │                                    (AppInfo, PlacedItem, PlacementList, PlacementTarget, LauncherSettings, AppProfile, Clock*Option,
 │   │                                    FacetDeepLink's build/parse pair, …)
 │   ├── widget/                    (3)   AppWidgetRepository + LauncherAppWidgetHost (AppWidgetHost subclass) + WidgetConfigureActivity (invisible trampoline that opens a widget's configure activity)
@@ -30,13 +30,13 @@ app/src/main/kotlin/com/facetlauncher/app/
     │                                    PrivateSpaceTheme, SystemBars (status/nav icon color) — design tokens; FacetLauncherTheme wrapper
     ├── pro/                       (7)   FacetProScreen (before purchase) / FacetProUnlocked (after) / FacetProViewModel, ProFeature (the rows both screens list), ProComponents (ink panel, PRO mark, facet fans, trigger pills, gradient button), ProSettingsCard (Settings), previews
     ├── appicon/                   (7)   Custom app icons ([22](22-flow-custom-icons.md)): AppIconEditor (+ LocalAppIconEditor) / AppIconEditorViewModel, ChangeIconPage and BrowsePackPage (pages of the app menu), CustomIconsScreen / CustomIconsViewModel (Settings → Icons → Custom icons)
-    ├── components/                (63)  Reusable, screen-agnostic composables (AppIcon, ConfirmDialog,
-    │                                    DragReorderState, HomeSurfacePreview, ThemedDropdownMenu, ThemedModalBottomSheet, DismissOnHomePress,
+    ├── components/                (70)  Reusable, screen-agnostic composables (AppIcon, ConfirmDialog,
+    │                                    DragReorderState, HomeSurfacePreview, ThemedDropdownMenu, ThemedModalBottomSheet, DismissOnHomePress, AddAppsRow, ShowOnHomeCard, HiddenPartDialog,
     │                                    AppPickerScreen, FolderContentsSheet, the settings kit — SettingsCard,
     │                                    SettingsSectionHeader, SettingsIconBadge — and the buttons PrimaryButton,
     │                                    TonalButton, SurfaceButton, TextActionButton, …)
     ├── navigation/                (1)   FacetNavHost + FacetDestinations (34 routes) + popBackStackSafely
-    ├── launcher/                  (17)  CalendarEventOpener, LauncherViewModel (app-lifetime state), HomeDrawerRoute (wires Home and the panels over it), HomeSwipeController +
+    ├── launcher/                  (18)  CalendarEventOpener, LauncherViewModel (app-lifetime state), HomeDrawerRoute (wires Home and the panels over it), HomeSwipeController +
     │                                    HomeSwipeGestures (the three swipe axes, settle rules, drag detector), HomeOverlays / HomeAppDrawerOverlay / HomeOverlayState
     │                                    (the Hub, drawer, Private Space, pickers, carousel and one-time prompts), HomeScreenActionsBuilder, LauncherLocals,
     │                                    HomeRouteState / HomeRouteEffects / HomeRouteModel / HomeRouteOverlays / ClockWidgetRouteData (the route split: its state, effects, Home's state and actions, overlays, clock widget data)
@@ -58,10 +58,10 @@ app/src/main/kotlin/com/facetlauncher/app/
     │   └── config/                (2)   NativeWidgetConfigSheet / NativeWidgetConfigViewModel (a widget's own settings)
     ├── hub/                       (13)  HubScreen / HubViewModel / HubUiState, HubGrid, widget tiles, resize/grab gestures
     │   └── picker/                (3)   HubWidgetPickerScreen / ViewModel / UiState
-    ├── facets/                    (9)   FacetCarousel, FacetSettings, ManageFacets, FavoritesPicker (screen + VM each)
+    ├── facets/                    (12)  FacetCarousel, FacetSettings, ManageFacets, FavoritesPicker (screen + VM each); FacetLayoutSheet, FacetLayoutPager, FacetLayoutPreviewViewModel
     ├── dock/                      (2)   DockAppPickerScreen / DockAppPickerViewModel
-    ├── onboarding/                (10)  OnboardingScreen / ViewModel / UiState + 5 pages (Intro, HomeSetup, DrawerSetup, Facets, Notifications), dots, SetDefaultLauncherSheet
-    └── settings/                  (67)  25 `*Screen.kt` and 23 `*ViewModel.kt` — most settings screens are an `XScreen.kt` + `XViewModel.kt` pair; Appearance is a hub of four screens (`AppearanceSettingsScreen`, `ThemesAndColorsScreen`, `FontsScreen`, `IconsScreen`) sharing `AppearanceSettingsViewModel` (`IconsScreen` adds `IconsViewModel` for its style and icon pack cards) and the `AppearancePreviewCard` wrapper (`AppearancePreview.kt`) over `ui/home/ScaledHomeScreen`
+    ├── onboarding/                (11)  OnboardingScreen / ViewModel / UiState + 5 pages (Facets, Layout, HomeSetup, DrawerSetup, Notifications), OnboardingChrome (progress bar, Back/Next), SetDefaultLauncherSheet
+    └── settings/                  (68)  25 `*Screen.kt` and 23 `*ViewModel.kt` — most settings screens are an `XScreen.kt` + `XViewModel.kt` pair; Appearance is a hub of four screens (`AppearanceSettingsScreen`, `ThemesAndColorsScreen`, `FontsScreen`, `IconsScreen`) sharing `AppearanceSettingsViewModel` (`IconsScreen` adds `IconsViewModel` for its style and icon pack cards) and the `AppearancePreviewCard` wrapper (`AppearancePreview.kt`) over `ui/home/ScaledHomeScreen`
         ├── automation/            (13)  Facet automation: FacetAutomationScreen / ViewModel (rule list), AutomationStrips, RuleEditorSheet / ViewModel / State (draft rule, permission gate), ScheduleFields, TriggerFields, EditorControls, UpgradeSheet, ProPill, PermissionRequest, formatting, previews (`ProPill` lives in `components/`; the Facet Pro screen they open is in `pro/`)
         └── backup/                (3)   BackupRestoreScreen / ViewModel / UiState
 ```

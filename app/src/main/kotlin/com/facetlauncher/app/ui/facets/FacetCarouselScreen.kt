@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.facets
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.facetlauncher.app.ui.components.FrostSurface
 import android.content.res.Configuration
 import androidx.compose.foundation.background
@@ -156,13 +157,15 @@ fun FacetCarouselScreen(
     /** The pager page a drag past dismisses the carousel from: the first when it came in from the right, the last from the left, none from above or below. */
     pagerDismissEdge: PagerDismissEdge? = PagerDismissEdge.FIRST,
     viewModel: FacetCarouselViewModel = hiltViewModel(),
+    layoutViewModel: FacetLayoutPreviewViewModel? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var choosingLayout by rememberSaveable { mutableStateOf(false) }
     FacetCarouselContent(
         uiState = uiState,
         onSelect = { facetId -> viewModel.selectFacet(facetId); onFacetApply() },
         onEditFacet = onEditFacet,
-        onAddFacet = { if (uiState.canAddFacet) viewModel.addFacet() else onOpenFacetPro(ProReason.FACET_LIMIT) },
+        onAddFacet = { if (uiState.canAddFacet) choosingLayout = true else onOpenFacetPro(ProReason.FACET_LIMIT) },
         onLockedFacetClick = { onOpenFacetPro(ProReason.FACET_LOCKED) },
         onDeleteFacet = viewModel::deleteFacet,
         onReorderFacets = onReorderFacets,
@@ -173,6 +176,15 @@ fun FacetCarouselScreen(
         isOpen = isOpen,
         pagerDismissEdge = pagerDismissEdge,
     )
+    if (choosingLayout) {
+        FacetLayoutSheet(
+            subtitle = stringResource(R.string.add_facet_sheet_subtitle),
+            onPick = { layout -> choosingLayout = false; viewModel.addFacet(layout) },
+            onUseDefaults = { choosingLayout = false; viewModel.addFacet() },
+            onDismiss = { choosingLayout = false },
+            viewModel = layoutViewModel,
+        )
+    }
 }
 
 @Composable

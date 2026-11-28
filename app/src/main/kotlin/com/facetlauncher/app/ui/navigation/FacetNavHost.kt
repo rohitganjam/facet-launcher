@@ -178,7 +178,6 @@ fun FacetNavHost(
                     onNavigateToAppearance = { navController.navigate(FacetDestinations.APPEARANCE_SETTINGS) },
                     onNavigateToWallpaper = { navController.navigate(FacetDestinations.WALLPAPER) },
                     onNavigateToAppDrawerSettings = { navController.navigate(FacetDestinations.APP_DRAWER_SETTINGS) },
-                    onNavigateToNotificationSettings = { navController.navigate(FacetDestinations.NOTIFICATION_SETTINGS) },
                     onNavigateToFolders = { navController.navigate(FacetDestinations.FOLDERS_SETTINGS) },
                     onNavigateToGestures = { navController.navigate(FacetDestinations.GESTURES) },
                     onNavigateToWeatherSettings = { navController.navigate(FacetDestinations.UNITS_AND_LOCATION) },
@@ -338,7 +337,10 @@ fun FacetNavHost(
             settingsComposable(FacetDestinations.ACCESSIBILITY_ACCESS_EXPLANATION) {
                 AccessibilityAccessExplanationScreen(onBack = { navController.popBackStackSafely() })
             }
-            settingsComposable(FacetDestinations.NOTIFICATION_SETTINGS) {
+            settingsComposable(
+                FacetDestinations.NOTIFICATION_SETTINGS,
+                arguments = listOf(navArgument("facetId") { type = NavType.LongType; defaultValue = NO_ACTIVE_FACET_ID }),
+            ) {
                 NotificationSettingsScreen(
                     onBack = { navController.popBackStackSafely() },
                     onNavigateToNotificationAccessExplanation = {
@@ -429,6 +431,7 @@ fun FacetNavHost(
                     onNavigateToAppsList = { facetId -> navController.navigate(FacetDestinations.homeAppsListSettings(facetId)) },
                     onNavigateToDockSettings = { facetId -> navController.navigate(FacetDestinations.dockSettings(facetId)) },
                     onNavigateToWidgets = { facetId -> navController.navigate(FacetDestinations.clockStack(facetId)) },
+                    onNavigateToNotifications = { facetId -> navController.navigate(FacetDestinations.notificationSettings(facetId)) },
                     onFacetApply = { navController.popBackStack(FacetDestinations.HOME, inclusive = false) },
                 )
             }

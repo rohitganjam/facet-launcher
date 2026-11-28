@@ -1,5 +1,11 @@
 package com.facetlauncher.app.ui.facets
 
+import androidx.compose.ui.test.performScrollTo
+import com.facetlauncher.app.domain.SelectPreviewAppsUseCase
+import com.facetlauncher.app.data.DefaultAppRepository
+import com.facetlauncher.app.data.WallpaperRepository
+import android.content.pm.LauncherApps
+import android.app.WallpaperManager
 import android.appwidget.AppWidgetManager
 import android.os.UserManager
 import androidx.compose.runtime.remember
@@ -85,9 +91,18 @@ class ManageFacetsScreenTest {
                     settingsRepository,
                     DeleteFacetUseCase(facetRepository, appWidgetRepository),
                     testAutomation(context, database, facetRepository, settingsRepository, entitlement).activate,
-                    AddFacetUseCase(facetRepository, entitlement, mock(ApplyFacetDefaultsUseCase::class.java)),
+                    AddFacetUseCase(facetRepository, entitlement, mock(ApplyFacetDefaultsUseCase::class.java), settingsRepository),
                     entitlement,
                     AutomationRuleRepository(database.automationRuleDao(), database.facetDao()),
+                )
+            }
+            val layoutViewModel = remember {
+                FacetLayoutPreviewViewModel(
+                    settingsRepository,
+                    AppRepository(context.getSystemService(LauncherApps::class.java), context.getSystemService(UserManager::class.java), context),
+                    WallpaperRepository(WallpaperManager.getInstance(context)),
+                    DefaultAppRepository(context),
+                    SelectPreviewAppsUseCase(),
                 )
             }
             FacetLauncherTheme {
@@ -98,6 +113,7 @@ class ManageFacetsScreenTest {
                     onOpenFacetPro = onOpenFacetPro,
                     onOpenFacetAutomation = onOpenFacetAutomation,
                     viewModel = viewModel,
+                    layoutViewModel = layoutViewModel,
                 )
             }
         }
@@ -137,6 +153,19 @@ class ManageFacetsScreenTest {
         composeRule.onNodeWithText("Facet 1").assertExists()
         composeRule.onNodeWithText("Facet 2").assertExists()
         composeRule.onNodeWithTag("facet_reorder_add_row").assertExists()
+    }
+
+    @Test
+    fun theAddRowAsksForALayoutBeforeAddingTheFacet() {
+        setContent(seed = { facetRepository, _ -> facetRepository.addFacet() })
+
+        composeRule.onNodeWithTag("facet_reorder_add_row").performClick()
+        composeRule.onNodeWithTag("layout_sheet").assertExists()
+        composeRule.onNodeWithText("Facet 2").assertDoesNotExist()
+        composeRule.onNodeWithTag("layout_sheet_use_defaults").performScrollTo().performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) { composeRule.onAllNodesWithText("Facet 2").fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag("layout_sheet").assertDoesNotExist()
     }
 
     @Test

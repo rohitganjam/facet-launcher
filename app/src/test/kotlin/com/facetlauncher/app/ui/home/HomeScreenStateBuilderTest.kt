@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.home
 
+import com.facetlauncher.app.data.model.Folder
+import com.facetlauncher.app.data.model.PlacedItem
 import com.facetlauncher.app.data.model.ListContentMode
 import com.facetlauncher.app.domain.GridCell
 import com.facetlauncher.app.domain.SavedGridCells
@@ -21,6 +23,8 @@ import com.facetlauncher.app.data.model.AppRowPosition
 import com.facetlauncher.app.data.model.ClockAlignment
 import com.facetlauncher.app.data.model.DrawerPresentation
 import com.facetlauncher.app.data.model.Facet
+import com.facetlauncher.app.data.model.FacetNotifications
+import com.facetlauncher.app.data.model.NotificationBadgeStyle
 import com.facetlauncher.app.data.model.LandscapeOverrides
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.MediaPlayerState
@@ -331,12 +335,26 @@ class HomeScreenStateBuilderTest {
     }
 
     @Test
-    fun `a media player in the content reaches the state`() {
+    fun `a media player in the content reaches the state of a facet that shows it, and no other`() {
         val player = MediaPlayerState("pkg", "Song", "Artist", null, false, 0L, 1000L, 0L, 1f, true, true)
+        fun state(show: Boolean) = Facet(id = 1L, name = "A", position = 0, notifications = FacetNotifications(showMediaPlayer = show)).let {
+            resolveFacetStyle(it, settings).toHomeScreenState(false, settings, content.copy(mediaPlayer = player))
+        }
 
-        val state = resolveFacetStyle(null, settings).toHomeScreenState(false, settings, content.copy(mediaPlayer = player))
+        assertEquals(player, state(show = true).media.player)
+        assertNull(state(show = false).media.player)
+    }
 
-        assertEquals(player, state.media.player)
+    @Test
+    fun `badges follow the facet's own switch and style`() {
+        val counts = content.copy(badgeCounts = mapOf("pkg" to 3))
+        fun look(notifications: FacetNotifications) = Facet(id = 1L, name = "A", position = 0, notifications = notifications).let {
+            resolveFacetStyle(it, settings).toHomeScreenState(false, settings, counts).list.look
+        }
+
+        assertEquals(mapOf("pkg" to 3), look(FacetNotifications(badgeStyle = NotificationBadgeStyle.COUNT)).badgeCounts)
+        assertEquals(NotificationBadgeStyle.COUNT, look(FacetNotifications(badgeStyle = NotificationBadgeStyle.COUNT)).badgeStyle)
+        assertTrue(look(FacetNotifications(badgesEnabled = false)).badgeCounts.isEmpty())
     }
 
     @Test
@@ -416,5 +434,23 @@ class HomeScreenStateBuilderTest {
         // Then the widgets' weather says it is refreshing only while it is
         assertEquals(true, running.nativeWidgets.weather.isRefreshing)
         assertEquals(false, idle.nativeWidgets.weather.isRefreshing)
+    }
+
+    @Test
+    fun `parts a facet hides are left out of Home, and shown ones are not`() {
+        // Given content in every part
+        val item = PlacedItem.FolderItem(Folder(1L, "Games", emptyList()))
+        val full = content.copy(listItems = listOf(item), dockItems = listOf(item))
+        val shown = Facet(id = 1L, name = "Shown", position = 0)
+        val hidden = shown.copy(showWidgetStack = false, showAppList = false, showDock = false)
+        fun state(facet: Facet) = resolveFacetStyle(facet, settings).toHomeScreenState(false, settings, full)
+
+        // Then a hidden facet draws none of them and keeps the rest of the facet as it was
+        assertEquals(0, state(hidden).list.items.size)
+        assertEquals(0, state(hidden).dock.items.size)
+        assertTrue(state(hidden).clockStack.isBlank)
+        assertEquals(1, state(shown).list.items.size)
+        assertEquals(1, state(shown).dock.items.size)
+        assertFalse(state(shown).clockStack.isBlank)
     }
 }

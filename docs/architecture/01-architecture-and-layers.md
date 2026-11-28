@@ -27,7 +27,7 @@ flowchart TB
     end
 
     subgraph SRC["Sources"]
-        DAO["data/local — Room DAOs\nFacetDatabase v54"]
+        DAO["data/local — Room DAOs\nFacetDatabase v56"]
         DS["DataStore of Preferences\nfacet_settings, facet_automation, facet_entitlement"]
         FW["Framework services\nLauncherApps, UserManager, AppWidgetManager,\nContentResolver, WallpaperManager ..."]
     end
@@ -48,7 +48,7 @@ flowchart TB
 |---|---|---|---|
 | Composables (`ui/**/*Screen.kt`, `ui/components`) | its `UiState`, event lambdas, `data/model` value types, `ui/theme` tokens | Repositories, DAOs, use cases | `HomeScreen(state: HomeScreenState, actions: HomeScreenActions)` |
 | ViewModels | Use cases, Repositories | DAOs, `DataStore`, framework services | `HomeViewModel(ObserveHomeScreenStateUseCase, SettingsRepository, FacetRepository, ...)` |
-| Use cases (`domain/`) | Repositories, other use cases, `data/model`, entities as value types | Android framework APIs (see finding F4) | `AddToActiveListUseCase(ResolveActivePlacementTargetUseCase, PlacementRepository)` |
+| Use cases (`domain/`) | Repositories, other use cases, `data/model`, entities as value types | Android framework APIs (see finding F4) | `AddToActiveListUseCase(ResolveActivePlacementTargetUseCase, PlacementRepository, ...)` |
 | Repositories (`data/`) | DAOs, `DataStore`, framework services, **other repositories** (see F5) | ViewModels, composables | `FolderRepository(FolderDao, AppRepository)`; `PlacementRepository(AppPlacementDao, FolderPlacementDao)` |
 | DAOs / entities (`data/local`) | Room, `data/model` enums via `Converters` | anything above | `AppPlacementDao.observe(list, ownerKey): Flow<List<AppPlacementEntity>>` |
 
@@ -114,7 +114,7 @@ flowchart TB
 
     subgraph VMC["ViewModelComponent — one per ViewModel instance"]
         UCS["Use cases\nclass X @Inject constructor(...)\nunscoped: new instance per injection"]
-        VMS["52 @HiltViewModel ViewModels\nSavedStateHandle for nav args"]
+        VMS["53 @HiltViewModel ViewModels\nSavedStateHandle for nav args"]
         UCS --> VMS
     end
 
@@ -149,7 +149,7 @@ flowchart TB
 | `@ApplicationScope CoroutineScope` | `@Singleton` | `AppModule.provideApplicationScope` (`SupervisorJob` on `@DefaultDispatcher`) | Outlives any ViewModel: `AppRepository`'s shared app list (`shareIn`) and `EnsureCalendarColorsUseCase.keepAssigned()` run on it. |
 | Repositories (49; with `NotificationOpener`, `NotificationActionController`, `LockScreenController`, `MetWeatherApi`, `RoomWeatherStore`, `AndroidPlaceGeocoder`, `AppVersion` and `StyledIconCache`, 57 `@Singleton` classes in `data/`) | `@Singleton` | Constructor injection, no module | They hold `callbackFlow` registrations and in-memory state (`NotificationBadgeRepository.badgeCounts`); a single instance is required for that state to be shared. |
 | Use cases | unscoped | Constructor injection | Stateless by convention. `ObserveHomeScreenStateUseCase` and `ObserveHubStateUseCase` hold a `refreshTrigger` `MutableSharedFlow`, so they are `@ViewModelScoped`: the ViewModel that injects one gets a single instance, and `refresh()` reaches the flow it collects. `EnsureCalendarColorsUseCase` is the other: `@Singleton` (it holds a `Mutex`), and `FacetApplication.onCreate` injects it and collects `keepAssigned()` on the `@ApplicationScope` scope for the app's life, so calendar colours are assigned as calendars appear. |
-| ViewModels (52) | `ViewModelComponent` | `@HiltViewModel`, resolved by `hiltViewModel()` per `NavHost` destination or `by viewModels()` in the Activity | Nav-arg-driven screens (`FacetSettingsViewModel`, `FolderDetailViewModel`, ...) read ids from `SavedStateHandle`. |
+| ViewModels (53) | `ViewModelComponent` | `@HiltViewModel`, resolved by `hiltViewModel()` per `NavHost` destination or `by viewModels()` in the Activity | Nav-arg-driven screens (`FacetSettingsViewModel`, `FolderDetailViewModel`, ...) read ids from `SavedStateHandle`. |
 
 Apart from `EntitlementModule`, `WeatherModule` and `VaultModule` (`@Binds KeystorePinHasher` to `PinHasher`, the seam the App Vault's PIN hashing is tested through), there are **no interface-to-implementation `@Binds` modules**: every other repository is a concrete
 `@Singleton class`, and tests substitute them with hand-written DAO fakes (`FolderTestFakes.kt`)

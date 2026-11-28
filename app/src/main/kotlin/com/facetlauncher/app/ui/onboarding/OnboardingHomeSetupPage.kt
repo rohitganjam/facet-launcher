@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +39,7 @@ import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppListLimits
 import com.facetlauncher.app.data.model.ListContentMode
+import com.facetlauncher.app.ui.components.AddAppsRow
 import com.facetlauncher.app.ui.components.AppIcon
 import com.facetlauncher.app.ui.components.AppIconSize
 import com.facetlauncher.app.ui.components.CardDivider
@@ -77,8 +77,6 @@ fun OnboardingHomeSetupPage(
     onReorderFavorites: (List<AppInfo>) -> Unit,
     onClearFavorites: () -> Unit,
     onClearDockApps: () -> Unit,
-    onBack: () -> Unit,
-    onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize().testTag("onboarding_home_setup_page")) {
@@ -98,44 +96,25 @@ fun OnboardingHomeSetupPage(
                     onReorderFavorites = onReorderFavorites,
                     onClearFavorites = onClearFavorites,
                 )
-                Spacer(modifier = Modifier.height(40.dp))
-                DockSection(
-                    dockApps = uiState.dockApps,
-                    countLabel = stringResource(R.string.format_count_of_max, uiState.dockApps.size, AppListLimits.MAX_DOCK_APPS),
-                    onReorder = onReorderDockApps,
-                    onManageClick = onOpenDockPicker,
-                    onClearDockApps = onClearDockApps,
-                )
+                if (uiState.layout.hasDock) {
+                    Spacer(modifier = Modifier.height(40.dp))
+                    DockSection(
+                        dockApps = uiState.dockApps,
+                        countLabel = stringResource(R.string.format_count_of_max, uiState.dockApps.size, AppListLimits.MAX_DOCK_APPS),
+                        onReorder = onReorderDockApps,
+                        onManageClick = onOpenDockPicker,
+                        onClearDockApps = onClearDockApps,
+                    )
+                }
             }
             item { Spacer(modifier = Modifier.height(96.dp)) }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 34.dp, top = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OnboardingDots(step = 2, totalSteps = ONBOARDING_STEP_COUNT)
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TextActionButton(
-                    text = stringResource(R.string.action_back),
-                    onClick = onBack,
-                    color = Muted,
-                    modifier = Modifier.testTag("onboarding_back"),
-                )
-                TextActionButton(
-                    text = stringResource(R.string.action_next),
-                    onClick = onNext,
-                    modifier = Modifier.testTag("onboarding_next"),
-                )
-            }
         }
     }
 }
 
 @Composable
 private fun HomeSetupHeader() {
-    Column(modifier = Modifier.padding(horizontal = 24.dp).padding(top = 48.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 24.dp).padding(top = 12.dp)) {
         Text(text = stringResource(R.string.onboarding_home_setup_headline), style = MaterialTheme.typography.headlineSmall, color = Ink)
         Spacer(modifier = Modifier.height(4.dp))
         Text(
@@ -176,7 +155,7 @@ private fun DockSection(
         )
         Spacer(modifier = Modifier.height(8.dp))
         SettingsCard(fullBleedRows = true) {
-            DockClickableRow(countLabel = countLabel, onClick = onManageClick)
+            AddAppsRow(title = stringResource(R.string.onboarding_manage_dock_apps), subtitle = countLabel, onClick = onManageClick, testTag = "onboarding_manage_dock")
             if (dockApps.isNotEmpty()) {
                 CardDivider()
                 DockAppsReorderRow(dockApps = dockApps, onReorder = onReorder, modifier = Modifier.padding(horizontal = LocalSettingsRowInset.current, vertical = 12.dp))
@@ -192,26 +171,6 @@ private fun DockSection(
             onConfirm = { onClearDockApps(); showClearConfirm = false },
             onDismiss = { showClearConfirm = false },
         )
-    }
-}
-
-/** Mirrors `HomeAppsSection`'s own [FavoritesClickableRow] shape — title left, count + chevron trailing. */
-@Composable
-private fun DockClickableRow(countLabel: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .testTag("onboarding_manage_dock")
-            .padding(horizontal = LocalSettingsRowInset.current, vertical = 13.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = stringResource(R.string.onboarding_manage_dock_apps), style = MaterialTheme.typography.bodyLarge, color = Ink)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = countLabel, style = MaterialTheme.typography.bodyMedium, color = Muted)
-            Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Muted)
-        }
     }
 }
 
@@ -305,7 +264,7 @@ private fun HomeAppsSection(
             )
             if (listContentMode == ListContentMode.FAVORITES) {
                 CardDivider()
-                FavoritesClickableRow(countLabel = favoriteCountLabel, onClick = onEditFavoritesClick)
+                AddAppsRow(title = stringResource(R.string.onboarding_list_content_favorites), subtitle = favoriteCountLabel, onClick = onEditFavoritesClick, testTag = "onboarding_edit_favorites")
                 if (favoriteApps.isNotEmpty()) {
                     CardDivider()
                     FavoritesReorderList(
@@ -343,25 +302,6 @@ private fun ListContentMode.onboardingDisplayLabel(): String = when (this) {
     ListContentMode.FAVORITES -> stringResource(R.string.onboarding_list_content_favorites)
     ListContentMode.RECENTS -> stringResource(R.string.onboarding_list_content_recently_used)
     ListContentMode.MOST_USED -> stringResource(R.string.onboarding_list_content_most_used)
-}
-
-@Composable
-private fun FavoritesClickableRow(countLabel: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .testTag("onboarding_edit_favorites")
-            .padding(horizontal = LocalSettingsRowInset.current, vertical = 13.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = stringResource(R.string.onboarding_list_content_favorites), style = MaterialTheme.typography.bodyLarge, color = Ink)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = countLabel, style = MaterialTheme.typography.bodyMedium, color = Muted)
-            Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Muted)
-        }
-    }
 }
 
 /** Drag-to-reorder for the favorites list — mirrors `HomeAppsListSettingsScreen`'s `DefaultFavoritesReorderList`. */
@@ -438,8 +378,6 @@ private fun OnboardingHomeSetupPagePreview() {
             onReorderFavorites = {},
             onClearFavorites = {},
             onClearDockApps = {},
-            onBack = {},
-            onNext = {},
         )
     }
 }

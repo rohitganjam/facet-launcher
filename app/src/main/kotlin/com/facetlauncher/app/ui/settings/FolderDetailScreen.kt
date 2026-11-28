@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.settings
 
+import com.facetlauncher.app.ui.components.HiddenListDialog
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -105,6 +106,8 @@ fun FolderDetailScreen(
     viewModel: FolderDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val hiddenAdd by viewModel.hiddenAdd.collectAsStateWithLifecycle()
+    hiddenAdd?.let { HiddenListDialog(it, onConfirm = viewModel::confirmHiddenAdd, onCancel = viewModel::cancelHiddenAdd) }
     FolderDetailContent(
         uiState = uiState,
         onBack = onBack,

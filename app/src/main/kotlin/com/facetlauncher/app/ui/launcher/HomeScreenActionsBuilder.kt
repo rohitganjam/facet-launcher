@@ -42,6 +42,8 @@ internal class HomeRouteHooks(
     /** Opens the picker to add a page to the facet's stack. */
     val openAddClockWidgetPicker: (facetId: Long) -> Unit,
     val openWeather: () -> Unit = {},
+    /** "Add widget" on a facet that hides its widget stack. */
+    val askAboutHiddenWidgets: (facetId: Long) -> Unit = {},
 )
 
 /** What [homeScreenActions] reads: the values Home's actions act on. */
@@ -102,7 +104,9 @@ private fun homeClockActions(
                 inputs.coroutineScope.launch { viewModel.clockWidgetFacet.remove(item.id) }
             }
         },
-        onAddWidgetClick = { state.activeFacet?.let { hooks.openAddClockWidgetPicker(it.id) } },
+        onAddWidgetClick = {
+            state.activeFacet?.let { if (it.showWidgetStack) hooks.openAddClockWidgetPicker(it.id) else hooks.askAboutHiddenWidgets(it.id) }
+        },
         onEventClick = { event -> openCalendarEvent(inputs.context, event) },
         onZoneHeightCommit = { viewModel.onClockZoneHeightCommit(it, mode) },
         onBoxSizeCommit = { width, height -> viewModel.onClockBoxSizeCommit(width, height, mode) },

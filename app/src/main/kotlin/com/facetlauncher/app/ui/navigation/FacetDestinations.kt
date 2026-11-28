@@ -16,7 +16,7 @@ object FacetDestinations {
     const val PERMISSIONS = "permissions"
     const val GESTURES = "gestures"
     const val ACCESSIBILITY_ACCESS_EXPLANATION = "accessibilityAccessExplanation"
-    const val NOTIFICATION_SETTINGS = "notificationSettings"
+    const val NOTIFICATION_SETTINGS = "notificationSettings?facetId={facetId}"
     const val FOLDERS_SETTINGS = "foldersSettings"
     const val FOLDER_DETAIL = "folderDetail/{folderId}"
     const val FOLDER_APP_PICKER = "folderAppPicker/{folderId}"
@@ -62,6 +62,7 @@ object FacetDestinations {
 
     /** One facet's own Dock settings. */
     fun dockSettings(facetId: Long) = "dockSettings?facetId=$facetId"
+    fun notificationSettings(facetId: Long) = "notificationSettings?facetId=$facetId"
 
     /** Omitting [facetId] (or passing [NO_ACTIVE_FACET_ID]) opens the launcher-wide Clock accessories. */
     /** The widget stack of [facetId]; omitting it (or passing [NO_ACTIVE_FACET_ID]) opens the active facet's. */

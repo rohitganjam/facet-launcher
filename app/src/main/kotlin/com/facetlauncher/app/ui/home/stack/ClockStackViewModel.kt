@@ -58,6 +58,8 @@ data class ClockStackRow(
 @Immutable
 data class ClockStackUiState(
     val facetId: Long = NO_ACTIVE_FACET_ID,
+    /** Whether the facet shows its widget stack on Home. */
+    val shownOnHome: Boolean = true,
     val rows: List<ClockStackRow> = emptyList(),
     val isPro: Boolean = true,
     /** The other facets, for Copy from facet. */
@@ -87,7 +89,7 @@ class ClockStackViewModel @Inject constructor(
     private val removeClockStackItem: RemoveClockStackItemUseCase,
     private val addClockStackItem: AddClockStackItemUseCase,
     private val copyFacetWidgets: CopyFacetWidgetsUseCase,
-    facetRepository: FacetRepository,
+    private val facetRepository: FacetRepository,
     entitlementRepository: EntitlementRepository,
     @IoDispatcher ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
@@ -102,6 +104,7 @@ class ClockStackViewModel @Inject constructor(
             combine(clockStackRepository.observe(facetId), entitlementRepository.isPro, facetRepository.observeFacets()) { items, isPro, facets ->
                 ClockStackUiState(
                     facetId = facetId,
+                    shownOnHome = facets.find { it.id == facetId }?.showWidgetStack ?: true,
                     rows = items.map { it.toRow() },
                     isPro = isPro,
                     otherFacets = facets.filter { it.id != facetId }.toImmutableList(),
@@ -133,6 +136,10 @@ class ClockStackViewModel @Inject constructor(
     }
 
     /** Whether another page fits the plan's limit right now: when it does not, Add leads to the upsell. */
+    fun setShownOnHome(shown: Boolean) {
+        viewModelScope.launch { facetRepository.setShowWidgetStack(activeFacetId(), shown) }
+    }
+
     suspend fun hasRoom(): Boolean = addClockStackItem.hasRoom(activeFacetId())
 
     suspend fun addClock(): AddClockStackItemResult = addClockStackItem.addClock(activeFacetId())

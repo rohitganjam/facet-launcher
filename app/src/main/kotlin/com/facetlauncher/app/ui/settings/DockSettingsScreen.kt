@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.settings
 
+import com.facetlauncher.app.ui.components.AddAppsRow
+import com.facetlauncher.app.ui.components.ShowOnHomeCard
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -93,6 +95,7 @@ fun DockSettingsScreen(
         onReorderDockItems = viewModel::reorderDockItems,
         onResetToDefault = viewModel::resetToDefault,
         onCopyFromFacet = viewModel::copyFromFacet,
+        onShownChange = viewModel::setShownOnHome,
         modifier = modifier,
     )
 }
@@ -108,6 +111,7 @@ private fun DockSettingsContent(
     onResetToDefault: () -> Unit,
     modifier: Modifier = Modifier,
     onCopyFromFacet: (Long) -> Unit = {},
+    onShownChange: (Boolean) -> Unit = {},
 ) {
     StickyHeaderLayout(
         modifier = modifier,
@@ -122,6 +126,8 @@ private fun DockSettingsContent(
                     .padding(horizontal = 24.dp),
                 contentPadding = PaddingValues(top = headerHeight, bottom = 24.dp),
             ) {
+                // There from the first frame, so nothing below jumps when the facet loads.
+                item { ShowOnHomeCard(uiState.facet?.showDock ?: true, onShownChange, Modifier.padding(bottom = 16.dp)) }
                 item {
                     HomeSurfacePreview(
                         appList = persistentListOf(),
@@ -194,7 +200,7 @@ private fun LazyListScope.dockAppsItem(
 ) {
     item {
         SettingsCard(fullBleedRows = true) {
-            DockClickableRow(
+            AddAppsRow(
                 title = stringResource(R.string.dock_select_apps),
                 subtitle = stringResource(R.string.format_count_of_max, uiState.dockItems.size, AppListLimits.MAX_DOCK_APPS),
                 onClick = onAddDockApp,
@@ -229,26 +235,6 @@ private fun DockSettingsHeader(onBack: () -> Unit, modifier: Modifier = Modifier
             style = MaterialTheme.typography.headlineSmall,
             color = Ink,
         )
-    }
-}
-
-@Composable
-private fun DockClickableRow(title: String, subtitle: String?, onClick: () -> Unit, testTag: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .testTag(testTag)
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = LocalSettingsRowInset.current, vertical = 13.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = Ink)
-            if (subtitle != null) {
-                Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = Muted)
-            }
-        }
     }
 }
 

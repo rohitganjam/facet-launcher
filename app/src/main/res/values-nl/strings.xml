@@ -781,14 +781,6 @@
 
     <string name="onboarding_skip">Overslaan</string>
 
-    <string name="onboarding_intro_headline">Een startscherm dat om jou draait.</string>
-    <string name="onboarding_intro_subhead">Geen pictogramraster. Alleen je klok, wat er komt en een paar apps die je echt opent.</string>
-    <string name="onboarding_intro_diagram_clock_time">9:41</string>
-    <string name="onboarding_intro_diagram_clock_label">Klok</string>
-    <string name="onboarding_intro_diagram_apps_label">Je apps</string>
-    <string name="onboarding_intro_gesture_drawer">Veeg altijd omhoog voor al je apps.</string>
-    <string name="onboarding_intro_gesture_widgets">Veeg naar rechts voor je widgets.</string>
-    <string name="onboarding_intro_gesture_facets">Veeg naar links om van facet te wisselen.</string>
 
     <string name="onboarding_home_setup_headline">Stel je eerste facet in</string>
     <string name="onboarding_home_setup_subhead">Kies de apps die je op Home wilt. Je kunt dit later allemaal wijzigen.</string>
@@ -822,7 +814,7 @@
     <string name="set_default_launcher_cta">Als standaard instellen</string>
     <string name="set_default_launcher_permissions_note">Machtigingen komen later, één voor één, alleen als een functie ze nodig heeft.</string>
 
-    <string name="onboarding_dots_step_content_description">Stap %1$d van %2$d</string>
+    <string name="onboarding_progress_content_description">Stap %1$d van %2$d</string>
 
     <string name="drawer_tab_personal">Persoonlijk</string>
     <string name="drawer_search_more_options">Meer opties</string>
@@ -870,7 +862,7 @@
     <string name="facet_carousel_facet_settings">Facetinstellingen</string>
     <string name="facet_carousel_delete_facet">Facet verwijderen</string>
     <string name="facet_carousel_add_facet">Facet toevoegen</string>
-    <string name="facet_carousel_add_facet_subtitle">Begint met een klok, de standaardapps van je apparaat in het Dock en de look van je launcher.</string>
+    <string name="facet_carousel_add_facet_subtitle">Kies een indeling en maak die daarna eigen.</string>
     <string name="facet_carousel_add_glyph">+</string>
 
     <string name="manage_facets_delete_message">Dit kan niet ongedaan worden gemaakt. De favorieten worden ook verwijderd.</string>
@@ -929,7 +921,7 @@
     <string name="clock_adjust_align_top">Boven uitlijnen</string>
     <string name="clock_adjust_align_middle">Midden uitlijnen</string>
     <string name="clock_adjust_align_bottom">Onder uitlijnen</string>
-    <string name="home_sheet_facet_settings_subtitle">Facetspecifieke widgets, appslijst en dock</string>
+    <string name="home_sheet_facet_settings_subtitle">Widgets, apps, dock en meldingen van dit facet</string>
     <string name="home_sheet_switch_facet">Facet wisselen</string>
     <string name="home_sheet_switch_facet_subtitle">Blader door je facetten en pas er één toe</string>
     <string name="widget_sheet_replace">Eigen widget vervangen</string>
@@ -986,6 +978,7 @@
     <string name="hub_header_title">Widgets</string>
     <string name="hub_header_subtitle">%1$d van %2$d widgets</string>
     <string name="hub_header_add">Toevoegen</string>
+    <string name="action_add">Toevoegen</string>
 
     <string name="hub_grid_resize_widget">Widget vergroten of verkleinen</string>
     <string name="hub_grid_remove_widget">Widget verwijderen</string>
@@ -1277,5 +1270,53 @@
     <plurals name="vault_move_message">
         <item quantity="one">%1$d van de gekozen apps staat op het startscherm of in een map. Hij wordt in elke facet verwijderd uit Favorieten, de dock en mappen.</item>
         <item quantity="other">%1$d van de gekozen apps staan op het startscherm of in mappen. Ze worden in elke facet verwijderd uit Favorieten, de dock en mappen.</item>
+    </plurals>
+    <string name="onboarding_layout_headline">Kies een indeling</string>
+    <string name="onboarding_layout_subhead">Zo ziet het startscherm van je eerste facet eruit. Je kunt dit later wijzigen.</string>
+    <string name="layout_preset_classic">Klassiek</string>
+    <string name="layout_preset_classic_description">Klok, app-lijst en dock. De vertrouwde opzet.</string>
+    <string name="layout_preset_focus">Focus</string>
+    <string name="layout_preset_focus_description">Alleen app-namen. Geen badges, geen afleiding.</string>
+    <string name="layout_preset_centered">Gecentreerd</string>
+    <string name="layout_preset_centered_description">Alles in het midden, met een dock eronder.</string>
+    <string name="layout_preset_grid">Raster</string>
+    <string name="layout_preset_grid_description">Meer apps in beeld, met het aantal meldingen.</string>
+    <string name="layout_sheet_title">Kies een indeling</string>
+    <string name="add_facet_sheet_subtitle">Je kunt dit allemaal later wijzigen.</string>
+    <string name="layout_sheet_use_layout">%1$s gebruiken</string>
+    <string name="add_facet_sheet_use_defaults">Mijn standaardinstellingen gebruiken</string>
+    <string name="facet_settings_layout_title">Indeling</string>
+    <string name="facet_settings_layout_custom">Aangepast</string>
+    <string name="change_layout_sheet_subtitle">Wijzigt wat het startscherm van dit facet toont en hoe. Er wordt niets verwijderd.</string>
+    <string name="layout_preset_glance">Oogopslag</string>
+    <string name="layout_preset_glance_description">De tijd en wat er speelt. Verder niets.</string>
+    <string name="layout_preset_blank">Schone lei</string>
+    <string name="layout_preset_blank_description">Alleen je achtergrond. Apps zijn één veeg weg.</string>
+    <string name="show_on_home_title">Op startscherm tonen</string>
+    <string name="show_on_home_hidden_subtitle">Verborgen. De inhoud blijft bewaard.</string>
+    <string name="facet_settings_hidden">Verborgen</string>
+    <string name="hidden_dock_title">Het dock is verborgen</string>
+    <string name="hidden_apps_title">De appslijst is verborgen</string>
+    <string name="hidden_widgets_title">De widgetstapel is verborgen</string>
+    <string name="hidden_dock_content">Het dock van dit facet bevat al %1$s. Op het startscherm tonen?</string>
+    <string name="hidden_apps_content">De appslijst van dit facet bevat al %1$s. Op het startscherm tonen?</string>
+    <string name="hidden_widgets_content">De widgetstapel van dit facet bevat al %1$s. Op het startscherm tonen?</string>
+    <string name="hidden_dock_empty">Het dock van dit facet is leeg. Op het startscherm tonen?</string>
+    <string name="hidden_apps_empty">De appslijst van dit facet is leeg. Op het startscherm tonen?</string>
+    <string name="hidden_widgets_empty">De widgetstapel van dit facet is leeg. Op het startscherm tonen?</string>
+    <string name="hidden_part_add_and_show">Toevoegen en tonen</string>
+    <string name="hidden_part_keep_hidden">Toevoegen, verborgen houden</string>
+    <string name="hidden_part_show">Tonen</string>
+    <string name="hidden_dock_added">Toegevoegd aan het verborgen dock.</string>
+    <string name="hidden_apps_added">Toegevoegd aan de verborgen appslijst.</string>
+    <string name="hidden_widgets_kept">De widgetstapel blijft verborgen.</string>
+    <string name="format_and">%1$s en %2$s</string>
+    <plurals name="format_count_folders">
+        <item quantity="one">%1$d map</item>
+        <item quantity="other">%1$d mappen</item>
+    </plurals>
+    <plurals name="format_count_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
     </plurals>
 </resources>

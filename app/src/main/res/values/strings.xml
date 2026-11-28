@@ -858,16 +858,6 @@
     <!-- OnboardingScreen -->
     <string name="onboarding_skip">Skip</string>
 
-    <!-- OnboardingIntroPage (app title reuses app_name; gesture glyphs reuse
-         gesture_hint_arrow_up/right/left; the diagram's "Dock" label reuses settings_dock_title) -->
-    <string name="onboarding_intro_headline">A home screen that focuses on you.</string>
-    <string name="onboarding_intro_subhead">No icon grid. Just your clock, what\'s next, and a few apps you actually open.</string>
-    <string name="onboarding_intro_diagram_clock_time">9:41</string>
-    <string name="onboarding_intro_diagram_clock_label">Clock</string>
-    <string name="onboarding_intro_diagram_apps_label">Your apps</string>
-    <string name="onboarding_intro_gesture_drawer">Swipe up any time for all your apps.</string>
-    <string name="onboarding_intro_gesture_widgets">Swipe right for your widgets.</string>
-    <string name="onboarding_intro_gesture_facets">Swipe left to switch facets.</string>
 
     <!-- OnboardingHomeSetupPage ("Show apps as" reuses app_drawer_show_apps_as; "Apps to show"
          reuses home_apps_list_apps_to_show; "Drag to reorder" reuses
@@ -899,7 +889,7 @@
 
     <!-- OnboardingFacetsPage -->
     <string name="onboarding_facets_headline">More than one home screen</string>
-    <string name="onboarding_facets_body">\nFacets are separate home layouts, each with its own clock style, calendars, app list, favorites, and dock if needed. \n\nSwipe left from home to switch facets.\n\nCreate multiple facets for different occasions, like work, focus, personal etc.</string>
+    <string name="onboarding_facets_body">\nFacets are separate home screen layouts, each with its own clock style, calendars, app list, favorites, and dock if needed. \n\nSwipe left from home to switch facets.\n\nCreate multiple facets for different occasions, like work, focus, personal etc.</string>
     <string name="onboarding_facets_mock_favorites_label">FAVORITES</string>
 
     <!-- SetDefaultLauncherSheet (app row label reuses app_name) -->
@@ -910,8 +900,8 @@
     <string name="set_default_launcher_cta">Set as default</string>
     <string name="set_default_launcher_permissions_note">Permissions come later, one at a time, only when a feature needs them.</string>
 
-    <!-- OnboardingDots -->
-    <string name="onboarding_dots_step_content_description">Step %1$d of %2$d</string>
+    <!-- OnboardingChrome -->
+    <string name="onboarding_progress_content_description">Step %1$d of %2$d</string>
 
     <!-- ui/drawer/, ui/facets/, ui/home/, ui/hub/ — Phase 5 of the i18n migration. -->
 
@@ -968,7 +958,7 @@
     <string name="facet_carousel_facet_settings">Facet settings</string>
     <string name="facet_carousel_delete_facet">Delete facet</string>
     <string name="facet_carousel_add_facet">Add facet</string>
-    <string name="facet_carousel_add_facet_subtitle">Starts with a clock, your device\'s default apps in the Dock, and your launcher\'s look.</string>
+    <string name="facet_carousel_add_facet_subtitle">Pick a layout, then make it your own.</string>
     <string name="facet_carousel_add_glyph">+</string>
 
     <!-- ManageFacetsScreen (delete dialog title reuses facet_carousel_delete_title;
@@ -1037,7 +1027,7 @@
     <string name="clock_adjust_align_top">Align top</string>
     <string name="clock_adjust_align_middle">Align middle</string>
     <string name="clock_adjust_align_bottom">Align bottom</string>
-    <string name="home_sheet_facet_settings_subtitle">Facet-specific widgets, apps list and dock</string>
+    <string name="home_sheet_facet_settings_subtitle">This facet\'s widgets, apps, dock and notifications</string>
     <string name="home_sheet_switch_facet">Switch facet</string>
     <string name="home_sheet_switch_facet_subtitle">Browse your facets and apply one</string>
     <!-- PRD F15 — replaces this facet's native clock with a hosted third-party AppWidget -->
@@ -1100,6 +1090,7 @@
     <string name="hub_header_title">Widgets</string>
     <string name="hub_header_subtitle">%1$d of %2$d widgets</string>
     <string name="hub_header_add">Add</string>
+    <string name="action_add">Add</string>
 
     <!-- HubGrid -->
     <string name="hub_grid_resize_widget">Resize widget</string>
@@ -1423,5 +1414,53 @@
     <plurals name="vault_move_message">
         <item quantity="one">%1$d of the chosen apps is on Home or in a folder. It will be removed from Favorites, Dock and folders in every facet.</item>
         <item quantity="other">%1$d of the chosen apps are on Home or in folders. They will be removed from Favorites, Dock and folders in every facet.</item>
+    </plurals>
+    <string name="onboarding_layout_headline">Pick a layout</string>
+    <string name="onboarding_layout_subhead">This is how your first facet\'s home screen will look. You can change it later.</string>
+    <string name="layout_preset_classic">Classic</string>
+    <string name="layout_preset_classic_description">Clock, app list and dock. The familiar setup.</string>
+    <string name="layout_preset_focus">Focus</string>
+    <string name="layout_preset_focus_description">App names only. No badges, no distractions.</string>
+    <string name="layout_preset_centered">Centered</string>
+    <string name="layout_preset_centered_description">Everything in the middle, with a dock below.</string>
+    <string name="layout_preset_grid">Grid</string>
+    <string name="layout_preset_grid_description">More apps on screen, with unread counts.</string>
+    <string name="layout_sheet_title">Choose a layout</string>
+    <string name="add_facet_sheet_subtitle">You can change any of this later.</string>
+    <string name="layout_sheet_use_layout">Use %1$s</string>
+    <string name="add_facet_sheet_use_defaults">Use my defaults</string>
+    <string name="facet_settings_layout_title">Layout</string>
+    <string name="facet_settings_layout_custom">Custom</string>
+    <string name="change_layout_sheet_subtitle">Changes what this facet\'s home screen shows and how. Nothing is removed.</string>
+    <string name="layout_preset_glance">Glance</string>
+    <string name="layout_preset_glance_description">The time and what\'s playing. Nothing else.</string>
+    <string name="layout_preset_blank">Blank slate</string>
+    <string name="layout_preset_blank_description">Only your wallpaper. Apps are a swipe away.</string>
+    <string name="show_on_home_title">Show on home screen</string>
+    <string name="show_on_home_hidden_subtitle">Hidden. What\'s here is kept.</string>
+    <string name="facet_settings_hidden">Hidden</string>
+    <string name="hidden_dock_title">The dock is hidden</string>
+    <string name="hidden_apps_title">The apps list is hidden</string>
+    <string name="hidden_widgets_title">The widget stack is hidden</string>
+    <string name="hidden_dock_content">This facet\'s dock already has %1$s. Show it on the home screen?</string>
+    <string name="hidden_apps_content">This facet\'s apps list already has %1$s. Show it on the home screen?</string>
+    <string name="hidden_widgets_content">This facet\'s widget stack already has %1$s. Show it on the home screen?</string>
+    <string name="hidden_dock_empty">This facet\'s dock is empty. Show it on the home screen?</string>
+    <string name="hidden_apps_empty">This facet\'s apps list is empty. Show it on the home screen?</string>
+    <string name="hidden_widgets_empty">This facet\'s widget stack is empty. Show it on the home screen?</string>
+    <string name="hidden_part_add_and_show">Add and show</string>
+    <string name="hidden_part_keep_hidden">Add, keep hidden</string>
+    <string name="hidden_part_show">Show it</string>
+    <string name="hidden_dock_added">Added to the hidden dock.</string>
+    <string name="hidden_apps_added">Added to the hidden apps list.</string>
+    <string name="hidden_widgets_kept">The widget stack stays hidden.</string>
+    <string name="format_and">%1$s and %2$s</string>
+    <plurals name="format_count_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="format_count_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
     </plurals>
 </resources>

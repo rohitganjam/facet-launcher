@@ -114,6 +114,14 @@ picker's frozen-load-order behavior is not wanted here — a fresh linear flow, 
 
 ## 3. Screen-by-screen
 
+**Layout step (added 2026-11-27), between the facets explainer and Home setup:** "Pick a layout", a swipeable row of small
+live Homes (Classic, Focus, Centered, Grid, Glance, Blank slate) with the choice's name and one-line description under it. Step numbering
+below predates it.
+
+**Changed 2026-11-27:** the intro page (Step 1, `4f`) is gone and the facets explainer, now carrying the logo, is first.
+The page dots are a segmented progress bar at the top, beside Skip. Back and a filled Next sit at the bottom, outside the
+sliding page.
+
 Shared chrome: pagination dots bottom-left (active `16×5` rounded bar Accent, inactive `5dp`
 circle Faint), primary action bottom-right, `padding-bottom: 34dp`. Wallpaper behind every step;
 steps 1–3 on bare wallpaper, step 4 dims Home behind a sheet.

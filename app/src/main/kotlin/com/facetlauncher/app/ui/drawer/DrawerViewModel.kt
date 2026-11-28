@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.drawer
 
+import kotlinx.coroutines.flow.asStateFlow
+import com.facetlauncher.app.domain.HiddenAdd
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +9,9 @@ import com.facetlauncher.app.data.AppRepository
 import com.facetlauncher.app.data.AppStoreRepository
 import com.facetlauncher.app.data.ContactPermissionRepository
 import com.facetlauncher.app.data.ContactRepository
+import com.facetlauncher.app.data.FacetRepository
+import com.facetlauncher.app.data.model.activeNotifications
+import com.facetlauncher.app.data.model.withNotifications
 import com.facetlauncher.app.data.FolderRepository
 import com.facetlauncher.app.data.LaunchHistoryRepository
 import com.facetlauncher.app.data.SecureFolderRepository
@@ -94,9 +99,15 @@ class DrawerViewModel @Inject constructor(
     private val observeAppNotificationsUseCase: ObserveAppNotificationsUseCase,
     private val launchHistoryRepository: LaunchHistoryRepository,
     val listUseCases: DrawerListUseCases,
+    facetRepository: FacetRepository,
 ) : ViewModel() {
 
-    val settings: StateFlow<LauncherSettings> = settingsRepository.settings
+    /** The launcher's settings, with the notification values the active facet has in force. */
+    private val effectiveSettings = combine(settingsRepository.settings, facetRepository.observeFacets()) { settings, facets ->
+        settings.withNotifications(activeNotifications(facets, settings))
+    }
+
+    val settings: StateFlow<LauncherSettings> = effectiveSettings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LauncherSettings())
 
     /**
@@ -120,9 +131,9 @@ class DrawerViewModel @Inject constructor(
         privateSpaceRepository.requestUnlock()
     }
 
-    /** F13 — empty unless both the "Notification badges" setting is on and access is granted; see `ObserveHomeScreenStateUseCase`'s identical gating for Home. */
+    /** F13 — empty unless the active facet has badges on and access is granted. */
     val badgeCounts: StateFlow<ImmutableMap<String, Int>> = combine(
-        settingsRepository.settings,
+        effectiveSettings,
         notificationBadgeRepository.badgeCounts,
     ) { settings, counts ->
         if (settings.notificationDotsEnabled && notificationAccessRepository.isGranted()) counts.toImmutableMap() else persistentMapOf()
@@ -260,10 +271,32 @@ class DrawerViewModel @Inject constructor(
 
     fun onFolderDockAction(folder: Folder, action: QuickPlacementAction) = applyPlacement(PlacementList.DOCK, PlacedItem.FolderItem(folder), action)
 
+    private val _hiddenAdd = MutableStateFlow<HiddenAdd?>(null)
+
+    /** Set while an add to a part Home does not show waits for an answer. */
+    val hiddenAdd: StateFlow<HiddenAdd?> = _hiddenAdd.asStateFlow()
+
+    /** Adds the waiting item, putting its part back on Home first when [show]. */
+    fun confirmHiddenAdd(show: Boolean) {
+        val pending = _hiddenAdd.value ?: return
+        _hiddenAdd.value = null
+        viewModelScope.launch {
+            addToActiveList(pending.list, pending.item)
+            if (show) addToActiveList.show(pending.list)
+        }
+    }
+
+    fun cancelHiddenAdd() {
+        _hiddenAdd.value = null
+    }
+
     private fun applyPlacement(list: PlacementList, item: PlacedItem, action: QuickPlacementAction) {
         viewModelScope.launch {
             when (action) {
-                is QuickPlacementAction.Add -> addToActiveList(list, item)
+                is QuickPlacementAction.Add -> {
+                    val hidden = addToActiveList.hiddenContent(list)
+                    if (hidden == null) addToActiveList(list, item) else _hiddenAdd.value = HiddenAdd(list, item, hidden)
+                }
                 is QuickPlacementAction.Remove -> removeFromActiveList(list, item)
                 is QuickPlacementAction.Full -> Unit
             }

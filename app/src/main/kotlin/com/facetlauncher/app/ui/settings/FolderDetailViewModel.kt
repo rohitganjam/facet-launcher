@@ -1,5 +1,8 @@
 package com.facetlauncher.app.ui.settings
 
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.facetlauncher.app.domain.HiddenAdd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -50,12 +53,35 @@ class FolderDetailViewModel @Inject constructor(
         viewModelScope.launch { folderRepository.renameFolder(folderId, name) }
     }
 
+    private val _hiddenAdd = MutableStateFlow<HiddenAdd?>(null)
+
+    /** Set while an add to a part Home does not show waits for an answer. */
+    val hiddenAdd: StateFlow<HiddenAdd?> = _hiddenAdd.asStateFlow()
+
+    /** Adds the waiting folder, putting its part back on Home first when [show]. */
+    fun confirmHiddenAdd(show: Boolean) {
+        val pending = _hiddenAdd.value ?: return
+        _hiddenAdd.value = null
+        viewModelScope.launch {
+            addToActiveList(pending.list, pending.item)
+            if (show) addToActiveList.show(pending.list)
+        }
+    }
+
+    fun cancelHiddenAdd() {
+        _hiddenAdd.value = null
+    }
+
     /** The menu's Add to / Remove from Favorites or Dock, in the active facet's list. */
     fun applyPlacement(list: PlacementList, action: QuickPlacementAction) {
         val folder = uiState.value.folder ?: return
         viewModelScope.launch {
             when (action) {
-                is QuickPlacementAction.Add -> addToActiveList(list, PlacedItem.FolderItem(folder))
+                is QuickPlacementAction.Add -> {
+                    val item = PlacedItem.FolderItem(folder)
+                    val hidden = addToActiveList.hiddenContent(list)
+                    if (hidden == null) addToActiveList(list, item) else _hiddenAdd.value = HiddenAdd(list, item, hidden)
+                }
                 is QuickPlacementAction.Remove -> removeFromActiveList(list, PlacedItem.FolderItem(folder))
                 is QuickPlacementAction.Full -> Unit
             }

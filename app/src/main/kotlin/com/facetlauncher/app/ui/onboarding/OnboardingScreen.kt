@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.onboarding
 
+import com.facetlauncher.app.data.model.FacetLayoutPreset
 import android.Manifest
 import android.app.Activity
 import android.os.Build
@@ -19,13 +20,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +30,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -45,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
-import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.dock.DockAppPickerScreen
 import com.facetlauncher.app.ui.dock.DockAppPickerViewModel
 import com.facetlauncher.app.ui.facets.FavoritesPickerScreen
@@ -53,11 +48,10 @@ import com.facetlauncher.app.ui.facets.FavoritesPickerViewModel
 import com.facetlauncher.app.ui.settings.NotificationSettingsViewModel
 import com.facetlauncher.app.ui.theme.FACET_TRANSITION_DURATION_MS
 import com.facetlauncher.app.ui.theme.FacetTransitionEasing
-import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.ui.theme.Wallpaper
 
-/** Steps shown in each page's [OnboardingDots]. */
-internal const val ONBOARDING_STEP_COUNT = 5
+/** Segments in the header's progress bar. */
+internal val ONBOARDING_STEP_COUNT = OnboardingStep.entries.size
 
 /** Full-screen pickers opened from the home-setup step — reused as-is from Settings/Facets, not part of [OnboardingStep]'s own linear flow. */
 private enum class OnboardingSubScreen {
@@ -65,24 +59,23 @@ private enum class OnboardingSubScreen {
     FAVORITES_PICKER,
 }
 
-/** The step a right swipe (or the on-screen "Back" on every later step) lands on — every step but [OnboardingStep.INTRO] can go back this way. */
-private fun previousStep(step: OnboardingStep): OnboardingStep = when (step) {
-    OnboardingStep.INTRO -> OnboardingStep.INTRO
-    OnboardingStep.FACETS -> OnboardingStep.INTRO
-    OnboardingStep.HOME_SETUP -> OnboardingStep.FACETS
-    OnboardingStep.DRAWER_SETUP -> OnboardingStep.HOME_SETUP
+/** The step a right swipe, or "Back", lands on; the first step stays put. */
+private fun previousStep(step: OnboardingStep, layout: FacetLayoutPreset): OnboardingStep = when (step) {
+    OnboardingStep.FACETS -> OnboardingStep.FACETS
+    OnboardingStep.LAYOUT -> OnboardingStep.FACETS
+    OnboardingStep.HOME_SETUP -> OnboardingStep.LAYOUT
+    // A layout without apps has nothing to pick, so that step is passed over both ways.
+    OnboardingStep.DRAWER_SETUP -> if (layout.hasApps) OnboardingStep.HOME_SETUP else OnboardingStep.LAYOUT
     OnboardingStep.NOTIFICATIONS -> OnboardingStep.DRAWER_SETUP
 }
 
 /**
  * The step a "Next" action (on-screen or a left swipe) lands on. [OnboardingStep.NOTIFICATIONS] maps to
- * itself — [OnboardingScreen] special-cases moving past it to call [OnboardingScreen]'s own
- * `onFinish` instead of changing `step`, the same way the old `SET_DEFAULT` step used to be the
- * fixed point every "next" resolved to.
+ * itself: [OnboardingScreen] calls its `onFinish` there instead of changing `step`.
  */
-private fun nextStep(step: OnboardingStep): OnboardingStep = when (step) {
-    OnboardingStep.INTRO -> OnboardingStep.FACETS
-    OnboardingStep.FACETS -> OnboardingStep.HOME_SETUP
+private fun nextStep(step: OnboardingStep, layout: FacetLayoutPreset): OnboardingStep = when (step) {
+    OnboardingStep.FACETS -> OnboardingStep.LAYOUT
+    OnboardingStep.LAYOUT -> if (layout.hasApps) OnboardingStep.HOME_SETUP else OnboardingStep.DRAWER_SETUP
     OnboardingStep.HOME_SETUP -> OnboardingStep.DRAWER_SETUP
     OnboardingStep.DRAWER_SETUP -> OnboardingStep.NOTIFICATIONS
     OnboardingStep.NOTIFICATIONS -> OnboardingStep.NOTIFICATIONS
@@ -117,7 +110,7 @@ fun OnboardingScreen(
     favoritesPickerViewModel: FavoritesPickerViewModel? = null,
     notificationSettingsViewModel: NotificationSettingsViewModel? = null,
 ) {
-    var step by rememberSaveable { mutableStateOf(OnboardingStep.INTRO) }
+    var step by rememberSaveable { mutableStateOf(OnboardingStep.FACETS) }
     var subScreen by rememberSaveable { mutableStateOf<OnboardingSubScreen?>(null) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Copies the choices made here onto the facets before leaving, see OnboardingViewModel.finish.
@@ -125,9 +118,9 @@ fun OnboardingScreen(
 
     OnboardingBackHandlers(
         subScreenOpen = subScreen != null,
-        canStepBack = step != OnboardingStep.INTRO,
+        canStepBack = step != OnboardingStep.FACETS,
         onCloseSubScreen = { subScreen = null },
-        onStepBack = { step = previousStep(step) },
+        onStepBack = { step = previousStep(step, uiState.layout) },
     )
 
     val density = LocalDensity.current
@@ -141,6 +134,11 @@ fun OnboardingScreen(
         if (enabled) requestContactsPermission.launch(Manifest.permission.READ_CONTACTS) else viewModel.setSearchContactsEnabled(false)
     }
     BlurBehindWindowEffect()
+    // Leaving the Layout step forwards, by button or swipe, applies the choice, so the next step shows its dock.
+    val goNext = {
+        if (step == OnboardingStep.LAYOUT) viewModel.applyLayout()
+        step = nextStep(step, uiState.layout)
+    }
 
     Box(
         modifier = modifier
@@ -150,29 +148,38 @@ fun OnboardingScreen(
                 enabled = subScreen == null,
                 step = step,
                 swipeCommitPx = swipeCommitPx,
-                onNext = { if (step == OnboardingStep.NOTIFICATIONS) finish() else step = nextStep(step) },
-                onPrevious = { step = previousStep(step) },
+                onNext = { if (step == OnboardingStep.NOTIFICATIONS) finish() else goNext() },
+                onPrevious = { step = previousStep(step, uiState.layout) },
             ),
     ) {
         // Translucent Wallpaper-tone scrim over the blurred window backdrop set up above.
         Box(modifier = Modifier.fillMaxSize().background(Wallpaper.copy(alpha = ONBOARDING_BACKDROP_SCRIM_ALPHA)))
 
-        AnimatedContent(
-            targetState = step,
-            transitionSpec = { onboardingStepTransition() },
-            label = "onboarding_step",
-            modifier = Modifier.fillMaxSize(),
-        ) { currentStep ->
-            OnboardingStepContent(
-                step = currentStep,
-                uiState = uiState,
-                actions = actions,
-                onSearchContactsToggle = onSearchContactsToggle,
-                onBack = { step = previousStep(step) },
-                onNext = { step = nextStep(step) },
-                onOpenSubScreen = { subScreen = it },
-                onFinish = finish,
-                notificationSettingsViewModel = notificationSettingsViewModel,
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Skip jumps past the remaining steps and completes onboarding; the "make Facet your home screen" prompt
+            // itself lives on the real Home screen. Hidden while a picker covers the step.
+            OnboardingHeader(step = step.ordinal, totalSteps = ONBOARDING_STEP_COUNT, onSkip = finish.takeIf { subScreen == null })
+            AnimatedContent(
+                targetState = step,
+                transitionSpec = { onboardingStepTransition() },
+                label = "onboarding_step",
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) { currentStep ->
+                OnboardingStepContent(
+                    step = currentStep,
+                    uiState = uiState,
+                    actions = actions,
+                    onSearchContactsToggle = onSearchContactsToggle,
+                    onOpenSubScreen = { subScreen = it },
+                    notificationSettingsViewModel = notificationSettingsViewModel,
+                )
+            }
+            val last = step == OnboardingStep.NOTIFICATIONS
+            OnboardingBottomBar(
+                // The last step leads into the set-default sheet on Home, so "Continue", not "Next".
+                nextLabel = stringResource(if (last) R.string.action_continue else R.string.action_next),
+                onNext = { if (last) finish() else goNext() },
+                onBack = if (step == OnboardingStep.FACETS) null else ({ step = previousStep(step, uiState.layout) }),
             )
         }
 
@@ -183,17 +190,6 @@ fun OnboardingScreen(
             dockPickerViewModel = dockPickerViewModel,
             favoritesPickerViewModel = favoritesPickerViewModel,
         )
-
-        // Jumps straight past the remaining steps and completes onboarding — the "make Facet your
-        // home screen" prompt itself now lives on the real Home screen, not here.
-        if (subScreen == null) {
-            TextActionButton(
-                text = stringResource(R.string.onboarding_skip),
-                onClick = finish,
-                color = Muted,
-                modifier = Modifier.align(Alignment.TopEnd).onboardingSkipInsets().testTag("onboarding_skip"),
-            )
-        }
     }
 }
 
@@ -205,6 +201,7 @@ private class OnboardingActions(viewModel: OnboardingViewModel) {
     val reorderFavorites = viewModel::reorderFavorites
     val clearFavorites = viewModel::clearFavorites
     val clearDockApps = viewModel::clearDockApps
+    val selectLayout = viewModel::selectLayout
     val setDrawerPresentation = viewModel::setDrawerPresentation
     val setSearchBarPosition = viewModel::setSearchBarPosition
     val setSearchSettingsEnabled = viewModel::setSearchSettingsEnabled
@@ -213,21 +210,18 @@ private class OnboardingActions(viewModel: OnboardingViewModel) {
 
 private fun OnboardingViewModel.toActions() = OnboardingActions(this)
 
-/** The page for [step]. [onBack] and [onNext] move one step, and [onFinish] leaves onboarding from the last one. */
+/** The page for [step]; the header and the Back/Next bar around it belong to [OnboardingScreen]. */
 @Composable
 private fun OnboardingStepContent(
     step: OnboardingStep,
     uiState: OnboardingUiState,
     actions: OnboardingActions,
     onSearchContactsToggle: (Boolean) -> Unit,
-    onBack: () -> Unit,
-    onNext: () -> Unit,
     onOpenSubScreen: (OnboardingSubScreen) -> Unit,
-    onFinish: () -> Unit,
     notificationSettingsViewModel: NotificationSettingsViewModel?,
 ) {
     when (step) {
-        OnboardingStep.INTRO -> OnboardingIntroPage(onNext = onNext)
+        OnboardingStep.LAYOUT -> OnboardingLayoutPage(uiState = uiState, onSelect = actions.selectLayout)
         OnboardingStep.HOME_SETUP -> OnboardingHomeSetupPage(
             uiState = uiState,
             onReorderDockApps = actions.reorderDockApps,
@@ -238,8 +232,6 @@ private fun OnboardingStepContent(
             onReorderFavorites = actions.reorderFavorites,
             onClearFavorites = actions.clearFavorites,
             onClearDockApps = actions.clearDockApps,
-            onBack = onBack,
-            onNext = onNext,
         )
         OnboardingStep.DRAWER_SETUP -> OnboardingDrawerSetupPage(
             uiState = uiState,
@@ -248,15 +240,13 @@ private fun OnboardingStepContent(
             onSearchContactsToggle = onSearchContactsToggle,
             onSearchSettingsToggle = actions.setSearchSettingsEnabled,
             onDrawerFolderDisplayModeChange = actions.setDrawerFolderDisplayMode,
-            onBack = onBack,
-            onNext = onNext,
         )
         OnboardingStep.NOTIFICATIONS -> if (notificationSettingsViewModel != null) {
-            OnboardingNotificationsPage(onBack = onBack, onNext = onFinish, viewModel = notificationSettingsViewModel)
+            OnboardingNotificationsPage(viewModel = notificationSettingsViewModel)
         } else {
-            OnboardingNotificationsPage(onBack = onBack, onNext = onFinish)
+            OnboardingNotificationsPage()
         }
-        OnboardingStep.FACETS -> OnboardingFacetsPage(onBack = onBack, onNext = onNext)
+        OnboardingStep.FACETS -> OnboardingFacetsPage()
     }
 }
 
@@ -266,11 +256,6 @@ private fun OnboardingBackHandlers(subScreenOpen: Boolean, canStepBack: Boolean,
     BackHandler(enabled = subScreenOpen, onBack = onCloseSubScreen)
     BackHandler(enabled = !subScreenOpen && canStepBack, onBack = onStepBack)
 }
-
-/** Keeps the skip button clear of the status bar, with a little side padding. */
-@Composable
-private fun Modifier.onboardingSkipInsets(): Modifier =
-    windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top)).padding(horizontal = 8.dp)
 
 /**
  * Blurs the real wallpaper compositing behind the window (windowShowWallpaper in themes.xml) for the whole flow, rather

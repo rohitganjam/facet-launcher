@@ -32,7 +32,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.NotificationBadgeStyle
-import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.settings.BadgeSettingsCard
 import com.facetlauncher.app.ui.settings.MediaPlayerSettingsCard
 import com.facetlauncher.app.ui.settings.NotificationPreview
@@ -50,8 +49,6 @@ import com.facetlauncher.app.ui.theme.Muted
  */
 @Composable
 fun OnboardingNotificationsPage(
-    onBack: () -> Unit,
-    onNext: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NotificationSettingsViewModel = hiltViewModel(),
 ) {
@@ -83,8 +80,6 @@ fun OnboardingNotificationsPage(
             if (checked && !uiState.isAccessGranted) openAccessSettings()
         },
         onGrantAccess = openAccessSettings,
-        onBack = onBack,
-        onNext = onNext,
         modifier = modifier,
     )
 }
@@ -96,8 +91,6 @@ internal fun OnboardingNotificationsContent(
     onBadgeStyleChange: (NotificationBadgeStyle) -> Unit,
     onShowMediaPlayerChange: (Boolean) -> Unit,
     onGrantAccess: () -> Unit,
-    onBack: () -> Unit,
-    onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Same gating as Settings: a stored "on" must not show while the real permission is missing.
@@ -106,7 +99,7 @@ internal fun OnboardingNotificationsContent(
 
     Column(modifier = modifier.fillMaxSize().testTag("onboarding_notifications_page")) {
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(text = stringResource(R.string.onboarding_notifications_headline), style = MaterialTheme.typography.headlineSmall, color = Ink)
             Spacer(modifier = Modifier.height(4.dp))
             Text(text = stringResource(R.string.onboarding_notifications_subhead), style = MaterialTheme.typography.bodyLarge, color = Muted)
@@ -136,28 +129,6 @@ internal fun OnboardingNotificationsContent(
             NotificationPreview(uiState = uiState, onGrantAccess = onGrantAccess)
             Spacer(modifier = Modifier.height(24.dp))
         }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 34.dp, top = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OnboardingDots(step = 4, totalSteps = ONBOARDING_STEP_COUNT)
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TextActionButton(
-                    text = stringResource(R.string.action_back),
-                    onClick = onBack,
-                    color = Muted,
-                    modifier = Modifier.testTag("onboarding_back"),
-                )
-                TextActionButton(
-                    // The last step: it leads into the set-default sheet on Home, so "Continue", not "Next".
-                    text = stringResource(R.string.action_continue),
-                    onClick = onNext,
-                    modifier = Modifier.testTag("onboarding_next"),
-                )
-            }
-        }
     }
 }
 
@@ -172,8 +143,6 @@ private fun OnboardingNotificationsPagePreview() {
             onBadgeStyleChange = {},
             onShowMediaPlayerChange = {},
             onGrantAccess = {},
-            onBack = {},
-            onNext = {},
         )
     }
 }

@@ -60,9 +60,17 @@ data class Facet(
     // Dock section
     val dockDisplayMode: DockDisplayMode = DockDisplayMode.ICONS,
 
-    /** Frosted-glass panels behind Home's dock and apps list items (the calendar's is `ClockCalendarConfig.glass`, the media row's `LauncherSettings.mediaPlayerGlass`); each its own style. */
+    /** Frosted-glass panels behind Home's dock and apps list items (the calendar's is `ClockCalendarConfig.glass`, the media row's `FacetNotifications.mediaPlayerGlass`); each its own style. */
     val dockGlass: GlassStyle = GlassStyle.OFF,
     val appsListGlass: GlassStyle = GlassStyle.OFF,
+
+    /** Which parts of Home this facet shows. Hiding one keeps what is in it. */
+    val showWidgetStack: Boolean = true,
+    val showAppList: Boolean = true,
+    val showDock: Boolean = true,
+
+    /** The facet's own notification settings; `null` follows the launcher's until the first change here. */
+    val notifications: FacetNotifications? = null,
 )
 
 /**

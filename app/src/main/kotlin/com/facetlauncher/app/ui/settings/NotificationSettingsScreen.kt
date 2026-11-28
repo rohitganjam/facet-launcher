@@ -70,14 +70,9 @@ fun NotificationSettingsScreen(
         uiState = uiState,
         onBack = onBack,
         onEnabledChange = { checked ->
-            // Turning it on without access yet routes through the explanation screen first,
-            // which persists the setting itself once the grant actually lands (see
-            // NotificationAccessExplanationViewModel) — turning off needs no permission dance.
-            if (checked && !uiState.isAccessGranted) {
-                onNavigateToNotificationAccessExplanation()
-            } else {
-                viewModel.setEnabled(checked)
-            }
+            // Saved first even without access: the switch stays off (gated on the grant) until it lands.
+            viewModel.setEnabled(checked)
+            if (checked && !uiState.isAccessGranted) onNavigateToNotificationAccessExplanation()
         },
         onBadgeStyleChange = viewModel::setBadgeStyle,
         onShowInAppMenuChange = { checked ->

@@ -27,6 +27,10 @@ import androidx.room.TypeConverters
         AutoMigration(from = 51, to = 52),
         // 53→54: a location trigger's four nullable columns on automation_rules.
         AutoMigration(from = 53, to = 54),
+        // 54→55: which parts of Home a facet shows (`facets.showWidgetStack`, `showAppList`, `showDock`), all on.
+        AutoMigration(from = 54, to = 55),
+        // 55→56: a facet's own notification settings, six nullable columns on `facets`.
+        AutoMigration(from = 55, to = 56),
     ],
 )
 @TypeConverters(Converters::class)
@@ -46,7 +50,7 @@ abstract class FacetDatabase : RoomDatabase() {
     companion object {
         // A named constant, not a magic number scattered across DatabaseModule/Migrations/tests —
         // see Migrations.kt for what bumping this requires from here on.
-        const val VERSION = 54
+        const val VERSION = 56
     }
 }
 

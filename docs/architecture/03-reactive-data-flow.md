@@ -155,7 +155,7 @@ flowchart TB
 
     S --> BC
     NB["NotificationBadgeRepository.badgeCounts\n(StateFlow fed by FacetNotificationListenerService)"] --> BC
-    BC["badgeCounts (empty unless notificationDotsEnabled)"]
+    BC["badgeCounts (empty without notification access)"]
 
     BAT["BatteryRepository.observeBatteryStatus()"] --> CA
     ALM["NextAlarmRepository.observeNextAlarmMillis()"] --> CA
@@ -164,7 +164,7 @@ flowchart TB
     S --> MP
     RT --> MP
     MS["MediaSessionRepository.observe()\n(callbackFlow over MediaSessionManager)"] --> MP
-    MP["mediaPlayer (null unless showMediaPlayerOnHome\nand notification access granted)"]
+    MP["mediaPlayer (null unless some facet shows it\nand notification access granted)"]
 
     ALI --> OUT
     DK --> OUT

@@ -51,9 +51,7 @@ class SettingsScreenTest {
         onBack: () -> Unit = {},
         onViewFacets: () -> Unit = {},
         onViewFacetAutomation: () -> Unit = {},
-        notificationAccessGranted: Boolean = false,
         onNavigateToAppDrawerSettings: () -> Unit = {},
-        onNavigateToNotificationSettings: () -> Unit = {},
         activeFacetName: String? = null,
         onActiveFacetCreated: (Long) -> Unit = {},
         onViewActiveFacetSettings: (Long) -> Unit = {},
@@ -99,7 +97,6 @@ class SettingsScreenTest {
                     AutomationRuleRepository(database.automationRuleDao(), database.facetDao()),
                     entitlement,
                     facetRepository,
-                    FakeNotificationAccessRepository(context, granted = notificationAccessGranted),
                 )
             }
             FacetLauncherTheme {
@@ -112,7 +109,6 @@ class SettingsScreenTest {
                     onNavigateToAppearance = onNavigateToAppearance,
                     onNavigateToWallpaper = onNavigateToWallpaper,
                     onNavigateToAppDrawerSettings = onNavigateToAppDrawerSettings,
-                    onNavigateToNotificationSettings = onNavigateToNotificationSettings,
                     onNavigateToFolders = onNavigateToFolders,
                     onNavigateToGestures = onNavigateToGestures,
                     onNavigateToWeatherSettings = onNavigateToWeatherSettings,
@@ -212,15 +208,15 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun appDrawerAndNotificationRowsSitInTheCustomizationCardAfterLauncherAppearance() {
+    fun theAppDrawerRowSitsAfterLauncherAppearanceAndNotificationsBelongToTheFacet() {
         // Given the settings screen
         setContent()
-        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("notification_settings_row"))
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("app_drawer_settings_row"))
 
-        // Then the App Drawer and Notifications rows are here, below Launcher appearance
+        // Then the App Drawer row is below Launcher appearance, and there is no launcher-wide Notifications row
         val top = { tag: String -> composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top }
         assertEquals(true, top("appearance_row") < top("app_drawer_settings_row"))
-        assertEquals(true, top("app_drawer_settings_row") < top("notification_settings_row"))
+        composeRule.onAllNodesWithTag("notification_settings_row").assertCountEquals(0)
     }
 
     @Test
@@ -233,55 +229,6 @@ class SettingsScreenTest {
         composeRule.onNodeWithTag("app_drawer_settings_row").performClick()
 
         assertEquals(true, navigated)
-    }
-
-    @Test
-    fun notificationRowReflectsEnabledStateAndNavigates() {
-        // Given access granted — badges are on by default with the Dot style
-        var navigated = false
-        setContent(notificationAccessGranted = true, onNavigateToNotificationSettings = { navigated = true })
-        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("notification_settings_row"))
-        composeRule.onNodeWithTag("notification_settings_row").assertTextContains("Notifications and media", substring = true)
-        awaitNotificationSubtext("Dot badges · Media player off")
-
-        composeRule.onNodeWithTag("notification_settings_row").performClick()
-
-        assertEquals(true, navigated)
-    }
-
-    private fun awaitNotificationSubtext(expected: String) {
-        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("notification_settings_row"))
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            runCatching { composeRule.onNodeWithTag("notification_settings_row").assertTextContains(expected, substring = true) }.isSuccess
-        }
-    }
-
-    @Test
-    fun notificationSubtextShowsCountBadgesAndMediaPlayerOn() {
-        val settingsRepository = setContent(notificationAccessGranted = true)
-        runBlocking {
-            settingsRepository.setNotificationBadgeStyle(com.facetlauncher.app.data.model.NotificationBadgeStyle.COUNT)
-            settingsRepository.setShowMediaPlayerOnHome(true)
-        }
-
-        awaitNotificationSubtext("Count badges · Media player on")
-    }
-
-    @Test
-    fun notificationSubtextShowsBadgesOffAndMediaPlayerOff() {
-        val settingsRepository = setContent(notificationAccessGranted = true)
-        runBlocking { settingsRepository.setNotificationDotsEnabled(false) }
-
-        awaitNotificationSubtext("Badges off · Media player off")
-    }
-
-    @Test
-    fun notificationSubtextSaysAccessIsNeededWhenNotGrantedEvenIfSettingsAreOn() {
-        val settingsRepository = setContent(notificationAccessGranted = false)
-        runBlocking { settingsRepository.setShowMediaPlayerOnHome(true) }
-
-        // Says access is needed instead of reporting a stored "on" that isn't working
-        awaitNotificationSubtext("Needs notification access")
     }
 
     @Test

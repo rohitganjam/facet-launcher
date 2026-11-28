@@ -74,7 +74,7 @@ class FacetCarouselViewModelTest {
             DeleteFacetUseCase(facetRepository, mock(com.facetlauncher.app.data.widget.AppWidgetRepository::class.java)),
             observeFacetPreviews,
             ActivateFacetByIdUseCase(SelectableFacetsUseCase(facetRepository, FakeEntitlementRepository()), settingsRepository, automationState, mock(RefreshAutomationStateUseCase::class.java)),
-            AddFacetUseCase(facetRepository, FakeEntitlementRepository(), mock(ApplyFacetDefaultsUseCase::class.java)),
+            AddFacetUseCase(facetRepository, FakeEntitlementRepository(), mock(ApplyFacetDefaultsUseCase::class.java), settingsRepository),
             FakeEntitlementRepository(),
         )
 
@@ -108,7 +108,7 @@ class FacetCarouselViewModelTest {
             DeleteFacetUseCase(facetRepository, mock(com.facetlauncher.app.data.widget.AppWidgetRepository::class.java)),
             observeFacetPreviews,
             mock(ActivateFacetByIdUseCase::class.java),
-            AddFacetUseCase(facetRepository, FakeEntitlementRepository(), mock(ApplyFacetDefaultsUseCase::class.java)),
+            AddFacetUseCase(facetRepository, FakeEntitlementRepository(), mock(ApplyFacetDefaultsUseCase::class.java), settingsRepository),
             FakeEntitlementRepository(),
         )
         backgroundScope.launch { viewModel.uiState.collect { } }

@@ -254,6 +254,12 @@ data class BackupFacet(
     /** Purely additive and defaulted, so no version bump; a backup from before them has no glass. */
     val dockGlass: String = GlassStyle.OFF.name,
     val appsListGlass: String = GlassStyle.OFF.name,
+    /** Purely additive and defaulted, so no version bump; a backup from before them shows everything. */
+    val showWidgetStack: Boolean = true,
+    val showAppList: Boolean = true,
+    val showDock: Boolean = true,
+    /** The facet's own notification settings; `null` (also in an older backup) follows [BackupSettings]'. Additive, so no version bump. */
+    val notifications: BackupFacetNotifications? = null,
     /** This facet's own dock. A backup from before version 6 holds it only when the facet overrode the dock; `upgradedToCurrent` fills it from the launcher's otherwise. */
     val dockApps: List<BackupAppEntry> = emptyList(),
     val overrideCalendar: Boolean = false,
@@ -283,6 +289,16 @@ data class BackupFacet(
     val clockHeightDp: Int? = null,
     val clockLandscapeWidthDp: Int? = null,
     val clockLandscapeHeightDp: Int? = null,
+)
+
+@Serializable
+data class BackupFacetNotifications(
+    val badgesEnabled: Boolean,
+    val badgeStyle: String,
+    val showInAppMenu: Boolean,
+    val showMediaPlayer: Boolean,
+    val showMediaSkipButtons: Boolean,
+    val mediaPlayerGlass: String,
 )
 
 /** A single app-list entry — dock, default favorites, or one facet's own favorites. */

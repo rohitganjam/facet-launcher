@@ -58,15 +58,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
 import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.runtime.DisposableEffect
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.DrawerPresentation
-import com.facetlauncher.app.data.model.LauncherSettings
-import com.facetlauncher.app.data.model.NotificationBadgeStyle
 import com.facetlauncher.app.data.model.PlacedItem
 import com.facetlauncher.app.ui.components.BackButton
 import com.facetlauncher.app.ui.components.CardDivider
@@ -89,7 +82,7 @@ import kotlinx.collections.immutable.toImmutableList
  * Canonical Launcher Settings screen (`3c`) — purely a directory of navigation rows now (see chat
  * history for the reasoning behind this grouping): FACETS, APPEARANCE (also where "Clock style"
  * now lives, as a row inside it — see chat history: calendar/appearance styling consolidation),
- * HOME & APPS (Calendars / Dock / Home Apps List / App Drawer / Notifications — grouped by "what
+ * HOME & APPS (Calendars / Dock / Home Apps List / App Drawer — grouped by "what
  * shows on an app icon, on Home, or in the drawer", not by how narrowly each one's own settings
  * happen to be scoped), SYSTEM (Permissions / Backup & restore / Set as default launcher —
  * device-level, not a launcher preference), and ABOUT (version / What's new / updates / Discord).
@@ -104,7 +97,6 @@ fun SettingsScreen(
     onNavigateToAppearance: () -> Unit,
     onNavigateToWallpaper: () -> Unit,
     onNavigateToAppDrawerSettings: () -> Unit,
-    onNavigateToNotificationSettings: () -> Unit,
     onNavigateToFolders: () -> Unit,
     onNavigateToGestures: () -> Unit,
     onNavigateToWeatherSettings: () -> Unit,
@@ -116,13 +108,6 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    // Notification access has no grant-change callback: re-check on resume, so coming back from the Notifications page updates the row.
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshNotificationAccess() }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
 
     SettingsContent(
         uiState = uiState,
@@ -134,7 +119,6 @@ fun SettingsScreen(
         onNavigateToAppearance = onNavigateToAppearance,
         onNavigateToWallpaper = onNavigateToWallpaper,
         onNavigateToAppDrawerSettings = onNavigateToAppDrawerSettings,
-        onNavigateToNotificationSettings = onNavigateToNotificationSettings,
         onNavigateToFolders = onNavigateToFolders,
         onNavigateToGestures = onNavigateToGestures,
         onNavigateToWeatherSettings = onNavigateToWeatherSettings,
@@ -159,7 +143,6 @@ private fun SettingsContent(
     onNavigateToAppearance: () -> Unit,
     onNavigateToWallpaper: () -> Unit,
     onNavigateToAppDrawerSettings: () -> Unit,
-    onNavigateToNotificationSettings: () -> Unit,
     onNavigateToFolders: () -> Unit,
     onNavigateToGestures: () -> Unit,
     onNavigateToWeatherSettings: () -> Unit,
@@ -199,7 +182,7 @@ private fun SettingsContent(
                 item { FacetsCard(uiState, onViewActiveFacetSettings, onViewFacets, onViewFacetAutomation) }
 
                 item { SettingsSectionHeader(stringResource(R.string.settings_section_appearance)) }
-                item { AppearanceCard(uiState, onNavigateToAppearance, onNavigateToWallpaper, onNavigateToAppDrawerSettings, onNavigateToNotificationSettings) }
+                item { AppearanceCard(uiState, onNavigateToAppearance, onNavigateToWallpaper, onNavigateToAppDrawerSettings) }
 
                 item { SettingsSectionHeader(stringResource(R.string.settings_section_home_apps)) }
                 item { HomeAppsCard(uiState, onNavigateToFolders) }
@@ -273,7 +256,6 @@ private fun AppearanceCard(
     onNavigateToAppearance: () -> Unit,
     onNavigateToWallpaper: () -> Unit,
     onNavigateToAppDrawerSettings: () -> Unit,
-    onNavigateToNotificationSettings: () -> Unit,
 ) {
     SettingsCard(fullBleedRows = true) {
         ClickableRow(
@@ -299,14 +281,6 @@ private fun AppearanceCard(
             testTag = "app_drawer_settings_row",
             leadingIcon = iconBadge(Icons.Outlined.Apps, SettingsSectionHue.APPEARANCE),
         )
-        CardDivider(startInset = SettingsIconBadgeInset)
-        ClickableRow(
-            title = stringResource(R.string.settings_notifications_media_row_title),
-            subtitle = notificationsSummary(uiState.settings, uiState.notificationAccessGranted),
-            onClick = onNavigateToNotificationSettings,
-            testTag = "notification_settings_row",
-            leadingIcon = iconBadge(Icons.Outlined.Notifications, SettingsSectionHue.APPEARANCE),
-        )
     }
 }
 
@@ -322,22 +296,6 @@ private fun appDrawerSummary(presentation: DrawerPresentation, searchContactsEna
         stringResource(R.string.settings_contact_search, contactSearch),
         stringResource(R.string.settings_settings_search, settingsSearch),
     )
-}
-
-/**
- * The Notifications row's subtext, following that page: "Dot badges · Media player on", and so on. Both switches there
- * read off without notification access, so this says so instead of reporting a stored "on" that isn't working.
- */
-@Composable
-private fun notificationsSummary(settings: LauncherSettings, accessGranted: Boolean): String {
-    if (!accessGranted) return stringResource(R.string.settings_notifications_needs_access)
-    val badges = when {
-        !settings.notificationDotsEnabled -> R.string.settings_notifications_summary_badges_off
-        settings.notificationBadgeStyle == NotificationBadgeStyle.COUNT -> R.string.settings_notifications_summary_badges_count
-        else -> R.string.settings_notifications_summary_badges_dot
-    }
-    val media = if (settings.showMediaPlayerOnHome) R.string.settings_notifications_summary_media_on else R.string.settings_notifications_summary_media_off
-    return stringResource(R.string.dot_join_2, stringResource(badges), stringResource(media))
 }
 
 @Composable
@@ -512,7 +470,6 @@ private fun SettingsScreenPreview() {
             onNavigateToAppearance = {},
             onNavigateToWallpaper = {},
             onNavigateToAppDrawerSettings = {},
-            onNavigateToNotificationSettings = {},
             onNavigateToFolders = {},
             onNavigateToGestures = {},
             onNavigateToWeatherSettings = {},

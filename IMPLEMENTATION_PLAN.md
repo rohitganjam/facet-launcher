@@ -5035,3 +5035,34 @@ Play offers free trials for subscriptions only, not for a one-time product like 
 - [ ] Templates: role-to-app resolver, bundled templates, apply path, picker UI, tests.
 - [ ] Limits: one table of limits, "x of y" copy, `ProFeature` rows, `16`, `PRD.md`.
 - [ ] Play listing and privacy policy: location is used for places (on device only); update `play-store-assets/permission-disclosures.md` if the permission set changes.
+
+## Facet layouts (direct request)
+
+A layout is a named set of `Facet` fields (`FacetLayoutPreset`). The only new storage is the three show switches.
+
+### Steps
+- [x] Presets Classic, Minimal, Centered, Grid, applied with `FacetRepository.applyLayout`.
+- [x] Onboarding Layout step between the facets explainer and Home setup, with live previews; strings in all locales; tests; docs.
+- [x] Intro page removed (logo moved to the facets page); progress bar at the top; shared header and Back/Next bar.
+- [x] Choose a layout when adding a facet (bottom sheet, with "Use my defaults"), from Manage facets and the facet switcher.
+- [x] Glance (only the widget stack) and Blank slate (nothing) layouts (direct request).
+- [x] Layout names and descriptions rewritten to say what sets each apart (direct request).
+- [x] Layouts hide parts instead of removing them: three per-facet show switches (DB 55), switches on the Dock, Apps list and Widgets screens, and a question before adding to a hidden part (direct request).
+- [x] Change a facet's layout from its settings (Layout row).
+
+## Per-facet notifications (direct request)
+
+All notification settings move into the facet: badges on or off, badge style, notifications in the app menu, media player, skip buttons and player background. A facet with none of its own (`Facet.notifications == null`) keeps following the stored launcher values, so existing facets and old backups behave as before. The first change on a facet saves all six to it.
+
+### Steps
+- [x] Model, `FacetEntity` columns, DB 56 auto-migration, repository write, backup fields; migration and mapping tests.
+- [x] Home, previews, app drawer, app menu and glass detection follow the facet; tests.
+- [x] Notifications screen opens from facet settings; its row leaves the main Settings; granting access turns badges on for the right facet; tests.
+- [x] Onboarding and layout previews; strings in all locales.
+- [x] Architecture docs and test registry.
+- [x] Check on the emulator: the facet settings row and screen render. Switching with notification access granted is covered by tests only.
+
+### Next
+- [x] Layouts set badges (dots, counts or off) and the media player; Minimal renamed Focus; new descriptions; sample badges in the previews; notification changes keep the layout name (direct request).
+- [x] Onboarding's notification choices reach the first facet; granting notification access no longer changes a setting.
+- [x] "+ Add" text button on the Favorites and Dock rows, in facet settings and onboarding (`AddAppsRow`, direct request).

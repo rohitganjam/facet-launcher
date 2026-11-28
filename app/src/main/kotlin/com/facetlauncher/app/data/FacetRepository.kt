@@ -6,6 +6,7 @@ import com.facetlauncher.app.data.local.FacetDao
 import com.facetlauncher.app.data.local.toModel
 import com.facetlauncher.app.data.local.toEntity
 import com.facetlauncher.app.data.local.toFacet
+import com.facetlauncher.app.data.model.FacetLayoutPreset
 import com.facetlauncher.app.data.model.GlassStyle
 import com.facetlauncher.app.data.model.AppListColumnAlignment
 import com.facetlauncher.app.data.model.AppListGridColumns
@@ -25,6 +26,7 @@ import com.facetlauncher.app.data.model.ClockStackItemKind
 import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.Facet
+import com.facetlauncher.app.data.model.FacetNotifications
 import com.facetlauncher.app.data.model.LandscapeOverrides
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.ListContentMode
@@ -157,10 +159,13 @@ class FacetRepository @Inject constructor(
         }
     }
 
+    /** Arranges this facet as [preset] says. */
+    suspend fun applyLayout(facetId: Long, preset: FacetLayoutPreset, launcher: FacetNotifications) = update(facetId) { preset.applyTo(it, launcher) }
+
     /** Copies [sourceId]'s Dock display style onto [targetId]. */
     suspend fun copyDockSettings(sourceId: Long, targetId: Long) {
         val source = facetDao.getById(sourceId)?.toFacet() ?: return
-        update(targetId) { it.copy(dockDisplayMode = source.dockDisplayMode, dockGlass = source.dockGlass) }
+        update(targetId) { it.copy(dockDisplayMode = source.dockDisplayMode, dockGlass = source.dockGlass, showDock = source.showDock) }
     }
 
     /** Copies [sourceId]'s Apps list settings (content, count, look, landscape twins, Allow landscape) onto [targetId]. */
@@ -179,6 +184,7 @@ class FacetRepository @Inject constructor(
                 appListGridDisplayMode = source.appListGridDisplayMode,
                 appListShrinkToFit = source.appListShrinkToFit,
                 allowLandscape = source.allowLandscape,
+                showAppList = source.showAppList,
             ).withLandscape(
                 it.landscape.copy(
                     appRowPosition = source.landscape.appRowPosition,
@@ -197,6 +203,7 @@ class FacetRepository @Inject constructor(
                 clockPlacementOwn = source.clockPlacementOwn,
                 clockAlignment = source.clockAlignment,
                 clockZoneHeightDp = source.clockZoneHeightDp,
+                showWidgetStack = source.showWidgetStack,
             ).withLandscape(
                 it.landscape.copy(
                     clockAlignment = source.landscape.clockAlignment,
@@ -254,6 +261,16 @@ class FacetRepository @Inject constructor(
     suspend fun setDockDisplayMode(facetId: Long, mode: DockDisplayMode) {
         update(facetId) { it.copy(dockDisplayMode = mode) }
     }
+
+    suspend fun setShowWidgetStack(facetId: Long, show: Boolean) = update(facetId) { it.copy(showWidgetStack = show) }
+
+    suspend fun setShowAppList(facetId: Long, show: Boolean) = update(facetId) { it.copy(showAppList = show) }
+
+    suspend fun setShowDock(facetId: Long, show: Boolean) = update(facetId) { it.copy(showDock = show) }
+
+    /** [launcher] is what the facet was following, which the first change here copies. */
+    suspend fun updateNotifications(facetId: Long, launcher: FacetNotifications, transform: (FacetNotifications) -> FacetNotifications) =
+        update(facetId) { it.copy(notifications = transform(it.notifications ?: launcher)) }
 
     suspend fun setDockGlass(facetId: Long, glass: GlassStyle) {
         update(facetId) { it.copy(dockGlass = glass) }

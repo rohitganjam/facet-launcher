@@ -67,7 +67,8 @@ internal fun ScaledHomeScreen(
     val sampleMedia = previewMediaPlayer()
     val state = remember(style, settings, content, mode, host, sampleMedia) {
         val shown = content.copy(
-            mediaPlayer = content.mediaPlayer ?: sampleMedia.takeIf { settings.showMediaPlayerOnHome },
+            // The state builder drops it again where the facet doesn't show the player.
+            mediaPlayer = content.mediaPlayer ?: sampleMedia,
             clockAccessories = content.clockAccessories ?: previewClockAccessories(),
             weather = content.weather ?: previewWeather(),
         )

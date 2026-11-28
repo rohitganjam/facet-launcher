@@ -139,6 +139,11 @@ class HomeAppsListSettingsViewModel @Inject constructor(
         viewModelScope.launch { preferredPreviewPackages.value = defaultAppRepository.getDefaultAppPackages() }
     }
 
+    fun setShownOnHome(shown: Boolean) {
+        val id = facetId ?: return
+        viewModelScope.launch { facetRepository.setShowAppList(id, shown) }
+    }
+
     /** "Copy from facet": Favorites, content, count and look (landscape and Allow landscape included) become a copy of [sourceFacetId]'s. */
     fun copyFromFacet(sourceFacetId: Long) {
         val target = facetId ?: return

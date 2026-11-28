@@ -30,6 +30,9 @@ internal class HomeRouteState {
     var draggingHandle by mutableStateOf(false)
     var searchFocusRequest by mutableIntStateOf(0)
 
+    /** The facet whose hidden widget stack "Add widget" is asking about, or `null`. */
+    var hiddenWidgetsFacetId by mutableStateOf<Long?>(null)
+
     /** Counts resumes so the orphaned-widget check re-runs: the app can be uninstalled while Home is away. */
     var resumeCount by mutableIntStateOf(0)
 
@@ -60,6 +63,7 @@ internal class HomeRouteState {
             overlays.showClockWidgetPicker = true
         },
         openWeather = openWeather,
+        askAboutHiddenWidgets = { hiddenWidgetsFacetId = it },
     )
 }
 

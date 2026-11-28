@@ -128,6 +128,10 @@ class HomeViewModel @Inject constructor(
     }
 
     /** First gesture on Home after onboarding, or a "Got it" tap — see [HomeUiState.showGestureHint]. */
+    fun showWidgetStack(facetId: Long) {
+        viewModelScope.launch { facetRepository.setShowWidgetStack(facetId, true) }
+    }
+
     fun dismissGestureHint() {
         viewModelScope.launch { settingsRepository.markCoachMarkSeen(HOME_GESTURES_COACH_MARK_ID) }
     }

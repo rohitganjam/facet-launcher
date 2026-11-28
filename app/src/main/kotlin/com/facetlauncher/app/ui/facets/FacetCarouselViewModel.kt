@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.facets
 
+import com.facetlauncher.app.data.model.FacetLayoutPreset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.facetlauncher.app.data.FacetRepository
@@ -102,8 +103,8 @@ class FacetCarouselViewModel @Inject constructor(
         viewModelScope.launch { activateFacetById(facetId) }
     }
 
-    fun addFacet() {
-        viewModelScope.launch { addFacetUseCase() }
+    fun addFacet(layout: FacetLayoutPreset? = null) {
+        viewModelScope.launch { addFacetUseCase(layout) }
     }
 
     fun deleteFacet(facet: Facet) {

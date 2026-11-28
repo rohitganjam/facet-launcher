@@ -73,8 +73,8 @@ data class HomeLiveState(
 
 /** How Home's tiles look; its folders open the way Home's list is laid out, a grid only when Home's is. */
 private fun ResolvedFacetStyle.itemLook(settings: LauncherSettings, content: HomeScreenContent) = HomeItemLook(
-    badgeCounts = content.badgeCounts,
-    badgeStyle = settings.notificationBadgeStyle,
+    badgeCounts = content.badgeCounts.takeIf { notifications.badgesEnabled }.orEmpty(),
+    badgeStyle = notifications.badgeStyle,
     appMenuNotifications = content.appMenuNotifications,
     folderCandidates = content.folderCandidates?.toImmutableList(),
     drawerPresentation = if (appList.layout == AppListLayout.GRID) DrawerPresentation.GRID else DrawerPresentation.LIST,
@@ -96,20 +96,20 @@ fun ResolvedFacetStyle.toHomeScreenState(
     live: HomeLiveState = HomeLiveState(),
 ): HomeScreenState = HomeScreenState(
     list = HomeListState(
-        items = content.listItems,
+        items = content.listItems.takeIf { showAppList }.orEmpty(),
         look = itemLook(settings, content),
         layout = appList.layout,
         alignment = listAlignment.of(landscape),
         rowPresentation = appList.rowPresentation,
         gridColumns = appList.gridColumns,
         gridDisplayMode = appList.gridDisplayMode,
-        showUsageListHint = content.showUsageListHint,
+        showUsageListHint = (content.showUsageListHint && showAppList),
         reorderable = appList.contentMode == ListContentMode.FAVORITES,
         gridCells = if (appList.contentMode == ListContentMode.FAVORITES) content.listCells else SavedGridCells(),
         shrinkToFit = appList.shrinkToFit == AppListShrinkToFit.ON,
         glass = appsListGlass,
     ),
-    dock = HomeDockState(items = content.dockItems, displayMode = dockDisplayMode, glass = dockGlass),
+    dock = HomeDockState(items = content.dockItems.takeIf { showDock }.orEmpty(), displayMode = dockDisplayMode, glass = dockGlass),
     clock = HomeClockState(
         use24HourTime = clock.use24HourTime,
         templateId = clock.templateId,
@@ -151,7 +151,11 @@ fun ResolvedFacetStyle.toHomeScreenState(
         isCharging = content.clockAccessories?.isCharging ?: false,
         weather = content.weather?.takeIf { clock.showWeather && !it.isOutdated }?.toHomeWeather(settings, clock.weatherIconStyle),
     ),
-    media = HomeMediaState(player = content.mediaPlayer, showSkipButtons = settings.showMediaSkipButtons, glass = settings.mediaPlayerGlass),
+    media = HomeMediaState(
+        player = content.mediaPlayer.takeIf { notifications.showMediaPlayer },
+        showSkipButtons = notifications.showMediaSkipButtons,
+        glass = notifications.mediaPlayerGlass,
+    ),
 ).withNativeWidgets(settings, content.weather, content.weatherRefreshing, clock)
 
 private fun WeatherState.toHomeWeather(settings: LauncherSettings, iconStyle: WeatherIconStyle) = HomeWeatherState(

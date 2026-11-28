@@ -81,10 +81,11 @@
     <string name="facet_settings_dock_settings_title">Apps del dock</string>
 
     <string name="clock_style_long_press_hint">Mantén presionado el reloj en la pantalla de inicio para ajustar su tamaño y su posición.</string>
-    <string name="home_sheet_facet_settings_subtitle">Widgets, lista de apps y dock específicos de la faceta</string>
+    <string name="home_sheet_facet_settings_subtitle">Widgets, apps, dock y notificaciones de la faceta</string>
     <string name="hub_widget_picker_setup_cancelled">La configuración no terminó, así que ese widget no se agregó</string>
     <string name="hub_widget_picker_title">Agregar widget</string>
     <string name="hub_header_add">Agregar</string>
+    <string name="action_add">Agregar</string>
     <string name="hub_empty_state_subtitle">Agrega un widget para empezar.</string>
     <string name="hub_at_capacity_message">Lleno con 20 widgets — quita uno para agregar otro.</string>
     <string name="facet_settings_apps_list_settings_title">Lista de apps</string>
