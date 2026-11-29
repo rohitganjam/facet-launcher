@@ -1,5 +1,8 @@
 package com.facetlauncher.app.ui.nativewidget
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -19,10 +22,16 @@ class NativeWidgetAccessPromptTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun show(type: NativeWidgetType, access: NativeWidgetAccess, actions: NativeWidgetActions, weather: WeatherUiState = WeatherUiState()) {
+    private fun show(
+        type: NativeWidgetType,
+        access: NativeWidgetAccess,
+        actions: NativeWidgetActions,
+        weather: WeatherUiState = WeatherUiState(),
+        size: DpSize = DpSize(300.dp, 160.dp),
+    ) {
         composeRule.setContent {
             FacetLauncherTheme {
-                NativeWidget(type = type, size = DpSize(300.dp, 160.dp), state = NativeWidgetState(weather = weather, access = access), actions = actions)
+                NativeWidget(type = type, size = size, state = NativeWidgetState(weather = weather, access = access), actions = actions)
             }
         }
     }
@@ -51,6 +60,33 @@ class NativeWidgetAccessPromptTest {
 
         // Then the location permission is requested
         assertEquals(1, asked)
+    }
+
+    @Test
+    fun nowPlayingWithoutNotificationAccessOffersToAllowItAtEverySize() {
+        // Given a Now playing widget with no notification access, resized from full down to one cell
+        var asked = 0
+        var size by mutableStateOf(DpSize(300.dp, 160.dp))
+        composeRule.setContent {
+            FacetLauncherTheme {
+                NativeWidget(
+                    type = NativeWidgetType.NOW_PLAYING,
+                    size = size,
+                    state = NativeWidgetState(access = NativeWidgetAccess(notificationsMissing = true)),
+                    actions = NativeWidgetActions(onRequestNotificationAccess = { asked++ }),
+                )
+            }
+        }
+
+        // When tapping Allow at each size
+        listOf(DpSize(300.dp, 160.dp), DpSize(300.dp, 72.dp), DpSize(72.dp, 72.dp)).forEach {
+            size = it
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("now_playing_access_prompt_allow").assertIsDisplayed().performClick()
+        }
+
+        // Then each tap asks for the access
+        assertEquals(3, asked)
     }
 
     @Test

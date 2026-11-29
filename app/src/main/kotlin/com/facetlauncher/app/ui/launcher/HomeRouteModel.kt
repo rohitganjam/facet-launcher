@@ -144,6 +144,7 @@ internal fun homeRouteScreenActions(
             onConfigureNativeWidget = { overlays.configureRef = it },
             onRequestCalendarAccess = widgetAccess.requestCalendar,
             onRequestLocationAccess = widgetAccess.requestLocation,
+            onRequestNotificationAccess = widgetAccess.requestNotificationAccess,
         ),
     )
 }

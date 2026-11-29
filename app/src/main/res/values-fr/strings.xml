@@ -1224,6 +1224,7 @@
     <string name="native_widget_now_playing">En cours de lecture</string>
     <string name="native_widget_agenda_empty">Aucun événement à venir</string>
     <string name="native_widget_media_empty">Aucune lecture en cours</string>
+    <string name="native_widget_media_access_off">Accès aux notifications requis</string>
     <string name="native_widget_picker_section">Widgets Facet</string>
     <string name="hub_widget_configure">Configurer</string>
     <string name="hub_widget_config_use_launcher">Comme dans les réglages météo</string>

@@ -156,7 +156,7 @@ fun ResolvedFacetStyle.toHomeScreenState(
         showSkipButtons = notifications.showMediaSkipButtons,
         glass = notifications.mediaPlayerGlass,
     ),
-).withNativeWidgets(settings, content.weather, content.weatherRefreshing, clock)
+).withNativeWidgets(settings, content.weather, content.weatherRefreshing, clock, content.mediaPlayer)
 
 private fun WeatherState.toHomeWeather(settings: LauncherSettings, iconStyle: WeatherIconStyle) = HomeWeatherState(
     symbolCode = now.symbolCode,
@@ -222,7 +222,7 @@ private fun ResolvedClockItem.toNativeWidgetState(type: NativeWidgetType, landsc
 }
 
 /** What the widgets Facet draws itself read: the full weather with its units, and the calendar and media Home already holds. */
-private fun HomeScreenState.withNativeWidgets(settings: LauncherSettings, weather: WeatherState?, weatherRefreshing: Boolean, clockStyle: ClockWidgetConfig): HomeScreenState {
+private fun HomeScreenState.withNativeWidgets(settings: LauncherSettings, weather: WeatherState?, weatherRefreshing: Boolean, clockStyle: ClockWidgetConfig, player: MediaPlayerState?): HomeScreenState {
     val locale = Locale.getDefault()
     val ui = WeatherUiState(
         weather = weather,
@@ -236,5 +236,6 @@ private fun HomeScreenState.withNativeWidgets(settings: LauncherSettings, weathe
         use24HourTime = clockStyle.use24HourTime,
         iconStyle = clockStyle.weatherIconStyle,
     )
-    return copy(nativeWidgets = NativeWidgetState(weather = ui, calendar = calendar, media = media))
+    // A placed Now playing widget takes none of the facet's media row settings, only the track.
+    return copy(nativeWidgets = NativeWidgetState(weather = ui, calendar = calendar, media = HomeMediaState(player = player)))
 }

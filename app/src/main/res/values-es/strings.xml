@@ -1224,6 +1224,7 @@
     <string name="native_widget_now_playing">Reproduciendo</string>
     <string name="native_widget_agenda_empty">No hay eventos próximos</string>
     <string name="native_widget_media_empty">Nada en reproducción</string>
+    <string name="native_widget_media_access_off">Se necesita acceso a notificaciones</string>
     <string name="native_widget_picker_section">Widgets de Facet</string>
     <string name="hub_widget_configure">Configurar</string>
     <string name="hub_widget_config_use_launcher">Igual que los ajustes del tiempo</string>

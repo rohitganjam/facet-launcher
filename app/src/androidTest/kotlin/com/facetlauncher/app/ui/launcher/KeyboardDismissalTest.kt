@@ -184,6 +184,7 @@ class KeyboardDismissalTest {
                         notificationAccessRepository,
                         ObserveClockAccessoriesUseCase(BatteryRepository(context), NextAlarmRepository(context, Clock.systemDefaultZone())),
                         MediaSessionRepository(context, notificationBadgeRepository),
+                        WidgetPlacementRepository(database.widgetPlacementDao()),
                     ),
                     NotificationShadeRepository(context),
                     settingsRepository,

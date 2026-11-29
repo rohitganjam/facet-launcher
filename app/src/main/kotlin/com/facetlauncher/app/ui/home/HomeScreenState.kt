@@ -210,6 +210,7 @@ data class HomeClockActions(
     val onConfigureNativeWidget: (NativeWidgetRef) -> Unit = {},
     val onRequestCalendarAccess: () -> Unit = {},
     val onRequestLocationAccess: () -> Unit = {},
+    val onRequestNotificationAccess: () -> Unit = {},
     val onBatteryClick: () -> Unit = {},
     /** The clock's own sheet: the full-screen clock style options, and the calendar settings. */
     val onClockStylesClick: () -> Unit = {},

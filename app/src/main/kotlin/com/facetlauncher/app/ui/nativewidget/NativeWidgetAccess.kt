@@ -27,6 +27,7 @@ import androidx.lifecycle.viewModelScope
 import com.facetlauncher.app.R
 import com.facetlauncher.app.data.CalendarPermissionRepository
 import com.facetlauncher.app.data.LocationRepository
+import com.facetlauncher.app.data.NotificationAccessRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.model.WeatherLocationMode
 import com.facetlauncher.app.ui.components.TextActionButton
@@ -52,14 +53,17 @@ data class NativeWidgetAccess(
     val calendarMissing: Boolean = false,
     /** The location permission is off and the weather is for the current position. */
     val locationMissing: Boolean = false,
+    /** Notification access is off, so Now playing can't see what is playing. */
+    val notificationsMissing: Boolean = false,
 )
 
-/** Whether the calendar and location permissions are on, re-read on [refresh] because neither has a grant-change callback. */
+/** Whether calendar, location and notification access are on, re-read on [refresh] because none has a grant-change callback. */
 @HiltViewModel
 class NativeWidgetAccessViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
     private val calendarPermissionRepository: CalendarPermissionRepository,
     private val locationRepository: LocationRepository,
+    private val notificationAccessRepository: NotificationAccessRepository,
     observeOverrides: NativeWidgetOverrides,
 ) : ViewModel() {
 
@@ -69,6 +73,7 @@ class NativeWidgetAccessViewModel @Inject constructor(
         NativeWidgetAccess(
             calendarMissing = !calendarPermissionRepository.isGranted(),
             locationMissing = settings.weatherLocationMode == WeatherLocationMode.CURRENT && !locationRepository.isPermissionGranted(),
+            notificationsMissing = !notificationAccessRepository.isGranted(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NativeWidgetAccess())
 
@@ -82,13 +87,15 @@ class NativeWidgetAccessViewModel @Inject constructor(
     }
 }
 
-/** The permission state and the two runtime requests a widget's "Allow" button runs. */
+/** The permission state and the requests a widget's "Allow" button runs. */
 @Immutable
 data class NativeWidgetAccessControls(
     val access: NativeWidgetAccess,
     val requestCalendar: () -> Unit,
     val requestLocation: () -> Unit,
     val overrides: ImmutableMap<NativeWidgetRef, NativeWidgetOverride> = persistentMapOf(),
+    /** Not a runtime permission: the route supplies it, since it opens the notification access explanation screen. */
+    val requestNotificationAccess: () -> Unit = {},
 )
 
 @Composable

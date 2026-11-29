@@ -145,7 +145,9 @@ fun HomeDrawerRoute(
     val homeLayoutMode = rememberHomeLayoutMode()
     val widgetData = rememberClockWidgetRouteData(homeUiState.clockStackWidgetIds.toImmutableList(), homeViewModel.clockWidgetHost, state.resumeCount)
     val itemActions = homeItemActions(drawerViewModel, homeViewModel, onAppClick)
-    val stateInputs = HomeRouteStateInputs(homeUiState, weatherUiState, folders, appMenuNotifications, widgetData, homeLayoutMode, widgetAccess)
+    // Home, the Hub and the sheets all need the same Allow actions.
+    val routeWidgetAccess = widgetAccess.copy(requestNotificationAccess = onNavigateToNotificationAccessExplanation)
+    val stateInputs = HomeRouteStateInputs(homeUiState, weatherUiState, folders, appMenuNotifications, widgetData, homeLayoutMode, routeWidgetAccess)
     val homeScreenState = homeScreenState(stateInputs, state)
     val screenActions = homeRouteScreenActions(
         homeViewModel = homeViewModel,
@@ -220,7 +222,7 @@ fun HomeDrawerRoute(
             overlays = overlays,
             homeScreenState = homeScreenState,
             screenActions = screenActions,
-            widgetAccess = widgetAccess,
+            widgetAccess = routeWidgetAccess,
             drawerState = drawerState,
             drawerActions = drawerActions,
             itemActions = itemActions,
@@ -258,7 +260,7 @@ fun HomeDrawerRoute(
             overlays = overlays,
             homeUiState = homeUiState,
             weatherUiState = weatherUiState,
-            widgetAccess = widgetAccess,
+            widgetAccess = routeWidgetAccess,
             homeMenuMode = state.homeMenuMode,
             onCloseCalendarSettings = { state.homeMenuMode = HomeMenuMode.NONE },
             onRefreshWeather = { weatherViewModel.refresh() },

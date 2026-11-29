@@ -162,9 +162,11 @@ flowchart TB
     CA["ObserveClockAccessoriesUseCase"]
 
     S --> MP
+    F --> MP
+    HW["WidgetPlacementRepository.observeAll()"] --> MP
     RT --> MP
     MS["MediaSessionRepository.observe()\n(callbackFlow over MediaSessionManager)"] --> MP
-    MP["mediaPlayer (null unless some facet shows it\nand notification access granted)"]
+    MP["mediaPlayer (null unless some facet shows the row or a\nNow playing widget is placed, and notification access granted)"]
 
     ALI --> OUT
     DK --> OUT

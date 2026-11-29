@@ -1294,6 +1294,7 @@
     <string name="native_widget_now_playing">Now playing</string>
     <string name="native_widget_agenda_empty">No upcoming events</string>
     <string name="native_widget_media_empty">Nothing playing</string>
+    <string name="native_widget_media_access_off">Notification access needed</string>
     <string name="native_widget_picker_section">Facet widgets</string>
     <string name="hub_widget_configure">Configure</string>
     <string name="hub_widget_config_use_launcher">Same as Weather settings</string>

@@ -1224,6 +1224,7 @@
     <string name="native_widget_now_playing">Tocando agora</string>
     <string name="native_widget_agenda_empty">Nenhum evento próximo</string>
     <string name="native_widget_media_empty">Nada tocando</string>
+    <string name="native_widget_media_access_off">Acesso às notificações necessário</string>
     <string name="native_widget_picker_section">Widgets do Facet</string>
     <string name="hub_widget_configure">Configurar</string>
     <string name="hub_widget_config_use_launcher">Igual às configurações do clima</string>

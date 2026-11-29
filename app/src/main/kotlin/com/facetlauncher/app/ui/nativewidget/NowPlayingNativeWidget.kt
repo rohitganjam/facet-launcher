@@ -23,11 +23,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.R
+import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.data.model.MediaPlayerState
 import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.domain.NowPlayingLayout
@@ -43,27 +46,60 @@ import com.facetlauncher.app.ui.theme.Muted
 
 private val MIN_ART = 40.dp
 private val SCRIM = Color.Black.copy(alpha = 0.5f)
+private val STACKED_PROMPT_MIN_HEIGHT = 100.dp
+private val PROMPT_TEXT_MIN_WIDTH = 160.dp
 
 /** The current track in the box it is given: [nowPlayingLayoutFor] picks one of six layouts, from a cover tile up to a full player. */
 @Composable
-internal fun NowPlayingNativeWidget(size: DpSize, media: HomeMediaState, actions: HomeMediaActions, modifier: Modifier = Modifier) {
+internal fun NowPlayingNativeWidget(
+    size: DpSize,
+    media: HomeMediaState,
+    actions: HomeMediaActions,
+    accessMissing: Boolean,
+    onAllowAccess: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val player = media.player
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        if (player == null) {
+        if (player == null && accessMissing) {
+            NotificationAccessPrompt(size, onAllowAccess)
+        } else if (player == null) {
             Text(stringResource(R.string.native_widget_media_empty), style = MaterialTheme.typography.bodyMedium, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         } else {
             val layout = nowPlayingLayoutFor(size.width.value.toInt(), size.height.value.toInt())
             Box(modifier = Modifier.fillMaxSize().testTag("now_playing_layout_${layout.name}"), contentAlignment = Alignment.Center) {
                 when (layout) {
                     NowPlayingLayout.TILE -> TilePlayer(player, size, actions)
-                    NowPlayingLayout.COMPACT -> RowPlayer(player, size, showSkip = false, actions, maxArt = 48.dp)
-                    NowPlayingLayout.STRIP -> StripPlayer(player, size, media.showSkipButtons, actions)
+                    NowPlayingLayout.COMPACT -> RowPlayer(player, size, actions, maxArt = 48.dp)
+                    NowPlayingLayout.STRIP -> StripPlayer(player, size, actions)
                     NowPlayingLayout.COVER_CARD -> CoverCardPlayer(player, size, actions)
-                    NowPlayingLayout.CARD -> CardPlayer(player, size, media.showSkipButtons, actions)
-                    NowPlayingLayout.FULL -> FullPlayer(player, size, media.showSkipButtons, actions)
+                    NowPlayingLayout.CARD -> CardPlayer(player, size, actions)
+                    NowPlayingLayout.FULL -> FullPlayer(player, size, actions)
                 }
             }
         }
+    }
+}
+
+/** [AccessPrompt] cut down to the box: a short one puts the button beside the text, a narrow one has room for the button alone. */
+@Composable
+private fun NotificationAccessPrompt(size: DpSize, onAllow: () -> Unit) {
+    val message = stringResource(R.string.native_widget_media_access_off)
+    val tag = "now_playing_access_prompt"
+    if (size.height >= STACKED_PROMPT_MIN_HEIGHT && size.width >= PROMPT_TEXT_MIN_WIDTH) {
+        AccessPrompt(message, onAllow, tag)
+        return
+    }
+    val showText = size.width >= PROMPT_TEXT_MIN_WIDTH
+    Row(modifier = Modifier.testTag(tag), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (showText) {
+            Text(message, style = MaterialTheme.typography.bodyMedium, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        }
+        TextActionButton(
+            text = stringResource(R.string.native_widget_allow),
+            onClick = onAllow,
+            modifier = Modifier.testTag("${tag}_allow").semantics { if (!showText) contentDescription = message },
+        )
     }
 }
 
@@ -78,26 +114,26 @@ private fun TilePlayer(player: MediaPlayerState, size: DpSize, actions: HomeMedi
 
 /** The compact layout: cover, text and play/pause in one row. */
 @Composable
-private fun RowPlayer(player: MediaPlayerState, size: DpSize, showSkip: Boolean, actions: HomeMediaActions, maxArt: Dp) {
+private fun RowPlayer(player: MediaPlayerState, size: DpSize, actions: HomeMediaActions, maxArt: Dp) {
     val art = size.height.coerceAtMost(maxArt).coerceAtLeast(MIN_ART)
     Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(modifier = Modifier.size(art)) { MediaArt(player, Ink, actions.onOpen) }
         TrackText(player, actions.onOpen, Alignment.Start, Modifier.weight(1f))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MediaTransport(player, showSkip, Ink, actions.onPrevious, actions.onPlayPause, actions.onNext)
+            MediaTransport(player, showSkipButtons = false, tint = Ink, onPrevious = actions.onPrevious, onPlayPause = actions.onPlayPause, onNext = actions.onNext)
         }
     }
 }
 
 /** Home's media row: cover on the left, title and transport on one line, the progress line under the text only. */
 @Composable
-private fun StripPlayer(player: MediaPlayerState, size: DpSize, showSkip: Boolean, actions: HomeMediaActions) {
+private fun StripPlayer(player: MediaPlayerState, size: DpSize, actions: HomeMediaActions) {
     Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(modifier = Modifier.size(size.height)) { MediaArt(player, Ink, actions.onOpen) }
         Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TrackText(player, actions.onOpen, Alignment.Start, Modifier.weight(1f))
-                MediaTransport(player, showSkip, Ink, actions.onPrevious, actions.onPlayPause, actions.onNext)
+                MediaTransport(player, showSkipButtons = true, tint = Ink, onPrevious = actions.onPrevious, onPlayPause = actions.onPlayPause, onNext = actions.onNext)
             }
             MediaProgressLine(player, Ink, Modifier.padding(top = 2.dp))
         }
@@ -122,14 +158,14 @@ private fun CoverCardPlayer(player: MediaPlayerState, size: DpSize, actions: Hom
 
 /** A square cover on the left; title, progress and transport stacked on the right. */
 @Composable
-private fun CardPlayer(player: MediaPlayerState, size: DpSize, showSkip: Boolean, actions: HomeMediaActions) {
+private fun CardPlayer(player: MediaPlayerState, size: DpSize, actions: HomeMediaActions) {
     Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(modifier = Modifier.size(size.height.coerceAtMost(size.width / 2))) { MediaArt(player, Ink, actions.onOpen) }
         Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
             TrackText(player, actions.onOpen, Alignment.Start, Modifier.fillMaxWidth())
             MediaProgressLine(player, Ink, Modifier.fillMaxWidth())
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                MediaTransport(player, showSkip, Ink, actions.onPrevious, actions.onPlayPause, actions.onNext)
+                MediaTransport(player, showSkipButtons = true, tint = Ink, onPrevious = actions.onPrevious, onPlayPause = actions.onPlayPause, onNext = actions.onNext)
             }
         }
     }
@@ -137,7 +173,7 @@ private fun CardPlayer(player: MediaPlayerState, size: DpSize, showSkip: Boolean
 
 /** A big cover with the title beside it while the cover stays at most half the width (otherwise the text goes on the line below), then the progress line and transport tight underneath. */
 @Composable
-private fun FullPlayer(player: MediaPlayerState, size: DpSize, showSkip: Boolean, actions: HomeMediaActions) {
+private fun FullPlayer(player: MediaPlayerState, size: DpSize, actions: HomeMediaActions) {
     // The beside-the-title cover would take more than half the width: stack the text under a smaller cover instead.
     val besideArt = size.height - 52.dp
     val sideBySide = besideArt * 2 <= size.width
@@ -155,7 +191,7 @@ private fun FullPlayer(player: MediaPlayerState, size: DpSize, showSkip: Boolean
         }
         MediaProgressLine(player, Ink, Modifier.fillMaxWidth())
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            MediaTransport(player, showSkip, Ink, actions.onPrevious, actions.onPlayPause, actions.onNext)
+            MediaTransport(player, showSkipButtons = true, tint = Ink, onPrevious = actions.onPrevious, onPlayPause = actions.onPlayPause, onNext = actions.onNext)
         }
     }
 }

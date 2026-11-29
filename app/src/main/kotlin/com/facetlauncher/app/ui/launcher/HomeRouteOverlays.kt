@@ -81,6 +81,7 @@ internal fun BoxScope.HomePanelOverlays(
                     media = screenActions.media,
                     onRequestCalendarAccess = widgetAccess.requestCalendar,
                     onRequestLocationAccess = widgetAccess.requestLocation,
+                    onRequestNotificationAccess = widgetAccess.requestNotificationAccess,
                 ),
             ),
         )

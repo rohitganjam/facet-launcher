@@ -480,6 +480,7 @@ private fun nativeWidgetActions(actions: HomeScreenActions) = NativeWidgetAction
     media = actions.media,
     onRequestCalendarAccess = actions.clock.onRequestCalendarAccess,
     onRequestLocationAccess = actions.clock.onRequestLocationAccess,
+    onRequestNotificationAccess = actions.clock.onRequestNotificationAccess,
 )
 
 /** Drops Home's side margin for the grid in portrait: it spans the screen like the dock, so the two line up. */

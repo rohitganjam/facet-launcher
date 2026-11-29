@@ -36,6 +36,7 @@ data class NativeWidgetActions(
     /** The "Allow" buttons of a widget whose permission is off. */
     val onRequestCalendarAccess: () -> Unit = {},
     val onRequestLocationAccess: () -> Unit = {},
+    val onRequestNotificationAccess: () -> Unit = {},
 )
 
 /** A native widget on a Home clock page: which widget, and what it reads and does. */

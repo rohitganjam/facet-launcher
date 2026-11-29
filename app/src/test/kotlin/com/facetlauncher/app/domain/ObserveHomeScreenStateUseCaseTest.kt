@@ -8,6 +8,11 @@ import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.LaunchHistoryRepository
 import com.facetlauncher.app.data.MediaSessionRepository
 import com.facetlauncher.app.data.SettingsRepository
+import com.facetlauncher.app.data.WidgetPlacementRepository
+import com.facetlauncher.app.data.local.WidgetPlacementEntity
+import com.facetlauncher.app.data.model.ClockStackItem
+import com.facetlauncher.app.data.model.ClockStackItemKind
+import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.data.clockItemWith
 import com.facetlauncher.app.data.model.ClockCalendarConfig
 import com.facetlauncher.app.data.model.ClockWidgetConfig
@@ -65,6 +70,9 @@ class ObserveHomeScreenStateUseCaseTest {
         val mediaFlow = MutableStateFlow<MediaPlayerState?>(null)
         val mediaSessionRepository = mock(MediaSessionRepository::class.java).also { `when`(it.observe()).thenReturn(mediaFlow) }
 
+        val hubWidgetsFlow = MutableStateFlow<List<WidgetPlacementEntity>>(emptyList())
+        val widgetPlacementRepository = mock(WidgetPlacementRepository::class.java).also { `when`(it.observeAll()).thenReturn(hubWidgetsFlow) }
+
         val useCase = ObserveHomeScreenStateUseCase(
             settingsRepository,
             observePlacedItems,
@@ -76,6 +84,7 @@ class ObserveHomeScreenStateUseCaseTest {
             notificationAccessRepository,
             observeClockAccessories,
             mediaSessionRepository,
+            widgetPlacementRepository,
         )
     }
 
@@ -295,6 +304,42 @@ class ObserveHomeScreenStateUseCaseTest {
         val result = fixture.useCase().first()
 
         // Then the session is exposed as-is
+        assertEquals(playingTrack, result.mediaPlayer)
+    }
+
+    @Test
+    fun `mediaPlayer is exposed for a Now playing widget on the Hub with the setting off`() = runTest {
+        // Given the setting off, but a Now playing widget on the Hub
+        val fixture = Fixture()
+        `when`(fixture.notificationAccessRepository.isGranted()).thenReturn(true)
+        fixture.hubWidgetsFlow.value = listOf(
+            WidgetPlacementEntity(
+                appWidgetId = -1, providerPackageName = "", providerClassName = "", row = 0, col = 0, colSpan = 4, rowSpan = 1,
+                nativeWidgetType = NativeWidgetType.NOW_PLAYING,
+            ),
+        )
+        fixture.mediaFlow.value = playingTrack
+
+        // When observing home screen state
+        val result = fixture.useCase().first()
+
+        // Then the session is exposed for the widget
+        assertEquals(playingTrack, result.mediaPlayer)
+    }
+
+    @Test
+    fun `mediaPlayer is exposed for a Now playing widget on a clock stack with the setting off`() = runTest {
+        // Given the setting off, but a Now playing page in a facet's clock stack
+        val fixture = Fixture()
+        `when`(fixture.notificationAccessRepository.isGranted()).thenReturn(true)
+        val page = ClockStackItem(id = 1L, facetId = 1L, position = 0, kind = ClockStackItemKind.NATIVE_WIDGET, nativeWidgetType = NativeWidgetType.NOW_PLAYING)
+        fixture.facetsFlow.value = listOf(Facet(id = 1L, name = "P1", position = 0, clockStack = listOf(page)))
+        fixture.mediaFlow.value = playingTrack
+
+        // When observing home screen state
+        val result = fixture.useCase().first()
+
+        // Then the session is exposed for the widget
         assertEquals(playingTrack, result.mediaPlayer)
     }
 }

@@ -218,6 +218,9 @@ class HomeDrawerRouteTest {
         isDefaultLauncher: Boolean = false,
         /** The "Home button opens search" setting (off by default, as in the app). */
         homeOpensSearch: Boolean = false,
+        /** Puts a Now playing widget in the Hub, with notification access reported as off. */
+        seedHubWithNowPlayingWithoutAccess: Boolean = false,
+        onNavigateToNotificationAccessExplanation: () -> Unit = {},
     ) {
         composeRule.setContent {
             val context = LocalContext.current
@@ -323,6 +326,7 @@ class HomeDrawerRouteTest {
                         notificationAccessRepository,
                         ObserveClockAccessoriesUseCase(BatteryRepository(context), NextAlarmRepository(context, Clock.systemDefaultZone())),
                         MediaSessionRepository(context, notificationBadgeRepository),
+                        WidgetPlacementRepository(database.widgetPlacementDao()),
                     ),
                     notificationShade,
                     settingsRepository,
@@ -422,6 +426,22 @@ class HomeDrawerRouteTest {
                                 col = 0,
                                 colSpan = 1,
                                 rowSpan = 1,
+                            ),
+                        )
+                    }
+                }
+                if (seedHubWithNowPlayingWithoutAccess) {
+                    runBlocking {
+                        widgetPlacementRepository.upsert(
+                            WidgetPlacementEntity(
+                                appWidgetId = -1,
+                                providerPackageName = "",
+                                providerClassName = "",
+                                row = 0,
+                                col = 0,
+                                colSpan = 4,
+                                rowSpan = 2,
+                                nativeWidgetType = NativeWidgetType.NOW_PLAYING,
                             ),
                         )
                     }
@@ -528,7 +548,8 @@ class HomeDrawerRouteTest {
                             onNavigateToFacetPro = onNavigateToFacetPro,
                             homeViewModel = homeViewModel,
                             weatherViewModel = weatherViewModel,
-                            widgetAccess = NativeWidgetAccessControls(NativeWidgetAccess(), {}, {}),
+                            widgetAccess = NativeWidgetAccessControls(NativeWidgetAccess(notificationsMissing = seedHubWithNowPlayingWithoutAccess), {}, {}),
+                            onNavigateToNotificationAccessExplanation = onNavigateToNotificationAccessExplanation,
                             whatsNewPillViewModel = whatsNewPillViewModel,
                             drawerViewModel = drawerViewModel,
                             privateSpaceViewModel = privateSpaceViewModel,
@@ -1126,6 +1147,25 @@ class HomeDrawerRouteTest {
 
         // Then it springs back to Home rather than opening
         composeRule.onNodeWithTag("hub_screen").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun allowOnAHubNowPlayingWidgetOpensTheNotificationAccessExplanation() {
+        // Given the Hub is open on a Now playing widget without notification access
+        var requests = 0
+        setContent(seedHubWithNowPlayingWithoutAccess = true, onNavigateToNotificationAccessExplanation = { requests++ })
+        composeRule.onRoot().performTouchInput { swipeRight() }
+        settleAnimation()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("now_playing_access_prompt_allow", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // When tapping Allow
+        composeRule.onNodeWithTag("now_playing_access_prompt_allow", useUnmergedTree = true).performClick()
+        composeRule.waitForIdle()
+
+        // Then the explanation screen is asked for
+        assertEquals(1, requests)
     }
 
     @Test

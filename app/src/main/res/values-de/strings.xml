@@ -1206,6 +1206,7 @@
     <string name="native_widget_now_playing">Wiedergabe</string>
     <string name="native_widget_agenda_empty">Keine anstehenden Termine</string>
     <string name="native_widget_media_empty">Keine Wiedergabe</string>
+    <string name="native_widget_media_access_off">Benachrichtigungszugriff nötig</string>
     <string name="native_widget_picker_section">Facet-Widgets</string>
     <string name="hub_widget_configure">Konfigurieren</string>
     <string name="hub_widget_config_use_launcher">Wie in den Wetter-Einstellungen</string>

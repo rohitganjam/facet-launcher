@@ -54,6 +54,12 @@ No new repository. A widget reads `NativeWidgetState` (`ui/nativewidget/NativeWi
 `HomeDrawerRoute` passes the same value to `HubScreen` as a `NativeWidgetEnvironment` (state plus actions: open the weather
 sheet, open an event, the media buttons). Tapping a widget does what the equivalent Home element does.
 
+Now playing: a placed widget needs no setting. `ObserveHomeScreenStateUseCase` listens for sessions while a facet shows the
+media row **or** a Now playing widget is on the Hub or in any facet's clock stack, and the state builder hands the widget the
+track even where the facet's media row is off. The widget follows none of the row's settings: its layout alone decides
+whether previous and next show (strip, card and full do, tile, compact and cover card don't). Notification access is still required (Android ties media sessions to it);
+without it the widget asks for it (below).
+
 Weather: `HomeDrawerRoute` keeps the forecast fresh while the clock's weather accessory is on **or** a weather widget is on a
 Home page (`HomeUiState.showsNativeWeather`) **or** on the Hub (`HubViewModel.hasNativeWeather`). It goes through the same
 refresh gate and location rules as the accessory ([18](18-flow-weather.md)); nothing is requested while none of the three is on.
@@ -103,11 +109,16 @@ itself (the position, which needs location access, or the chosen or the launcher
 is marked `locationMissing`, which is what shows the Allow prompt below.
 
 An Agenda widget without `READ_CALENDAR`, and a Weather widget for the current position without location, show "Calendar access is off" /
-"Location access is off" with an **Allow** button in place of their empty text. `NativeWidgetAccessViewModel` reads both permissions (re-read
-on resume, since neither has a grant-change callback) and `HomeDrawerRoute` puts the result in `NativeWidgetState.access` for Home pages and the
+"Location access is off" with an **Allow** button in place of their empty text. `NativeWidgetAccessViewModel` reads these permissions (re-read
+on resume, since none has a grant-change callback) and `HomeDrawerRoute` puts the result in `NativeWidgetState.access` for Home pages and the
 Hub; Allow runs the runtime request (`READ_CALENDAR`, `ACCESS_COARSE_LOCATION`). A Hub widget set to its own location asks for location only when
 its own setting is the current position (`NativeWidgetOverride.locationMissing`). If Android no longer shows the dialog, the button does nothing
 visible; the Permissions screen in Settings still works.
+A Now playing widget without notification access (`NativeWidgetAccess.notificationsMissing`) shows "Notification access needed" with
+**Allow**, which opens the notification access explanation screen (the disclosure comes before the system settings). `HomeDrawerRoute` adds that
+navigation to `NativeWidgetAccessControls.requestNotificationAccess`. The prompt fits its box: stacked when there is room, beside each other in
+a short one, the button alone (the message as its content description) in a narrow one.
+
 While a launcher-wide weather refresh runs and a Weather widget has no forecast yet, it shows a loader (`weather_loading`) instead of the prompt or its empty
 text: `HomeScreenContent.weatherRefreshing` carries `WeatherViewModel`'s `isRefreshing` into `NativeWidgetState.weather`. A widget set to a place of its own
 still shows its empty text while that place loads.

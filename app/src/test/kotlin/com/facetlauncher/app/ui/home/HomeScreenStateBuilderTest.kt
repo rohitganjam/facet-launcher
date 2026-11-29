@@ -343,6 +343,10 @@ class HomeScreenStateBuilderTest {
 
         assertEquals(player, state(show = true).media.player)
         assertNull(state(show = false).media.player)
+        // A Now playing widget doesn't depend on the media row's switch
+        assertEquals(player, state(show = false).nativeWidgets.media.player)
+        // nor on any other of the row's settings
+        assertEquals(state(show = true).nativeWidgets.media, state(show = false).nativeWidgets.media)
     }
 
     @Test
@@ -416,10 +420,10 @@ class HomeScreenStateBuilderTest {
         // When Home's state is built
         val state = resolveFacetStyle(null, settings).toHomeScreenState(false, settings, withWeather)
 
-        // Then the native widgets hold the full forecast and the same calendar and media Home holds
+        // Then the native widgets hold the full forecast, the same calendar Home holds, and the track without the media row's settings
         assertEquals(withWeather.weather, state.nativeWidgets.weather.weather)
         assertEquals(state.calendar, state.nativeWidgets.calendar)
-        assertEquals(state.media, state.nativeWidgets.media)
+        assertEquals(HomeMediaState(player = withWeather.mediaPlayer), state.nativeWidgets.media)
     }
 
     @Test

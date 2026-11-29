@@ -8,12 +8,14 @@ import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.LaunchHistoryRepository
 import com.facetlauncher.app.data.MediaSessionRepository
 import com.facetlauncher.app.data.SettingsRepository
+import com.facetlauncher.app.data.WidgetPlacementRepository
 import com.facetlauncher.app.data.model.Facet
 import com.facetlauncher.app.data.model.CalendarDisplayOptions
 import com.facetlauncher.app.data.model.CalendarEvent
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.ListContentMode
 import com.facetlauncher.app.data.model.MediaPlayerState
+import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.data.model.PlacedItem
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
@@ -73,6 +75,7 @@ class ObserveHomeScreenStateUseCase @Inject constructor(
     private val notificationAccessRepository: NotificationAccessRepository,
     private val observeClockAccessories: ObserveClockAccessoriesUseCase,
     private val mediaSessionRepository: MediaSessionRepository,
+    private val widgetPlacementRepository: WidgetPlacementRepository,
 ) {
     // Home calls refresh() on resume: READ_CALENDAR has no grant-change callback, and Recents/Most used change while you're in other apps.
     private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
@@ -125,13 +128,17 @@ class ObserveHomeScreenStateUseCase @Inject constructor(
         // within the combine() overload's supported arity — unrelated to badgeCounts otherwise.
         val badgeCountsAndAccessories = combine(badgeCounts, observeClockAccessories()) { badges, accessories -> badges to accessories }
 
-        // Only subscribes to the framework while some facet shows the player and access is granted; refreshTrigger
-        // re-evaluates the grant on resume.
-        val anyFacetShowsPlayer = combine(settingsRepository.settings, facetRepository.observeFacets()) { settings, facets ->
-            facets.ifEmpty { listOf(null) }.any { notificationsFor(it, settings).showMediaPlayer }
+        // Only subscribes to the framework while something shows the track and access is granted: a facet's media row,
+        // or a Now playing widget, which needs no setting. refreshTrigger re-evaluates the grant on resume.
+        val anythingShowsPlayer = combine(
+            settingsRepository.settings, facetRepository.observeFacets(), widgetPlacementRepository.observeAll(),
+        ) { settings, facets, hubWidgets ->
+            facets.ifEmpty { listOf(null) }.any { notificationsFor(it, settings).showMediaPlayer } ||
+                facets.any { facet -> facet.clockStack.any { it.nativeWidgetType == NativeWidgetType.NOW_PLAYING } } ||
+                hubWidgets.any { it.nativeWidgetType == NativeWidgetType.NOW_PLAYING }
         }.distinctUntilChanged()
-        val mediaPlayer = combine(anyFacetShowsPlayer, refreshTrigger) { enabled, _ -> enabled }.flatMapLatest { enabled ->
-            if (enabled && notificationAccessRepository.isGranted()) mediaSessionRepository.observe() else flowOf(null)
+        val mediaPlayer = combine(anythingShowsPlayer, refreshTrigger) { shown, _ -> shown }.flatMapLatest { shown ->
+            if (shown && notificationAccessRepository.isGranted()) mediaSessionRepository.observe() else flowOf(null)
         }
 
         return combine(
