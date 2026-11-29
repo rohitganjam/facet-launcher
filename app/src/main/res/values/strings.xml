@@ -1416,7 +1416,7 @@
         <item quantity="other">%1$d of the chosen apps are on Home or in folders. They will be removed from Favorites, Dock and folders in every facet.</item>
     </plurals>
     <string name="onboarding_layout_headline">Pick a layout</string>
-    <string name="onboarding_layout_subhead">This is how your first facet\'s home screen will look. You can change it later.</string>
+    <string name="onboarding_layout_subhead">This is how your first facet\'s home screen will look. You can always change things later.</string>
     <string name="layout_preset_classic">Classic</string>
     <string name="layout_preset_classic_description">Clock, app list and dock. The familiar setup.</string>
     <string name="layout_preset_focus">Focus</string>
@@ -1426,12 +1426,12 @@
     <string name="layout_preset_grid">Grid</string>
     <string name="layout_preset_grid_description">More apps on screen, with unread counts.</string>
     <string name="layout_sheet_title">Choose a layout</string>
-    <string name="add_facet_sheet_subtitle">You can change any of this later.</string>
+    <string name="add_facet_sheet_subtitle">This is how your new facet\'s home screen will look. You can always change things later.</string>
     <string name="layout_sheet_use_layout">Use %1$s</string>
     <string name="add_facet_sheet_use_defaults">Use my defaults</string>
     <string name="facet_settings_layout_title">Layout</string>
     <string name="facet_settings_layout_custom">Custom</string>
-    <string name="change_layout_sheet_subtitle">Changes what this facet\'s home screen shows and how. Nothing is removed.</string>
+    <string name="change_layout_sheet_subtitle">This is how this facet\'s home screen will look. Nothing is removed, and you can always change things later.</string>
     <string name="layout_preset_glance">Glance</string>
     <string name="layout_preset_glance_description">The time and what\'s playing. Nothing else.</string>
     <string name="layout_preset_blank">Blank slate</string>

@@ -1347,7 +1347,7 @@
         <item quantity="other">%1$d des applis choisies sont sur l\'accueil ou dans des dossiers. Elles seront retirées des favoris, du dock et des dossiers dans tous les facets.</item>
     </plurals>
     <string name="onboarding_layout_headline">Choisissez une disposition</string>
-    <string name="onboarding_layout_subhead">Voici à quoi ressemblera l\'écran d\'accueil de votre première facette. Vous pourrez la changer plus tard.</string>
+    <string name="onboarding_layout_subhead">Voici à quoi ressemblera l\'écran d\'accueil de votre première facette. Vous pourrez toujours changer les choses plus tard.</string>
     <string name="layout_preset_classic">Classique</string>
     <string name="layout_preset_classic_description">Horloge, liste d\'applis et dock. La formule familière.</string>
     <string name="layout_preset_focus">Concentration</string>
@@ -1357,12 +1357,12 @@
     <string name="layout_preset_grid">Grille</string>
     <string name="layout_preset_grid_description">Plus d\'applis à l\'écran, avec le nombre de notifications.</string>
     <string name="layout_sheet_title">Choisissez une disposition</string>
-    <string name="add_facet_sheet_subtitle">Tout pourra être modifié plus tard.</string>
+    <string name="add_facet_sheet_subtitle">Voici à quoi ressemblera l\'écran d\'accueil de votre nouvelle facette. Vous pourrez toujours changer les choses plus tard.</string>
     <string name="layout_sheet_use_layout">Utiliser %1$s</string>
     <string name="add_facet_sheet_use_defaults">Utiliser mes réglages par défaut</string>
     <string name="facet_settings_layout_title">Disposition</string>
     <string name="facet_settings_layout_custom">Personnalisée</string>
-    <string name="change_layout_sheet_subtitle">Modifie ce qu\'affiche l\'écran d\'accueil de cette facette, et comment. Rien n\'est supprimé.</string>
+    <string name="change_layout_sheet_subtitle">Voici à quoi ressemblera l\'écran d\'accueil de cette facette. Rien n\'est supprimé, et vous pourrez toujours changer les choses plus tard.</string>
     <string name="layout_preset_glance">Coup d\'œil</string>
     <string name="layout_preset_glance_description">L\'heure et ce qui joue. Rien d\'autre.</string>
     <string name="layout_preset_blank">Page blanche</string>

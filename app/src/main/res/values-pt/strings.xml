@@ -1347,7 +1347,7 @@
         <item quantity="other">%1$d dos apps escolhidos estão na tela inicial ou em pastas. Eles serão removidos dos Favoritos, do dock e das pastas em todos os facets.</item>
     </plurals>
     <string name="onboarding_layout_headline">Escolha um layout</string>
-    <string name="onboarding_layout_subhead">É assim que ficará a tela inicial da sua primeira faceta. Você pode mudar depois.</string>
+    <string name="onboarding_layout_subhead">É assim que ficará a tela inicial da sua primeira faceta. Você sempre pode mudar as coisas mais tarde.</string>
     <string name="layout_preset_classic">Clássico</string>
     <string name="layout_preset_classic_description">Relógio, lista de apps e dock. O jeito conhecido.</string>
     <string name="layout_preset_focus">Foco</string>
@@ -1357,12 +1357,12 @@
     <string name="layout_preset_grid">Grade</string>
     <string name="layout_preset_grid_description">Mais apps na tela, com a contagem de avisos.</string>
     <string name="layout_sheet_title">Escolha um layout</string>
-    <string name="add_facet_sheet_subtitle">Você pode mudar tudo isso depois.</string>
+    <string name="add_facet_sheet_subtitle">É assim que ficará a tela inicial da sua nova faceta. Você sempre pode mudar as coisas mais tarde.</string>
     <string name="layout_sheet_use_layout">Usar %1$s</string>
     <string name="add_facet_sheet_use_defaults">Usar meus padrões</string>
     <string name="facet_settings_layout_title">Layout</string>
     <string name="facet_settings_layout_custom">Personalizado</string>
-    <string name="change_layout_sheet_subtitle">Muda o que a tela inicial desta faceta mostra e como. Nada é removido.</string>
+    <string name="change_layout_sheet_subtitle">É assim que ficará a tela inicial desta faceta. Nada é removido e você sempre pode mudar as coisas mais tarde.</string>
     <string name="layout_preset_glance">Relance</string>
     <string name="layout_preset_glance_description">A hora e o que está tocando. Mais nada.</string>
     <string name="layout_preset_blank">Em branco</string>

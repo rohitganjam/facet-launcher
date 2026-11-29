@@ -1327,7 +1327,7 @@
         <item quantity="other">%1$d der gewählten Apps sind auf dem Startbildschirm oder in Ordnern. Sie werden in jedem Facet aus Favoriten, Dock und Ordnern entfernt.</item>
     </plurals>
     <string name="onboarding_layout_headline">Layout wählen</string>
-    <string name="onboarding_layout_subhead">So sieht der Startbildschirm deiner ersten Facette aus. Du kannst das später ändern.</string>
+    <string name="onboarding_layout_subhead">So sieht der Startbildschirm deiner ersten Facette aus. Du kannst später jederzeit etwas ändern.</string>
     <string name="layout_preset_classic">Klassisch</string>
     <string name="layout_preset_classic_description">Uhr, App-Liste und Dock. Der vertraute Aufbau.</string>
     <string name="layout_preset_focus">Fokus</string>
@@ -1337,12 +1337,12 @@
     <string name="layout_preset_grid">Raster</string>
     <string name="layout_preset_grid_description">Mehr Apps im Blick, mit Anzahl der Mitteilungen.</string>
     <string name="layout_sheet_title">Layout wählen</string>
-    <string name="add_facet_sheet_subtitle">Du kannst das alles später ändern.</string>
+    <string name="add_facet_sheet_subtitle">So sieht der Startbildschirm deiner neuen Facette aus. Du kannst später jederzeit etwas ändern.</string>
     <string name="layout_sheet_use_layout">„%1$s“ verwenden</string>
     <string name="add_facet_sheet_use_defaults">Meine Standards verwenden</string>
     <string name="facet_settings_layout_title">Layout</string>
     <string name="facet_settings_layout_custom">Eigenes</string>
-    <string name="change_layout_sheet_subtitle">Ändert, was der Startbildschirm dieser Facette zeigt und wie. Nichts wird entfernt.</string>
+    <string name="change_layout_sheet_subtitle">So sieht der Startbildschirm dieser Facette aus. Nichts wird entfernt, und du kannst später jederzeit etwas ändern.</string>
     <string name="layout_preset_glance">Kurzer Blick</string>
     <string name="layout_preset_glance_description">Uhrzeit und laufende Musik. Sonst nichts.</string>
     <string name="layout_preset_blank">Leere Fläche</string>

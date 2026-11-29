@@ -1347,7 +1347,7 @@
         <item quantity="other">%1$d de las apps elegidas están en el inicio o en carpetas. Se quitarán de Favoritos, del dock y de las carpetas en todos los facets.</item>
     </plurals>
     <string name="onboarding_layout_headline">Elige un diseño</string>
-    <string name="onboarding_layout_subhead">Así se verá la pantalla de inicio de tu primera faceta. Puedes cambiarlo más tarde.</string>
+    <string name="onboarding_layout_subhead">Así se verá la pantalla de inicio de tu primera faceta. Siempre puedes cambiar las cosas más tarde.</string>
     <string name="layout_preset_classic">Clásico</string>
     <string name="layout_preset_classic_description">Reloj, lista de apps y dock. Lo de siempre.</string>
     <string name="layout_preset_focus">Enfoque</string>
@@ -1357,12 +1357,12 @@
     <string name="layout_preset_grid">Cuadrícula</string>
     <string name="layout_preset_grid_description">Más apps en pantalla, con el número de avisos.</string>
     <string name="layout_sheet_title">Elige un diseño</string>
-    <string name="add_facet_sheet_subtitle">Puedes cambiar todo esto más tarde.</string>
+    <string name="add_facet_sheet_subtitle">Así se verá la pantalla de inicio de tu nueva faceta. Siempre puedes cambiar las cosas más tarde.</string>
     <string name="layout_sheet_use_layout">Usar %1$s</string>
     <string name="add_facet_sheet_use_defaults">Usar mis valores predeterminados</string>
     <string name="facet_settings_layout_title">Diseño</string>
     <string name="facet_settings_layout_custom">Personalizado</string>
-    <string name="change_layout_sheet_subtitle">Cambia qué muestra la pantalla de inicio de esta faceta y cómo. No se quita nada.</string>
+    <string name="change_layout_sheet_subtitle">Así se verá la pantalla de inicio de esta faceta. No se quita nada y siempre puedes cambiar las cosas más tarde.</string>
     <string name="layout_preset_glance">Vistazo</string>
     <string name="layout_preset_glance_description">La hora y lo que suena. Nada más.</string>
     <string name="layout_preset_blank">En blanco</string>

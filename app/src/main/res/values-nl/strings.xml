@@ -1272,7 +1272,7 @@
         <item quantity="other">%1$d van de gekozen apps staan op het startscherm of in mappen. Ze worden in elke facet verwijderd uit Favorieten, de dock en mappen.</item>
     </plurals>
     <string name="onboarding_layout_headline">Kies een indeling</string>
-    <string name="onboarding_layout_subhead">Zo ziet het startscherm van je eerste facet eruit. Je kunt dit later wijzigen.</string>
+    <string name="onboarding_layout_subhead">Zo ziet het startscherm van je eerste facet eruit. Je kunt later altijd nog dingen aanpassen.</string>
     <string name="layout_preset_classic">Klassiek</string>
     <string name="layout_preset_classic_description">Klok, app-lijst en dock. De vertrouwde opzet.</string>
     <string name="layout_preset_focus">Focus</string>
@@ -1282,12 +1282,12 @@
     <string name="layout_preset_grid">Raster</string>
     <string name="layout_preset_grid_description">Meer apps in beeld, met het aantal meldingen.</string>
     <string name="layout_sheet_title">Kies een indeling</string>
-    <string name="add_facet_sheet_subtitle">Je kunt dit allemaal later wijzigen.</string>
+    <string name="add_facet_sheet_subtitle">Zo ziet het startscherm van je nieuwe facet eruit. Je kunt later altijd nog dingen aanpassen.</string>
     <string name="layout_sheet_use_layout">%1$s gebruiken</string>
     <string name="add_facet_sheet_use_defaults">Mijn standaardinstellingen gebruiken</string>
     <string name="facet_settings_layout_title">Indeling</string>
     <string name="facet_settings_layout_custom">Aangepast</string>
-    <string name="change_layout_sheet_subtitle">Wijzigt wat het startscherm van dit facet toont en hoe. Er wordt niets verwijderd.</string>
+    <string name="change_layout_sheet_subtitle">Zo ziet het startscherm van dit facet eruit. Er wordt niets verwijderd en je kunt later altijd nog dingen aanpassen.</string>
     <string name="layout_preset_glance">Oogopslag</string>
     <string name="layout_preset_glance_description">De tijd en wat er speelt. Verder niets.</string>
     <string name="layout_preset_blank">Schone lei</string>
