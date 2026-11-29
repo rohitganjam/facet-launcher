@@ -1,14 +1,16 @@
 package com.facetlauncher.app.ui.home
 
 import android.graphics.Rect as AndroidRect
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -20,7 +22,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.data.model.landscape
 import com.facetlauncher.app.data.model.ClockAlignment
-import com.facetlauncher.app.ui.theme.Accent
+import com.facetlauncher.app.ui.components.BoxCorner
+import com.facetlauncher.app.ui.components.resizeCornerArcs
+import com.facetlauncher.app.ui.components.resizeOutline
+import kotlinx.collections.immutable.persistentListOf
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.onStart
@@ -57,7 +62,7 @@ internal fun PortraitNativeClockResize(env: ClockAdjustEnv, box: ClockBoxMeasure
     }
     // Never let the top handles sit in the status-bar strip, even if the room is momentarily stale (e.g. after a template switch).
     val handleTopPx = (frame.top - with(density) { HOME_CLOCK_RESIZE_HANDLE_INSET.toPx() }).coerceAtLeast(env.metrics.topInsetPx)
-    ClockResizeFrame(frame, handleTopPx, nativeBoxDrag(env, box, boxPx, maxSize, sizeAtTouch, density))
+    ClockResizeFrame(frame, handleTopPx, atBottom = false, nativeBoxDrag(env, box, boxPx, maxSize, sizeAtTouch, density))
 }
 
 /** The native clock's box in px: the one being dragged, else the saved one, else the drawn clock's own bounds. */
@@ -119,7 +124,7 @@ internal fun LandscapeNativeClockResize(env: ClockAdjustEnv, box: ClockBoxMeasur
     val anchorY = box.topLeft.y + natural.height * landscape.originY
     val frame = Rect(Offset(box.topLeft.x, anchorY - landscape.originY * boxPx.height), boxPx)
     val sizeAtTouch: (Offset) -> Size = { t -> landscapeWidgetSizeAtTouch(t, box.topLeft, natural, landscape.originY) }
-    ClockResizeFrame(frame, landscapeHandleTopPx(env, frame, density), nativeBoxDrag(env, box, boxPx, landscape.maxWidgetSize, sizeAtTouch, density))
+    ClockResizeFrame(frame, landscapeHandleTopPx(env, frame, density), atBottom = env.geometry.landscape.originY <= 0f, nativeBoxDrag(env, box, boxPx, landscape.maxWidgetSize, sizeAtTouch, density))
 }
 
 /** A hosted widget's resize handles in portrait: its real width and height, around the bottom and the aligned edge. */
@@ -142,7 +147,7 @@ internal fun PortraitWidgetResize(env: ClockAdjustEnv, box: ClockBoxMeasure) {
         Size(w, boxBottom - t.y)
     }
     val handleTopPx = (box.topLeft.y - with(density) { HOME_CLOCK_RESIZE_HANDLE_INSET.toPx() }).coerceAtLeast(env.metrics.topInsetPx)
-    ClockResizeFrame(Rect(box.topLeft, boxSize), handleTopPx, widgetCornerDrag(env, box, maxSize, sizeAtTouch, density))
+    ClockResizeFrame(Rect(box.topLeft, boxSize), handleTopPx, atBottom = false, widgetCornerDrag(env, box, maxSize, sizeAtTouch, density))
 }
 
 /** A hosted widget's resize handles in landscape: its real size, kept to the pane, on the corners away from its anchor. */
@@ -152,13 +157,16 @@ internal fun LandscapeWidgetResize(env: ClockAdjustEnv, box: ClockBoxMeasure) {
     val landscape = env.geometry.landscape
     val frame = Rect(box.topLeft, landscape.naturalSize)
     val sizeAtTouch: (Offset) -> Size = { t -> landscapeWidgetSizeAtTouch(t, box.topLeft, landscape.naturalSize, landscape.originY) }
-    ClockResizeFrame(frame, landscapeHandleTopPx(env, frame, density), widgetCornerDrag(env, box, landscape.maxWidgetSize, sizeAtTouch, density))
+    ClockResizeFrame(frame, landscapeHandleTopPx(env, frame, density), atBottom = env.geometry.landscape.originY <= 0f, widgetCornerDrag(env, box, landscape.maxWidgetSize, sizeAtTouch, density))
 }
 
-/** The dashed frame around the clock being resized, and the two corner handles that drag it. */
+/** The outline around the clock being resized, with arcs on the two corners that drag it ([atBottom]: the bottom pair). */
 @Composable
-private fun ClockResizeFrame(frame: Rect, handleTopPx: Float, drag: CornerDrag) {
+private fun ClockResizeFrame(frame: Rect, handleTopPx: Float, atBottom: Boolean, drag: CornerDrag) {
     val density = LocalDensity.current
+    val startCorner = if (atBottom) BoxCorner.BOTTOM_START else BoxCorner.TOP_START
+    val endCorner = if (atBottom) BoxCorner.BOTTOM_END else BoxCorner.TOP_END
+    var dragged by remember { mutableStateOf<BoxCorner?>(null) }
     val insetPx = with(density) { HOME_CLOCK_RESIZE_HANDLE_INSET.toPx() }
     val leftPx = frame.left - insetPx
     val rightPx = frame.right - insetPx
@@ -169,21 +177,22 @@ private fun ClockResizeFrame(frame: Rect, handleTopPx: Float, drag: CornerDrag) 
             modifier = Modifier
                 .offset { IntOffset(frame.left.roundToInt(), frame.top.roundToInt()) }
                 .size(with(density) { frame.width.toDp() }, with(density) { frame.height.toDp() })
-                .border(1.dp, Accent.copy(alpha = 0.5f), RoundedCornerShape(12.dp)),
+                .resizeOutline()
+                .resizeCornerArcs(persistentListOf(startCorner, endCorner), dragged),
         )
         ClockCornerHandle(
             isRightSide = false,
             modifier = Modifier.offset { IntOffset(leftPx.roundToInt(), handleTopPx.roundToInt()) },
-            onDragStart = drag.onStart,
+            onDragStart = { dragged = startCorner; drag.onStart() },
             onDrag = drag.onDrag,
-            onDragEnd = drag.onEnd,
+            onDragEnd = { dragged = null; drag.onEnd() },
         )
         ClockCornerHandle(
             isRightSide = true,
             modifier = Modifier.offset { IntOffset(rightPx.roundToInt(), handleTopPx.roundToInt()) },
-            onDragStart = drag.onStart,
+            onDragStart = { dragged = endCorner; drag.onStart() },
             onDrag = drag.onDrag,
-            onDragEnd = drag.onEnd,
+            onDragEnd = { dragged = null; drag.onEnd() },
         )
     }
 }

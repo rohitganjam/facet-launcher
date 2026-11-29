@@ -206,7 +206,7 @@ class HubLandscapeTest {
         composeRule.onNodeWithTag("hub_widget_tile_1").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(pitch, 0f))
             up()
@@ -216,19 +216,19 @@ class HubLandscapeTest {
     }
 
     @Test
-    fun theLandscapeResizeOffersOnlyTheRightAndBottomHandles() {
+    fun theLandscapeResizeOffersOnlyTheBottomEndHandle() {
         setContent(listOf(placement(id = 1, row = 0)))
         longPress("hub_widget_tile_1")
         composeRule.onNodeWithTag("hub_widget_tile_1").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").assertExists()
-        composeRule.onNodeWithTag("hub_resize_handle_bottom").assertExists()
-        composeRule.onNodeWithTag("hub_resize_handle_left").assertDoesNotExist()
-        composeRule.onNodeWithTag("hub_resize_handle_top").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_start").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_top_start").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_top_end").assertDoesNotExist()
     }
 
-    @Test
+@Test
     fun removingFromTheMenuDeletesTheWidget() {
         setContent(listOf(placement(id = 1, row = 0)))
         longPress("hub_widget_tile_1")

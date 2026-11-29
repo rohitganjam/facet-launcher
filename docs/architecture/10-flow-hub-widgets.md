@@ -127,7 +127,10 @@ flowchart TB
   once per boundary, not every frame. On release the box glides from where the finger left it into those
   cells (`RESIZE_SETTLE_SPEC`, no bounce) and holds them until the saved row changes, or for
   `RESIZE_SAVE_GRACE_MS` if nothing was saved, so it never flashes back to the old size first. Landscape
-  does the same with its right and bottom handles.
+  does the same with its one handle.
+- **Handles** are arcs on the corners of a rounded outline (`WidgetResizeHandle.kt`, drawn by `ui/components/ResizeOutline.kt`), with a thinner inner line on the corner being pulled.
+  Portrait has all four; a drag changes width and height together, and the opposite corner stays put. The grid
+  only auto-scrolls once a corner is pulled outward vertically.
 - A drop or resize that can't be resolved (`null` from the use case) is silently rejected — the
   tile snaps back; nothing is written.
 - Every successful mutation ends with `CompactWidgetsUseCase` so the grid never keeps a gap
@@ -182,7 +185,7 @@ flowchart TB
 - **Move** is a reorder: the dragged widget goes to the place in the flow where its top-left corner lands
   (landing on another widget's cell puts it just before that widget). It writes only `landscapeOrder` and
   renumbers every widget, so portrait positions are untouched.
-- **Resize** has a right and a bottom handle only (the top-left is where the flow put it). The size is shared
+- **Resize** has a bottom-right handle only (the top-left is where the flow put it). The size is shared
   with portrait, so it goes through portrait's own resolution, anchored on the widget's portrait cell, and may
   push portrait neighbours down. Portrait can therefore change from a landscape resize; landscape never
   changes portrait positions otherwise.

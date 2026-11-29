@@ -1,6 +1,10 @@
 package com.facetlauncher.app.ui.hub
 
+import kotlinx.collections.immutable.toImmutableList
+import com.facetlauncher.app.ui.components.resizeCornerArcs
+import com.facetlauncher.app.ui.components.BoxCorner
 import androidx.compose.ui.unit.DpSize
+import com.facetlauncher.app.ui.components.resizeOutline
 import com.facetlauncher.app.ui.nativewidget.NativeWidgetEnvironment
 import com.facetlauncher.app.data.model.NativeWidgetRef
 import com.facetlauncher.app.ui.nativewidget.NativeWidget
@@ -101,15 +105,15 @@ private data class CommittedResize(val appWidgetId: Int, val from: HubSpan, val 
  * grabs it (move to a new cell) — see [GRAB_SCALE]/[GRAB_ELEVATION]/[GRAB_LIFT] for the "picked up"
  * feedback, and the drop-target preview rendered below the widgets for where it'll land;
  * releasing without moving instead opens a context menu with options to resize or remove.
- * one [WidgetResizeHandle] per edge (four total), each straddling its own edge half-on-half-off.
- * Dragging the right/bottom handles only changes span (top-left cell fixed); dragging left/top
- * changes span **and** shifts that edge's row/col, so the opposite edge stays fixed instead —
+ * Resize mode shows one [WidgetResizeHandle] per corner. A drag changes width and height together:
+ * a right or bottom edge only changes span, while a left or top edge **also** shifts that edge's
+ * col/row, so the opposite corner stays fixed —
  * both resolved by the same [com.facetlauncher.app.domain.ResolveWidgetResizeUseCase], which
  * resolves whatever (row, col, colSpan, rowSpan) rectangle it's given regardless of which edge
  * moved, displacing anything in the way straight down (cascading further if needed) rather than
  * rejecting the resize outright.
  * Committing one handle's drag (its `onDragEnd`) does **not** itself end resize mode — the border
- * and all four handles stay up afterward so the user can immediately grab a different handle and
+ * and all four handles stay up afterward so the user can immediately grab a handle again and
  * keep resizing. A tap anywhere in the grid while resizing cancels it without committing. While anything is
  * grabbed or resizing, `change.consume()` inside that tile's own gesture keeps the ancestor
  * Home<->Hub horizontal swipe-close gesture (`HomeDrawerRoute.kt`) from also reacting to the same
@@ -264,7 +268,7 @@ fun HubGrid(
         } else {
             (maxRow + 1).coerceAtMost(HUB_MAX_ROWS)
         }
-        val contentHeight = (rowHeight * effectiveMaxRow + HUB_GRID_GAP * (effectiveMaxRow - 1).coerceAtLeast(0)).coerceAtLeast(maxHeight)
+        val contentHeight = (rowHeight * effectiveMaxRow + HUB_GRID_GAP * (effectiveMaxRow - 1).coerceAtLeast(0)).coerceAtLeast(maxHeight - HUB_GRID_TOP_PADDING)
         val viewportHeightPx = with(density) { maxHeight.toPx() }
         val autoScrollEdgeZonePx = with(density) { AUTO_SCROLL_EDGE_ZONE.toPx() }
 
@@ -281,7 +285,7 @@ fun HubGrid(
                 .fillMaxSize()
                 .testTag("hub_grid")
                 .verticalScroll(scrollState)
-                .padding(horizontal = HUB_GRID_HORIZONTAL_PADDING),
+                .padding(start = HUB_GRID_HORIZONTAL_PADDING, top = HUB_GRID_TOP_PADDING, end = HUB_GRID_HORIZONTAL_PADDING),
         ) {
             Box(
                 modifier = Modifier
@@ -374,7 +378,7 @@ fun HubGrid(
                                 // transparent Hub background, only the handles themselves are. Also
                                 // shown (without handles) while the context menu is open on this
                                 // widget, so it's clear which tile the menu belongs to.
-                                .then(if (isResizing || isMenuOpen) Modifier.border(1.dp, Accent) else Modifier)
+                                .then(if (isResizing || isMenuOpen) Modifier.resizeOutline() else Modifier)
                                 .then(
                                     if (isGrabbed) {
                                         Modifier
@@ -596,59 +600,60 @@ fun HubGrid(
                         )
                     }
 
-                    // The top handle's reach above the widget is clamped to the room in the viewport (the sticky header
+                    // A top handle's reach above the widget is clamped to the room in the viewport (the sticky header
                     // above it wins touches there); its reach into the widget stays half the target, so a short widget
                     // can still be long-pressed to regrab it.
                     val topHandleInteriorPx = (WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2).toPx(density)
                     val topHandleOverhangPx = topHandleInteriorPx
-                        .coerceAtMost((handleBox.top - scrollState.value).coerceAtLeast(0f))
+                        .coerceAtMost((handleBox.top + HUB_GRID_TOP_PADDING.toPx(density) - scrollState.value).coerceAtLeast(0f))
                     val topHandleHeightDp = with(density) { (topHandleOverhangPx + topHandleInteriorPx).toDp() }
                     val topHandleOffsetDp = with(density) { topHandleOverhangPx.toDp() }
 
                     Box(
                         modifier = Modifier
                             .offset { handleBox.topLeft.round() }
-                            .size(width = with(density) { handleBox.width.toDp() }, height = with(density) { handleBox.height.toDp() }),
+                            .size(width = with(density) { handleBox.width.toDp() }, height = with(density) { handleBox.height.toDp() })
+                            .resizeCornerArcs(
+                                corners = ALL_CORNERS,
+                                dragged = ResizeCorner.entries.firstOrNull { it.horizontal == horizontalResizeEdge && it.vertical == verticalResizeEdge }?.box,
+                            ),
                     ) {
-                        // One handle per edge, straddling it. Right/bottom change the span; left/top also move that
-                        // edge's col/row so the opposite edge stays put.
-                        WidgetResizeHandle(
-                            onDrag = { delta -> horizontalResizeEdge = ResizeEdge.END; resizeDeltaPx += Offset(delta.x, 0f) },
-                            onDragEnd = endResizeDrag,
-                            testTag = "hub_resize_handle_right",
-                            modifier = Modifier.align(Alignment.CenterEnd).offset(x = WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2),
-                        )
-                        WidgetResizeHandle(
-                            onDrag = { delta -> horizontalResizeEdge = ResizeEdge.START; resizeDeltaPx += Offset(delta.x, 0f) },
-                            onDragEnd = endResizeDrag,
-                            testTag = "hub_resize_handle_left",
-                            modifier = Modifier.align(Alignment.CenterStart).offset(x = -WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2),
-                        )
-                        WidgetResizeHandle(
-                            onDrag = { delta ->
-                                verticalResizeEdge = ResizeEdge.END
-                                resizeDeltaPx += Offset(0f, delta.y)
-                                // A bottom edge near the viewport's bottom scrolls the grid, as a grab-move does.
-                                val bottomPx = resizeGrid.freeRect(resizingWidget.span, null, ResizeEdge.END, resizeDeltaPx, resizingWidget.minColSpan, resizingWidget.minRowSpan).bottom
-                                val viewportBottomPx = scrollState.value.toFloat() + viewportHeightPx
-                                autoScrollDirection = if (bottomPx > viewportBottomPx - autoScrollEdgeZonePx && scrollState.value < scrollState.maxValue) 1 else 0
-                            },
-                            onDragEnd = endResizeDrag,
-                            testTag = "hub_resize_handle_bottom",
-                            modifier = Modifier.align(Alignment.BottomCenter).offset(y = WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2),
-                        )
-                        WidgetResizeHandle(
-                            onDrag = { delta ->
-                                verticalResizeEdge = ResizeEdge.START
-                                resizeDeltaPx += Offset(0f, delta.y)
-                                val topPx = resizeGrid.freeRect(resizingWidget.span, null, ResizeEdge.START, resizeDeltaPx, resizingWidget.minColSpan, resizingWidget.minRowSpan).top
-                                autoScrollDirection = if (topPx < scrollState.value + autoScrollEdgeZonePx && scrollState.value > 0) -1 else 0
-                            },
-                            onDragEnd = endResizeDrag,
-                            testTag = "hub_resize_handle_top",
-                            touchTargetHeight = topHandleHeightDp,
-                            modifier = Modifier.align(Alignment.TopCenter).offset(y = -topHandleOffsetDp),
-                        )
+                        // One handle per corner, centred on it.
+                        ResizeCorner.entries.forEach { corner ->
+                            val isTop = corner.vertical == ResizeEdge.START
+                            val isStart = corner.horizontal == ResizeEdge.START
+                            val reach = WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2
+                            WidgetResizeHandle(
+                                corner = corner,
+                                onDrag = { delta ->
+                                    horizontalResizeEdge = corner.horizontal
+                                    verticalResizeEdge = corner.vertical
+                                    resizeDeltaPx += delta
+                                    // A dragged edge near the viewport's edge scrolls the grid, as a grab-move does, but
+                                    // only once pulled outward: a sideways drag must not scroll and grow the height.
+                                    val rect = resizeGrid.freeRect(resizingWidget.span, null, corner.vertical, resizeDeltaPx, resizingWidget.minColSpan, resizingWidget.minRowSpan)
+                                    val outwardPx = if (isTop) -resizeDeltaPx.y else resizeDeltaPx.y
+                                    autoScrollDirection = when {
+                                        outwardPx < rowHeightPx / 4 -> 0
+                                        isTop -> if (rect.top < scrollState.value + autoScrollEdgeZonePx && scrollState.value > 0) -1 else 0
+                                        rect.bottom > scrollState.value + viewportHeightPx - autoScrollEdgeZonePx && scrollState.value < scrollState.maxValue -> 1
+                                        else -> 0
+                                    }
+                                },
+                                onDragEnd = endResizeDrag,
+                                touchTargetHeight = if (isTop) topHandleHeightDp else WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE,
+                                modifier = Modifier
+                                    .align(
+                                        when (corner) {
+                                            ResizeCorner.TOP_START -> Alignment.TopStart
+                                            ResizeCorner.TOP_END -> Alignment.TopEnd
+                                            ResizeCorner.BOTTOM_END -> Alignment.BottomEnd
+                                            ResizeCorner.BOTTOM_START -> Alignment.BottomStart
+                                        },
+                                    )
+                                    .offset(x = if (isStart) -reach else reach, y = if (isTop) -topHandleOffsetDp else reach),
+                            )
+                        }
                     }
                 }
 
@@ -678,6 +683,11 @@ fun HubGrid(
         }
     }
 }
+
+/** Room above the first row for a resize outline and its corner arcs, which draw just outside the widget. */
+private val HUB_GRID_TOP_PADDING = 8.dp
+
+private val ALL_CORNERS = BoxCorner.entries.toImmutableList()
 
 private val HubWidgetUi.span get() = HubSpan(row, col, colSpan, rowSpan)
 private val HubWidgetUi.minColSpan get() = nativeWidgetType?.minSpan()?.cols ?: 1

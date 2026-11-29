@@ -213,8 +213,10 @@ class HubGestureTest {
 
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").assertExists()
-        composeRule.onNodeWithTag("hub_resize_handle_bottom").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_top_start").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_top_end").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_start").assertExists()
     }
 
     @Test
@@ -229,14 +231,14 @@ class HubGestureTest {
     }
 
     @Test
-    fun draggingTheRightEdgeHandleGrowsWidth() {
+    fun draggingTheCornerHandleSidewaysGrowsOnlyWidth() {
         setContent(listOf(placement(id = 10, row = 0, col = 0)), resolvable = setOf(10))
         val cellWidth = cellWidthPxOf(10)
         longPress("hub_widget_tile_10")
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(cellWidth, 0f))
             up()
@@ -254,8 +256,8 @@ class HubGestureTest {
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        // When the right handle is held a third of a cell past the edge
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        // When the corner handle is held a third of a cell past the edge
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(cellWidth / 3, 0f))
         }
@@ -267,19 +269,19 @@ class HubGestureTest {
         val outline = composeRule.onNodeWithTag("hub_resize_target_preview").fetchSemanticsNode().size.width.toFloat()
         assertTrue("outline $outline should be one cell, $cellWidth", abs(outline - cellWidth) < 2f)
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput { up() }
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput { up() }
         awaitPlacement(10) { it?.colSpan == 1 }
     }
 
     @Test
-    fun draggingTheBottomEdgeHandleGrowsHeight() {
+    fun draggingTheCornerHandleDownGrowsOnlyHeight() {
         setContent(listOf(placement(id = 10, row = 0, col = 0)), resolvable = setOf(10))
         val cellHeight = cellHeightPxOf(10)
         longPress("hub_widget_tile_10")
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        composeRule.onNodeWithTag("hub_resize_handle_bottom").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(0f, cellHeight))
             up()
@@ -295,7 +297,7 @@ class HubGestureTest {
         longPress("hub_widget_tile_10")
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(cellWidth, 0f))
             up()
@@ -319,7 +321,7 @@ class HubGestureTest {
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(-cellWidth, 0f))
             up()
@@ -339,7 +341,7 @@ class HubGestureTest {
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(cellWidth, 0f))
             up()
@@ -362,8 +364,10 @@ class HubGestureTest {
             up()
         }
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").assertDoesNotExist()
-        composeRule.onNodeWithTag("hub_resize_handle_bottom").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_top_start").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_top_end").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_start").assertDoesNotExist()
     }
 
     @Test
@@ -379,7 +383,7 @@ class HubGestureTest {
         longPress("hub_widget_tile_10")
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
-        composeRule.onNodeWithTag("hub_resize_handle_right").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertExists()
 
         // A real touch tap — not performClick(), which fires the target's semantics action
         // directly and would bypass the very hit-testing/overlay this is meant to exercise —
@@ -391,7 +395,7 @@ class HubGestureTest {
         composeRule.waitForIdle()
 
         // Resize mode is cancelled, but the tap must NOT also have removed the widget.
-        composeRule.onNodeWithTag("hub_resize_handle_right").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertDoesNotExist()
         awaitPlacement(11) { it != null }
 
         // A second, separate tap on the same button — now that resize mode is already off —
@@ -411,7 +415,7 @@ class HubGestureTest {
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(cellWidth, 0f))
             up()
@@ -420,10 +424,10 @@ class HubGestureTest {
 
         // Committing the resize via one handle must NOT exit resize mode — the border and all
         // four handles stay up so the user can immediately grab a different handle.
-        composeRule.onNodeWithTag("hub_resize_handle_right").assertExists()
-        composeRule.onNodeWithTag("hub_resize_handle_left").assertExists()
-        composeRule.onNodeWithTag("hub_resize_handle_bottom").assertExists()
-        composeRule.onNodeWithTag("hub_resize_handle_top").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_top_start").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_top_end").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_start").assertExists()
 
         // Only tapping away from the widget/handles — the pre-existing cancellation path — ends it.
         composeRule.onNodeWithTag("hub_grid").performTouchInput {
@@ -431,10 +435,10 @@ class HubGestureTest {
             up()
         }
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").assertDoesNotExist()
-        composeRule.onNodeWithTag("hub_resize_handle_left").assertDoesNotExist()
-        composeRule.onNodeWithTag("hub_resize_handle_bottom").assertDoesNotExist()
-        composeRule.onNodeWithTag("hub_resize_handle_top").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_top_start").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_top_end").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_start").assertDoesNotExist()
     }
 
     @Test
@@ -445,7 +449,7 @@ class HubGestureTest {
         longPress("hub_widget_tile_10")
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(cellWidth, 0f))
             up()
@@ -453,7 +457,7 @@ class HubGestureTest {
         awaitPlacement(10) { it?.colSpan == 2 }
 
         // When the same handle is dragged again within the same resize session
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(cellWidth, 0f))
             up()
@@ -475,12 +479,47 @@ class HubGestureTest {
         composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
         composeRule.onNodeWithText("Resize widget").performClick()
         
-        composeRule.onNodeWithTag("hub_resize_handle_right").assertExists()
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertExists()
 
-        composeRule.onNodeWithTag("hub_resize_handle_right").performTouchInput {
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
             stepMoveBy(Offset(-cellWidth / 2, 0f))
             up()
         }
+    }
+
+    @Test
+    fun draggingACornerDiagonallyGrowsWidthAndHeightTogether() {
+        setContent(listOf(placement(id = 10, row = 0, col = 0)), resolvable = setOf(10))
+        val cellWidth = cellWidthPxOf(10)
+        val cellHeight = cellHeightPxOf(10)
+        longPress("hub_widget_tile_10")
+        composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
+        composeRule.onNodeWithText("Resize widget").performClick()
+
+        composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
+            down(center)
+            stepMoveBy(Offset(cellWidth, cellHeight))
+            up()
+        }
+
+        awaitPlacement(10) { it?.colSpan == 2 && it.rowSpan == 2 }
+    }
+
+    @Test
+    fun draggingTheTopStartCornerKeepsTheOppositeCornerFixed() {
+        setContent(listOf(placement(id = 10, row = 0, col = 2, colSpan = 2)), resolvable = setOf(10))
+        val cellWidth = cellWidthPxOf(10) / 2
+        longPress("hub_widget_tile_10")
+        composeRule.onNodeWithTag("hub_widget_tile_10").performTouchInput { up() }
+        composeRule.onNodeWithText("Resize widget").performClick()
+
+        composeRule.onNodeWithTag("hub_resize_handle_top_start").performTouchInput {
+            down(center)
+            stepMoveBy(Offset(-cellWidth, 0f))
+            up()
+        }
+
+        awaitPlacement(10) { it?.row == 0 && it.col == 1 && it.colSpan == 3 && it.rowSpan == 1 }
     }
 }

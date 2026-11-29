@@ -341,7 +341,7 @@ is gated separately on `homeMenuMode`).
 System back is unaffected.
 
 **Adjust mode** (`HomeMenuMode.ADJUST`, entered from the Home sheet's or a widget sheet's adjust row) has no sheet: the clock or hosted widget
-gets corner resize handles, a full-width height handle (`ClockZoneHandle`, 48dp touch strip), and the
+gets corner resize handles (arcs on a rounded outline, `ui/components/ResizeOutline.kt`, shared with the Hub), a full-width height handle (`ClockZoneHandle`, 48dp touch strip), and the
 `ClockAdjustToolbar` — an "Alignment" pill with left / center / right. The toolbar sits *below* the height
 handle (strip + `CLOCK_ADJUST_TOOLBAR_GAP`), not under the clock: the clock block is pinned only 24dp
 (`HOME_CLOCK_MIN_GAP`) above the handle, too little room for it. It writes through

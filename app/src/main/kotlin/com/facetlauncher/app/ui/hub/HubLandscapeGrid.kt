@@ -1,6 +1,10 @@
 package com.facetlauncher.app.ui.hub
 
+import kotlinx.collections.immutable.persistentListOf
+import com.facetlauncher.app.ui.components.resizeCornerArcs
+import com.facetlauncher.app.ui.components.BoxCorner
 import androidx.compose.ui.unit.DpSize
+import com.facetlauncher.app.ui.components.resizeOutline
 import com.facetlauncher.app.ui.nativewidget.NativeWidgetEnvironment
 import com.facetlauncher.app.data.model.NativeWidgetRef
 import com.facetlauncher.app.ui.nativewidget.NativeWidget
@@ -261,8 +265,8 @@ private class LandscapeGridState(val scrollState: ScrollState) {
  *
  * The gestures match [HubGrid]'s: a long press then drag lifts a widget and drops it into the flow
  * at the cell it lands on ([onWidgetDrop], which reorders, since landscape positions follow the
- * order); a long press released in place opens a menu to resize or remove. A resize here has a
- * handle on the right and bottom edges only (the top-left corner is where the flow put it), and
+ * order); a long press released in place opens a menu to resize or remove. A resize here has one
+ * handle, on the bottom-right corner (the top-left corner is where the flow put it), and
  * its new size is shared with portrait. Dragging near the left or right edge scrolls the grid.
  */
 @Composable
@@ -444,7 +448,7 @@ private fun LandscapeTile(
             }
             .size(width = boxWidth, height = boxHeight)
             .testTag("hub_widget_tile_${widget.appWidgetId}")
-            .then(if (isResizing || widget.appWidgetId == state.menuForId) Modifier.border(1.dp, Accent) else Modifier)
+            .then(if (isResizing || widget.appWidgetId == state.menuForId) Modifier.resizeOutline() else Modifier)
             .then(if (isGrabbed) Modifier.liftedLook() else Modifier)
             .landscapeTileGesture(
                 widget = widget,
@@ -587,7 +591,7 @@ private fun LandscapeWidgetMenu(
     }
 }
 
-/** The resize handles, in one overlay after every tile so they win hit-testing over neighbouring widgets. */
+/** The resize handle, in one overlay after every tile so it wins hit-testing over neighbouring widgets. */
 @Composable
 private fun LandscapeResizeHandles(
     widget: HubLandscapeWidgetUi?,
@@ -598,7 +602,7 @@ private fun LandscapeResizeHandles(
     if (widget == null) return
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    // On the box the widget is drawn in, so the handles stay under the finger.
+    // On the box the widget is drawn in, so the handle stays under the finger.
     val box = state.resizeBox(widget, geometry) ?: geometry.resizeGrid.rectOf(state.liveSpan(widget, geometry))
     val endDrag: () -> Unit = {
         scope.launch { state.endResizeDrag(widget, geometry) { colSpan, rowSpan -> callbacks.onWidgetResize(widget.appWidgetId, colSpan, rowSpan) } }
@@ -606,20 +610,17 @@ private fun LandscapeResizeHandles(
     Box(
         modifier = Modifier
             .offset { box.topLeft.round() }
-            .size(width = with(density) { box.width.toDp() }, height = with(density) { box.height.toDp() }),
+            .size(width = with(density) { box.width.toDp() }, height = with(density) { box.height.toDp() })
+            .resizeCornerArcs(persistentListOf(BoxCorner.BOTTOM_END), dragged = BoxCorner.BOTTOM_END.takeIf { state.resizeDragging }),
     ) {
-        // The handles' gestures are launched once; WidgetResizeHandle keeps their callbacks current.
+        // The handle's gesture is launched once; WidgetResizeHandle keeps its callbacks current.
         WidgetResizeHandle(
-            onDrag = { delta -> state.resizeBy(Offset(delta.x, 0f), widget, geometry) },
+            corner = ResizeCorner.BOTTOM_END,
+            onDrag = { delta -> state.resizeBy(delta, widget, geometry) },
             onDragEnd = endDrag,
-            testTag = "hub_resize_handle_right",
-            modifier = Modifier.align(Alignment.CenterEnd).offset(x = WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2),
-        )
-        WidgetResizeHandle(
-            onDrag = { delta -> state.resizeBy(Offset(0f, delta.y), widget, geometry) },
-            onDragEnd = endDrag,
-            testTag = "hub_resize_handle_bottom",
-            modifier = Modifier.align(Alignment.BottomCenter).offset(y = WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2, y = WIDGET_RESIZE_HANDLE_TOUCH_TARGET_SIZE / 2),
         )
     }
 }
