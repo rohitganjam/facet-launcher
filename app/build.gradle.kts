@@ -25,8 +25,8 @@ android {
         applicationId = "com.facetlauncher.app"
         minSdk = 30
         targetSdk = 36
-        versionCode = 52
-        versionName = "0.2.6"
+        versionCode = 53
+        versionName = "0.2.7"
         testInstrumentationRunner = "com.facetlauncher.app.HiltTestRunner"
     }
 
