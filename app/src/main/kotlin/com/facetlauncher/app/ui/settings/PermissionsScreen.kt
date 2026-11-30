@@ -16,11 +16,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -44,7 +42,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.LocalSettingsRowInset
 import com.facetlauncher.app.ui.components.SettingsCard
@@ -154,7 +152,7 @@ private fun PermissionsContent(
 ) {
     StickyHeaderLayout(
         modifier = modifier,
-        header = { PermissionsHeader(onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.permissions_header_title), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
                 modifier = Modifier
@@ -177,23 +175,6 @@ private fun PermissionsContent(
             }
         },
     )
-}
-
-@Composable
-private fun PermissionsHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SurfaceContainer)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp)
-            .padding(top = 24.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BackButton(onClick = onBack)
-        Text(text = stringResource(R.string.permissions_header_title), style = MaterialTheme.typography.headlineSmall, color = Ink)
-    }
 }
 
 @Composable

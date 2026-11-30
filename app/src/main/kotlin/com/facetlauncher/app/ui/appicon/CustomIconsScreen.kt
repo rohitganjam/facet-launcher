@@ -48,7 +48,7 @@ import com.facetlauncher.app.ui.components.ConfirmDialog
 import com.facetlauncher.app.ui.components.SettingsSectionHeader
 import com.facetlauncher.app.ui.components.StickyHeaderLayout
 import com.facetlauncher.app.ui.components.TextActionButton
-import com.facetlauncher.app.ui.settings.AppearanceSettingsHeader
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.Muted
@@ -76,7 +76,7 @@ internal fun CustomIconsContent(
     var confirmingResetAll by rememberSaveable { mutableStateOf(false) }
     StickyHeaderLayout(
         modifier = modifier,
-        header = { AppearanceSettingsHeader(title = stringResource(R.string.custom_icons_title), onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.custom_icons_title), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
                 modifier = Modifier

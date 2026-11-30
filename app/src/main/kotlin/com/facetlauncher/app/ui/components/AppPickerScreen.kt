@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -340,28 +338,20 @@ private fun AppPickerFolderRow(folder: Folder, checked: Boolean, enabled: Boolea
 }
 
 @Composable
-private fun AppPickerHeader(title: String, onDone: () -> Unit, tagPrefix: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Surface)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp)
-            .padding(top = 24.dp, bottom = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BackButton(onClick = onDone)
-            Text(text = title, style = MaterialTheme.typography.headlineSmall, color = Ink)
-        }
-        TextActionButton(
-            text = stringResource(R.string.action_done),
-            onClick = onDone,
-            color = Ink,
-            modifier = Modifier.testTag("${tagPrefix}_done"),
-        )
-    }
+private fun AppPickerHeader(title: String, onDone: () -> Unit, tagPrefix: String) {
+    SettingsScreenHeader(
+        title = title,
+        onBack = onDone,
+        containerColor = Surface,
+        actions = {
+            TextActionButton(
+                text = stringResource(R.string.action_done),
+                onClick = onDone,
+                color = Ink,
+                modifier = Modifier.testTag("${tagPrefix}_done"),
+            )
+        },
+    )
 }
 
 @Composable

@@ -15,11 +15,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -64,7 +62,7 @@ import com.facetlauncher.app.ui.nativewidget.labelRes
 import com.facetlauncher.app.data.model.ClockStackItemKind
 import com.facetlauncher.app.data.model.ProReason
 import com.facetlauncher.app.domain.AddClockStackItemResult
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.CopyFromFacetCard
 import com.facetlauncher.app.ui.components.ProPill
@@ -302,26 +300,19 @@ internal fun ClockStackContent(
 }
 
 @Composable
-private fun ClockStackHeader(rowCount: Int, limit: Int, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SurfaceContainer)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp)
-            .padding(top = 24.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BackButton(onClick = onBack)
-        Text(text = stringResource(R.string.clock_stack_title), style = MaterialTheme.typography.headlineSmall, color = Ink, modifier = Modifier.weight(1f))
-        Text(
-            text = stringResource(R.string.clock_stack_counter, rowCount, limit),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Muted,
-            modifier = Modifier.testTag("clock_stack_counter"),
-        )
-    }
+private fun ClockStackHeader(rowCount: Int, limit: Int, onBack: () -> Unit) {
+    SettingsScreenHeader(
+        title = stringResource(R.string.clock_stack_title),
+        onBack = onBack,
+        actions = {
+            Text(
+                text = stringResource(R.string.clock_stack_counter, rowCount, limit),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Muted,
+                modifier = Modifier.testTag("clock_stack_counter"),
+            )
+        },
+    )
 }
 
 /** A `List` parameter is unstable to Compose, so [ClockStackList] takes its rows wrapped in this. */

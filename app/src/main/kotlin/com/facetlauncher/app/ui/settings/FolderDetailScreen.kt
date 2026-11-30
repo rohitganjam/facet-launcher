@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -39,7 +37,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -64,7 +61,7 @@ import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.Folder
 import com.facetlauncher.app.ui.components.AppIcon
 import com.facetlauncher.app.ui.components.AppIconSize
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.RenameDialog
 import com.facetlauncher.app.ui.components.ReorderRowDefaults
 import com.facetlauncher.app.ui.components.SettingsCard
@@ -230,32 +227,19 @@ private fun FolderDetailHeader(
 ) {
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SurfaceContainer)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp)
-            .padding(top = 24.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BackButton(onClick = onBack)
-        Text(
-            text = name,
-            style = MaterialTheme.typography.headlineSmall,
-            color = Ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        FolderDetailMenuButton(
-            placement = placement,
-            onRename = { showRenameDialog = true },
-            onApplyPlacement = onApplyPlacement,
-            onDelete = { showDeleteDialog = true },
-        )
-    }
+    SettingsScreenHeader(
+        title = name,
+        onBack = onBack,
+        modifier = modifier,
+        actions = {
+            FolderDetailMenuButton(
+                placement = placement,
+                onRename = { showRenameDialog = true },
+                onApplyPlacement = onApplyPlacement,
+                onDelete = { showDeleteDialog = true },
+            )
+        },
+    )
 
     if (showDeleteDialog) {
         ConfirmDialog(

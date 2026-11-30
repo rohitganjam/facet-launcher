@@ -17,10 +17,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -52,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.ConfirmDialog
 import com.facetlauncher.app.ui.components.LocalSettingsRowInset
@@ -161,7 +159,7 @@ private fun BackupRestoreContent(
 ) {
     StickyHeaderLayout(
         modifier = modifier,
-        header = { BackupRestoreHeader(onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.settings_backup_restore_title), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
                 modifier = Modifier
@@ -394,23 +392,6 @@ private fun RowScaffold(
             Text(text = title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) Ink else Muted)
             Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = Muted)
         }
-    }
-}
-
-@Composable
-private fun BackupRestoreHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SurfaceContainer)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp)
-            .padding(top = 24.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BackButton(onClick = onBack)
-        Text(text = stringResource(R.string.settings_backup_restore_title), style = MaterialTheme.typography.headlineSmall, color = Ink)
     }
 }
 

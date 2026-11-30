@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -61,7 +59,7 @@ import androidx.compose.material.icons.outlined.Apps
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.DrawerPresentation
 import com.facetlauncher.app.data.model.PlacedItem
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.LocalSettingsRowInset
 import com.facetlauncher.app.ui.components.SettingsCard
@@ -166,7 +164,7 @@ private fun SettingsContent(
 
     StickyHeaderLayout(
         modifier = modifier,
-        header = { SettingsHeader(onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.settings_header_title), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
                 modifier = Modifier
@@ -382,26 +380,6 @@ private fun SystemCard(
                 leadingIcon = iconBadge(Icons.Outlined.Work, SettingsSectionHue.SYSTEM),
             )
         }
-    }
-}
-
-@Composable
-private fun SettingsHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SurfaceContainer)
-            // Only the top inset — this header sits above scrolling content that already claims
-            // the bottom nav-bar inset itself; absorbing systemBars' bottom side too would just
-            // pad the header taller for no reason (see StickyHeaderLayout's own doc comment).
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp)
-            .padding(top = 24.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BackButton(onClick = onBack)
-        Text(text = stringResource(R.string.settings_header_title), style = MaterialTheme.typography.headlineSmall, color = Ink)
     }
 }
 

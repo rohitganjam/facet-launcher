@@ -44,6 +44,7 @@ import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.SystemBarIconStyle
 import com.facetlauncher.app.data.model.ThemeMode
 import com.facetlauncher.app.data.model.WallpaperAccentRole
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.LabeledDropdownRow
 import com.facetlauncher.app.ui.components.SettingsCard
@@ -102,7 +103,7 @@ private fun ThemesAndColorsContent(
 ) {
     StickyHeaderLayout(
         modifier = modifier,
-        header = { AppearanceSettingsHeader(title = stringResource(R.string.appearance_general_title), onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.appearance_general_title), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
                 modifier = Modifier

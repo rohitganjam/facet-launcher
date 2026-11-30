@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -60,7 +58,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material.icons.outlined.AutoMode
 import com.facetlauncher.app.data.model.Facet
 import com.facetlauncher.app.data.model.ProReason
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.ConfirmDialog
 import com.facetlauncher.app.ui.components.ProPill
 import com.facetlauncher.app.ui.components.ReorderRowDefaults
@@ -144,7 +142,7 @@ private fun ManageFacetsContent(
 
     StickyHeaderLayout(
         modifier = modifier,
-        header = { ManageFacetsHeader(onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.manage_facets_header_title), onBack = onBack) },
         content = { headerHeight ->
             FacetReorderList(
                 facets = FacetRows(workingList),
@@ -180,23 +178,6 @@ private fun ManageFacetsContent(
             onConfirm = { onDeleteFacet(facet); deletingFacet = null },
             onDismiss = { deletingFacet = null },
         )
-    }
-}
-
-@Composable
-private fun ManageFacetsHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SurfaceContainer)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp)
-            .padding(top = 24.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BackButton(onClick = onBack)
-        Text(text = stringResource(R.string.manage_facets_header_title), style = MaterialTheme.typography.headlineSmall, color = Ink)
     }
 }
 

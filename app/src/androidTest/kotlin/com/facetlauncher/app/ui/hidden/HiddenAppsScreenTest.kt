@@ -4,7 +4,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,6 +41,17 @@ class HiddenAppsScreenTest {
         composeRule.onNodeWithTag("hidden_apps_row_com.example.chat").performClick()
 
         assertEquals(chat, opened)
+    }
+
+    @Test
+    fun theHeaderNamesTheFacetAndItsBackButtonCloses() {
+        var closed = false
+        show(listed, HiddenAppsCallbacks(onClose = { closed = true }))
+
+        composeRule.onNodeWithText("Work").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(true, closed)
     }
 
     @Test

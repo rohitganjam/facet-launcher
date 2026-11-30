@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,7 +57,7 @@ import com.facetlauncher.app.data.model.VAULT_PIN_LENGTH
 import com.facetlauncher.app.ui.components.AppIcon
 import com.facetlauncher.app.ui.components.AppIconSize
 import com.facetlauncher.app.ui.components.AppPickerScreen
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.ConfirmDialog
 import com.facetlauncher.app.ui.components.PrimaryButton
 import com.facetlauncher.app.ui.components.TextActionButton
@@ -150,23 +151,11 @@ private fun VaultLockBadge(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun VaultTopBar(onBack: () -> Unit, modifier: Modifier = Modifier, title: String = "", trailing: @Composable () -> Unit = {}) {
-    Row(
-        modifier = modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BackButton(onClick = onBack)
-        Text(text = title, style = MaterialTheme.typography.titleLarge, color = Ink, modifier = Modifier.weight(1f).padding(start = 4.dp))
-        trailing()
-    }
-}
-
-@Composable
 private fun VaultIntroPage(screenLockAvailable: Boolean, callbacks: AppVaultCallbacks) {
     Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).testTag("app_vault_intro")) {
-        VaultTopBar(onBack = callbacks.onBack)
+        SettingsScreenHeader(onBack = callbacks.onBack)
         Column(modifier = Modifier.weight(1f).padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             VaultLockBadge()
             Text(
                 text = stringResource(R.string.vault_title),
@@ -216,8 +205,7 @@ private fun VaultPinPage(state: AppVaultUiState, callbacks: AppVaultCallbacks) {
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).testTag("app_vault_pin_page"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        VaultTopBar(onBack = callbacks.onBack, modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(8.dp))
+        SettingsScreenHeader(onBack = callbacks.onBack)
         VaultLockBadge()
         Text(text = stringResource(title), style = MaterialTheme.typography.headlineSmall, color = Ink, modifier = Modifier.padding(top = 16.dp))
         Text(
@@ -304,37 +292,40 @@ private fun PinKey(digit: Int, enabled: Boolean, onDigit: (Int) -> Unit) {
 }
 
 @Composable
-private fun VaultListPage(state: AppVaultUiState, callbacks: AppVaultCallbacks) {
+private fun RowScope.VaultListActions(callbacks: AppVaultCallbacks) {
     var menuExpanded by remember { mutableStateOf(false) }
+    TextActionButton(
+        text = stringResource(R.string.vault_add_apps),
+        onClick = callbacks.onAddApps,
+        leadingIcon = Icons.Default.Add,
+        modifier = Modifier.testTag("app_vault_add_apps"),
+    )
+    Box {
+        IconButton(onClick = { menuExpanded = true }, modifier = Modifier.testTag("app_vault_overflow")) {
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.vault_more_options), tint = Muted)
+        }
+        ThemedDropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+            ThemedDropdownMenuItem(
+                label = stringResource(R.string.vault_change_pin),
+                onClick = { menuExpanded = false; callbacks.onChangePin() },
+                modifier = Modifier.testTag("app_vault_change_pin"),
+            )
+            ThemedDropdownMenuItem(
+                label = stringResource(R.string.vault_turn_off),
+                onClick = { menuExpanded = false; callbacks.onTurnOff() },
+                modifier = Modifier.testTag("app_vault_turn_off"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun VaultListPage(state: AppVaultUiState, callbacks: AppVaultCallbacks) {
     Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).testTag("app_vault_list_page")) {
-        VaultTopBar(
-            onBack = callbacks.onClose,
+        SettingsScreenHeader(
             title = stringResource(R.string.vault_title),
-            trailing = {
-                TextActionButton(
-                    text = stringResource(R.string.vault_add_apps),
-                    onClick = callbacks.onAddApps,
-                    leadingIcon = Icons.Default.Add,
-                    modifier = Modifier.testTag("app_vault_add_apps"),
-                )
-                Box {
-                    IconButton(onClick = { menuExpanded = true }, modifier = Modifier.testTag("app_vault_overflow")) {
-                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.vault_more_options), tint = Muted)
-                    }
-                    ThemedDropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                        ThemedDropdownMenuItem(
-                            label = stringResource(R.string.vault_change_pin),
-                            onClick = { menuExpanded = false; callbacks.onChangePin() },
-                            modifier = Modifier.testTag("app_vault_change_pin"),
-                        )
-                        ThemedDropdownMenuItem(
-                            label = stringResource(R.string.vault_turn_off),
-                            onClick = { menuExpanded = false; callbacks.onTurnOff() },
-                            modifier = Modifier.testTag("app_vault_turn_off"),
-                        )
-                    }
-                }
-            },
+            onBack = callbacks.onClose,
+            actions = { VaultListActions(callbacks) },
         )
         if (state.apps.isEmpty()) {
             Column(

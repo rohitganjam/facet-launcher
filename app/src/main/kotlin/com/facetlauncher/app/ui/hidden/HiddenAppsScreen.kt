@@ -42,7 +42,7 @@ import com.facetlauncher.app.data.model.DrawerListItemSize
 import com.facetlauncher.app.ui.components.AppIcon
 import com.facetlauncher.app.ui.components.AppIconSize
 import com.facetlauncher.app.ui.components.AppPickerScreen
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.PrimaryButton
 import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.components.ThemedDropdownMenu
@@ -63,24 +63,19 @@ fun HiddenAppsScreen(state: HiddenAppsUiState, callbacks: HiddenAppsCallbacks, m
 @Composable
 private fun HiddenAppsList(state: HiddenAppsUiState, callbacks: HiddenAppsCallbacks) {
     Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BackButton(onClick = callbacks.onClose)
-            Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(text = stringResource(R.string.app_hiding_title), style = MaterialTheme.typography.titleLarge, color = Ink)
-                if (state.facetName.isNotEmpty()) {
-                    Text(text = state.facetName, style = MaterialTheme.typography.bodyMedium, color = Muted)
-                }
-            }
-            TextActionButton(
-                text = stringResource(R.string.app_hiding_add),
-                onClick = callbacks.onAddApps,
-                leadingIcon = Icons.Default.Add,
-                modifier = Modifier.testTag("hidden_apps_add"),
-            )
-        }
+        SettingsScreenHeader(
+            title = stringResource(R.string.app_hiding_title),
+            subtitle = state.facetName,
+            onBack = callbacks.onClose,
+            actions = {
+                TextActionButton(
+                    text = stringResource(R.string.app_hiding_add),
+                    onClick = callbacks.onAddApps,
+                    leadingIcon = Icons.Default.Add,
+                    modifier = Modifier.testTag("hidden_apps_add"),
+                )
+            },
+        )
         if (state.apps.isEmpty()) {
             if (!state.isLoading) HiddenAppsEmpty(callbacks.onAddApps)
         } else {

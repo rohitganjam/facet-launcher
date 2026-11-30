@@ -52,6 +52,7 @@ import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.DailyPhoto
 import com.facetlauncher.app.data.model.DailyPhotoSource
 import com.facetlauncher.app.data.model.ProReason
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.BlockingProgressOverlay
 import com.facetlauncher.app.ui.components.PillTabPair
 import com.facetlauncher.app.ui.components.SettingsCard
@@ -136,7 +137,7 @@ internal fun DailyPhotosContent(
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         StickyHeaderLayout(
-            header = { AppearanceSettingsHeader(title = stringResource(R.string.wallpaper_choose_image_title), onBack = onBack) },
+            header = { SettingsScreenHeader(title = stringResource(R.string.wallpaper_choose_image_title), onBack = onBack) },
             content = { headerHeight ->
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(GRID_COLUMNS),

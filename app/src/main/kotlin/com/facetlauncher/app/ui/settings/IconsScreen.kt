@@ -75,6 +75,7 @@ import com.facetlauncher.app.domain.IconPackOption
 import com.facetlauncher.app.domain.IconPickerState
 import com.facetlauncher.app.ui.components.AppIcon
 import com.facetlauncher.app.ui.components.AppIconSize
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.LabeledDropdownRow
 import com.facetlauncher.app.ui.components.SettingsCard
@@ -181,7 +182,7 @@ internal fun IconsContent(
     val builtInSamples = picker.builtInSamples.ifEmpty { homeSamples }.toImmutableList()
     StickyHeaderLayout(
         modifier = modifier,
-        header = { AppearanceSettingsHeader(title = stringResource(R.string.icons_screen_title), onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.icons_screen_title), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
                 modifier = Modifier

@@ -30,7 +30,7 @@ app/src/main/kotlin/com/facetlauncher/app/
     │                                    PrivateSpaceTheme, SystemBars (status/nav icon color) — design tokens; FacetLauncherTheme wrapper
     ├── pro/                       (7)   FacetProScreen (before purchase) / FacetProUnlocked (after) / FacetProViewModel, ProFeature (the rows both screens list), ProComponents (ink panel, PRO mark, facet fans, trigger pills, gradient button), ProSettingsCard (Settings), previews
     ├── appicon/                   (7)   Custom app icons ([22](22-flow-custom-icons.md)): AppIconEditor (+ LocalAppIconEditor) / AppIconEditorViewModel, ChangeIconPage and BrowsePackPage (pages of the app menu), CustomIconsScreen / CustomIconsViewModel (Settings → Icons → Custom icons)
-    ├── components/                (72)  Reusable, screen-agnostic composables (AppIcon, ConfirmDialog,
+    ├── components/                (73)  Reusable, screen-agnostic composables (AppIcon, ConfirmDialog,
     │                                    DragReorderState, HomeSurfacePreview, ThemedDropdownMenu, ThemedModalBottomSheet, DismissOnHomePress, AddAppsRow, ShowOnHomeCard, HiddenPartDialog,
     │                                    AppPickerScreen, FolderContentsSheet, the settings kit — SettingsCard,
     │                                    SettingsSectionHeader, SettingsIconBadge — and the buttons PrimaryButton,

@@ -28,6 +28,7 @@ import com.facetlauncher.app.data.model.FontWeightOption
 import com.facetlauncher.app.data.model.HomeWallpaper
 import com.facetlauncher.app.data.model.LauncherFontOption
 import com.facetlauncher.app.data.model.LauncherSettings
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.FontSizeSlider
 import com.facetlauncher.app.ui.components.FontWeightSlider
@@ -77,7 +78,7 @@ private fun FontsContent(
 ) {
     StickyHeaderLayout(
         modifier = modifier,
-        header = { AppearanceSettingsHeader(title = stringResource(R.string.appearance_section_fonts), onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.appearance_section_fonts), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
                 modifier = Modifier

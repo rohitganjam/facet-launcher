@@ -78,6 +78,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import com.facetlauncher.app.data.model.ProReason
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.BlockingProgressOverlay
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.PillTabPair
@@ -191,7 +192,7 @@ internal fun WallpaperContent(
             WallpaperFitStep(photo, uiState.isWorking, uiState.failed, uiState.copyOnly, uiState.credit, onCancelFit, onConfirmFit, Modifier, uiState.turnsOffDailyWallpaper, uiState.fitScreens)
         } else {
         StickyHeaderLayout(
-            header = { AppearanceSettingsHeader(title = stringResource(R.string.wallpaper_title), onBack = onBack) },
+            header = { SettingsScreenHeader(title = stringResource(R.string.wallpaper_title), onBack = onBack) },
             content = { headerHeight ->
                 LazyColumn(
                     modifier = Modifier

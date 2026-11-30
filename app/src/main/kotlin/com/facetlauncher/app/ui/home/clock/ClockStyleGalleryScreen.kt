@@ -14,12 +14,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
@@ -72,7 +70,7 @@ import com.facetlauncher.app.data.model.ClockFontOption
 import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.GlassStyle
 import com.facetlauncher.app.data.model.LauncherFontOption
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.GlassBackgroundRow
 import com.facetlauncher.app.ui.components.LabeledDropdownRow
@@ -154,7 +152,7 @@ private fun ClockStyleGalleryScreen(
 
     StickyHeaderLayout(
         modifier = modifier,
-        header = { ClockStyleGalleryHeader(onBack = onBack) },
+        header = { SettingsScreenHeader(title = stringResource(R.string.settings_clock_calendar_title), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
                 modifier = Modifier
@@ -489,26 +487,6 @@ private fun ClockPositionResetRow(onClick: () -> Unit, modifier: Modifier = Modi
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = stringResource(R.string.clock_style_reset_position), style = MaterialTheme.typography.bodyLarge, color = Ink)
-    }
-}
-
-@Composable
-private fun ClockStyleGalleryHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SurfaceContainer)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BackButton(onClick = onBack)
-        Text(
-            text = stringResource(R.string.settings_clock_calendar_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = Ink,
-            modifier = Modifier.padding(start = 12.dp),
-        )
     }
 }
 

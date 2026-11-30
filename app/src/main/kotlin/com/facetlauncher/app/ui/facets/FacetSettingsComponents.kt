@@ -1,17 +1,11 @@
 package com.facetlauncher.app.ui.facets
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.MaterialTheme
@@ -27,13 +21,12 @@ import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.AppRowPresentation
 import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.ListContentMode
-import com.facetlauncher.app.ui.components.BackButton
+import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.LocalSettingsRowInset
 import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.Muted
-import com.facetlauncher.app.ui.theme.SurfaceContainer
 
 /** Shared building blocks for [FacetSettingsScreen]'s own nav-list layout. */
 
@@ -76,27 +69,21 @@ internal fun FacetSettingsHeader(
     onApplyFacet: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(SurfaceContainer)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
-            .padding(horizontal = 24.dp)
-            .padding(top = 24.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BackButton(onClick = onBack)
-        Text(text = title, style = MaterialTheme.typography.headlineSmall, color = Ink, modifier = Modifier.weight(1f))
-        TextActionButton(
-            text = stringResource(if (isActive) R.string.facet_settings_active else R.string.facet_settings_activate_facet),
-            onClick = onApplyFacet,
-            enabled = !isActive,
-            disabledColor = Accent,
-            leadingIcon = if (isActive) Icons.Default.Check else null,
-            modifier = Modifier.testTag("facet_settings_apply_button"),
-        )
-    }
+    SettingsScreenHeader(
+        title = title,
+        onBack = onBack,
+        modifier = modifier,
+        actions = {
+            TextActionButton(
+                text = stringResource(if (isActive) R.string.facet_settings_active else R.string.facet_settings_activate_facet),
+                onClick = onApplyFacet,
+                enabled = !isActive,
+                disabledColor = Accent,
+                leadingIcon = if (isActive) Icons.Default.Check else null,
+                modifier = Modifier.testTag("facet_settings_apply_button"),
+            )
+        },
+    )
 }
 
 @Composable
