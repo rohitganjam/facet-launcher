@@ -107,10 +107,11 @@ val DrawerOverlay: Color @Composable get() = if (LocalIsDarkTheme.current) Drawe
 val Scrim: Color @Composable get() = if (LocalIsDarkTheme.current) ScrimDark else ScrimLight
 val Ink: Color @Composable get() = if (LocalIsDarkTheme.current) InkDark else InkLight
 
-/**
- * [Ink]'s deliberate opposite — [InkLight] in dark theme, [InkDark] in light theme — backing
- * [com.facetlauncher.app.data.model.ClockColorOption.THEME_INVERTED] (see that enum's own doc).
- */
+/** The fixed light and dark tones behind the user's "Light" and "Dark" colour choices: dark theme's and light theme's [Ink]. */
+val LightContent: Color = InkDark
+val DarkContent: Color = InkLight
+
+/** [Ink]'s opposite, for content on an [Ink] or accent fill. */
 val InkInverted: Color @Composable get() = if (LocalIsDarkTheme.current) InkLight else InkDark
 val Muted: Color @Composable get() = if (LocalIsDarkTheme.current) MutedDark else MutedLight
 val Faint: Color @Composable get() = if (LocalIsDarkTheme.current) FaintDark else FaintLight
@@ -302,10 +303,8 @@ fun Modifier.homeIconShadow(contentColor: Color, blurRadius: Float = CLOCK_SHADO
  * fill — currently [NegativePanelTemplate][com.facetlauncher.app.ui.home.clock.ClockTemplates]'s
  * digits, meridiem and accessory row, all drawn on top of the clock's own resolved
  * [com.facetlauncher.app.data.model.ClockColorOption] color rather than the wallpaper. A fixed
- * [Surface] read there stayed legible for `THEME` (whose panel and [Surface] land on opposite ends
- * of the current theme) but went low-contrast for `THEME_INVERTED` (whose panel deliberately lands
- * on [Surface]'s *own* end) — deriving from [background]'s actual [Color.luminance] instead keeps
- * both cases (and any other panel fill, e.g. an accent color) correctly flipped.
+ * [Surface] read there goes low-contrast for a panel on [Surface]'s own end (`LIGHT` in light
+ * theme, `DARK` in dark theme), so this derives from [background]'s actual [Color.luminance].
  */
 fun contentColorFor(background: Color): Color = if (background.luminance() > 0.5f) InkLight else InkDark
 

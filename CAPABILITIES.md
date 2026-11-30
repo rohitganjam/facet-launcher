@@ -183,7 +183,7 @@ from the `release_notes/` change log. English only. Backfilled from 0.1.10.
 | Icon render mode | `IconRenderMode` | System default OR monochrome overlay (tints via `Icon.getMonochrome()` or a bitmap transform with the accent). Global, not per-app. An applied icon pack stands in for it. |
 | Launcher font | `LauncherFontOption` | Base font for all text roles except clock/calendar (which have their own picker + a "Default launcher font" option). |
 | Font weight | `homeAppsFontWeight`, `calendarFontWeight` | `FontWeightOption` (6 stops). Home-apps weight scopes to app list + dock + drawer labels. Calendar weight is facet-overridable. |
-| App label color | `appLabelColorOption` (`ClockColorOption`) | THEME / THEME_INVERTED / ACCENT_PRIMARY / ACCENT_SECONDARY. |
+| App label color | `appLabelColorOption` (`ClockColorOption`) | THEME (Follow theme) / LIGHT / DARK / ACCENT_PRIMARY / ACCENT_SECONDARY. |
 | Icon shape | `IconShape` (SQUIRCLE default, ROUNDED, CIRCLE, SQUARE) | Global outline for app icons, picked in Appearance with each option drawn in its own shape; the selected one gets an accent ring with a gap. An applied icon pack's shape wins for the icons it draws. |
 | Icon size | `iconScalePercent`, `AppIconSize` + `LocalIconScale` (`ui/components/AppIcon.kt`) | One size for every app icon on Home, the dock, the drawer, folders and Private Space (44dp at 100%; Compact rows 36dp), scaled 80–120% in 1% steps from the Icons screen. Settings screens and pickers stay fixed. Global. |
 | Live preview card | `AppearanceSettingsScreen.kt` | Wallpaper-backed sample of app rows + dock icon. |

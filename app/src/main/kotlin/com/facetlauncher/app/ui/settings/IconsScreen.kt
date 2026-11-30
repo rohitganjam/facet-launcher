@@ -89,6 +89,7 @@ import com.facetlauncher.app.ui.theme.Hairline
 import com.facetlauncher.app.ui.theme.IconTile
 import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.LocalIconRenderMode
+import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
 import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.ui.theme.SurfaceContainer
 import kotlin.math.roundToInt
@@ -366,7 +367,11 @@ private fun StyleColourRows(mode: IconRenderMode, onIconRenderModeChange: (IconR
             title = stringResource(R.string.icons_screen_colour),
             options = colours,
             selected = mode.colour ?: colours.first(),
-            label = { stringResource(it.displayNameRes) },
+            // Monochrome's theme tone only tints, so it reads as black and white in either theme.
+            label = {
+                val blackAndWhite = mode.style == IconStyle.MONOCHROME && it == IconColour.THEME
+                stringResource(if (blackAndWhite) R.string.icon_colour_black_and_white else it.displayNameRes)
+            },
             onSelect = { onIconRenderModeChange(IconRenderMode.of(mode.style, it, mode.background)) },
             testTag = "icons_colour_row",
         )
@@ -407,8 +412,9 @@ private fun StyleCards(selected: IconStyle?, colour: IconColour, background: Ico
     ) {
         IconStyle.entries.forEach { style ->
             val mode = IconRenderMode.of(style, colour, background)
-            // Theme inverted without a tile is that tone's own opposite, so it gets `Ink` behind it instead.
-            val backdrop = if (mode.colour == IconColour.THEME_INVERTED && mode.background == IconBackground.NONE) Ink else SurfaceContainer
+            // A fixed tone close to the card's own, with no tile, gets `Ink` behind it instead.
+            val blendsIn = mode.colour == if (LocalIsDarkTheme.current) IconColour.DARK else IconColour.LIGHT
+            val backdrop = if (blendsIn && mode.background == IconBackground.NONE) Ink else SurfaceContainer
             OptionCard(
                 label = stringResource(style.displayNameRes),
                 selected = style == selected,

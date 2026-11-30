@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
@@ -316,20 +317,36 @@ class IconsScreenTest {
     }
 
     @Test
-    fun colourDropdownOffersThemeInvertedForGlyphAndPersistsIt() {
+    fun monochromeCallsItsThemeToneBlackAndWhite() {
+        // Given the monochrome style
+        val settingsRepository = setContent()
+        showPackCards()
+        composeRule.onNodeWithTag("icons_style_MONOCHROME").performClick()
+        settingsRepository.awaitMode(IconRenderMode.MONOCHROME_ACCENT)
+
+        // When opening the colour menu
+        openDropdown("icons_colour_row")
+        composeRule.waitForIdle()
+
+        // Then the theme tone is offered as black and white
+        composeRule.onNodeWithTag("icons_colour_row_option_THEME").assertTextContains("Black and white")
+    }
+
+    @Test
+    fun colourDropdownOffersLightForGlyphAndPersistsIt() {
         // Given the glyph style selected
         val settingsRepository = setContent()
         showPackCards()
         composeRule.onNodeWithTag("icons_style_GLYPH").performClick()
         settingsRepository.awaitMode(IconRenderMode.GLYPH_ACCENT)
 
-        // When choosing Theme inverted
+        // When choosing Light
         openDropdown("icons_colour_row")
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("icons_colour_row_option_THEME_INVERTED").performClick()
+        composeRule.onNodeWithTag("icons_colour_row_option_LIGHT").performClick()
 
-        // Then the inverted glyph mode is stored
-        settingsRepository.awaitMode(IconRenderMode.GLYPH_INVERTED)
+        // Then the light glyph mode is stored
+        settingsRepository.awaitMode(IconRenderMode.GLYPH_LIGHT)
     }
 
     @Test
@@ -350,7 +367,7 @@ class IconsScreenTest {
     }
 
     @Test
-    fun themeInvertedSamplesGetADifferentBackdrop() {
+    fun lightSamplesOnALightScreenGetADifferentBackdrop() {
         // Given the glyph style in the theme colour
         val settingsRepository = setContent()
         showPackCards()
@@ -363,11 +380,11 @@ class IconsScreenTest {
         val backdropOf = { composeRule.onNodeWithTag("icons_style_GLYPH").captureToImage().toPixelMap().let { it[it.width / 2, 6] } }
         val themed = backdropOf()
 
-        // When switching to theme inverted
+        // When switching to light
         openDropdown("icons_colour_row")
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("icons_colour_row_option_THEME_INVERTED").performClick()
-        settingsRepository.awaitMode(IconRenderMode.GLYPH_INVERTED)
+        composeRule.onNodeWithTag("icons_colour_row_option_LIGHT").performClick()
+        settingsRepository.awaitMode(IconRenderMode.GLYPH_LIGHT)
 
         // Then the sample's backdrop is no longer the page tone
         composeRule.waitUntil(timeoutMillis = 3_000) { backdropOf() != themed }

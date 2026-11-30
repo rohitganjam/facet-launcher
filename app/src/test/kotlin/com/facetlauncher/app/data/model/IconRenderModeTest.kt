@@ -34,7 +34,7 @@ class IconRenderModeTest {
         assertEquals(IconBackground.entries, IconRenderMode.backgroundsFor(IconStyle.OUTLINE))
         assertEquals(listOf(IconBackground.NONE), IconRenderMode.backgroundsFor(IconStyle.MONOCHROME))
         assertEquals(IconRenderMode.OUTLINE_REVERSED_INK, IconRenderMode.of(IconStyle.OUTLINE, IconColour.THEME, IconBackground.REVERSED_TILE))
-        assertEquals(IconRenderMode.GLYPH_TILE_INVERTED, IconRenderMode.of(IconStyle.GLYPH, IconColour.THEME_INVERTED, IconBackground.TILE))
+        assertEquals(IconRenderMode.GLYPH_TILE_LIGHT, IconRenderMode.of(IconStyle.GLYPH, IconColour.LIGHT, IconBackground.TILE))
         assertEquals(IconRenderMode.MONOCHROME_ACCENT, IconRenderMode.of(IconStyle.MONOCHROME, IconColour.ACCENT, IconBackground.TILE))
     }
 
@@ -48,7 +48,7 @@ class IconRenderModeTest {
 
         // And each is reachable from a style and colour, keeping both
         assertEquals(IconRenderMode.GLYPH_GLASS_DARK_FROST_ACCENT, IconRenderMode.of(IconStyle.GLYPH, IconColour.ACCENT, IconBackground.GLASS_DARK_FROST))
-        assertEquals(IconRenderMode.OUTLINE_GLASS_DARK_GLASS_INVERTED, IconRenderMode.of(IconStyle.OUTLINE, IconColour.THEME_INVERTED, IconBackground.GLASS_DARK_GLASS))
+        assertEquals(IconRenderMode.OUTLINE_GLASS_DARK_GLASS_DARK, IconRenderMode.of(IconStyle.OUTLINE, IconColour.DARK, IconBackground.GLASS_DARK_GLASS))
         assertEquals(IconBackground.GLASS_FROST, IconRenderMode.GLYPH_GLASS_FROST_INK.background)
     }
 
@@ -71,9 +71,9 @@ class IconRenderModeTest {
 
     @Test
     fun `a colour the style lacks falls back to its first`() {
-        // Given monochrome has no inverted colour
+        // Given monochrome has no fixed light colour
         // When asking for it anyway
-        val mode = IconRenderMode.of(IconStyle.MONOCHROME, IconColour.THEME_INVERTED)
+        val mode = IconRenderMode.of(IconStyle.MONOCHROME, IconColour.LIGHT)
 
         // Then it is the accent one
         assertEquals(IconRenderMode.MONOCHROME_ACCENT, mode)

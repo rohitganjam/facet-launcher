@@ -88,16 +88,16 @@ class FontsScreenTest {
         setContent()
         // See launcherFontRowChangesTheSetting's own comment — this row moved further down too.
         composeRule.onNodeWithTag("fonts_screen").performScrollToNode(hasTestTag("appearance_app_label_color_row"))
-        composeRule.onNodeWithTag("appearance_app_label_color_row").assertTextContains("Theme")
+        composeRule.onNodeWithTag("appearance_app_label_color_row").assertTextContains("Follow theme")
 
-        // When picking "Theme Inverted"
+        // When picking "Light"
         composeRule.onNodeWithTag("appearance_app_label_color_row").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("appearance_app_label_color_row_option_THEME_INVERTED").performClick()
+        composeRule.onNodeWithTag("appearance_app_label_color_row_option_LIGHT").performClick()
 
         // Then the row reflects the new selection
         composeRule.waitUntil(timeoutMillis = 3_000) {
-            runCatching { composeRule.onNodeWithTag("appearance_app_label_color_row").assertTextContains("Theme Inverted") }.isSuccess
+            runCatching { composeRule.onNodeWithTag("appearance_app_label_color_row").assertTextContains("Light") }.isSuccess
         }
     }
 
@@ -152,7 +152,7 @@ class FontsScreenTest {
         composeRule.onNodeWithTag("fonts_screen").performScrollToNode(hasTestTag("appearance_app_label_color_row"))
         composeRule.onNodeWithTag("appearance_app_label_color_row").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("appearance_app_label_color_row_option_THEME_INVERTED").performClick()
+        composeRule.onNodeWithTag("appearance_app_label_color_row_option_LIGHT").performClick()
         composeRule.waitForIdle()
 
         // Then the preview keeps rendering its content correctly through the recomposition (a

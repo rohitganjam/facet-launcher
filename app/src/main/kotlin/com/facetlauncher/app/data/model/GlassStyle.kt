@@ -31,12 +31,15 @@ enum class GlassStyle(@param:StringRes val displayNameRes: Int) {
     /** Not glass: the theme's own surface at 60% opacity. Offered by widgets only. */
     THEME(R.string.glass_style_theme),
 
-    /** Not glass: the theme's text colour as the fill at 60% opacity, so light in a dark theme and dark in a light one. Offered by widgets only. */
-    THEME_INVERTED(R.string.glass_style_theme_inverted),
+    /** Not glass: a light fill at 60% opacity whatever the theme. Offered by widgets only. */
+    SOLID_LIGHT(R.string.glass_style_solid_light),
+
+    /** Not glass: a dark fill at 60% opacity whatever the theme. Offered by widgets only. */
+    SOLID_DARK(R.string.glass_style_solid_dark),
     ;
 
-    /** `true` for the two solid, non-glass fills, which only widgets offer. */
-    val isSolid: Boolean get() = this == THEME || this == THEME_INVERTED
+    /** `true` for the solid, non-glass fills, which only widgets offer. */
+    val isSolid: Boolean get() = this == THEME || this == SOLID_LIGHT || this == SOLID_DARK
 
     companion object {
         /** What every glass picker offers: all but the solid fills. */

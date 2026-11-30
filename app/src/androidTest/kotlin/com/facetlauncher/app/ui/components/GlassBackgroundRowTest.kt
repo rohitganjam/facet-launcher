@@ -99,8 +99,8 @@ class GlassBackgroundRowTest {
         setContent(needsCopy = false, Calls())
         composeRule.onNodeWithTag("row").performClick()
 
-        // Then Theme inverted is not in the menu
-        composeRule.onNodeWithText("Theme inverted").assertDoesNotExist()
+        // Then Solid dark is not in the menu
+        composeRule.onNodeWithText("Solid dark").assertDoesNotExist()
     }
 
     @Test
@@ -109,12 +109,12 @@ class GlassBackgroundRowTest {
         val calls = Calls()
         setContent(needsCopy = true, calls, includeSolid = true)
 
-        // When Theme inverted is picked
+        // When Solid dark is picked
         composeRule.onNodeWithTag("row").performClick()
-        composeRule.onNodeWithText("Theme inverted").performClick()
+        composeRule.onNodeWithText("Solid dark").performClick()
 
         // Then it is applied, and since it is not glass there is no prompt about a wallpaper copy
-        assertEquals(GlassStyle.THEME_INVERTED, calls.selected)
+        assertEquals(GlassStyle.SOLID_DARK, calls.selected)
         composeRule.onNodeWithTag("glass_prompt").assertDoesNotExist()
     }
 }

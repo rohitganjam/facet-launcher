@@ -68,8 +68,12 @@ fun NativeWidget(
     val isDarkTheme = when (ref?.let { state.overrides[it]?.textTheme }) {
         WidgetTextTheme.LIGHT_TEXT -> true
         WidgetTextTheme.DARK_TEXT -> false
-        // The inverted fill is the theme's text colour, so on it the text flips to stay readable.
-        else -> if (glass == GlassStyle.THEME_INVERTED) !themeIsDark else themeIsDark
+        // On a fixed solid fill the text takes whichever tone reads on it.
+        else -> when (glass) {
+            GlassStyle.SOLID_LIGHT -> false
+            GlassStyle.SOLID_DARK -> true
+            else -> themeIsDark
+        }
     }
     Box(
         modifier = modifier

@@ -5066,3 +5066,11 @@ All notification settings move into the facet: badges on or off, badge style, no
 - [x] Layouts set badges (dots, counts or off) and the media player; Minimal renamed Focus; new descriptions; sample badges in the previews; notification changes keep the layout name (direct request).
 - [x] Onboarding's notification choices reach the first facet; granting notification access no longer changes a setting.
 - [x] "+ Add" text button on the Favorites and Dock rows, in facet settings and onboarding (`AddAppsRow`, direct request).
+
+## Light, Dark and Follow theme colour choices (direct request)
+
+"Theme inverted" confused people. Text and icon colours are now Follow theme, Light, Dark and the accents; the solid widget fills are Solid (follow theme), Solid light and Solid dark.
+
+- [x] Enums, rendering and labels in all locales; tests.
+- [x] Saved settings (DataStore migration), widget configurations (DB 57) and old backups become the choice they were showing; tests.
+- [x] Architecture docs and test registry.

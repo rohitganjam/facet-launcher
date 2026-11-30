@@ -25,8 +25,9 @@
     <string name="clock_font_launcher_default">Police par défaut du launcher</string>
 
     <!-- ClockColorOption -->
-    <string name="clock_color_theme">Thème</string>
-    <string name="clock_color_theme_inverted">Thème inversé</string>
+    <string name="clock_color_theme">Suivre le thème</string>
+    <string name="clock_color_light">Clair</string>
+    <string name="clock_color_dark">Sombre</string>
     <string name="clock_color_accent_primary">Accent principal</string>
     <string name="clock_color_accent_secondary">Accent secondaire</string>
 
@@ -51,8 +52,10 @@
     <string name="icon_style_glyph">Glyphe</string>
     <string name="icon_style_outline">Contour</string>
     <string name="icon_colour_accent">Accent</string>
-    <string name="icon_colour_theme">Thème</string>
-    <string name="icon_colour_theme_inverted">Thème inversé</string>
+    <string name="icon_colour_theme">Suivre le thème</string>
+    <string name="icon_colour_black_and_white">Noir et blanc</string>
+    <string name="icon_colour_light">Clair</string>
+    <string name="icon_colour_dark">Sombre</string>
     <string name="icons_screen_title">Icônes</string>
     <string name="icons_screen_colour">Couleur</string>
     <string name="icon_background_none">Aucun</string>
@@ -1265,8 +1268,9 @@
     <string name="glass_style_clear_glass">Verre transparent</string>
     <string name="glass_style_dark_glass">Verre sombre</string>
     <string name="glass_style_accent">Accent</string>
-    <string name="glass_style_theme">Thème</string>
-    <string name="glass_style_theme_inverted">Thème inversé</string>
+    <string name="glass_style_theme">Uni (suivre le thème)</string>
+    <string name="glass_style_solid_light">Uni clair</string>
+    <string name="glass_style_solid_dark">Uni sombre</string>
     <string name="home_usage_list_empty">Les applis que vous ouvrez depuis Facet s\'afficheront ici.</string>
     <!-- Custom app icons -->
     <string name="app_context_menu_change_icon">Changer l\'icône de %1$s</string>

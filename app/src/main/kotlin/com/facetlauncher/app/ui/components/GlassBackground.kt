@@ -16,7 +16,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.data.model.GlassStyle
 import com.facetlauncher.app.ui.theme.Hairline
-import com.facetlauncher.app.ui.theme.Ink
+import com.facetlauncher.app.ui.theme.DarkContent
+import com.facetlauncher.app.ui.theme.LightContent
 import com.facetlauncher.app.ui.theme.Surface
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -56,11 +57,12 @@ fun Modifier.glassBackground(style: GlassStyle, shape: Shape = MaterialTheme.sha
         GlassStyle.DARK_GLASS -> glassPanel(shape, fill(0.42f, 0.42f, Smoke), ClearGlassEdge, backdrop, DarkGlassLook, backdropTint)
         GlassStyle.ACCENT -> glassPanel(shape, fill(0.38f, 0.18f, accent), edge(0.45f, 0.15f, accent), backdrop, AccentLook, backdropTint)
         GlassStyle.THEME -> solidPanel(shape, Surface.copy(alpha = THEME_FILL_ALPHA), Hairline)
-        GlassStyle.THEME_INVERTED -> solidPanel(shape, Ink.copy(alpha = THEME_FILL_ALPHA), Ink.copy(alpha = THEME_FILL_ALPHA))
+        GlassStyle.SOLID_LIGHT -> solidPanel(shape, LightContent.copy(alpha = THEME_FILL_ALPHA), LightContent.copy(alpha = THEME_FILL_ALPHA))
+        GlassStyle.SOLID_DARK -> solidPanel(shape, DarkContent.copy(alpha = THEME_FILL_ALPHA), DarkContent.copy(alpha = THEME_FILL_ALPHA))
     }
 }
 
-/** How opaque the Theme and Theme inverted fills are: the widget backing before glass existed, so the wallpaper still shows through. */
+/** How opaque the solid fills are: the widget backing before glass existed, so the wallpaper still shows through. */
 private const val THEME_FILL_ALPHA = 0.6f
 
 /**

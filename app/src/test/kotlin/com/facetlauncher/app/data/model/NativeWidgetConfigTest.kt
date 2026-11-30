@@ -89,7 +89,7 @@ class NativeWidgetConfigTest {
     @Test
     fun `the solid theme backgrounds round trip and only widgets are meant to offer them`() {
         // When each solid background is encoded and decoded
-        val solid = listOf(GlassStyle.THEME, GlassStyle.THEME_INVERTED)
+        val solid = listOf(GlassStyle.THEME, GlassStyle.SOLID_LIGHT, GlassStyle.SOLID_DARK)
 
         // Then it is kept, flagged solid, and left out of the glass-only list the other pickers use
         solid.forEach { style ->

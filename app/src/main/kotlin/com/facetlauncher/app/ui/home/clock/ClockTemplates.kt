@@ -1142,7 +1142,7 @@ private fun ClockTemplateData.AccentFieldTemplate(
     }
 }
 
-/** `6b` — hour in a filled square-ish tile, knocked out in [contentColorFor]'s derived color on a [textColor] fill (flips with the tile across `THEME`/`THEME_INVERTED`; the inverse knockout of [AccentFieldTemplate]); minute unbounded beside it. */
+/** `6b` — hour in a filled square-ish tile, knocked out in [contentColorFor]'s derived color on a [textColor] fill (flips with the tile across the text colour choices; the inverse knockout of [AccentFieldTemplate]); minute unbounded beside it. */
 @Composable
 private fun ClockTemplateData.HourTileTemplate(
     modifier: Modifier = Modifier,
@@ -1439,7 +1439,7 @@ private fun DigitCell(digit: String, family: FontFamily, color: Color, modifier:
     }
 }
 
-/** `7a` — the whole clock sits on one filled [textColor]-tone panel, digits/accessory row knocked out in [contentColorFor]'s derived color (flips with the panel across `THEME`/`THEME_INVERTED`), date knocked out in [accentColor]. The inverse of every other template. */
+/** `7a` — the whole clock sits on one filled [textColor]-tone panel, digits/accessory row knocked out in [contentColorFor]'s derived color (flips with the panel across the text colour choices), date knocked out in [accentColor]. The inverse of every other template. */
 @Composable
 private fun ClockTemplateData.NegativePanelTemplate(
     modifier: Modifier = Modifier,

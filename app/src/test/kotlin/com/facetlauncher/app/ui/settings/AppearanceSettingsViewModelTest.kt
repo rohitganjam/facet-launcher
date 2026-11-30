@@ -210,10 +210,10 @@ class AppearanceSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setAppLabelColorOption(ClockColorOption.THEME_INVERTED)
+        viewModel.setAppLabelColorOption(ClockColorOption.LIGHT)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        verify(settingsRepository).setAppLabelColorOption(ClockColorOption.THEME_INVERTED)
+        verify(settingsRepository).setAppLabelColorOption(ClockColorOption.LIGHT)
     }
 
     @Test

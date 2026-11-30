@@ -18,15 +18,16 @@ import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.data.model.decodeNativeWidgetConfig
 import com.facetlauncher.app.data.model.decodeWeatherLocation
 import com.facetlauncher.app.data.model.encode
+import com.facetlauncher.app.data.model.upgradeInvertedTextColor
 
 /**
  * Migration 42→43: gives every clock page without settings the ones it shows today, before 43→44 drops the facet columns they
  * came from. A facet's own values while it overrides the clock or the calendar, the launcher-wide ones ([launcher]) otherwise.
  * Idempotent: a clock page that already has settings is left alone.
  */
-internal fun materializeClockConfigs(db: SupportSQLiteDatabase, launcher: ClockWidgetConfig) {
+internal fun materializeClockConfigs(db: SupportSQLiteDatabase, launcher: ClockWidgetConfig, isDark: Boolean) {
     val perFacet = db.query("SELECT * FROM facets").use { cursor ->
-        buildMap { while (cursor.moveToNext()) put(cursor.long("id"), cursor.legacyClock(launcher)) }
+        buildMap { while (cursor.moveToNext()) put(cursor.long("id"), cursor.legacyClock(launcher, isDark)) }
     }
     val pages = db.query("SELECT id, facetId, nativeWidgetConfig FROM clock_stack_items WHERE kind = 'CLOCK'").use { cursor ->
         buildList { while (cursor.moveToNext()) add(Triple(cursor.getLong(0), cursor.getLong(1), cursor.getString(2))) }
@@ -39,7 +40,8 @@ internal fun materializeClockConfigs(db: SupportSQLiteDatabase, launcher: ClockW
     }
 }
 
-private fun Cursor.legacyClock(launcher: ClockWidgetConfig): ClockWidgetConfig {
+private fun Cursor.legacyClock(launcher: ClockWidgetConfig, isDark: Boolean): ClockWidgetConfig {
+    fun textColor(column: String) = string(column)?.let { upgradeInvertedTextColor(it, isDark) }
     val calendar = if (bool("overrideCalendar")) {
         ClockCalendarConfig(
             showIndicator = bool("showCalendarIndicator"),
@@ -54,8 +56,8 @@ private fun Cursor.legacyClock(launcher: ClockWidgetConfig): ClockWidgetConfig {
     return ClockWidgetConfig(
         templateId = string("clockTemplateId").enumOr(launcher.templateId),
         fontOption = string("clockFontOption").enumOr(launcher.fontOption),
-        colorOption = string("clockColorOption").enumOr(launcher.colorOption),
-        accentColorOption = string("clockAccentColorOption").enumOr(launcher.accentColorOption),
+        colorOption = textColor("clockColorOption").enumOr(launcher.colorOption),
+        accentColorOption = textColor("clockAccentColorOption").enumOr(launcher.accentColorOption),
         use24HourTime = bool("use24HourTime"),
         showMeridiem = bool("clockShowMeridiem"),
         dateStyle = string("clockDateStyle").enumOr(launcher.dateStyle),

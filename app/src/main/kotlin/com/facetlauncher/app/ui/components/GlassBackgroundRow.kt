@@ -33,7 +33,7 @@ fun GlassBackgroundRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     testTag: String? = null,
-    /** Also offer the solid Theme and Theme inverted fills, which only widgets do. */
+    /** Also offer the solid fills, which only widgets do. */
     includeSolid: Boolean = false,
 ) {
     val prompt = LocalGlassBackgroundPrompt.current

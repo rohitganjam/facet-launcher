@@ -4,7 +4,7 @@
 
 | Store | Location | What it holds | Written by | Survives |
 |---|---|---|---|---|
-| Room `FacetDatabase` | `facet.db` (schema **v56**, `exportSchema = true` → `app/schemas/…/1.json … 56.json`) | Facets + every *placement*: favorites, dock, folders, folder membership, widget grid positions, plus the facet automation rules (`automation_rules`) the weather cache (`weather_hours`, `weather_meta`), each facet's clock stack (`clock_stack_items`) and the launch history (`app_launches`, `app_launch_days`, `search_picks`: which apps were opened from Facet and picked from search; not in backups) and per-app custom icons (`icon_overrides`, with PNG snapshots in `filesDir/icon_overrides/`) | 9 repositories (§2): `FacetRepository`, `PlacementRepository`, `FolderRepository`, `WidgetPlacementRepository`, `AutomationRuleRepository`, `WeatherRepository` (through `RoomWeatherStore`), `ClockStackRepository`, `LaunchHistoryRepository`, `IconOverrideRepository` | Reinstall-over-upgrade (migrations); **not** downgrade (dropped) |
+| Room `FacetDatabase` | `facet.db` (schema **v57**, `exportSchema = true` → `app/schemas/…/1.json … 57.json`) | Facets + every *placement*: favorites, dock, folders, folder membership, widget grid positions, plus the facet automation rules (`automation_rules`) the weather cache (`weather_hours`, `weather_meta`), each facet's clock stack (`clock_stack_items`) and the launch history (`app_launches`, `app_launch_days`, `search_picks`: which apps were opened from Facet and picked from search; not in backups) and per-app custom icons (`icon_overrides`, with PNG snapshots in `filesDir/icon_overrides/`) | 9 repositories (§2): `FacetRepository`, `PlacementRepository`, `FolderRepository`, `WidgetPlacementRepository`, `AutomationRuleRepository`, `WeatherRepository` (through `RoomWeatherStore`), `ClockStackRepository`, `LaunchHistoryRepository`, `IconOverrideRepository` | Reinstall-over-upgrade (migrations); **not** downgrade (dropped) |
 | `DataStore<Preferences>` | `facet_settings` (`datastore/facet_settings.preferences_pb`) | **All launcher-wide settings and defaults** — clock/app-list/dock design defaults (the calendar events strip has no design defaults of its own — see below), theme, drawer, search, permission-prompt flags, onboarding/seed/coach-mark flags, active facet id, the clock accessory switches, weather units and location, the icon pack and size — 82 keys (§5) | `SettingsRepository` only | Any upgrade (missing keys fall back to `LauncherSettings()` defaults) |
 | `DataStore<Preferences>` | `facet_entitlement` (`datastore/facet_entitlement.preferences_pb`) | The cached Pro state (`pro_purchased`; excluded from Android backups and device transfer by `res/xml/data_extraction_rules.xml`), so Pro works offline and at cold start; debug builds also keep `debug_entitlement_mode` here | `PlayEntitlementRepository`, only from an explicit Google Play answer | Same as `facet_settings`; **not** in the backup file, so a restore can never grant Pro |
 | `DataStore<Preferences>` | `facet_automation` (`datastore/facet_automation.preferences_pb`) | Facet-automation bookkeeping: the baseline facet, the ordered active rule ids, the suppressed rule ids (§5.7) | `AutomationStateRepository` (via `ActivateFacetByIdUseCase`) | Same as `facet_settings`; **not** in the backup file |
@@ -477,6 +477,7 @@ Room.databaseBuilder(context, FacetDatabase::class.java, "facet.db")
 | 53→54 | **Auto** (`AutoMigration(53, 54)`): `automation_rules` gains four nullable location columns (`locationName`, `locationLatitude`, `locationLongitude`, `locationRadiusM`); no data changes. `FacetDatabaseMigrationTest.migration53To54AddsLocationColumnsAndKeepsExistingRules`. |
 | 54→55 | **Auto** (`AutoMigration(54, 55)`): `facets` gains `showWidgetStack`, `showAppList` and `showDock`, each `NOT NULL DEFAULT 1`, so an existing facet shows everything. `FacetDatabaseMigrationTest.migration54To55ShowsEveryPartOfAnExistingFacet`. |
 | 55→56 | **Auto** (`AutoMigration(55, 56)`): `facets` gains six nullable notification columns (`notificationBadgesEnabled`, `notificationBadgeStyle`, `showNotificationsInAppMenu`, `showMediaPlayer`, `showMediaSkipButtons`, `mediaPlayerGlass`), mapped together to `Facet.notifications`; an existing facet has none and keeps following the stored launcher values. `FacetDatabaseMigrationTest.migration55To56LeavesAnExistingFacetFollowingTheLaunchersNotificationSettings`. |
+| 56→57 | **Manual** (`Migrations.migration56To57`), no schema change: in `clock_stack_items` and `widget_placements`, a `nativeWidgetConfig` holding a removed "Theme inverted" choice is rewritten as the fixed one it was showing (text colour `LIGHT` or `DARK`, solid fill `SOLID_LIGHT` or `SOLID_DARK`). Whether the launcher is dark (`theme_mode`, else the phone) comes from a supplier in `DatabaseModule`, which 42→43 takes too. `FacetDatabaseMigrationTest.migration56To57RewritesInvertedTextAndFillInStoredWidgetConfigurations`. |
 
 The landscape twins are handled as one `LandscapeOverrides` group (clock alignment, divider, row position, vertical and column alignment; every field nullable). Settings hold it as `LauncherSettings.landscape`, read from the five `landscape_*` keys and written only through `updateLandscape`. A facet keeps the flat columns above (so the schema is unchanged) and exposes the group as `FacetEntity.landscape` / `withLandscape(...)`, written through `FacetRepository.updateLandscape`. `resolveLandscape` is the one resolution rule (see [17](17-flow-home-layout.md) §1.0).
 
@@ -484,8 +485,11 @@ The landscape twins are handled as one `LandscapeOverrides` group (clock alignme
 
 The second store. One `DataStore<Preferences>`, provided by `DataStoreModule`
 (`preferencesDataStore(name = "facet_settings")` → `files/datastore/facet_settings.preferences_pb`),
-read and written **only** by `SettingsRepository`. It is a flat key–value file: no schema version,
-no migrations — evolution is "add a key with a default", and removed keys are simply ignored.
+read and written **only** by `SettingsRepository`. It is a flat key–value file with no schema version:
+evolution is "add a key with a default", and removed keys are simply ignored. The one `DataMigration`,
+`ThemeInvertedMigration`, runs before the first read and rewrites removed "Theme inverted" values
+(`app_label_color_option`, `icon_render_mode`, the legacy `clock_*color_option` keys) as the light or
+dark choice they were showing.
 
 ### 5.1 Key diagram — every key, and which seed a facet
 
@@ -915,7 +919,8 @@ written only through `update { }`, an atomic read-modify-write. See [21](21-flow
 
 `CURRENT_BACKUP_VERSION = 6`; `kotlinx-serialization` JSON written/read by `BackupRepository`
 through a user-chosen SAF `Uri`. Import refuses `backupVersion > CURRENT_BACKUP_VERSION`, accepts
-older (fields added since carry defaults). Contents: `settings: BackupSettings` — every DataStore key except
+older (fields added since carry defaults). Before anything else it rewrites any "Theme inverted" value
+in the file (`BackupBundle.withoutThemeInverted`), by the file's `themeMode` and, for System, the phone's. Contents: `settings: BackupSettings` — every DataStore key except
 the ones below, with `activeFacetIndex` instead of `active_facet_id` and the `landscape_*` keys as flat
 `landscape*` fields. **Not backed up** (all deliberate): `active_facet_id` (a row id), `selected_calendar_ids`
 and `calendar_colors` (keyed by this device's calendar row ids), `hide_status_bar` (a per-device choice),

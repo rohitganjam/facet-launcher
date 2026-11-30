@@ -25,8 +25,9 @@
     <string name="clock_font_launcher_default">Fonte padrão do launcher</string>
 
     <!-- ClockColorOption -->
-    <string name="clock_color_theme">Tema</string>
-    <string name="clock_color_theme_inverted">Tema invertido</string>
+    <string name="clock_color_theme">Seguir o tema</string>
+    <string name="clock_color_light">Claro</string>
+    <string name="clock_color_dark">Escuro</string>
     <string name="clock_color_accent_primary">Destaque primário</string>
     <string name="clock_color_accent_secondary">Destaque secundário</string>
 
@@ -51,8 +52,10 @@
     <string name="icon_style_glyph">Glifo</string>
     <string name="icon_style_outline">Contorno</string>
     <string name="icon_colour_accent">Destaque</string>
-    <string name="icon_colour_theme">Tema</string>
-    <string name="icon_colour_theme_inverted">Tema invertido</string>
+    <string name="icon_colour_theme">Seguir o tema</string>
+    <string name="icon_colour_black_and_white">Preto e branco</string>
+    <string name="icon_colour_light">Claro</string>
+    <string name="icon_colour_dark">Escuro</string>
     <string name="icons_screen_title">Ícones</string>
     <string name="icons_screen_colour">Cor</string>
     <string name="icon_background_none">Nenhum</string>
@@ -1265,8 +1268,9 @@
     <string name="glass_style_clear_glass">Vidro transparente</string>
     <string name="glass_style_dark_glass">Vidro escuro</string>
     <string name="glass_style_accent">Destaque</string>
-    <string name="glass_style_theme">Tema</string>
-    <string name="glass_style_theme_inverted">Tema invertido</string>
+    <string name="glass_style_theme">Sólido (seguir o tema)</string>
+    <string name="glass_style_solid_light">Sólido claro</string>
+    <string name="glass_style_solid_dark">Sólido escuro</string>
     <string name="home_usage_list_empty">Os apps que você abrir pelo Facet aparecem aqui.</string>
     <!-- Custom app icons -->
     <string name="app_context_menu_change_icon">Alterar ícone de %1$s</string>

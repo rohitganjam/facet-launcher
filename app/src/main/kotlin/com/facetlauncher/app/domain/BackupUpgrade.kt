@@ -16,6 +16,9 @@ import com.facetlauncher.app.data.model.NativeWidgetConfig
 import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.data.model.decodeWeatherLocation
 import com.facetlauncher.app.data.model.encode
+import com.facetlauncher.app.data.model.upgradeInvertedIconMode
+import com.facetlauncher.app.data.model.upgradeInvertedTextColor
+import com.facetlauncher.app.data.model.upgradeInvertedWidgetConfig
 import com.facetlauncher.app.data.model.upgradeLegacyNativeWidgetConfig
 
 /** Backup version that first wrote widget settings as JSON; older ones wrote tab-separated lines. */
@@ -23,6 +26,32 @@ private const val FIRST_JSON_CONFIG_VERSION = 4
 
 /** Backup version whose facets carry the clock's own settings; older ones kept them on the facet and the launcher. */
 private const val FIRST_CLOCK_CONFIG_VERSION = 5
+
+/**
+ * [this] with every "Theme inverted" choice rewritten for a launcher in dark theme or not ([isDark]). Not tied to a backup
+ * version: the value no longer exists, so wherever a file still holds it, it is rewritten. Runs before [upgradedToCurrent].
+ */
+fun BackupBundle.withoutThemeInverted(isDark: Boolean): BackupBundle {
+    fun text(name: String) = upgradeInvertedTextColor(name, isDark)
+    fun config(encoded: String?) = upgradeInvertedWidgetConfig(encoded, isDark)
+    return copy(
+        settings = settings.copy(
+            appLabelColorOption = text(settings.appLabelColorOption),
+            clockColorOption = text(settings.clockColorOption),
+            clockAccentColorOption = text(settings.clockAccentColorOption),
+            iconRenderMode = upgradeInvertedIconMode(settings.iconRenderMode, isDark),
+        ),
+        facets = facets.map { facet ->
+            facet.copy(
+                clockColorOption = text(facet.clockColorOption),
+                clockAccentColorOption = text(facet.clockAccentColorOption),
+                clockConfig = config(facet.clockConfig),
+                nativeStackPages = facet.nativeStackPages.map { it.copy(nativeWidgetConfig = config(it.nativeWidgetConfig)) },
+            )
+        },
+        widgetPlacements = widgetPlacements.map { it.copy(nativeWidgetConfig = config(it.nativeWidgetConfig)) },
+    )
+}
 
 /** [this] in the current shape, so the import below this point only ever sees one: older backups get their widget, clock and Home settings rewritten. */
 fun BackupBundle.upgradedToCurrent(): BackupBundle {

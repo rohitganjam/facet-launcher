@@ -20,8 +20,9 @@
 
     <string name="clock_font_launcher_default">Standaardlettertype van de launcher</string>
 
-    <string name="clock_color_theme">Thema</string>
-    <string name="clock_color_theme_inverted">Thema omgekeerd</string>
+    <string name="clock_color_theme">Thema volgen</string>
+    <string name="clock_color_light">Licht</string>
+    <string name="clock_color_dark">Donker</string>
     <string name="clock_color_accent_primary">Primaire accentkleur</string>
     <string name="clock_color_accent_secondary">Secundaire accentkleur</string>
 
@@ -43,8 +44,10 @@
     <string name="icon_style_glyph">Symbool</string>
     <string name="icon_style_outline">Omtrek</string>
     <string name="icon_colour_accent">Accent</string>
-    <string name="icon_colour_theme">Thema</string>
-    <string name="icon_colour_theme_inverted">Thema omgekeerd</string>
+    <string name="icon_colour_theme">Thema volgen</string>
+    <string name="icon_colour_black_and_white">Zwart-wit</string>
+    <string name="icon_colour_light">Licht</string>
+    <string name="icon_colour_dark">Donker</string>
     <string name="icons_screen_title">Pictogrammen</string>
     <string name="icons_screen_colour">Kleur</string>
     <string name="icon_background_none">Geen</string>
@@ -1191,8 +1194,9 @@
     <string name="glass_style_clear_glass">Helder glas</string>
     <string name="glass_style_dark_glass">Donker glas</string>
     <string name="glass_style_accent">Accent</string>
-    <string name="glass_style_theme">Thema</string>
-    <string name="glass_style_theme_inverted">Thema omgekeerd</string>
+    <string name="glass_style_theme">Effen (thema volgen)</string>
+    <string name="glass_style_solid_light">Effen licht</string>
+    <string name="glass_style_solid_dark">Effen donker</string>
     <string name="home_usage_list_empty">Apps die je via Facet opent, verschijnen hier.</string>
     <!-- Custom app icons -->
     <string name="app_context_menu_change_icon">Pictogram van %1$s wijzigen</string>

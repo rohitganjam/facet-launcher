@@ -44,7 +44,9 @@ import com.facetlauncher.app.data.model.NotificationBadgeStyle
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.IconTile
 import com.facetlauncher.app.ui.theme.Ink
+import com.facetlauncher.app.ui.theme.DarkContent
 import com.facetlauncher.app.ui.theme.InkInverted
+import com.facetlauncher.app.ui.theme.LightContent
 import com.facetlauncher.app.ui.theme.LocalIconRenderMode
 import com.facetlauncher.app.ui.theme.LocalIconScale
 import com.facetlauncher.app.ui.theme.LocalIconShape
@@ -313,7 +315,8 @@ private fun IconRenderMode.paint(accent: Color, ink: Color, inkInverted: Color):
         null -> return IconPaint(tone = null)
         IconColour.ACCENT -> accent
         IconColour.THEME -> ink
-        IconColour.THEME_INVERTED -> inkInverted
+        IconColour.LIGHT -> LightContent
+        IconColour.DARK -> DarkContent
     }
     return colour.paintedOn(background, ink, inkInverted)
 }

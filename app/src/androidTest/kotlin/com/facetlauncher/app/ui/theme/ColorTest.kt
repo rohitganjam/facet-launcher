@@ -119,7 +119,7 @@ class ColorTest {
     }
 
     @Test
-    fun `contentColorFor flips between the THEME and THEME_INVERTED panel colors in both theme modes`() {
+    fun `contentColorFor flips between the two ink panel colors in both theme modes`() {
         data class InkPair(val theme: Color, val inverted: Color)
         var light: InkPair? = null
         var dark: InkPair? = null
@@ -129,8 +129,8 @@ class ColorTest {
         }
         composeRule.waitForIdle()
 
-        // A NegativePanelTemplate filled with THEME's Ink and one filled with THEME_INVERTED's
-        // InkInverted are opposite ends of the ink scale, so the content knocked out on top of
+        // A NegativePanelTemplate filled with Ink and one filled with InkInverted (the fixed
+        // Light or Dark choice, whichever opposes the theme) are opposite ends of the ink scale, so the content knocked out on top of
         // each must flip too — landing on the other end — rather than staying pinned to whatever
         // the ambient theme's Surface happens to be (the bug this function replaces).
         for (inkPair in listOf(requireNotNull(light), requireNotNull(dark))) {

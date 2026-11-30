@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.Color
 import com.facetlauncher.app.data.model.ClockColorOption
 
 /**
- * Resolves a [ClockColorOption] to a real [Color] — [ClockColorOption.THEME]/`THEME_INVERTED` are
- * theme-aware ([Ink]/[InkInverted]); `ACCENT_PRIMARY`/`ACCENT_SECONDARY` both draw from
+ * Resolves a [ClockColorOption] to a real [Color] — [ClockColorOption.THEME] is theme-aware
+ * ([Ink]), `LIGHT`/`DARK` are fixed; `ACCENT_PRIMARY`/`ACCENT_SECONDARY` both draw from
  * [accentTonalExtremes]' two tonal extremes, but which extreme each one picks depends on the
  * current theme mode rather than being pinned to a fixed light/dark tone: `ACCENT_PRIMARY` always
  * matches the phone's own current theme (light theme → the light-scheme tone, dark theme → the
@@ -20,7 +20,8 @@ import com.facetlauncher.app.data.model.ClockColorOption
 @Composable
 fun ClockColorOption.resolve(): Color = when (this) {
     ClockColorOption.THEME -> Ink
-    ClockColorOption.THEME_INVERTED -> InkInverted
+    ClockColorOption.LIGHT -> LightContent
+    ClockColorOption.DARK -> DarkContent
     ClockColorOption.ACCENT_PRIMARY -> accentTonalExtremes().let { (light, dark) -> if (LocalIsDarkTheme.current) dark else light }
     ClockColorOption.ACCENT_SECONDARY -> accentTonalExtremes().let { (light, dark) -> if (LocalIsDarkTheme.current) light else dark }
 }

@@ -4,6 +4,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.facetlauncher.app.data.model.ClockWidgetConfig
 import com.facetlauncher.app.data.model.LauncherSettings
+import com.facetlauncher.app.data.model.invertedWidgetConfigReplacements
 import com.facetlauncher.app.data.model.newFacetUuid
 import com.facetlauncher.app.data.model.upgradeLegacyNativeWidgetConfig
 
@@ -711,8 +712,23 @@ object Migrations {
      * 42→43 changes no schema: it copies each facet's clock and calendar settings onto its clock page, so the 43→44 column drop loses nothing.
      * [launcherClock] reads the launcher-wide values from the settings DataStore, which a migration cannot reach on its own.
      */
-    fun migration42To43(launcherClock: () -> ClockWidgetConfig): Migration = object : Migration(42, 43) {
-        override fun migrate(db: SupportSQLiteDatabase) = materializeClockConfigs(db, launcherClock())
+    fun migration42To43(isDark: () -> Boolean = { false }, launcherClock: () -> ClockWidgetConfig): Migration = object : Migration(42, 43) {
+        override fun migrate(db: SupportSQLiteDatabase) = materializeClockConfigs(db, launcherClock(), isDark())
+    }
+
+    /**
+     * 56→57 changes no schema: stored widget configurations lose their "Theme inverted" text and fill choices, each becoming the fixed
+     * one it was showing. [isDark] is the launcher's theme right now, read from outside the database.
+     */
+    fun migration56To57(isDark: () -> Boolean): Migration = object : Migration(56, 57) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            val replacements = invertedWidgetConfigReplacements(isDark())
+            listOf("clock_stack_items", "widget_placements").forEach { table ->
+                replacements.forEach { (old, new) ->
+                    db.execSQL("UPDATE $table SET nativeWidgetConfig = REPLACE(nativeWidgetConfig, ?, ?)", arrayOf<Any?>(old, new))
+                }
+            }
+        }
     }
 
     /**

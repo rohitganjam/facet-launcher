@@ -1,6 +1,7 @@
 package com.facetlauncher.app.domain
 
 import com.facetlauncher.app.data.model.GlassStyle
+import com.facetlauncher.app.data.model.isLauncherDark
 import com.facetlauncher.app.data.model.newFacetUuid
 import com.facetlauncher.app.data.model.BackupFacet
 import com.facetlauncher.app.data.model.NativeWidgetType
@@ -12,6 +13,7 @@ import com.facetlauncher.app.data.BackupRepository
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.FolderRepository
 import com.facetlauncher.app.data.SettingsRepository
+import com.facetlauncher.app.data.SystemThemeRepository
 import com.facetlauncher.app.data.model.AppListColumnAlignment
 import com.facetlauncher.app.data.model.AppListGridColumns
 import com.facetlauncher.app.data.model.AppListGridDisplayMode
@@ -103,11 +105,14 @@ class ImportBackupUseCase @Inject constructor(
     private val iconOverrideBackup: IconOverrideBackupUseCase? = null,
     // The vault is never in a backup, but a restored placement of an app vaulted on this phone must not come back to Home.
     private val appVaultRepository: AppVaultRepository? = null,
+    // Decides what an older file's "Theme inverted" becomes; defaulted like the two above, Hilt always supplies it.
+    private val systemTheme: SystemThemeRepository? = null,
 ) {
     suspend operator fun invoke(uri: Uri): ImportBackupResult {
         val read = backupRepository.readBackup(uri) ?: return ImportBackupResult.InvalidFile
         if (read.backupVersion > CURRENT_BACKUP_VERSION) return ImportBackupResult.UnsupportedVersion(read.backupVersion)
-        val bundle = read.upgradedToCurrent()
+        val themeMode = read.settings.themeMode
+        val bundle = read.withoutThemeInverted(systemTheme?.isLauncherDark(themeMode) ?: isLauncherDark(themeMode, systemDark = false)).upgradedToCurrent()
 
         applySettings(bundle.settings)
 

@@ -20,6 +20,25 @@ import org.junit.Test
 class BackupUpgradeTest {
 
 
+    @Test
+    fun `theme inverted choices are rewritten wherever a backup holds them`() {
+        // Given inverted labels, icons, a facet's clock and a Hub widget's fill
+        val inverted = """{"clock":{"color":"THEME_INVERTED"}}"""
+        val stored = bundle(CURRENT_BACKUP_VERSION, facet(null, inverted).copy(clockConfig = inverted), placement("""{"glass":"THEME_INVERTED"}"""))
+            .let { it.copy(settings = it.settings.copy(appLabelColorOption = "THEME_INVERTED", iconRenderMode = "OUTLINE_INVERTED")) }
+
+        // When rewritten for a dark launcher
+        val upgraded = stored.withoutThemeInverted(isDark = true)
+
+        // Then each holds the fixed choice that looks the same
+        val clock = """{"clock":{"color":"DARK"}}"""
+        assertEquals("DARK", upgraded.settings.appLabelColorOption)
+        assertEquals("OUTLINE_DARK", upgraded.settings.iconRenderMode)
+        assertEquals(clock, upgraded.facets.single().clockConfig)
+        assertEquals(clock, upgraded.facets.single().nativeStackPages.single().nativeWidgetConfig)
+        assertEquals("""{"glass":"SOLID_LIGHT"}""", upgraded.widgetPlacements.single().nativeWidgetConfig)
+    }
+
     private fun placement(config: String?) = BackupWidgetPlacement("", "", 0, 0, 2, 2, "PERSONAL", 0, "WEATHER", config)
 
     private fun facet(clockWeather: String?, pageConfig: String?) = Facet(name = "Home", position = 0)

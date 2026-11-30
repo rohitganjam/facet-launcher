@@ -1596,6 +1596,39 @@ class FacetDatabaseMigrationTest {
     }
 
     @Test
+    fun migration56To57RewritesInvertedTextAndFillInStoredWidgetConfigurations() {
+        // Given a v56 database with an inverted clock and an inverted widget fill
+        val db56 = helper.createDatabase(TEST_DB, 56)
+        db56.execSQL(
+            "INSERT INTO facets (id, name, position, clockPlacementOwn, clockAlignment, appRowPosition, appRowPresentation, listContentMode, " +
+                "appsToShowCount, appListVerticalAlignment, appListLayout, appListColumnAlignment, appListGridColumns, appListGridDisplayMode, " +
+                "appListShrinkToFit, dockDisplayMode, dockGlass, appsListGlass, allowLandscape, uuid, showWidgetStack, showAppList, showDock) " +
+                "VALUES (1, 'Work', 0, 0, 'LEFT', 'LEFT', 'ICON_AND_TEXT', 'FAVORITES', 6, 'BOTTOM', 'SINGLE_COLUMN', 'BOTH_LEFT', 'FOUR', " +
+                "'ICONS', 'OFF', 'ICONS', 'OFF', 'OFF', 1, 'work-uuid', 1, 1, 1)",
+        )
+        db56.execSQL(
+            "INSERT INTO clock_stack_items (id, facetId, position, kind, nativeWidgetConfig) VALUES " +
+                "(1, 1, 0, 'CLOCK', '{\"clock\":{\"color\":\"THEME_INVERTED\",\"accentColor\":\"ACCENT_PRIMARY\"}}')",
+        )
+        db56.execSQL(
+            "INSERT INTO widget_placements (appWidgetId, providerPackageName, providerClassName, row, col, colSpan, rowSpan, profile, userId, " +
+                "nativeWidgetConfig) VALUES (-1, '', '', 0, 0, 2, 2, 'PERSONAL', 0, '{\"glass\":\"THEME_INVERTED\"}')",
+        )
+        db56.close()
+
+        // When migrating to v57 with the launcher in dark theme
+        val db57 = helper.runMigrationsAndValidate(TEST_DB, 57, true, Migrations.migration56To57 { true })
+
+        // Then the clock's text is fixed dark, the fill fixed light, and nothing else changed
+        fun stored(sql: String) = db57.query(sql).use {
+            assertTrue(it.moveToFirst())
+            it.getString(0)
+        }
+        assertEquals("{\"clock\":{\"color\":\"DARK\",\"accentColor\":\"ACCENT_PRIMARY\"}}", stored("SELECT nativeWidgetConfig FROM clock_stack_items"))
+        assertEquals("{\"glass\":\"SOLID_LIGHT\"}", stored("SELECT nativeWidgetConfig FROM widget_placements"))
+    }
+
+    @Test
     fun migration54To55ShowsEveryPartOfAnExistingFacet() {
         // Given a v54 database with a facet
         val db54 = helper.createDatabase(TEST_DB, 54)

@@ -92,14 +92,14 @@ class AppIconStyleTest {
     }
 
     @Test
-    fun `glyph inverted style paints the glyph in the opposite text colour and drops the plate`() {
-        // Given a logo shown in the glyph inverted style under the light theme
-        show(IconRenderMode.GLYPH_INVERTED)
+    fun `glyph light style paints the glyph light even in the light theme and drops the plate`() {
+        // Given a logo shown in the light glyph style under the light theme
+        show(IconRenderMode.GLYPH_LIGHT)
 
         // When the styled picture has been made and drawn
         waitForPixels { !it.centre().near(backdrop) }
 
-        // Then the glyph is the light opposite of the dark text colour, and there is no tile
+        // Then the glyph is light, and there is no tile
         assertTrue("centre ${pixels().centre()}", pixels().centre().red > 0.8f)
         assertTrue(pixels().corner().near(backdrop))
     }

@@ -25,8 +25,9 @@
     <string name="clock_font_launcher_default">Standard-Launcher-Schriftart</string>
 
     <!-- ClockColorOption -->
-    <string name="clock_color_theme">Design</string>
-    <string name="clock_color_theme_inverted">Design invertiert</string>
+    <string name="clock_color_theme">Design folgen</string>
+    <string name="clock_color_light">Hell</string>
+    <string name="clock_color_dark">Dunkel</string>
     <string name="clock_color_accent_primary">Akzent primär</string>
     <string name="clock_color_accent_secondary">Akzent sekundär</string>
 
@@ -51,8 +52,10 @@
     <string name="icon_style_glyph">Symbol</string>
     <string name="icon_style_outline">Kontur</string>
     <string name="icon_colour_accent">Akzent</string>
-    <string name="icon_colour_theme">Design</string>
-    <string name="icon_colour_theme_inverted">Design invertiert</string>
+    <string name="icon_colour_theme">Design folgen</string>
+    <string name="icon_colour_black_and_white">Schwarzweiß</string>
+    <string name="icon_colour_light">Hell</string>
+    <string name="icon_colour_dark">Dunkel</string>
     <string name="icons_screen_title">Symbole</string>
     <string name="icons_screen_colour">Farbe</string>
     <string name="icon_background_none">Keine</string>
@@ -1246,8 +1249,9 @@
     <string name="glass_style_clear_glass">Klarglas</string>
     <string name="glass_style_dark_glass">Dunkles Glas</string>
     <string name="glass_style_accent">Akzent</string>
-    <string name="glass_style_theme">Design</string>
-    <string name="glass_style_theme_inverted">Design invertiert</string>
+    <string name="glass_style_theme">Einfarbig (Design folgen)</string>
+    <string name="glass_style_solid_light">Einfarbig hell</string>
+    <string name="glass_style_solid_dark">Einfarbig dunkel</string>
     <string name="home_usage_list_empty">Apps, die du über Facet öffnest, erscheinen hier.</string>
     <!-- Custom app icons -->
     <string name="app_context_menu_change_icon">Symbol für %1$s ändern</string>

@@ -21,6 +21,8 @@ import com.facetlauncher.app.data.local.legacyLauncherClock
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.model.ClockWidgetConfig
 import com.facetlauncher.app.data.model.LauncherSettings
+import com.facetlauncher.app.data.model.isLauncherDark
+import com.facetlauncher.app.data.isSystemDark
 import dagger.Lazy
 import dagger.Module
 import dagger.Provides
@@ -37,15 +39,21 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideFacetDatabase(@ApplicationContext context: Context, settingsDataStore: Lazy<DataStore<Preferences>>): FacetDatabase =
-        Room.databaseBuilder(context, FacetDatabase::class.java, "facet.db")
+    fun provideFacetDatabase(@ApplicationContext context: Context, settingsDataStore: Lazy<DataStore<Preferences>>): FacetDatabase {
+        // The launcher's theme right now, for the migrations that retire the "Theme inverted" choices.
+        val isDark = {
+            val themeMode = runCatching { runBlocking { SettingsRepository(settingsDataStore.get()).settings.first().themeMode.name } }.getOrNull()
+            isLauncherDark(themeMode, context.isSystemDark())
+        }
+        return Room.databaseBuilder(context, FacetDatabase::class.java, "facet.db")
             .addMigrations(*Migrations.ALL)
             // Read only when 42→43 runs, off the main thread (Room opens the database on its own executor).
             .addMigrations(
-                Migrations.migration42To43 {
+                Migrations.migration42To43(isDark) {
                     runCatching { runBlocking { settingsDataStore.get().data.first().legacyLauncherClock() } }.getOrDefault(ClockWidgetConfig())
                 },
             )
+            .addMigrations(Migrations.migration56To57(isDark))
             // Read only when 44→45 runs; a facet that inherited the launcher's dock or look is given today's values.
             .addMigrations(
                 Migrations.migration44To45 {
@@ -69,6 +77,7 @@ object DatabaseModule {
             // back destructively.
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .build()
+    }
 
     @Provides
     fun provideLaunchHistoryDao(database: FacetDatabase): LaunchHistoryDao = database.launchHistoryDao()
