@@ -14,6 +14,7 @@ import com.facetlauncher.app.data.model.PlacedItem
 import com.facetlauncher.app.data.model.PlacementList
 import com.facetlauncher.app.data.model.PlacementTarget
 import com.facetlauncher.app.data.model.gridKey
+import com.facetlauncher.app.data.model.mergeReorder
 import com.facetlauncher.app.domain.GridCell
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -94,7 +95,10 @@ class PlacementRepository @Inject constructor(
         reorderItems(target, items)
     }
 
-    /** Rewrites `position` across apps and folder placements to match [orderedItems]'s order; their saved grid cells are kept. */
+    /**
+     * Rewrites `position` across apps and folder placements to match [orderedItems]'s order; their saved grid cells are kept.
+     * A stored item missing from [orderedItems] (one the facet hides, which no screen lists) keeps its slot.
+     */
     suspend fun reorderItems(target: PlacementTarget, orderedItems: List<PlacedItem>) {
         writeOrder(target, orderedItems)
     }
@@ -124,9 +128,14 @@ class PlacementRepository @Inject constructor(
     private suspend fun writeOrder(target: PlacementTarget, orderedItems: List<PlacedItem>) {
         val existingApps = appPlacementDao.observe(target.list, target.ownerKey).first().associateBy { it.gridKey() }
         val existingFolders = folderPlacementDao.observe(target.list, target.ownerKey).first().associateBy { it.gridKey() }
-        orderedItems.forEachIndexed { index, item ->
-            val key = item.gridKey()
-            when (item) {
+        val ordered = orderedItems.associateBy { it.gridKey() }
+        val stored = (existingApps.map { it.key to it.value.position } + existingFolders.map { it.key to it.value.position }).sortedBy { it.second }.map { it.first }
+        mergeReorder(stored, orderedItems.map { it.gridKey() }) { it !in ordered }.forEachIndexed { index, key ->
+            when (val item = ordered[key]) {
+                null -> {
+                    existingApps[key]?.let { appPlacementDao.upsert(it.copy(position = index)) }
+                    existingFolders[key]?.let { folderPlacementDao.upsert(it.copy(position = index)) }
+                }
                 is PlacedItem.SingleApp -> appPlacementDao.upsert(item.app.toEntity(target, index).keepingCellsOf(existingApps[key]))
                 is PlacedItem.FolderItem -> folderPlacementDao.upsert(
                     FolderPlacementEntity(list = target.list, facetId = target.facetId, folderId = item.folder.id, position = index)

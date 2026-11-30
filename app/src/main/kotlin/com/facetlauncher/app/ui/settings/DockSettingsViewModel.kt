@@ -71,7 +71,7 @@ class DockSettingsViewModel @Inject constructor(
     val uiState: StateFlow<DockSettingsUiState> = combine(
         settingsRepository.settings,
         facetRepository.observeFacets(),
-        observePlacedItems.items(PlacementTarget(PlacementList.DOCK, facetId)),
+        observePlacedItems.shownItems(PlacementTarget(PlacementList.DOCK, facetId)),
         homeWallpaper,
     ) { settings, facets, dockItems, wallpaper ->
         DockSettingsUiState(

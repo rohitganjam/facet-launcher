@@ -45,6 +45,7 @@ import com.facetlauncher.app.ui.appicon.AppIconEditor
 import com.facetlauncher.app.ui.appicon.LocalAppIconEditor
 import com.facetlauncher.app.ui.appicon.PackCatalogState
 import com.facetlauncher.app.data.model.AppInfo
+import com.facetlauncher.app.ui.components.LocalAppHider
 import com.facetlauncher.app.data.model.AppProfile
 import com.facetlauncher.app.data.model.Folder
 import com.facetlauncher.app.data.model.NotificationInfo
@@ -94,10 +95,11 @@ class AppContextMenuTest {
         onAppInfo: (AppInfo) -> Unit = {},
         onOpenApp: (AppInfo) -> Unit = {},
         iconEditor: AppIconEditor? = null,
+        hider: ((AppInfo) -> Unit)? = null,
     ) {
         composeRule.setContent {
             FacetLauncherTheme {
-                CompositionLocalProvider(LocalHomePressedEvent provides homePressedEvent, LocalAppIconEditor provides iconEditor) {
+                CompositionLocalProvider(LocalHomePressedEvent provides homePressedEvent, LocalAppIconEditor provides iconEditor, LocalAppHider provides hider) {
                     AppContextMenu(
                         app = app,
                         expanded = true,
@@ -117,6 +119,28 @@ class AppContextMenuTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun theHideTileHidesTheAppAndClosesTheMenu() {
+        // Given a menu that can hide apps
+        var hidden: AppInfo? = null
+        var dismissed = false
+        setContent(onDismissRequest = { dismissed = true }, hider = { hidden = it })
+
+        // When tapping Hide
+        composeRule.onNodeWithTag("app_context_menu_hide").performClick()
+
+        // Then the app is hidden and the sheet closes
+        assertEquals(app, hidden)
+        assertEquals(true, dismissed)
+    }
+
+    @Test
+    fun thereIsNoHideTileWhereHidingIsNotWiredUp() {
+        setContent()
+
+        composeRule.onNodeWithTag("app_context_menu_hide").assertDoesNotExist()
     }
 
     @Test

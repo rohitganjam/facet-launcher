@@ -9,6 +9,9 @@ import com.facetlauncher.app.data.local.FacetDatabase
 import com.facetlauncher.app.data.local.FacetEntity
 import com.facetlauncher.app.data.local.FolderEntity
 import com.facetlauncher.app.data.local.FolderPlacementEntity
+import com.facetlauncher.app.data.model.AppListColumnAlignment
+import com.facetlauncher.app.data.model.AppListVerticalAlignment
+import com.facetlauncher.app.data.model.landscape
 import com.facetlauncher.app.data.model.AppListLayout
 import com.facetlauncher.app.data.model.AppRowPosition
 import com.facetlauncher.app.data.model.DockDisplayMode
@@ -107,6 +110,31 @@ class CopyFacetSettingsUseCaseTest {
         assertEquals(AppListLayout.entries.last(), copied?.appListLayout)
         assertEquals(false, copied?.allowLandscape)
         assertEquals(0, placements.getRawApps(PlacementTarget(PlacementList.DOCK, target)).size)
+    }
+
+    @Test
+    fun `copying the Apps list without orientation keeps the target's orientation and alignment`() = runTest {
+        // Given a source and a target that differ in layout, orientation and alignment
+        facets.setAppListLayout(source, AppListLayout.entries.last())
+        facets.setAppRowPosition(source, AppRowPosition.RIGHT)
+        facets.setAppListColumnAlignment(source, AppListColumnAlignment.BOTH_RIGHT)
+        facets.setAppListVerticalAlignment(source, AppListVerticalAlignment.TOP)
+        facets.setAllowLandscape(source, false)
+        facets.updateLandscape(source) { it.copy(appRowPosition = AppRowPosition.CENTER) }
+        facets.updateLandscape(target) { it.copy(appListVerticalAlignment = AppListVerticalAlignment.TOP) }
+        val before = checkNotNull(facets.getById(target))
+
+        // When the Apps list is copied without orientation and alignment
+        useCase.copyAppsList(source, target, includeOrientation = false)
+
+        // Then the layout follows and everything on the Orientation screen is the target's own still
+        val copied = checkNotNull(facets.getById(target))
+        assertEquals(AppListLayout.entries.last(), copied.appListLayout)
+        assertEquals(before.appRowPosition, copied.appRowPosition)
+        assertEquals(before.appListColumnAlignment, copied.appListColumnAlignment)
+        assertEquals(before.appListVerticalAlignment, copied.appListVerticalAlignment)
+        assertEquals(before.allowLandscape, copied.allowLandscape)
+        assertEquals(before.landscape, copied.landscape)
     }
 
     @Test

@@ -28,6 +28,7 @@ checked against source, not against planning docs; where the code diverges from
 | [20-flow-native-widgets.md](20-flow-native-widgets.md) | Flow: widgets Facet draws itself (weather, agenda, now playing) on the Hub and Home's stack — storage, one size-driven layout contract, data, add/replace, backup |
 | [21-flow-wallpaper-glass.md](21-flow-wallpaper-glass.md) | The wallpaper copy behind real glass: the wallpaper screen, the fit step, what decides real glass, and what is not built yet |
 | [23-flow-app-vault.md](23-flow-app-vault.md) | Flow: the PIN-locked App Vault — the `facet_vault` store, Keystore PIN hash and lockout, how vaulted apps are hidden from every list, moving apps in and out, the overlay and its locking, Forgot PIN, why it is not in backups |
+| [24-flow-hidden-apps.md](24-flow-hidden-apps.md) | Flow: per-facet hidden apps — the `hidden_apps` table, where each surface filters them, keeping their slots on reorder, the screen and its two entry points, backup |
 | [22-flow-custom-icons.md](22-flow-custom-icons.md) | Flow: one app's custom icon from its long-press menu — storage and snapshots, drawing over the scan, the Change icon and Browse pages, the Custom icons reset list, cleanup and backup |
 | [18-flow-weather.md](18-flow-weather.md) | Flow: the clock's weather accessory and sheet — MET Norway forecast, refresh gate, location and place names, cached hourly rows, settings |
 

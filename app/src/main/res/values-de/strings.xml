@@ -1231,7 +1231,13 @@
     <string name="copy_from_facet_confirm_title">Von %1$s kopieren?</string>
     <string name="copy_from_facet_confirm">Kopieren</string>
     <string name="copy_from_facet_dock_message">Dies ersetzt die Dock-Apps und den Stil dieser Facette durch die von %1$s.</string>
-    <string name="copy_from_facet_apps_message">Dies ersetzt Favoriten, Listeninhalt und Darstellung dieser Facette, einschließlich Querformat, durch die von %1$s.</string>
+    <string name="copy_from_facet_apps_message">Dies ersetzt Favoriten, Listeninhalt und Darstellung dieser Facette durch die von %1$s.</string>
+    <string name="copy_from_facet_apps_orientation_option">Auch Bildschirmausrichtung und Anordnung kopieren</string>
+    <string name="facet_settings_orientation_title">Bildschirmausrichtung &amp; Anordnung</string>
+    <string name="facet_settings_orientation_both">Hoch- und Querformat</string>
+    <string name="facet_settings_orientation_portrait">Nur Hochformat</string>
+    <string name="apps_list_orientation_link_subtitle">Position im Hoch- und Querformat</string>
+    <string name="orientation_layout_link_subtitle">Layout: %1$s</string>
     <string name="copy_from_facet_widgets_message">Dies ersetzt die Widgets dieser Facette durch die von %1$s. Widgets anderer Apps werden einzeln neu hinzugefügt und fragen ggf. nach einer Berechtigung oder öffnen ihre eigene Einrichtung.</string>
     <plurals name="copy_from_facet_widgets_omitted">
         <item quantity="one">%d Widget konnte nicht kopiert werden</item>
@@ -1379,4 +1385,16 @@
         <item quantity="one">%1$d Element</item>
         <item quantity="other">%1$d Elemente</item>
     </plurals>
+    <string name="app_hiding_title">Ausgeblendete Apps</string>
+    <string name="app_hiding_add">Apps hinzufügen</string>
+    <string name="app_hiding_empty">Keine ausgeblendeten Apps</string>
+    <string name="app_hiding_empty_hint">Ausgeblendete Apps verschwinden aus App-Übersicht, Suche und Startbildschirm dieses Facets. Andere Facets zeigen sie weiterhin.</string>
+    <string name="app_hiding_unhide">Einblenden</string>
+    <string name="app_hiding_app_info">App-Info</string>
+    <string name="app_hiding_row_menu">Optionen für %1$s</string>
+    <string name="app_hiding_picker_title">Apps ausblenden</string>
+    <string name="app_hiding_picker_chosen">Ausgeblendet</string>
+    <string name="app_hiding_list_note">Diese Apps sind nur in %1$s ausgeblendet: in der App-Übersicht, in der Suche und auf dem Startbildschirm. Andere Facets zeigen sie weiterhin.</string>
+    <string name="app_menu_hide">Ausblenden</string>
+    <string name="facet_settings_hidden_apps_none">Keine</string>
 </resources>

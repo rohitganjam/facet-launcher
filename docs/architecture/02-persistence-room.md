@@ -4,7 +4,7 @@
 
 | Store | Location | What it holds | Written by | Survives |
 |---|---|---|---|---|
-| Room `FacetDatabase` | `facet.db` (schema **v57**, `exportSchema = true` → `app/schemas/…/1.json … 57.json`) | Facets + every *placement*: favorites, dock, folders, folder membership, widget grid positions, plus the facet automation rules (`automation_rules`) the weather cache (`weather_hours`, `weather_meta`), each facet's clock stack (`clock_stack_items`) and the launch history (`app_launches`, `app_launch_days`, `search_picks`: which apps were opened from Facet and picked from search; not in backups) and per-app custom icons (`icon_overrides`, with PNG snapshots in `filesDir/icon_overrides/`) | 9 repositories (§2): `FacetRepository`, `PlacementRepository`, `FolderRepository`, `WidgetPlacementRepository`, `AutomationRuleRepository`, `WeatherRepository` (through `RoomWeatherStore`), `ClockStackRepository`, `LaunchHistoryRepository`, `IconOverrideRepository` | Reinstall-over-upgrade (migrations); **not** downgrade (dropped) |
+| Room `FacetDatabase` | `facet.db` (schema **v58**, `exportSchema = true` → `app/schemas/…/1.json … 58.json`) | Facets + every *placement*: favorites, dock, folders, folder membership, widget grid positions, plus the facet automation rules (`automation_rules`) the weather cache (`weather_hours`, `weather_meta`), each facet's clock stack (`clock_stack_items`) and the launch history (`app_launches`, `app_launch_days`, `search_picks`: which apps were opened from Facet and picked from search; not in backups) and per-app custom icons (`icon_overrides`, with PNG snapshots in `filesDir/icon_overrides/`) | 9 repositories (§2): `FacetRepository`, `PlacementRepository`, `FolderRepository`, `WidgetPlacementRepository`, `AutomationRuleRepository`, `WeatherRepository` (through `RoomWeatherStore`), `ClockStackRepository`, `LaunchHistoryRepository`, `IconOverrideRepository` | Reinstall-over-upgrade (migrations); **not** downgrade (dropped) |
 | `DataStore<Preferences>` | `facet_settings` (`datastore/facet_settings.preferences_pb`) | **All launcher-wide settings and defaults** — clock/app-list/dock design defaults (the calendar events strip has no design defaults of its own — see below), theme, drawer, search, permission-prompt flags, onboarding/seed/coach-mark flags, active facet id, the clock accessory switches, weather units and location, the icon pack and size — 82 keys (§5) | `SettingsRepository` only | Any upgrade (missing keys fall back to `LauncherSettings()` defaults) |
 | `DataStore<Preferences>` | `facet_entitlement` (`datastore/facet_entitlement.preferences_pb`) | The cached Pro state (`pro_purchased`; excluded from Android backups and device transfer by `res/xml/data_extraction_rules.xml`), so Pro works offline and at cold start; debug builds also keep `debug_entitlement_mode` here | `PlayEntitlementRepository`, only from an explicit Google Play answer | Same as `facet_settings`; **not** in the backup file, so a restore can never grant Pro |
 | `DataStore<Preferences>` | `facet_automation` (`datastore/facet_automation.preferences_pb`) | Facet-automation bookkeeping: the baseline facet, the ordered active rule ids, the suppressed rule ids (§5.7) | `AutomationStateRepository` (via `ActivateFacetByIdUseCase`) | Same as `facet_settings`; **not** in the backup file |
@@ -239,6 +239,13 @@ erDiagram
         long updatedAt
     }
 
+    hidden_apps {
+        long facetId PK, FK
+        string packageName PK
+        int userId PK
+    }
+
+    facets ||--o{ hidden_apps : "apps the facet hides (CASCADE)"
     facets ||--o{ automation_rules : "rule target (CASCADE)"
     facets |o--o{ automation_rules : "switch-to end facet (SET NULL)"
     facets |o--o{ app_placements : "per-facet dock and favorites"
@@ -292,6 +299,7 @@ flowchart LR
         CSD[ClockStackItemDao]
         LHD[LaunchHistoryDao]
         IOD[IconOverrideDao]
+        HAD[HiddenAppDao]
     end
 
     subgraph REPO["data/ repositories"]
@@ -304,6 +312,7 @@ flowchart LR
         CSR["ClockStackRepository\n(a facet's clock stack)"]
         LHR["LaunchHistoryRepository\n(launches and search picks)"]
         IOR["IconOverrideRepository\n(custom icons and their snapshots)"]
+        HAR["HiddenAppRepository\n(apps each facet hides)"]
         AR["AppRepository\n(LauncherApps, not Room)"]
     end
 
@@ -317,6 +326,8 @@ flowchart LR
     CSD --> CSR
     LHD --> LHR
     IOD --> IOR
+    HAD --> HAR
+    HAR -- "Flow of Map facetId to hidden keys" --> OUT
     IOR -. "overrides" .-> AR
     FD -. "facet exists check on save" .-> ARR
 
@@ -360,6 +371,7 @@ Every DAO follows the same shape, which is what makes the reactive layer uniform
 | `WeatherDao` | `observeHours()` (`ORDER BY timeEpochSecond ASC`), `observeMeta()` (the one row, or `null`) | `insertHours(list)` (REPLACE), `upsertMeta(meta)` (REPLACE) | `clearHours()` | `getHours()`, `getMeta()`. `RoomWeatherStore.replaceHours` clears and inserts inside `database.withTransaction`, so a reader never sees half a forecast; `writeState` stores `locationName` and `locationNameSource` with the rest of the fetch state, and `WeatherRepository` drops them when the place changes |
 | `LaunchHistoryDao` | `observeLaunchCountsSince(epochDay)`, `observeSearchPicks()` | `setLastLaunched` (REPLACE), `incrementDay`, `incrementPick` (`INSERT … ON CONFLICT DO UPDATE`, SQLite 3.24+, fine on minSdk 30); `@Transaction` `recordLaunch` (last launch + today's count + `pruneDaysBefore`) and `recordPick` (count + `trimPicks(keep)`, by `lastPickedAt`) | `removeByPackage(pkg, userId)`, `removeByUserId(userId)` (`@Transaction` over the three tables' `delete…` queries), `pruneDaysBefore(epochDay)` | `lastLaunches()` (`ORDER BY lastLaunchedAt DESC`), `launchCountsSince(epochDay)` (`SUM(count)` per component, as `AppLaunchCount`) |
 | `IconOverrideDao` | `observeAll()` | `upsert` (REPLACE), `@Transaction replaceAll(rows)` (delete all, then insert: a backup restore) | `delete(pkg, activity, userId)`, `deleteByPackage(pkg, userId)`, `deleteByUserId(userId)`, `deleteAll()` | `getAll()`, `get(pkg, activity, userId)` |
+| `HiddenAppDao` | `observeAll()` | `insert(rows)` (IGNORE) | `delete(facetId, pkg, userId)`, `deleteByUserId(userId)` | — |
 | `WidgetPlacementDao` | `observeAll()` (no ORDER BY — grid position is `row`/`col`, not `position`) | `upsert(placement)` (REPLACE on `appWidgetId`), `updateConfig(appWidgetId, config)` (a native widget's own settings, `nativeWidgetConfig`) | `deleteById(appWidgetId)`, `delete(placement)`, `deleteAllNative()` (every row with a `nativeWidgetType`) | `getById(appWidgetId)`, `minAppWidgetId()` (`null` when empty; `WidgetPlacementRepository.nextNativeId()` gives a native widget one below the lowest, always negative, so it never meets a host-issued id) |
 
 Exceptions to the common shape, all deliberate:
@@ -478,6 +490,7 @@ Room.databaseBuilder(context, FacetDatabase::class.java, "facet.db")
 | 54→55 | **Auto** (`AutoMigration(54, 55)`): `facets` gains `showWidgetStack`, `showAppList` and `showDock`, each `NOT NULL DEFAULT 1`, so an existing facet shows everything. `FacetDatabaseMigrationTest.migration54To55ShowsEveryPartOfAnExistingFacet`. |
 | 55→56 | **Auto** (`AutoMigration(55, 56)`): `facets` gains six nullable notification columns (`notificationBadgesEnabled`, `notificationBadgeStyle`, `showNotificationsInAppMenu`, `showMediaPlayer`, `showMediaSkipButtons`, `mediaPlayerGlass`), mapped together to `Facet.notifications`; an existing facet has none and keeps following the stored launcher values. `FacetDatabaseMigrationTest.migration55To56LeavesAnExistingFacetFollowingTheLaunchersNotificationSettings`. |
 | 56→57 | **Manual** (`Migrations.migration56To57`), no schema change: in `clock_stack_items` and `widget_placements`, a `nativeWidgetConfig` holding a removed "Theme inverted" choice is rewritten as the fixed one it was showing (text colour `LIGHT` or `DARK`, solid fill `SOLID_LIGHT` or `SOLID_DARK`). Whether the launcher is dark (`theme_mode`, else the phone) comes from a supplier in `DatabaseModule`, which 42→43 takes too. `FacetDatabaseMigrationTest.migration56To57RewritesInvertedTextAndFillInStoredWidgetConfigurations`. |
+| 57→58 | **Auto** (`AutoMigration(57, 58)`): adds the empty `hidden_apps` table (apps each facet hides, [24](24-flow-hidden-apps.md)). `FacetDatabaseMigrationTest.migration57To58StartsEveryFacetWithNothingHidden`. |
 
 The landscape twins are handled as one `LandscapeOverrides` group (clock alignment, divider, row position, vertical and column alignment; every field nullable). Settings hold it as `LauncherSettings.landscape`, read from the five `landscape_*` keys and written only through `updateLandscape`. A facet keeps the flat columns above (so the schema is unchanged) and exposes the group as `FacetEntity.landscape` / `withLandscape(...)`, written through `FacetRepository.updateLandscape`. `resolveLandscape` is the one resolution rule (see [17](17-flow-home-layout.md) §1.0).
 

@@ -50,8 +50,8 @@ class ObserveHomeScreenStateUseCaseTest {
         val settingsRepository = mock(SettingsRepository::class.java).also { `when`(it.settings).thenReturn(settingsFlow) }
         val observePlacedItems = mock(ObservePlacedItemsUseCase::class.java).also {
             listOf(1L, 2L).forEach { facetId ->
-                `when`(it.items(PlacementTarget(PlacementList.DOCK, facetId))).thenReturn(flowOf(emptyList()))
-                `when`(it.items(PlacementTarget(PlacementList.FAVORITES, facetId))).thenReturn(flowOf(emptyList()))
+                `when`(it.shownItems(PlacementTarget(PlacementList.DOCK, facetId))).thenReturn(flowOf(emptyList()))
+                `when`(it.shownItems(PlacementTarget(PlacementList.FAVORITES, facetId))).thenReturn(flowOf(emptyList()))
                 `when`(it.gridCells(PlacementTarget(PlacementList.FAVORITES, facetId))).thenReturn(flowOf(SavedGridCells()))
             }
         }
@@ -92,7 +92,7 @@ class ObserveHomeScreenStateUseCaseTest {
     fun `emits the active facet's own favorites`() = runTest {
         // Given settings pointing at facet 1, whose own favorites resolve to one app
         val fixture = Fixture()
-        `when`(fixture.observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, 1L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('a')))))
+        `when`(fixture.observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, 1L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('a')))))
         fixture.facetsFlow.value = listOf(Facet(id = 1L, name = "P1", position = 0))
 
         // When observing home screen state
@@ -106,8 +106,8 @@ class ObserveHomeScreenStateUseCaseTest {
     fun `re-subscribes to the new facet's favorites when the active facet changes`() = runTest {
         // Given facet 1 active initially, each facet overriding with its own distinct favorite
         val fixture = Fixture()
-        `when`(fixture.observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, 1L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('a')))))
-        `when`(fixture.observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, 2L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('b')))))
+        `when`(fixture.observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, 1L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('a')))))
+        `when`(fixture.observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, 2L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('b')))))
         fixture.facetsFlow.value = listOf(
             Facet(id = 1L, name = "P1", position = 0),
             Facet(id = 2L, name = "P2", position = 1),
@@ -130,7 +130,7 @@ class ObserveHomeScreenStateUseCaseTest {
             Facet(id = 1L, name = "P1", position = 0, listContentMode = ListContentMode.RECENTS, appsToShowCount = 6),
         )
         `when`(fixture.launchHistoryRepository.getRecentApps(6)).thenReturn(emptyList())
-        `when`(fixture.observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, 1L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('f')))))
+        `when`(fixture.observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, 1L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('f')))))
 
         // When observing home screen state
         val result = fixture.useCase().first()
@@ -198,7 +198,7 @@ class ObserveHomeScreenStateUseCaseTest {
     fun `emits the active facet's own dock`() = runTest {
         // Given facet 1 active, its own dock resolving to one app
         val fixture = Fixture()
-        `when`(fixture.observePlacedItems.items(PlacementTarget(PlacementList.DOCK, 1L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('p')))))
+        `when`(fixture.observePlacedItems.shownItems(PlacementTarget(PlacementList.DOCK, 1L))).thenReturn(flowOf(listOf(PlacedItem.SingleApp(appInfo('p')))))
         fixture.facetsFlow.value = listOf(Facet(id = 1L, name = "P1", position = 0))
 
         // When observing home screen state

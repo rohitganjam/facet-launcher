@@ -40,8 +40,8 @@ class ObserveFolderPlacementUseCaseTest {
         `when`(facetRepository.observeFacets()).thenReturn(flowOf(facets))
         val observePlacedItems = mock(ObservePlacedItemsUseCase::class.java)
         facets.forEach { facet ->
-            `when`(observePlacedItems.items(PlacementTarget(PlacementList.DOCK, facet.id))).thenReturn(flowOf(dockByFacet[facet.id].orEmpty()))
-            `when`(observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, facet.id))).thenReturn(flowOf(favoritesByFacet[facet.id].orEmpty()))
+            `when`(observePlacedItems.shownItems(PlacementTarget(PlacementList.DOCK, facet.id))).thenReturn(flowOf(dockByFacet[facet.id].orEmpty()))
+            `when`(observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, facet.id))).thenReturn(flowOf(favoritesByFacet[facet.id].orEmpty()))
         }
         return ObserveFolderPlacementUseCase(settingsRepository, facetRepository, observePlacedItems, ObserveQuickAddStateUseCase())
     }

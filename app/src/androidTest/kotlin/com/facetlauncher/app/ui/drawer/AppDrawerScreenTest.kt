@@ -606,6 +606,26 @@ class AppDrawerScreenTest {
     }
 
     @Test
+    fun overflowMenuOpensHiddenAppsAboveTheAppVault() {
+        // Given the drawer with both wired up
+        var opened = false
+        composeRule.setContent {
+            FacetLauncherTheme {
+                AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {}), searchBar = DrawerSearchBarConfig(onOpenHiddenApps = { opened = true }, onOpenAppVault = {}))
+            }
+        }
+
+        // When opening the overflow menu
+        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
+
+        // Then Hidden apps sits above the vault and opens
+        val hiddenTop = composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").getBoundsInRoot().top
+        assertTrue(hiddenTop < composeRule.onNodeWithTag("drawer_search_overflow_app_vault").getBoundsInRoot().top)
+        composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").performClick()
+        assertEquals(true, opened)
+    }
+
+    @Test
     fun overflowMenuHasNoAppVaultRowWhenItIsNotWiredUp() {
         composeRule.setContent {
             FacetLauncherTheme { AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {})) }

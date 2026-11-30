@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.facetlauncher.app.data.FacetRepository
+import com.facetlauncher.app.data.HiddenAppRepository
+import kotlinx.coroutines.flow.flowOf
 import com.facetlauncher.app.domain.ActivateFacetByIdUseCase
 import com.facetlauncher.app.domain.ObservePlacedItemsUseCase
 import com.facetlauncher.app.data.SettingsRepository
@@ -52,6 +54,7 @@ data class FacetSettingsUiState(
     val dockApps: List<PlacedItem> = emptyList(),
     val settings: LauncherSettings = LauncherSettings(),
     val notificationAccessGranted: Boolean = false,
+    val hiddenAppCount: Int = 0,
 ) {
     val notifications: FacetNotifications get() = notificationsFor(facet, settings)
 
@@ -94,17 +97,19 @@ class FacetSettingsViewModel @Inject constructor(
     private val observePlacedItems: ObservePlacedItemsUseCase,
     private val activateFacetById: ActivateFacetByIdUseCase,
     private val notificationAccessRepository: NotificationAccessRepository,
+    // Defaulted so tests that don't cover hidden apps needn't build one; Hilt always supplies it.
+    hiddenAppRepository: HiddenAppRepository? = null,
 ) : ViewModel() {
 
     val facetId: Long = checkNotNull(savedStateHandle["facetId"])
 
     private val notificationAccessGranted = MutableStateFlow(notificationAccessRepository.isGranted())
 
-    val uiState: StateFlow<FacetSettingsUiState> = combine(
+    private val facetState = combine(
         facetRepository.observeFacets(),
         settingsRepository.settings,
-        observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, facetId)),
-        observePlacedItems.items(PlacementTarget(PlacementList.DOCK, facetId)),
+        observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, facetId)),
+        observePlacedItems.shownItems(PlacementTarget(PlacementList.DOCK, facetId)),
         notificationAccessGranted,
     ) { facets, settings, favorites, dockApps, accessGranted ->
         FacetSettingsUiState(
@@ -115,6 +120,10 @@ class FacetSettingsViewModel @Inject constructor(
             settings = settings,
             notificationAccessGranted = accessGranted,
         )
+    }
+
+    val uiState: StateFlow<FacetSettingsUiState> = combine(facetState, hiddenAppRepository?.observe(facetId) ?: flowOf(emptySet())) { state, hidden ->
+        state.copy(hiddenAppCount = hidden.size)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FacetSettingsUiState())
 
     /** Notification access has no grant-change callback: the screen calls this on resume. */

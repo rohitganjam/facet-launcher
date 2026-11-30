@@ -10,6 +10,7 @@ import com.facetlauncher.app.data.local.FacetDatabase
 import com.facetlauncher.app.data.local.Migrations
 import com.facetlauncher.app.data.local.FacetDao
 import com.facetlauncher.app.data.local.FolderDao
+import com.facetlauncher.app.data.local.HiddenAppDao
 import com.facetlauncher.app.data.local.IconOverrideDao
 import com.facetlauncher.app.data.local.LaunchHistoryDao
 import com.facetlauncher.app.data.local.WeatherDao
@@ -78,6 +79,9 @@ object DatabaseModule {
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .build()
     }
+
+    @Provides
+    fun provideHiddenAppDao(database: FacetDatabase): HiddenAppDao = database.hiddenAppDao()
 
     @Provides
     fun provideLaunchHistoryDao(database: FacetDatabase): LaunchHistoryDao = database.launchHistoryDao()

@@ -2,6 +2,8 @@ package com.facetlauncher.app.domain
 
 import com.facetlauncher.app.data.AppRepository
 import com.facetlauncher.app.data.FolderRepository
+import com.facetlauncher.app.data.HiddenAppRepository
+import com.facetlauncher.app.data.model.itemsWithoutHidden
 import com.facetlauncher.app.data.PlacementRepository
 import com.facetlauncher.app.data.local.AppPlacementEntity
 import com.facetlauncher.app.data.local.FolderPlacementEntity
@@ -24,6 +26,8 @@ class ObservePlacedItemsUseCase @Inject constructor(
     private val placementRepository: PlacementRepository,
     private val folderRepository: FolderRepository,
     private val appRepository: AppRepository,
+    // Defaulted so tests that don't cover hidden apps needn't build one; Hilt always supplies it.
+    private val hiddenAppRepository: HiddenAppRepository? = null,
 ) {
 
     /** The Home grid cells saved for the target, both orientations. */
@@ -60,6 +64,15 @@ class ObservePlacedItemsUseCase @Inject constructor(
         ) { appEntities, placements, folders, installed ->
             mergeItems(appEntities, placements, folders, indexByComponent(installed))
         }
+
+    /**
+     * [items] without what the target's facet hides: what its lists show, and what counts toward their limits, since a
+     * hidden app holds no slot. [items] stays the stored list.
+     */
+    fun shownItems(target: PlacementTarget): Flow<List<PlacedItem>> {
+        val hidden = hiddenAppRepository ?: return items(target)
+        return combine(items(target), hidden.observe(target.facetId)) { items, keys -> items.itemsWithoutHidden(keys) }
+    }
 
     /** Batched counterpart of [items] for [list], mirroring [appsForFacets]. */
     fun itemsForFacets(list: PlacementList, facetIds: List<Long>): Flow<Map<Long, List<PlacedItem>>> {

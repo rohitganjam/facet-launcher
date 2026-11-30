@@ -107,6 +107,7 @@ class ImportBackupUseCase @Inject constructor(
     private val appVaultRepository: AppVaultRepository? = null,
     // Decides what an older file's "Theme inverted" becomes; defaulted like the two above, Hilt always supplies it.
     private val systemTheme: SystemThemeRepository? = null,
+    private val hiddenAppsBackup: HiddenAppsBackupUseCase? = null,
 ) {
     suspend operator fun invoke(uri: Uri): ImportBackupResult {
         val read = backupRepository.readBackup(uri) ?: return ImportBackupResult.InvalidFile
@@ -160,6 +161,7 @@ class ImportBackupUseCase @Inject constructor(
     /** Restores one facet: its row, clock and widget pages, favorites and dock; returns the new row id. */
     private suspend fun restoreFacet(backupFacet: BackupFacet, newFolderIdByIndex: Map<Int, Long>): Long {
         val newId = facetRepository.restoreFacet(backupFacet.toFacet())
+        hiddenAppsBackup?.restore(newId, backupFacet.hiddenApps)
         clockStackRepository.restoreClock(
             newId, backupFacet.clockConfig, backupFacet.clockWidthDp, backupFacet.clockHeightDp,
             backupFacet.clockLandscapeWidthDp, backupFacet.clockLandscapeHeightDp,

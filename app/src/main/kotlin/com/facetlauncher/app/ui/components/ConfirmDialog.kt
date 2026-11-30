@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ fun ConfirmDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     destructive: Boolean = true,
+    extraContent: (@Composable () -> Unit)? = null,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -36,7 +38,12 @@ fun ConfirmDialog(
         // card in the app. Force it explicitly instead of relying on M3's fallback.
         containerColor = Surface,
         title = { Text(text = title, style = MaterialTheme.typography.titleMedium, color = Ink) },
-        text = { Text(text = message, style = MaterialTheme.typography.bodyMedium, color = Muted) },
+        text = {
+            Column {
+                Text(text = message, style = MaterialTheme.typography.bodyMedium, color = Muted)
+                extraContent?.invoke()
+            }
+        },
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.testTag("confirm_dialog_confirm")) {
                 Text(text = confirmLabel, style = MaterialTheme.typography.bodyLarge, color = if (destructive) ErrorColor else Accent)

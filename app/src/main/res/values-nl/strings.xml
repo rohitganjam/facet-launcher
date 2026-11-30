@@ -1176,7 +1176,13 @@
     <string name="copy_from_facet_confirm_title">Kopiëren van %1$s?</string>
     <string name="copy_from_facet_confirm">Kopiëren</string>
     <string name="copy_from_facet_dock_message">Dit vervangt de dock-apps en -stijl van dit facet door die van %1$s.</string>
-    <string name="copy_from_facet_apps_message">Dit vervangt de favorieten, de lijstinhoud en het uiterlijk van dit facet, inclusief liggend, door die van %1$s.</string>
+    <string name="copy_from_facet_apps_message">Dit vervangt de favorieten, de lijstinhoud en het uiterlijk van dit facet door die van %1$s.</string>
+    <string name="copy_from_facet_apps_orientation_option">Ook stand en uitlijning kopiëren</string>
+    <string name="facet_settings_orientation_title">Stand en uitlijning</string>
+    <string name="facet_settings_orientation_both">Staand en liggend</string>
+    <string name="facet_settings_orientation_portrait">Alleen staand</string>
+    <string name="apps_list_orientation_link_subtitle">Positie staand en liggend</string>
+    <string name="orientation_layout_link_subtitle">Indeling: %1$s</string>
     <string name="copy_from_facet_widgets_message">Dit vervangt de widgets van dit facet door die van %1$s. Widgets van andere apps worden een voor een opnieuw toegevoegd en kunnen om toestemming vragen of hun eigen configuratie openen.</string>
     <plurals name="copy_from_facet_widgets_omitted">
         <item quantity="one">%d widget kon niet worden gekopieerd</item>
@@ -1324,4 +1330,16 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="app_hiding_title">Verborgen apps</string>
+    <string name="app_hiding_add">Apps toevoegen</string>
+    <string name="app_hiding_empty">Geen verborgen apps</string>
+    <string name="app_hiding_empty_hint">Verborgen apps verdwijnen uit de app-lade, de zoekfunctie en het startscherm van deze facet. Andere facets tonen ze nog.</string>
+    <string name="app_hiding_unhide">Zichtbaar maken</string>
+    <string name="app_hiding_app_info">App-info</string>
+    <string name="app_hiding_row_menu">Opties voor %1$s</string>
+    <string name="app_hiding_picker_title">Apps verbergen</string>
+    <string name="app_hiding_picker_chosen">Verborgen</string>
+    <string name="app_hiding_list_note">Deze apps zijn alleen verborgen in %1$s: in de app-lade, de zoekfunctie en het startscherm. Andere facets tonen ze nog.</string>
+    <string name="app_menu_hide">Verbergen</string>
+    <string name="facet_settings_hidden_apps_none">Geen</string>
 </resources>

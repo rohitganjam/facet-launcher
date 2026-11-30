@@ -344,6 +344,24 @@ class PlacementRepositoryTest {
     }
 
     @Test
+    fun `an item left out of a reorder keeps its slot`() = runTest {
+        allTargets.forEach { target ->
+            // Given three apps, the middle one not shown to whoever reorders (the facet hides it)
+            val a = appInfo('a')
+            val b = appInfo('b')
+            val c = appInfo('c')
+            val repo = repository(installed(a, b, c))
+            listOf(a, b, c).forEachIndexed { index, app -> repo.addApp(target, app, position = index) }
+
+            // When the other two are swapped
+            repo.reorderItems(target, listOf(PlacedItem.SingleApp(c), PlacedItem.SingleApp(a)))
+
+            // Then the middle one has not moved
+            assertEquals(listOf(c, b, a).map { PlacedItem.SingleApp(it) }, repo.observeItems(target).first())
+        }
+    }
+
+    @Test
     fun `a plain reorder keeps the saved grid cells`() = runTest {
         allTargets.forEach { target ->
             // Given an app with a saved portrait cell

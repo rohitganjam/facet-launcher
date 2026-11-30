@@ -630,6 +630,7 @@ private fun DrawerSearchBar(
                 onOpenSecureFolder = config.onOpenSecureFolder,
                 showPrivateSpaceRow = config.showPrivateSpaceRow,
                 onPrivateSpaceRowClick = config.onPrivateSpaceRowClick,
+                onOpenHiddenApps = config.onOpenHiddenApps,
                 onOpenAppVault = config.onOpenAppVault,
             )
         }
@@ -645,6 +646,7 @@ private fun DrawerSearchOverflowMenu(
     onOpenSecureFolder: (Intent) -> Unit,
     showPrivateSpaceRow: Boolean,
     onPrivateSpaceRowClick: () -> Unit,
+    onOpenHiddenApps: (() -> Unit)?,
     onOpenAppVault: (() -> Unit)?,
 ) {
     val context = LocalContext.current
@@ -674,6 +676,13 @@ private fun DrawerSearchOverflowMenu(
                 label = stringResource(R.string.drawer_search_private_space),
                 onClick = { onDismiss(); onPrivateSpaceRowClick() },
                 modifier = Modifier.testTag("drawer_search_overflow_private_space"),
+            )
+        }
+        if (onOpenHiddenApps != null) {
+            ThemedDropdownMenuItem(
+                label = stringResource(R.string.app_hiding_title),
+                onClick = { onDismiss(); onOpenHiddenApps() },
+                modifier = Modifier.testTag("drawer_search_overflow_hidden_apps"),
             )
         }
         if (onOpenAppVault != null) {

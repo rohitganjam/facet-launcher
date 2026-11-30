@@ -13,6 +13,11 @@ import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.model.activeNotifications
 import com.facetlauncher.app.data.model.withNotifications
 import com.facetlauncher.app.data.FolderRepository
+import com.facetlauncher.app.data.HiddenAppRepository
+import com.facetlauncher.app.data.model.NO_ACTIVE_FACET_ID
+import com.facetlauncher.app.data.model.mergeReorder
+import com.facetlauncher.app.data.model.vaultKey
+import kotlinx.coroutines.flow.first
 import com.facetlauncher.app.data.LaunchHistoryRepository
 import com.facetlauncher.app.data.SecureFolderRepository
 import com.facetlauncher.app.data.NotificationActionController
@@ -100,7 +105,22 @@ class DrawerViewModel @Inject constructor(
     private val launchHistoryRepository: LaunchHistoryRepository,
     val listUseCases: DrawerListUseCases,
     facetRepository: FacetRepository,
+    // Defaulted so tests that don't cover hidden apps needn't build one; Hilt always supplies it.
+    private val hiddenAppRepository: HiddenAppRepository? = null,
 ) : ViewModel() {
+
+    /** What the active facet hides; the drawer, its search and Home's folders leave these out. */
+    val hiddenKeys: StateFlow<Set<String>> = combine(settingsRepository.settings, hiddenAppRepository?.observeAll() ?: flowOf(emptyMap())) { settings, byFacet ->
+        byFacet[settings.activeFacetId].orEmpty()
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    /** The long-press menu's "Hide": [app] leaves the active facet's drawer and Home, keeping its placements. */
+    fun hideApp(app: AppInfo) {
+        viewModelScope.launch {
+            val facetId = settingsRepository.settings.first().activeFacetId
+            if (facetId != NO_ACTIVE_FACET_ID) hiddenAppRepository?.hide(facetId, listOf(app.vaultKey))
+        }
+    }
 
     /** The launcher's settings, with the notification values the active facet has in force. */
     private val effectiveSettings = combine(settingsRepository.settings, facetRepository.observeFacets()) { settings, facets ->
@@ -341,7 +361,12 @@ class DrawerViewModel @Inject constructor(
 
     /** A drag-to-reorder inside an open folder. */
     fun onReorderFolderApps(folderId: Long, orderedApps: List<AppInfo>) {
-        viewModelScope.launch { folderRepository.reorderFolderApps(folderId, orderedApps) }
+        viewModelScope.launch {
+            // [orderedApps] lacks the folder's hidden apps, which keep their slots.
+            val hidden = hiddenKeys.value
+            val full = if (hidden.isEmpty()) null else folderRepository.observeFolders().first().firstOrNull { it.id == folderId }?.apps
+            folderRepository.reorderFolderApps(folderId, if (full == null) orderedApps else mergeReorder(full, orderedApps) { it.vaultKey in hidden })
+        }
     }
 
     fun renameFolder(folderId: Long, name: String) {
@@ -353,8 +378,8 @@ class DrawerViewModel @Inject constructor(
 
     /** The search sheet's usage sections, loaded when it opens, from Facet's own launch history. */
     suspend fun loadUsageSuggestions(): UsageSuggestions = UsageSuggestions(
-        frequent = launchHistoryRepository.getMostUsedApps(USAGE_SUGGESTIONS_LIMIT),
-        lastUsed = launchHistoryRepository.getRecentApps(USAGE_SUGGESTIONS_LIMIT),
+        frequent = launchHistoryRepository.getMostUsedApps(USAGE_SUGGESTIONS_LIMIT, hiddenKeys.value),
+        lastUsed = launchHistoryRepository.getRecentApps(USAGE_SUGGESTIONS_LIMIT, hiddenKeys.value),
     )
 }
 

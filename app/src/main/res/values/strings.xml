@@ -1319,7 +1319,13 @@
     <string name="copy_from_facet_confirm_title">Copy from %1$s?</string>
     <string name="copy_from_facet_confirm">Copy</string>
     <string name="copy_from_facet_dock_message">This replaces the Dock apps and style of this facet with those of %1$s.</string>
-    <string name="copy_from_facet_apps_message">This replaces this facet\'s Favorites, list content and look, landscape included, with those of %1$s.</string>
+    <string name="copy_from_facet_apps_message">This replaces this facet\'s Favorites, list content and look with those of %1$s.</string>
+    <string name="copy_from_facet_apps_orientation_option">Also copy orientation and alignment</string>
+    <string name="facet_settings_orientation_title">Orientation &amp; alignment</string>
+    <string name="facet_settings_orientation_both">Portrait and landscape</string>
+    <string name="facet_settings_orientation_portrait">Portrait only</string>
+    <string name="apps_list_orientation_link_subtitle">Portrait and landscape position</string>
+    <string name="orientation_layout_link_subtitle">Layout: %1$s</string>
     <string name="copy_from_facet_widgets_message">This replaces this facet\'s widgets with those of %1$s. Widgets from other apps are added again one by one and may ask for permission or open their own setup.</string>
     <plurals name="copy_from_facet_widgets_omitted">
         <item quantity="one">%d widget could not be copied</item>
@@ -1468,4 +1474,16 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="app_hiding_title">Hidden apps</string>
+    <string name="app_hiding_add">Add apps</string>
+    <string name="app_hiding_empty">No hidden apps</string>
+    <string name="app_hiding_empty_hint">Apps you hide leave this facet\'s drawer, search and Home. Other facets still show them.</string>
+    <string name="app_hiding_unhide">Unhide</string>
+    <string name="app_hiding_app_info">App info</string>
+    <string name="app_hiding_row_menu">Options for %1$s</string>
+    <string name="app_hiding_picker_title">Hide apps</string>
+    <string name="app_hiding_picker_chosen">Hidden</string>
+    <string name="app_hiding_list_note">These apps are hidden from %1$s only: its app drawer, search and home screen. Other facets still show them.</string>
+    <string name="app_menu_hide">Hide</string>
+    <string name="facet_settings_hidden_apps_none">None</string>
 </resources>

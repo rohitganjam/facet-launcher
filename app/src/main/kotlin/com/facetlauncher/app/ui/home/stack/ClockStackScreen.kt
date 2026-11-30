@@ -410,7 +410,7 @@ private fun LazyListScope.stackFooterItems(uiState: ClockStackUiState, hasRows: 
             facets = uiState.otherFacets,
             subtitle = stringResource(R.string.copy_from_facet_widgets_subtitle),
             confirmMessageRes = R.string.copy_from_facet_widgets_message,
-            onCopy = onCopyFromFacet,
+            onCopy = { id, _ -> onCopyFromFacet(id) },
             testTagPrefix = "clock_stack",
             modifier = Modifier.padding(top = 12.dp),
         )

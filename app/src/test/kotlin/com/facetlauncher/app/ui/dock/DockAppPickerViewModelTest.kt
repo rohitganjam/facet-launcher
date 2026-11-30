@@ -74,6 +74,8 @@ class DockAppPickerViewModelTest {
         val observePlacedItems = mock(ObservePlacedItemsUseCase::class.java)
         `when`(observePlacedItems.items(PlacementTarget(com.facetlauncher.app.data.model.PlacementList.DOCK, 5L)))
             .thenReturn(flowOf(dockApps.map { PlacedItem.SingleApp(it) }))
+        `when`(observePlacedItems.shownItems(PlacementTarget(com.facetlauncher.app.data.model.PlacementList.DOCK, 5L)))
+            .thenReturn(flowOf(dockApps.map { PlacedItem.SingleApp(it) }))
 
         val folderRepository = mock(FolderRepository::class.java)
         `when`(folderRepository.observeFolders()).thenReturn(flowOf(emptyList()))

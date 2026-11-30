@@ -26,7 +26,7 @@ internal fun HomeRouteEffects(state: HomeRouteState, swipe: HomeSwipeController,
     SystemBarsBackdropEffect(
         when {
             overlays.showPrivateSpace -> SystemBarsBackdrop.DARK_SURFACE
-            overlays.showWidgetPicker || overlays.showClockWidgetPicker || overlays.showAppVault -> SystemBarsBackdrop.THEME_SURFACE
+            overlays.showWidgetPicker || overlays.showClockWidgetPicker || overlays.showAppVault || overlays.showHiddenApps -> SystemBarsBackdrop.THEME_SURFACE
             else -> SystemBarsBackdrop.WALLPAPER
         },
     )
@@ -60,7 +60,7 @@ private fun HomePressEffect(state: HomeRouteState, swipe: HomeSwipeController, h
                 homeSwipeGate?.isBlocked != true &&
                 swipe.drawer.progress.value == 0f && swipe.hub.progress.value == 0f && swipe.facet.progress.value == 0f &&
                 state.homeMenuMode == HomeMenuMode.NONE && !overlays.showWidgetPicker &&
-                !overlays.showClockWidgetPicker && !overlays.showPrivateSpace && !overlays.showAppVault
+                !overlays.showClockWidgetPicker && !overlays.showPrivateSpace && !overlays.showAppVault && !overlays.showHiddenApps
             focusManager.clearFocus()
             state.homeMenuMode = HomeMenuMode.NONE
             overlays.showClockWidgetPicker = false
@@ -96,12 +96,13 @@ private fun RouteBackHandler(state: HomeRouteState, swipe: HomeSwipeController, 
     val overlays = state.overlays
     val coroutineScope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
-    BackHandler(enabled = open.any || overlays.showWidgetPicker || overlays.showClockWidgetPicker || overlays.showPrivateSpace || overlays.showAppVault) {
+    BackHandler(enabled = open.any || overlays.anyOpen) {
         focusManager.clearFocus()
         when {
             overlays.showClockWidgetPicker -> overlays.showClockWidgetPicker = false
             overlays.showWidgetPicker -> overlays.showWidgetPicker = false
             overlays.showAppVault -> if (!onVaultBack()) overlays.showAppVault = false
+            overlays.showHiddenApps -> overlays.showHiddenApps = false
             overlays.showPrivateSpace -> overlays.showPrivateSpace = false
             open.drawer -> coroutineScope.launch { swipe.drawer.close() }
             open.hub -> coroutineScope.launch { swipe.hub.close() }

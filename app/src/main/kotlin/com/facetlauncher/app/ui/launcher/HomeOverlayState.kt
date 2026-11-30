@@ -38,5 +38,8 @@ internal class HomeOverlayState {
     /** The App Vault, over the app drawer. */
     var showAppVault by mutableStateOf(false)
 
-    val anyOpen: Boolean get() = showWidgetPicker || showClockWidgetPicker || showPrivateSpace || showAppVault
+    /** The active facet's hidden apps, over the app drawer. */
+    var showHiddenApps by mutableStateOf(false)
+
+    val anyOpen: Boolean get() = showWidgetPicker || showClockWidgetPicker || showPrivateSpace || showAppVault || showHiddenApps
 }

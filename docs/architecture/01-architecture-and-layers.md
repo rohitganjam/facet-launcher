@@ -27,7 +27,7 @@ flowchart TB
     end
 
     subgraph SRC["Sources"]
-        DAO["data/local — Room DAOs\nFacetDatabase v56"]
+        DAO["data/local — Room DAOs\nFacetDatabase v58"]
         DS["DataStore of Preferences\nfacet_settings, facet_automation, facet_entitlement"]
         FW["Framework services\nLauncherApps, UserManager, AppWidgetManager,\nContentResolver, WallpaperManager ..."]
     end
@@ -100,7 +100,7 @@ flowchart TB
         direction TB
         subgraph MODS["@Module @InstallIn(SingletonComponent) — data/di/"]
             AM["AppModule\nClock, LauncherApps, UserManager,\nWallpaperManager, ContentResolver,\n@ApplicationScope CoroutineScope\n(all @Singleton)"]
-            DBM["DatabaseModule\nFacetDatabase @Singleton\n+ 9 DAO @Provides (unscoped)"]
+            DBM["DatabaseModule\nFacetDatabase @Singleton\n+ 11 DAO @Provides (unscoped)"]
             DSM["DataStoreModule\n5 x DataStore of Preferences @Singleton\n('facet_settings', 'facet_automation' via @AutomationDataStore, 'facet_entitlement' via @EntitlementDataStore, 'facet_daily_wallpaper' via @DailyWallpaperDataStore, 'facet_vault' via @VaultDataStore)"]
             WM["WidgetModule\nAppWidgetManager, LauncherAppWidgetHost\n(@Singleton)"]
             DPM["DispatcherModule\n@IoDispatcher, @DefaultDispatcher\n(CoroutineDispatcher)"]
@@ -108,13 +108,13 @@ flowchart TB
             VLM["VaultModule\n@Binds KeystorePinHasher to PinHasher"]
             WTM["WeatherModule\n@Binds MetWeatherApi to WeatherApi\n@Binds RoomWeatherStore to WeatherStore\n@Binds AndroidPlaceGeocoder to PlaceGeocoder\n@Binds ObserveNativeWidgetOverridesUseCase to NativeWidgetOverrides"]
         end
-        REPOS["61 @Singleton data classes (53 repositories)\n@Singleton class X @Inject constructor(...)\n(no module — constructor injection)"]
+        REPOS["62 @Singleton data classes (54 repositories)\n@Singleton class X @Inject constructor(...)\n(no module — constructor injection)"]
         MODS --> REPOS
     end
 
     subgraph VMC["ViewModelComponent — one per ViewModel instance"]
         UCS["Use cases\nclass X @Inject constructor(...)\nunscoped: new instance per injection"]
-        VMS["53 @HiltViewModel ViewModels\nSavedStateHandle for nav args"]
+        VMS["54 @HiltViewModel ViewModels\nSavedStateHandle for nav args"]
         UCS --> VMS
     end
 

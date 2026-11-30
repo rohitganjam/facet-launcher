@@ -20,9 +20,9 @@ class CopyFacetSettingsUseCase @Inject constructor(
         facetRepository.copyDockSettings(sourceId, targetId)
     }
 
-    suspend fun copyAppsList(sourceId: Long, targetId: Long) {
+    suspend fun copyAppsList(sourceId: Long, targetId: Long, includeOrientation: Boolean = true) {
         if (sourceId == targetId) return
         placementRepository.copyList(PlacementTarget(PlacementList.FAVORITES, sourceId), PlacementTarget(PlacementList.FAVORITES, targetId))
-        facetRepository.copyAppsListSettings(sourceId, targetId)
+        facetRepository.copyAppsListSettings(sourceId, targetId, includeOrientation)
     }
 }

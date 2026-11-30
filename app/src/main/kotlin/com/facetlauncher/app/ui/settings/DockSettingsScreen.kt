@@ -149,7 +149,7 @@ private fun DockSettingsContent(
                         facets = uiState.otherFacets,
                         subtitle = stringResource(R.string.copy_from_facet_dock_subtitle),
                         confirmMessageRes = R.string.copy_from_facet_dock_message,
-                        onCopy = onCopyFromFacet,
+                        onCopy = { id, _ -> onCopyFromFacet(id) },
                         testTagPrefix = "dock_settings",
                     )
                 }

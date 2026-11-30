@@ -131,7 +131,7 @@ class AppearanceSettingsViewModel @Inject constructor(
     private val facetId: Long? = savedStateHandle.get<Long>("facetId")?.takeIf { it != NO_ACTIVE_FACET_ID }
 
     private fun list(list: PlacementList): Flow<List<PlacedItem>> =
-        facetId?.let { observePlacedItems.items(PlacementTarget(list, it)) } ?: observeActiveFacetItems(list)
+        facetId?.let { observePlacedItems.shownItems(PlacementTarget(list, it)) } ?: observeActiveFacetItems(list)
 
     private val isNotificationAccessGranted = MutableStateFlow(notificationAccessRepository.isGranted())
     private val isCalendarAccessGranted = MutableStateFlow(calendarPermissionRepository.isGranted())

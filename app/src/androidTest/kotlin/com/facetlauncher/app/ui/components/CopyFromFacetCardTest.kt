@@ -34,7 +34,7 @@ class CopyFromFacetCardTest {
                     facets = facets,
                     subtitle = "Use another facet's Dock",
                     confirmMessageRes = R.string.copy_from_facet_dock_message,
-                    onCopy = onCopy,
+                    onCopy = { id, _ -> onCopy(id) },
                     testTagPrefix = "test",
                 )
             }

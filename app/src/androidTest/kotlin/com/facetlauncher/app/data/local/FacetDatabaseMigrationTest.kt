@@ -1676,4 +1676,19 @@ class FacetDatabaseMigrationTest {
             assertTrue((0 until 6).all { column -> it.isNull(column) })
         }
     }
+
+    @Test
+    fun migration57To58StartsEveryFacetWithNothingHidden() {
+        // Given a v57 database
+        helper.createDatabase(TEST_DB, 57).close()
+
+        // When migrating to v58 (Room validates the result against the exported v58 schema)
+        val db58 = helper.runMigrationsAndValidate(TEST_DB, 58, true)
+
+        // Then the new table is there and empty
+        db58.query("SELECT COUNT(*) FROM hidden_apps").use {
+            assertTrue(it.moveToFirst())
+            assertEquals(0, it.getInt(0))
+        }
+    }
 }

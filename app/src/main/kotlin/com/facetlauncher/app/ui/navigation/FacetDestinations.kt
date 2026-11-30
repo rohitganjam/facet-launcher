@@ -17,6 +17,7 @@ object FacetDestinations {
     const val GESTURES = "gestures"
     const val ACCESSIBILITY_ACCESS_EXPLANATION = "accessibilityAccessExplanation"
     const val NOTIFICATION_SETTINGS = "notificationSettings?facetId={facetId}"
+    const val HIDDEN_APPS = "hiddenApps/{facetId}"
     const val FOLDERS_SETTINGS = "foldersSettings"
     const val FOLDER_DETAIL = "folderDetail/{folderId}"
     const val FOLDER_APP_PICKER = "folderAppPicker/{folderId}"
@@ -35,6 +36,7 @@ object FacetDestinations {
     const val WALLPAPER_CAPTURE = "wallpaperCapture"
     const val DOCK_SETTINGS = "dockSettings?facetId={facetId}"
     const val HOME_APPS_LIST_SETTINGS = "homeAppsListSettings?facetId={facetId}"
+    const val ORIENTATION_ALIGNMENT = "orientationAlignment?facetId={facetId}"
     const val APP_DRAWER_SETTINGS = "appDrawerSettings"
     const val WHATS_NEW = "whats_new"
     const val LICENSES = "licenses"
@@ -60,9 +62,13 @@ object FacetDestinations {
     /** One facet's own Apps list settings. */
     fun homeAppsListSettings(facetId: Long) = "homeAppsListSettings?facetId=$facetId"
 
+    /** One facet's own orientation and apps-list alignment. */
+    fun orientationAlignment(facetId: Long) = "orientationAlignment?facetId=$facetId"
+
     /** One facet's own Dock settings. */
     fun dockSettings(facetId: Long) = "dockSettings?facetId=$facetId"
     fun notificationSettings(facetId: Long) = "notificationSettings?facetId=$facetId"
+    fun hiddenApps(facetId: Long) = "hiddenApps/$facetId"
 
     /** Omitting [facetId] (or passing [NO_ACTIVE_FACET_ID]) opens the launcher-wide Clock accessories. */
     /** The widget stack of [facetId]; omitting it (or passing [NO_ACTIVE_FACET_ID]) opens the active facet's. */

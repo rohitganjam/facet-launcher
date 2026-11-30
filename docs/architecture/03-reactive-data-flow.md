@@ -145,6 +145,9 @@ flowchart TB
     ALI -- "FAVORITES" --> FAV["ObservePlacedItemsUseCase.items(facet.placementTarget(FAVORITES))\n(the facet's own list)"]
     ALI -- "RECENTS / MOST_USED\n(one-shot flow { emit(...) })" --> US["LaunchHistoryRepository\ngetRecentApps / getMostUsedApps\n(Facet's own launches, Room)"]
 
+    HID["HiddenAppRepository.observe(activeFacet)"] -- "dropped from the list, dock and Favorites on screen" --> ALI
+    HID --> DK
+
     AF --> DK{{"flatMapLatest → dock"}}
     DK --> GDK["ObservePlacedItemsUseCase.items(facet.placementTarget(DOCK))\n(the facet's own list)"]
 

@@ -29,6 +29,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.ProReason
+import com.facetlauncher.app.data.model.foldersWithoutHidden
+import com.facetlauncher.app.data.model.withoutHidden
 import com.facetlauncher.app.ui.components.LocalHomeSwipeGate
 import com.facetlauncher.app.ui.components.LocalIconGlassSamplesWallpaper
 import com.facetlauncher.app.ui.drawer.DrawerViewModel
@@ -100,7 +102,9 @@ fun HomeDrawerRoute(
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val weatherUiState by weatherViewModel.uiState.collectAsStateWithLifecycle()
     val launcherUiState by launcherViewModel.uiState.collectAsStateWithLifecycle()
-    val folders by drawerViewModel.folders.collectAsStateWithLifecycle()
+    val allFolders by drawerViewModel.folders.collectAsStateWithLifecycle()
+    val hiddenKeys by drawerViewModel.hiddenKeys.collectAsStateWithLifecycle()
+    val folders = remember(allFolders, hiddenKeys) { allFolders.foldersWithoutHidden(hiddenKeys).toImmutableList() }
     val appMenuNotifications = rememberAppMenuNotifications(drawerViewModel, onNavigateToNotificationAccessExplanation)
 
     if (homeUiState.isLoading) {
@@ -170,8 +174,9 @@ fun HomeDrawerRoute(
     // Read by the swipe detector when a touch comes down, so it must not restart that detector.
     val clockWidgetIsNative by rememberUpdatedState(homeScreenState.widget?.nativeType != null)
     val appListNestedScroll = remember(swipe, homeSwipeBlocked) { swipe.appListNestedScroll(homeSwipeBlocked) }
+    val drawerApps = remember(apps, hiddenKeys) { apps.withoutHidden(hiddenKeys).toImmutableList() }
     val drawerState = rememberHomeDrawerState(drawerViewModel, appMenuNotifications)
-        .copy(apps = apps, workProfiles = launcherUiState.workProfiles, folders = folders)
+        .copy(apps = drawerApps, workProfiles = launcherUiState.workProfiles, folders = folders)
     val drawerActions = remember(drawerViewModel) { homeDrawerActions(drawerViewModel) }
     val activity = LocalActivity.current
 

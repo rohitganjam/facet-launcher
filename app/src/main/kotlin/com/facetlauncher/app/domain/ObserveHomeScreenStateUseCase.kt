@@ -5,6 +5,7 @@ import com.facetlauncher.app.data.CalendarRepository
 import com.facetlauncher.app.data.NotificationAccessRepository
 import com.facetlauncher.app.data.NotificationBadgeRepository
 import com.facetlauncher.app.data.FacetRepository
+import com.facetlauncher.app.data.HiddenAppRepository
 import com.facetlauncher.app.data.LaunchHistoryRepository
 import com.facetlauncher.app.data.MediaSessionRepository
 import com.facetlauncher.app.data.SettingsRepository
@@ -76,6 +77,8 @@ class ObserveHomeScreenStateUseCase @Inject constructor(
     private val observeClockAccessories: ObserveClockAccessoriesUseCase,
     private val mediaSessionRepository: MediaSessionRepository,
     private val widgetPlacementRepository: WidgetPlacementRepository,
+    // Defaulted so tests that don't cover hidden apps needn't build one; Hilt always supplies it.
+    private val hiddenAppRepository: HiddenAppRepository? = null,
 ) {
     // Home calls refresh() on resume: READ_CALENDAR has no grant-change callback, and Recents/Most used change while you're in other apps.
     private val refreshTrigger = MutableSharedFlow<Unit>(replay = 1).apply { tryEmit(Unit) }
@@ -100,17 +103,20 @@ class ObserveHomeScreenStateUseCase @Inject constructor(
             facets.find { it.id == settings.activeFacetId }
         }
 
-        val appListItems = combine(activeFacet, refreshTrigger) { facet, _ -> facet }.flatMapLatest { facet -> observeAppListItems(facet) }
+        val hidden = activeFacet.map { it?.id }.distinctUntilChanged().flatMapLatest { id -> observeHidden(id) }
+
+        val appListItems = combine(activeFacet, refreshTrigger, hidden) { facet, _, hiddenKeys -> facet to hiddenKeys }
+            .flatMapLatest { (facet, hiddenKeys) -> observeAppListItems(facet, hiddenKeys) }
 
         val dockApps = activeFacet.flatMapLatest { facet ->
-            facet?.let { observePlacedItems.items(it.placementTarget(PlacementList.DOCK)) } ?: flowOf(emptyList())
+            facet?.let { observePlacedItems.shownItems(it.placementTarget(PlacementList.DOCK)) } ?: flowOf(emptyList())
         }
 
         // Unconditional — unlike appListItems, which only resolves Favorites when the active list
         // mode actually is FAVORITES. Paired with dockApps below purely to stay within combine()'s
         // supported arity (see badgeCountsAndAccessories' own comment further down).
         val favoriteItems = activeFacet.flatMapLatest { facet ->
-            facet?.let { observePlacedItems.items(it.placementTarget(PlacementList.FAVORITES)) } ?: flowOf(emptyList())
+            facet?.let { observePlacedItems.shownItems(it.placementTarget(PlacementList.FAVORITES)) } ?: flowOf(emptyList())
         }
         val favoriteCells = activeFacet.flatMapLatest { facet ->
             facet?.let { observePlacedItems.gridCells(it.placementTarget(PlacementList.FAVORITES)) } ?: flowOf(SavedGridCells())
@@ -166,14 +172,17 @@ class ObserveHomeScreenStateUseCase @Inject constructor(
         }
     }
 
-    private fun observeAppListItems(facet: Facet?): Flow<List<PlacedItem>> {
+    private fun observeHidden(facetId: Long?): Flow<Set<String>> =
+        if (facetId == null) flowOf(emptySet()) else hiddenAppRepository?.observe(facetId) ?: flowOf(emptySet())
+
+    private fun observeAppListItems(facet: Facet?, hidden: Set<String>): Flow<List<PlacedItem>> {
         if (facet == null) return flowOf(emptyList())
         val mode = facet.listContentMode
         val appsToShowCount = facet.appsToShowCount
         return when {
-            mode == ListContentMode.FAVORITES -> observePlacedItems.items(facet.placementTarget(PlacementList.FAVORITES))
-            mode == ListContentMode.RECENTS -> flow { emit(launchHistoryRepository.getRecentApps(appsToShowCount).map { PlacedItem.SingleApp(it) }) }
-            else -> flow { emit(launchHistoryRepository.getMostUsedApps(appsToShowCount).map { PlacedItem.SingleApp(it) }) }
+            mode == ListContentMode.FAVORITES -> observePlacedItems.shownItems(facet.placementTarget(PlacementList.FAVORITES))
+            mode == ListContentMode.RECENTS -> flow { emit(launchHistoryRepository.getRecentApps(appsToShowCount, hidden).map { PlacedItem.SingleApp(it) }) }
+            else -> flow { emit(launchHistoryRepository.getMostUsedApps(appsToShowCount, hidden).map { PlacedItem.SingleApp(it) }) }
         }
     }
 

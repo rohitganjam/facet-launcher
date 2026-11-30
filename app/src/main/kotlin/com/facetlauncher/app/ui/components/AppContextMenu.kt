@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Dock
 import androidx.compose.material.icons.outlined.Folder as FolderIcon
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -519,6 +520,8 @@ private fun placementActionsFor(
     val dockName = stringResource(R.string.quick_placement_dock)
     val addToFolderLabel = stringResource(R.string.folder_add_to_folder)
     val removeFromFolderLabel = stringResource(R.string.folder_remove_from_folder)
+    val hideLabel = stringResource(R.string.app_menu_hide)
+    val hideApp = LocalAppHider.current
     return buildList {
         quickAddState.favoritesAction?.let { action ->
             add(
@@ -560,6 +563,22 @@ private fun placementActionsFor(
                         onDismissRequest()
                         onRemoveFromFolder(app, removeFromFolderId)
                     },
+                ),
+            )
+        }
+        if (hideApp != null) {
+            add(
+                PlacementActionUi(
+                    tag = "app_context_menu_hide",
+                    icon = Icons.Outlined.VisibilityOff,
+                    label = hideLabel,
+                    scope = null,
+                    isRemove = false,
+                    onClick = {
+                        onDismissRequest()
+                        hideApp(app)
+                    },
+                    showBadge = false,
                 ),
             )
         }

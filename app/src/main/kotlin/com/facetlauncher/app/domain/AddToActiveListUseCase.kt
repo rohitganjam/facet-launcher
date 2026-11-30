@@ -28,7 +28,7 @@ class AddToActiveListUseCase @Inject constructor(
         val target = resolveTarget(list) ?: return null
         val facet = facetRepository.getById(target.facetId) ?: return null
         if (if (list == PlacementList.DOCK) facet.showDock else facet.showAppList) return null
-        val items = observePlacedItems.items(target).first()
+        val items = observePlacedItems.shownItems(target).first()
         val apps = items.count { it is PlacedItem.SingleApp }
         return HiddenContent(apps = apps, folders = items.size - apps)
     }

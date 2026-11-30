@@ -35,7 +35,9 @@ class AddToActiveListUseCaseTest {
 
         init {
             kotlinx.coroutines.runBlocking { `when`(resolveTarget(target.list)).thenReturn(target) }
-            `when`(observePlacedItems.items(target)).thenReturn(flowOf(List(existingItems) { PlacedItem.FolderItem(Folder(it.toLong(), "f$it", emptyList())) }))
+            val existing = List(existingItems) { PlacedItem.FolderItem(Folder(it.toLong(), "f$it", emptyList())) }
+            `when`(observePlacedItems.items(target)).thenReturn(flowOf(existing))
+            `when`(observePlacedItems.shownItems(target)).thenReturn(flowOf(existing))
         }
     }
 
@@ -110,7 +112,7 @@ class AddToActiveListUseCaseTest {
         val target = PlacementTarget(PlacementList.FAVORITES, 1L)
         val fixture = Fixture(target, existingItems = 0)
         fixture.facetIs(facet.copy(showAppList = false))
-        `when`(fixture.observePlacedItems.items(target)).thenReturn(flowOf(listOf(PlacedItem.SingleApp(app), PlacedItem.FolderItem(folder))))
+        `when`(fixture.observePlacedItems.shownItems(target)).thenReturn(flowOf(listOf(PlacedItem.SingleApp(app), PlacedItem.FolderItem(folder))))
 
         assertEquals(HiddenContent(apps = 1, folders = 1), fixture.useCase.hiddenContent(PlacementList.FAVORITES))
     }

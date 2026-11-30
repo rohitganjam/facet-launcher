@@ -1249,7 +1249,13 @@
     <string name="copy_from_facet_confirm_title">¿Copiar de %1$s?</string>
     <string name="copy_from_facet_confirm">Copiar</string>
     <string name="copy_from_facet_dock_message">Esto sustituye las apps y el estilo del dock de esta faceta por los de %1$s.</string>
-    <string name="copy_from_facet_apps_message">Esto sustituye los favoritos, el contenido y el aspecto de la lista de esta faceta, incluido el modo horizontal, por los de %1$s.</string>
+    <string name="copy_from_facet_apps_message">Esto sustituye los favoritos, el contenido y el aspecto de la lista de esta faceta por los de %1$s.</string>
+    <string name="copy_from_facet_apps_orientation_option">Copiar también la orientación y la alineación</string>
+    <string name="facet_settings_orientation_title">Orientación y alineación</string>
+    <string name="facet_settings_orientation_both">Vertical y horizontal</string>
+    <string name="facet_settings_orientation_portrait">Solo vertical</string>
+    <string name="apps_list_orientation_link_subtitle">Posición en vertical y horizontal</string>
+    <string name="orientation_layout_link_subtitle">Diseño: %1$s</string>
     <string name="copy_from_facet_widgets_message">Esto sustituye los widgets de esta faceta por los de %1$s. Los widgets de otras apps se añaden de nuevo uno a uno y pueden pedir permiso o abrir su propia configuración.</string>
     <plurals name="copy_from_facet_widgets_omitted">
         <item quantity="one">No se pudo copiar %d widget</item>
@@ -1399,4 +1405,16 @@
         <item quantity="one">%1$d elemento</item>
         <item quantity="other">%1$d elementos</item>
     </plurals>
+    <string name="app_hiding_title">Apps ocultas</string>
+    <string name="app_hiding_add">Añadir apps</string>
+    <string name="app_hiding_empty">No hay apps ocultas</string>
+    <string name="app_hiding_empty_hint">Las apps que ocultes desaparecen del cajón, la búsqueda y la pantalla de inicio de este facet. Los demás facets las siguen mostrando.</string>
+    <string name="app_hiding_unhide">Mostrar</string>
+    <string name="app_hiding_app_info">Información de la app</string>
+    <string name="app_hiding_row_menu">Opciones de %1$s</string>
+    <string name="app_hiding_picker_title">Ocultar apps</string>
+    <string name="app_hiding_picker_chosen">Ocultas</string>
+    <string name="app_hiding_list_note">Estas apps solo están ocultas en %1$s: en su cajón de apps, la búsqueda y la pantalla de inicio. Los demás facets las siguen mostrando.</string>
+    <string name="app_menu_hide">Ocultar</string>
+    <string name="facet_settings_hidden_apps_none">Ninguna</string>
 </resources>

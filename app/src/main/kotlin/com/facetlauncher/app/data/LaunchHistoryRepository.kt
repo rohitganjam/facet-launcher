@@ -51,14 +51,15 @@ class LaunchHistoryRepository @Inject constructor(
         dao.recordPick(normalizedQuery, app.packageName, app.activityName, app.userHandle.hashCode(), clock.millis(), MAX_SEARCH_PICKS)
     }
 
-    suspend fun getRecentApps(limit: Int): List<AppInfo> = withContext(defaultDispatcher) {
-        val installed = installedByKey()
+    /** [excluded] `vaultKey`s are left out before [limit] is applied, so the next apps fill their places. */
+    suspend fun getRecentApps(limit: Int, excluded: Set<String> = emptySet()): List<AppInfo> = withContext(defaultDispatcher) {
+        val installed = installedByKey().filterValues { it.vaultKey !in excluded }
         dao.lastLaunches().mapNotNull { installed[key(it.packageName, it.activityName, it.userId)] }.take(limit)
     }
 
     /** Most launches in the last [MOST_USED_WINDOW_DAYS] days first; ties go to the most recently opened. */
-    suspend fun getMostUsedApps(limit: Int): List<AppInfo> = withContext(defaultDispatcher) {
-        val installed = installedByKey()
+    suspend fun getMostUsedApps(limit: Int, excluded: Set<String> = emptySet()): List<AppInfo> = withContext(defaultDispatcher) {
+        val installed = installedByKey().filterValues { it.vaultKey !in excluded }
         val lastLaunched = dao.lastLaunches().associate { key(it.packageName, it.activityName, it.userId) to it.lastLaunchedAt }
         dao.launchCountsSince(windowStart())
             .map { it.key() to it.total }

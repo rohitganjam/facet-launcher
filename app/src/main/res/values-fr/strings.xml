@@ -1249,7 +1249,13 @@
     <string name="copy_from_facet_confirm_title">Copier depuis %1$s ?</string>
     <string name="copy_from_facet_confirm">Copier</string>
     <string name="copy_from_facet_dock_message">Cela remplace les apps et le style du dock de cette facette par ceux de %1$s.</string>
-    <string name="copy_from_facet_apps_message">Cela remplace les favoris, le contenu et l\'apparence de la liste de cette facette, paysage inclus, par ceux de %1$s.</string>
+    <string name="copy_from_facet_apps_message">Cela remplace les favoris, le contenu et l\'apparence de la liste de cette facette par ceux de %1$s.</string>
+    <string name="copy_from_facet_apps_orientation_option">Copier aussi l\'orientation et l\'alignement</string>
+    <string name="facet_settings_orientation_title">Orientation et alignement</string>
+    <string name="facet_settings_orientation_both">Portrait et paysage</string>
+    <string name="facet_settings_orientation_portrait">Portrait uniquement</string>
+    <string name="apps_list_orientation_link_subtitle">Position en portrait et en paysage</string>
+    <string name="orientation_layout_link_subtitle">Disposition : %1$s</string>
     <string name="copy_from_facet_widgets_message">Cela remplace les widgets de cette facette par ceux de %1$s. Les widgets d\'autres apps sont ajoutés de nouveau un par un et peuvent demander une autorisation ou ouvrir leur propre configuration.</string>
     <plurals name="copy_from_facet_widgets_omitted">
         <item quantity="one">%d widget n\'a pas pu être copié</item>
@@ -1399,4 +1405,16 @@
         <item quantity="one">%1$d élément</item>
         <item quantity="other">%1$d éléments</item>
     </plurals>
+    <string name="app_hiding_title">Applis masquées</string>
+    <string name="app_hiding_add">Ajouter des applis</string>
+    <string name="app_hiding_empty">Aucune appli masquée</string>
+    <string name="app_hiding_empty_hint">Les applis masquées disparaissent du tiroir, de la recherche et de l\'accueil de ce facet. Les autres facets les affichent toujours.</string>
+    <string name="app_hiding_unhide">Afficher</string>
+    <string name="app_hiding_app_info">Infos sur l\'appli</string>
+    <string name="app_hiding_row_menu">Options pour %1$s</string>
+    <string name="app_hiding_picker_title">Masquer des applis</string>
+    <string name="app_hiding_picker_chosen">Masquées</string>
+    <string name="app_hiding_list_note">Ces applis sont masquées uniquement dans %1$s : son tiroir, sa recherche et son écran d\'accueil. Les autres facets les affichent toujours.</string>
+    <string name="app_menu_hide">Masquer</string>
+    <string name="facet_settings_hidden_apps_none">Aucune</string>
 </resources>

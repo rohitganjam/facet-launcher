@@ -3,6 +3,7 @@ package com.facetlauncher.app.domain
 import com.facetlauncher.app.data.AppRepository
 import com.facetlauncher.app.data.AppVaultRepository
 import com.facetlauncher.app.data.FolderRepository
+import com.facetlauncher.app.data.HiddenAppRepository
 import com.facetlauncher.app.data.IconOverrideRepository
 import com.facetlauncher.app.data.LaunchHistoryRepository
 import javax.inject.Inject
@@ -40,6 +41,8 @@ class CleanUpUninstalledAppsUseCase @Inject constructor(
     private val iconOverrideRepository: IconOverrideRepository? = null,
     // A vaulted app that is uninstalled stays vaulted, so a reinstall stays hidden; only a removed profile clears its entries.
     private val appVaultRepository: AppVaultRepository? = null,
+    // Hidden apps follow the vault: kept on uninstall, cleared with their profile.
+    private val hiddenAppRepository: HiddenAppRepository? = null,
 ) {
     suspend operator fun invoke() = coroutineScope {
         launch {
@@ -58,6 +61,7 @@ class CleanUpUninstalledAppsUseCase @Inject constructor(
                 launchHistoryRepository.removeByUserId(userId)
                 iconOverrideRepository?.removeByUserId(userId)
                 appVaultRepository?.removeByUserId(userId)
+                hiddenAppRepository?.removeByUserId(userId)
             }
         }
     }

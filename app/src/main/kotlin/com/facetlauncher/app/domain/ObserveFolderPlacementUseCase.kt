@@ -38,8 +38,8 @@ class ObserveFolderPlacementUseCase @Inject constructor(
             facets.find { it.id == activeId } to facets.size
         }.flatMapLatest { (facet, facetCount) ->
             combine(
-                facet?.let { observePlacedItems.items(it.placementTarget(PlacementList.DOCK)) } ?: flowOf(emptyList()),
-                facet?.let { observePlacedItems.items(it.placementTarget(PlacementList.FAVORITES)) } ?: flowOf(emptyList()),
+                facet?.let { observePlacedItems.shownItems(it.placementTarget(PlacementList.DOCK)) } ?: flowOf(emptyList()),
+                facet?.let { observePlacedItems.shownItems(it.placementTarget(PlacementList.FAVORITES)) } ?: flowOf(emptyList()),
             ) { dock, favorites ->
                 FolderPlacementState(
                     quickAdd = quickAddState.forFolder(Folder(folderId, "", emptyList()), dock, favorites, facet?.name, facet?.name),

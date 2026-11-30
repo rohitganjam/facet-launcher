@@ -70,7 +70,7 @@ class DockSettingsViewModelTest {
     ): DockSettingsViewModel {
         `when`(settingsRepository.settings).thenReturn(flowOf(LauncherSettings()))
         `when`(facetRepository.observeFacets()).thenReturn(MutableStateFlow(facets))
-        `when`(observePlacedItems.items(PlacementTarget(PlacementList.DOCK, facetId))).thenReturn(flowOf(dockItems))
+        `when`(observePlacedItems.shownItems(PlacementTarget(PlacementList.DOCK, facetId))).thenReturn(flowOf(dockItems))
         return DockSettingsViewModel(
             SavedStateHandle(mapOf("facetId" to facetId)),
             settingsRepository,

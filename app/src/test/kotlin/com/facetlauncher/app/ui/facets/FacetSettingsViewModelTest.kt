@@ -197,7 +197,7 @@ class FacetSettingsViewModelTest {
             listOf(
                 PlacementTarget(PlacementList.FAVORITES, facetId),
                 PlacementTarget(PlacementList.DOCK, facetId),
-            ).forEach { target -> `when`(it.items(target)).thenReturn(flowOf(emptyList())) }
+            ).forEach { target -> `when`(it.shownItems(target)).thenReturn(flowOf(emptyList())) }
         },
         automationStateRepository: AutomationStateRepository = mock(AutomationStateRepository::class.java),
     ) = FacetSettingsViewModel(

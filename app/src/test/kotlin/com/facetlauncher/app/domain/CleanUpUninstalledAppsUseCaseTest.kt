@@ -4,6 +4,7 @@ import android.os.UserHandle
 import com.facetlauncher.app.data.AppRepository
 import com.facetlauncher.app.data.AppVaultRepository
 import com.facetlauncher.app.data.FolderRepository
+import com.facetlauncher.app.data.HiddenAppRepository
 import com.facetlauncher.app.data.IconOverrideRepository
 import com.facetlauncher.app.data.LaunchHistoryRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -33,6 +34,7 @@ class CleanUpUninstalledAppsUseCaseTest {
         val launchHistoryRepository: LaunchHistoryRepository = mock(LaunchHistoryRepository::class.java)
         val iconOverrideRepository: IconOverrideRepository = mock(IconOverrideRepository::class.java)
         val appVaultRepository: AppVaultRepository = mock(AppVaultRepository::class.java)
+        val hiddenAppRepository: HiddenAppRepository = mock(HiddenAppRepository::class.java)
 
         init {
             `when`(appRepository.observeUninstalledPackages()).thenReturn(uninstalls)
@@ -41,6 +43,7 @@ class CleanUpUninstalledAppsUseCaseTest {
 
         fun useCase() = CleanUpUninstalledAppsUseCase(
             appRepository, placementRepository, folderRepository, launchHistoryRepository, iconOverrideRepository, appVaultRepository,
+            hiddenAppRepository,
         )
     }
 
@@ -84,6 +87,7 @@ class CleanUpUninstalledAppsUseCaseTest {
         verify(fixture.folderRepository).removeByUserId(removedHandle.hashCode())
         verify(fixture.launchHistoryRepository).removeByUserId(removedHandle.hashCode())
         verify(fixture.iconOverrideRepository).removeByUserId(removedHandle.hashCode())
+        verify(fixture.hiddenAppRepository).removeByUserId(removedHandle.hashCode())
         job.cancel()
     }
 

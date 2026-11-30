@@ -3,6 +3,8 @@ package com.facetlauncher.app.domain
 import com.facetlauncher.app.data.CalendarPermissionRepository
 import com.facetlauncher.app.data.CalendarRepository
 import com.facetlauncher.app.data.FacetRepository
+import com.facetlauncher.app.data.HiddenAppRepository
+import com.facetlauncher.app.data.model.itemsWithoutHidden
 import com.facetlauncher.app.data.LaunchHistoryRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.model.Facet
@@ -49,6 +51,8 @@ class ObserveFacetPreviewsUseCase @Inject constructor(
     private val launchHistoryRepository: LaunchHistoryRepository,
     private val calendarPermissionRepository: CalendarPermissionRepository,
     private val calendarRepository: CalendarRepository,
+    // Defaulted so tests that don't cover hidden apps needn't build one; Hilt always supplies it.
+    private val hiddenAppRepository: HiddenAppRepository? = null,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(): Flow<Map<Long, FacetPreviewData>> {
@@ -59,14 +63,19 @@ class ObserveFacetPreviewsUseCase @Inject constructor(
         val ownFavoritesByFacet = facetIds.flatMapLatest { observePlacedItems.itemsForFacets(PlacementList.FAVORITES, it) }
         val ownDockByFacet = facetIds.flatMapLatest { observePlacedItems.itemsForFacets(PlacementList.DOCK, it) }
 
-        return combine(facets, settings, ownFavoritesByFacet, ownDockByFacet) { facetList, launcherSettings, ownFavorites, ownDock ->
-            Inputs(facetList, launcherSettings, ownFavorites, ownDock)
+        val hiddenByFacet = hiddenAppRepository?.observeAll() ?: flowOf(emptyMap())
+
+        return combine(facets, settings, ownFavoritesByFacet, ownDockByFacet, hiddenByFacet) { facetList, launcherSettings, ownFavorites, ownDock, hidden ->
+            Inputs(facetList, launcherSettings, ownFavorites, ownDock, hidden)
         }.flatMapLatest { inputs ->
             val flows = inputs.facets.map { facet ->
+                val hidden = inputs.hidden[facet.id].orEmpty()
                 combine(
-                    observeAppListItems(facet, inputs.ownFavorites[facet.id].orEmpty()),
+                    observeAppListItems(facet, inputs.ownFavorites[facet.id].orEmpty(), hidden),
                     observeCalendarEvents(facet, inputs.settings),
-                ) { apps, events -> facet.id to FacetPreviewData(apps, inputs.ownDock[facet.id].orEmpty(), events) }
+                ) { apps, events ->
+                    facet.id to FacetPreviewData(apps.itemsWithoutHidden(hidden), inputs.ownDock[facet.id].orEmpty().itemsWithoutHidden(hidden), events)
+                }
             }
 
             combine(flows) { it.toMap() }
@@ -78,15 +87,16 @@ class ObserveFacetPreviewsUseCase @Inject constructor(
         val settings: LauncherSettings,
         val ownFavorites: Map<Long, List<PlacedItem>>,
         val ownDock: Map<Long, List<PlacedItem>>,
+        val hidden: Map<Long, Set<String>>,
     )
 
-    private fun observeAppListItems(facet: Facet, facetFavorites: List<PlacedItem>): Flow<List<PlacedItem>> {
+    private fun observeAppListItems(facet: Facet, facetFavorites: List<PlacedItem>, hidden: Set<String>): Flow<List<PlacedItem>> {
         val mode = facet.listContentMode
         val appsToShowCount = facet.appsToShowCount
         return when {
             mode == ListContentMode.FAVORITES -> flow { emit(facetFavorites) }
-            mode == ListContentMode.RECENTS -> flow { emit(launchHistoryRepository.getRecentApps(appsToShowCount).map { PlacedItem.SingleApp(it) }) }
-            else -> flow { emit(launchHistoryRepository.getMostUsedApps(appsToShowCount).map { PlacedItem.SingleApp(it) }) }
+            mode == ListContentMode.RECENTS -> flow { emit(launchHistoryRepository.getRecentApps(appsToShowCount, hidden).map { PlacedItem.SingleApp(it) }) }
+            else -> flow { emit(launchHistoryRepository.getMostUsedApps(appsToShowCount, hidden).map { PlacedItem.SingleApp(it) }) }
         }
     }
 

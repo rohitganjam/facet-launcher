@@ -26,7 +26,9 @@ import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -95,18 +97,23 @@ class FavoritesPickerViewModel @Inject constructor(
     private fun observeItems(): Flow<List<PlacedItem>> =
         chosenFacetId.flatMapLatest { id -> if (id == null) flowOf(emptyList()) else observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, id)) }
 
+    /** How many slots are taken: a hidden app is still ticked here but holds none. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeSlotsTaken(): Flow<Int> =
+        chosenFacetId.flatMapLatest { id -> if (id == null) flowOf(0) else observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, id)).map { it.size } }
+
     /** Latched from the favorites' live order the first time it's observed; never updated after — see [FavoritesPickerUiState.selectedResults]. */
     private val loadOrder = MutableStateFlow<List<String>?>(null)
 
     val uiState: StateFlow<FavoritesPickerUiState> = combine(
-        query,
+        combine(query, observeSlotsTaken()) { text, taken -> text to taken },
         installedApps,
         observeItems(),
         loadOrder,
         folderRepository.observeFolders(),
         sortOption,
         sortDirection,
-    ) { query, installed, items, frozenOrder, folders, sortOption, sortDirection ->
+    ) { (query, itemCount), installed, items, frozenOrder, folders, sortOption, sortDirection ->
         val favorites = items.filterIsInstance<PlacedItem.SingleApp>().map { it.app }
         val liveOrder = favorites.map { it.listKey }
         if (frozenOrder == null) loadOrder.value = liveOrder
@@ -123,7 +130,6 @@ class FavoritesPickerViewModel @Inject constructor(
         val other = otherCandidates.filterNot { it.listKey in placedFolderMemberComponents }
         // Item-counted, matching every other capacity check — a folder costs exactly one slot
         // regardless of how many apps it holds.
-        val itemCount = favorites.size + placedFolderIds.size
         FavoritesPickerUiState(
             query = query,
             selectedResults = selected.sortedBy { order.indexOf(it.listKey) }.toImmutableList(),

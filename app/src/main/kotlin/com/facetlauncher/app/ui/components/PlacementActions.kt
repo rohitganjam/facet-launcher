@@ -59,6 +59,8 @@ internal data class PlacementActionUi(
     /** True when the app is already there, so tapping takes it out. */
     val isRemove: Boolean,
     val onClick: () -> Unit,
+    /** False for an action that adds to or removes from nothing, such as Hide: its icon carries no + or -. */
+    val showBadge: Boolean = true,
 )
 
 /** A tile's label may wrap to this many lines; a third line means the tiles are too narrow and the rows take over. */

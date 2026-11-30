@@ -113,7 +113,7 @@ class HomeAppsListSettingsViewModel @Inject constructor(
     private val homeWallpaper = MutableStateFlow<HomeWallpaper>(HomeWallpaper.Unavailable)
     private val preferredPreviewPackages = MutableStateFlow<List<String>>(emptyList())
 
-    private val favoritesFlow: Flow<List<PlacedItem>> = facetId?.let { observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, it)) } ?: flowOf(emptyList())
+    private val favoritesFlow: Flow<List<PlacedItem>> = facetId?.let { observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, it)) } ?: flowOf(emptyList())
 
     val uiState: StateFlow<HomeAppsListUiState> = combine(
         settingsRepository.settings,
@@ -144,10 +144,10 @@ class HomeAppsListSettingsViewModel @Inject constructor(
         viewModelScope.launch { facetRepository.setShowAppList(id, shown) }
     }
 
-    /** "Copy from facet": Favorites, content, count and look (landscape and Allow landscape included) become a copy of [sourceFacetId]'s. */
-    fun copyFromFacet(sourceFacetId: Long) {
+    /** "Copy from facet": Favorites, content, count and look become a copy of [sourceFacetId]'s; orientation and alignment too if asked. */
+    fun copyFromFacet(sourceFacetId: Long, includeOrientation: Boolean = true) {
         val target = facetId ?: return
-        viewModelScope.launch { copyFacetSettings.copyAppsList(sourceFacetId, target) }
+        viewModelScope.launch { copyFacetSettings.copyAppsList(sourceFacetId, target, includeOrientation) }
     }
 
     fun setListContentMode(mode: ListContentMode) {

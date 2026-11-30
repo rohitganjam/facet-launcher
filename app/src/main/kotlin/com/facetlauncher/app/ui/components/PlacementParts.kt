@@ -60,7 +60,9 @@ internal fun PlacementIcon(action: PlacementActionUi) {
             tint = if (action.isRemove) Accent else Muted,
             modifier = Modifier.size(BASE_ICON_SIZE * rememberChromeIconScale()),
         )
-        PlacementBadge(isRemove = action.isRemove, modifier = Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp))
+        if (action.showBadge) {
+            PlacementBadge(isRemove = action.isRemove, modifier = Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp))
+        }
     }
 }
 

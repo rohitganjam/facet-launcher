@@ -34,6 +34,7 @@ class ExportBackupUseCase @Inject constructor(
     private val automationRuleRepository: AutomationRuleRepository,
     // Defaulted so tests that don't cover custom icons needn't build one; Hilt always supplies it.
     private val iconOverrideBackup: IconOverrideBackupUseCase? = null,
+    private val hiddenAppsBackup: HiddenAppsBackupUseCase? = null,
 ) {
     /** Returns the bundle it wrote — mainly so callers (and tests) can inspect exactly what got exported without re-deriving it. */
     suspend operator fun invoke(uri: Uri): BackupBundle {
@@ -58,6 +59,7 @@ class ExportBackupUseCase @Inject constructor(
             val favoriteFolderPlacements = placementRepository.getRawFolderPlacements(favoritesTarget)
                 .mapNotNull { it.toBackupPlacement(folderIndexById) }
             facet.toBackupFacet(favorites, dockApps, dockFolderPlacements, favoriteFolderPlacements)
+                .copy(hiddenApps = hiddenAppsBackup?.export(facet.id).orEmpty())
         }
 
         val bundle = BackupBundle(

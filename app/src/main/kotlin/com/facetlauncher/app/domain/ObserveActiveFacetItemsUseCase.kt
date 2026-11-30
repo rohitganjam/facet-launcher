@@ -23,5 +23,5 @@ class ObserveActiveFacetItemsUseCase @Inject constructor(
         settingsRepository.settings
             .map { it.activeFacetId.takeIf { id -> id != NO_ACTIVE_FACET_ID } }
             .distinctUntilChanged()
-            .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else observePlacedItems.items(PlacementTarget(list, id)) }
+            .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else observePlacedItems.shownItems(PlacementTarget(list, id)) }
 }

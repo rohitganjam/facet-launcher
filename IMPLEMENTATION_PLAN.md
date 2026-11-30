@@ -5074,3 +5074,24 @@ All notification settings move into the facet: badges on or off, badge style, no
 - [x] Enums, rendering and labels in all locales; tests.
 - [x] Saved settings (DataStore migration), widget configurations (DB 57) and old backups become the choice they were showing; tests.
 - [x] Architecture docs and test registry.
+
+## Per-facet hidden apps (direct request)
+
+Each facet hides apps from its drawer, search and Home. Not a vault: no PIN, placements are kept.
+
+- [x] `hidden_apps` table (DB 58), repository, uninstall/profile cleanup, backup and restore.
+- [x] Drawer, search, suggestions, folders, Home and carousel previews leave them out; reorder keeps their slots.
+- [x] Long-press Hide, Hidden apps screen, drawer 3-dot menu row and facet settings row, all locales.
+- [x] Unit and instrumented tests, architecture docs, test registry.
+- [x] A hidden app holds no dock or Favorites slot; unhiding into a full list takes it off that list (direct request).
+- [x] Settings screens and their previews leave hidden apps out.
+
+
+## Orientation & alignment screen (direct request)
+
+Orientation and the apps list's alignment move out of Apps List into their own facet screen.
+
+- [x] Screen, route, facet settings row, links both ways that never stack, all full locales.
+- [x] Copy from facet: "Also copy orientation and alignment" checkbox, ticked to start.
+- [x] Unit and instrumented tests green, emulator check.
+- [x] Architecture docs and test registry.

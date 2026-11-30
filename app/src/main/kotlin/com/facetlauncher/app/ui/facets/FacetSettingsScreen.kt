@@ -19,12 +19,15 @@ import androidx.compose.material.icons.outlined.Dock
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.facetlauncher.app.data.model.FacetNotifications
 import com.facetlauncher.app.data.model.NotificationBadgeStyle
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.outlined.ScreenRotation
+import com.facetlauncher.app.data.model.Facet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +70,8 @@ fun FacetSettingsScreen(
     onNavigateToNotifications: (facetId: Long) -> Unit,
     onFacetApply: () -> Unit,
     modifier: Modifier = Modifier,
+    onNavigateToHiddenApps: (facetId: Long) -> Unit = {},
+    onNavigateToOrientation: (facetId: Long) -> Unit = {},
     viewModel: FacetSettingsViewModel = hiltViewModel(),
     layoutViewModel: FacetLayoutPreviewViewModel? = null,
 ) {
@@ -82,6 +87,8 @@ fun FacetSettingsScreen(
         onDockClick = { onNavigateToDockSettings(viewModel.facetId) },
         onWidgetsClick = { onNavigateToWidgets(viewModel.facetId) },
         onNotificationsClick = { onNavigateToNotifications(viewModel.facetId) },
+        onHiddenAppsClick = { onNavigateToHiddenApps(viewModel.facetId) },
+        onOrientationClick = { onNavigateToOrientation(viewModel.facetId) },
         onRename = viewModel::renameFacet,
         onLayoutClick = { choosingLayout = true },
         onApplyFacet = { viewModel.applyFacet(); onFacetApply() },
@@ -115,6 +122,8 @@ private fun FacetSettingsContent(
     onDockClick: () -> Unit,
     onWidgetsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
+    onHiddenAppsClick: () -> Unit,
+    onOrientationClick: () -> Unit,
     onRename: (String) -> Unit,
     onLayoutClick: () -> Unit,
     onApplyFacet: () -> Unit,
@@ -156,10 +165,10 @@ private fun FacetSettingsContent(
                 }
 
                 item { SettingsSectionHeader(stringResource(R.string.facet_settings_section_home)) }
-                item { HomeCard(uiState.layout, uiState.facet?.showWidgetStack ?: true, onLayoutClick, onWidgetsClick) }
+                item { HomeCard(uiState.layout, uiState.facet, onLayoutClick, onOrientationClick, onWidgetsClick) }
 
                 item { SettingsSectionHeader(stringResource(R.string.settings_section_home_apps)) }
-                item { HomeAppsCard(uiState, onAppsListClick, onDockClick) }
+                item { HomeAppsCard(uiState, onAppsListClick, onDockClick, onHiddenAppsClick) }
 
                 item { SettingsSectionHeader(stringResource(R.string.settings_notifications_title)) }
                 item { NotificationsCard(uiState, onNotificationsClick) }
@@ -180,7 +189,13 @@ private fun FacetSettingsContent(
 
 /** How this facet's Home is arranged, and what is at the top of it: its widgets. */
 @Composable
-private fun HomeCard(layout: FacetLayoutPreset?, widgetsShown: Boolean, onLayoutClick: () -> Unit, onWidgetsClick: () -> Unit) {
+private fun HomeCard(
+    layout: FacetLayoutPreset?,
+    facet: Facet?,
+    onLayoutClick: () -> Unit,
+    onOrientationClick: () -> Unit,
+    onWidgetsClick: () -> Unit,
+) {
     SettingsCard(fullBleedRows = true) {
         FacetSettingsRow(
             title = stringResource(R.string.facet_settings_layout_title),
@@ -191,8 +206,18 @@ private fun HomeCard(layout: FacetLayoutPreset?, widgetsShown: Boolean, onLayout
         )
         CardDivider(startInset = SettingsIconBadgeInset)
         FacetSettingsRow(
+            title = stringResource(R.string.facet_settings_orientation_title),
+            subtitle = stringResource(
+                if (facet?.allowLandscape != false) R.string.facet_settings_orientation_both else R.string.facet_settings_orientation_portrait,
+            ),
+            onClick = onOrientationClick,
+            testTag = "facet_orientation_row",
+            leadingIcon = { SettingsIconBadge(Icons.Outlined.ScreenRotation, SettingsSectionHue.APPEARANCE) },
+        )
+        CardDivider(startInset = SettingsIconBadgeInset)
+        FacetSettingsRow(
             title = stringResource(R.string.facet_settings_widgets_title),
-            subtitle = hiddenAware(widgetsShown, stringResource(R.string.facet_settings_widgets_subtitle)),
+            subtitle = hiddenAware(facet?.showWidgetStack ?: true,stringResource(R.string.facet_settings_widgets_subtitle)),
             onClick = onWidgetsClick,
             testTag = "facet_widgets_row",
             leadingIcon = { SettingsIconBadge(Icons.Outlined.Widgets, SettingsSectionHue.APPEARANCE) },
@@ -201,7 +226,7 @@ private fun HomeCard(layout: FacetLayoutPreset?, widgetsShown: Boolean, onLayout
 }
 
 @Composable
-private fun HomeAppsCard(uiState: FacetSettingsUiState, onAppsListClick: () -> Unit, onDockClick: () -> Unit) {
+private fun HomeAppsCard(uiState: FacetSettingsUiState, onAppsListClick: () -> Unit, onDockClick: () -> Unit, onHiddenAppsClick: () -> Unit) {
     SettingsCard(fullBleedRows = true) {
         FacetSettingsRow(
             title = stringResource(R.string.facet_settings_apps_list_settings_title),
@@ -224,6 +249,18 @@ private fun HomeAppsCard(uiState: FacetSettingsUiState, onAppsListClick: () -> U
             onClick = onDockClick,
             testTag = "facet_dock_settings_row",
             leadingIcon = { SettingsIconBadge(Icons.Outlined.Dock, SettingsSectionHue.HOME_APPS) },
+        )
+        CardDivider(startInset = SettingsIconBadgeInset)
+        FacetSettingsRow(
+            title = stringResource(R.string.app_hiding_title),
+            subtitle = if (uiState.hiddenAppCount == 0) {
+                stringResource(R.string.facet_settings_hidden_apps_none)
+            } else {
+                pluralStringResource(R.plurals.format_count_apps, uiState.hiddenAppCount, uiState.hiddenAppCount)
+            },
+            onClick = onHiddenAppsClick,
+            testTag = "facet_hidden_apps_row",
+            leadingIcon = { SettingsIconBadge(Icons.Outlined.VisibilityOff, SettingsSectionHue.HOME_APPS) },
         )
     }
 }
@@ -281,6 +318,8 @@ private fun FacetSettingsScreenPreview() {
             onDockClick = {},
             onWidgetsClick = {},
             onNotificationsClick = {},
+            onHiddenAppsClick = {},
+            onOrientationClick = {},
             onRename = {},
             onLayoutClick = {},
             onApplyFacet = {},

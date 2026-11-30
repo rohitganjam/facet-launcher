@@ -64,6 +64,7 @@ import com.facetlauncher.app.ui.components.ReorderRowDefaults
 import com.facetlauncher.app.ui.components.LocalSettingsRowInset
 import com.facetlauncher.app.ui.components.SettingsCard
 import com.facetlauncher.app.ui.components.StickyHeaderLayout
+import com.facetlauncher.app.ui.facets.FacetSettingsRow
 import com.facetlauncher.app.ui.components.DragReorderState
 import com.facetlauncher.app.ui.components.rememberDragReorderState
 import com.facetlauncher.app.ui.home.FolderTileGlyph
@@ -77,13 +78,14 @@ import com.facetlauncher.app.ui.theme.resolve
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
-/** A facet's own Apps-list screen: its list layout, content, Favorites and alignment. */
+/** A facet's own Apps-list screen: its list layout, content and Favorites. */
 @Composable
 fun HomeAppsListSettingsScreen(
     onBack: () -> Unit,
     onEditFavorites: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeAppsListSettingsViewModel = hiltViewModel(),
+    onOpenOrientation: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     HomeAppsListSettingsContent(
@@ -94,22 +96,16 @@ fun HomeAppsListSettingsScreen(
         onAppsToShowCountChange = viewModel::setAppsToShowCount,
         onReorderFavorites = viewModel::reorderFavorites,
         onCopyFromFacet = viewModel::copyFromFacet,
-        lookActions = AppListLookActions(
+        lookActions = AppListLookActions.None.copy(
             onLayoutChange = viewModel::setAppListLayout,
             onPresentationChange = viewModel::setAppRowPresentation,
             onGridColumnsChange = viewModel::setAppListGridColumns,
             onGridDisplayModeChange = viewModel::setAppListGridDisplayMode,
             onShrinkToFitChange = viewModel::setAppListShrinkToFit,
-            onRowPositionChange = viewModel::setAppRowPosition,
-            onColumnAlignmentChange = viewModel::setAppListColumnAlignment,
-            onVerticalAlignmentChange = viewModel::setAppListVerticalAlignment,
-            onLandscapeRowPositionChange = viewModel::setLandscapeAppRowPosition,
-            onLandscapeColumnAlignmentChange = viewModel::setLandscapeAppListColumnAlignment,
-            onLandscapeVerticalAlignmentChange = viewModel::setLandscapeAppListVerticalAlignment,
-            onAllowLandscapeChange = viewModel::setAllowLandscape,
             onGlassChange = viewModel::setAppsListGlass,
         ),
         onShownChange = viewModel::setShownOnHome,
+        onOpenOrientation = onOpenOrientation,
         modifier = modifier,
     )
 }
@@ -124,8 +120,9 @@ private fun HomeAppsListSettingsContent(
     onReorderFavorites: (List<PlacedItem>) -> Unit,
     lookActions: AppListLookActions,
     modifier: Modifier = Modifier,
-    onCopyFromFacet: (Long) -> Unit = {},
+    onCopyFromFacet: (Long, Boolean) -> Unit = { _, _ -> },
     onShownChange: (Boolean) -> Unit = {},
+    onOpenOrientation: () -> Unit = {},
 ) {
     StickyHeaderLayout(
         modifier = modifier,
@@ -142,26 +139,18 @@ private fun HomeAppsListSettingsContent(
             ) {
                 // There from the first frame, so nothing below jumps when the facet loads.
                 item { ShowOnHomeCard(uiState.facet?.showAppList ?: true, onShownChange, Modifier.padding(bottom = 16.dp)) }
-                item {
-                    HomeSurfacePreview(
-                        appList = uiState.previewApps,
-                        dockApps = persistentListOf(),
-                        appRowPosition = uiState.appRowPosition,
-                        appRowPresentation = uiState.appRowPresentation,
-                        appListLayout = uiState.appListLayout,
-                        appListColumnAlignment = uiState.appListColumnAlignment,
-                        appListGridColumns = uiState.appListGridColumns,
-                        appListGridDisplayMode = uiState.appListGridDisplayMode,
-                        appsListGlass = uiState.appsListGlass,
-                        labelColor = uiState.appLabelColorOption.resolve(),
-                        labelFontWeight = uiState.homeAppsFontWeight.resolve(),
-                        homeWallpaper = uiState.homeWallpaper,
-                        modifier = Modifier.padding(bottom = 20.dp).testTag("home_apps_list_preview_card"),
-                    )
-                }
+                item { AppsListPreview(uiState, Modifier.padding(bottom = 20.dp).testTag("home_apps_list_preview_card")) }
                 listContentItem(uiState, lookActions, onListContentModeChange, onAppsToShowCountChange, onEditFavorites, onReorderFavorites)
-                item { Spacer(modifier = Modifier.height(16.dp)) }
-                appListAlignmentItems(uiState, lookActions)
+                item {
+                    SettingsCard(modifier = Modifier.padding(top = 16.dp), fullBleedRows = true) {
+                        FacetSettingsRow(
+                            title = stringResource(R.string.facet_settings_orientation_title),
+                            subtitle = stringResource(R.string.apps_list_orientation_link_subtitle),
+                            onClick = onOpenOrientation,
+                            testTag = "apps_list_orientation_link",
+                        )
+                    }
+                }
                 item { Spacer(modifier = Modifier.height(16.dp)) }
                 item {
                     CopyFromFacetCard(
@@ -170,10 +159,31 @@ private fun HomeAppsListSettingsContent(
                         confirmMessageRes = R.string.copy_from_facet_apps_message,
                         onCopy = onCopyFromFacet,
                         testTagPrefix = "home_apps_list_settings",
+                        optionLabel = stringResource(R.string.copy_from_facet_apps_orientation_option),
                     )
                 }
             }
         },
+    )
+}
+
+/** The facet's apps list as Home draws it. */
+@Composable
+internal fun AppsListPreview(uiState: HomeAppsListUiState, modifier: Modifier = Modifier) {
+    HomeSurfacePreview(
+        appList = uiState.previewApps,
+        dockApps = persistentListOf(),
+        appRowPosition = uiState.appRowPosition,
+        appRowPresentation = uiState.appRowPresentation,
+        appListLayout = uiState.appListLayout,
+        appListColumnAlignment = uiState.appListColumnAlignment,
+        appListGridColumns = uiState.appListGridColumns,
+        appListGridDisplayMode = uiState.appListGridDisplayMode,
+        appsListGlass = uiState.appsListGlass,
+        labelColor = uiState.appLabelColorOption.resolve(),
+        labelFontWeight = uiState.homeAppsFontWeight.resolve(),
+        homeWallpaper = uiState.homeWallpaper,
+        modifier = modifier,
     )
 }
 

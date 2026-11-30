@@ -7,6 +7,7 @@ import com.facetlauncher.app.data.local.LaunchHistoryDao
 import com.facetlauncher.app.data.local.SearchPickEntity
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppProfile
+import com.facetlauncher.app.data.model.vaultKey
 import com.facetlauncher.app.data.model.FACET_LAUNCHER_PACKAGE_NAME
 import com.facetlauncher.app.data.model.SearchSignals
 import java.time.Clock
@@ -115,6 +116,19 @@ class LaunchHistoryRepositoryTest {
 
         // Then the uninstalled app is skipped
         assertEquals(listOf(maps, chat), recents)
+    }
+
+    @Test
+    fun `excluded apps are skipped before the limit, so the next ones fill in`() = runTest {
+        // Given launches newest first: maps, chat, notes
+        `when`(dao.lastLaunches()).thenReturn(listOf(launch(maps, 30), launch(chat, 20), launch(notes, 10)))
+        `when`(appRepository.getInstalledApps()).thenReturn(listOf(chat, maps, notes))
+
+        // When two recents are asked for with maps excluded
+        val recents = repository().getRecentApps(limit = 2, excluded = setOf(maps.vaultKey))
+
+        // Then there are still two
+        assertEquals(listOf(chat, notes), recents)
     }
 
     @Test

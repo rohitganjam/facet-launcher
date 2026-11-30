@@ -158,6 +158,8 @@ show their own icons (the stored built-in style comes back).
 
 Each `BackupFacet` also carries the layout switches (`showWidgetStack`, `showAppList`, `showDock`, default true) and `notifications`, the facet's own notification settings or null; both are additive, so an older file restores a facet that shows everything and follows the bundle's notification settings.
 
+`BackupFacet.hiddenApps` (default empty, additive) is the facet's hidden apps by package and profile name; restore drops an entry unless exactly one profile on the device matches (`HiddenAppsBackupUseCase`, [24](24-flow-hidden-apps.md)).
+
 The weather options are additive and defaulted (`WeatherBackupTest`): the clock accessory switches
 (`showNextAlarm`, `showBatteryPercentage`, `showWeather`, and each facet's `clockShowAlarm`, `clockShowBattery`,
 `clockShowWeather`, `clockWeatherIconStyle`, `clockWeatherLocation` in the widget-location encoding, `null` follows Weather settings), the four units, the icon style, the location mode, and the chosen city as four flat fields (`weatherCityName`,

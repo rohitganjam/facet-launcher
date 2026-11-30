@@ -289,6 +289,8 @@ data class BackupFacet(
     val clockHeightDp: Int? = null,
     val clockLandscapeWidthDp: Int? = null,
     val clockLandscapeHeightDp: Int? = null,
+    /** The apps this facet hides; defaulted so an older backup hides nothing. Additive, so no version bump. */
+    val hiddenApps: List<BackupHiddenApp> = emptyList(),
 )
 
 @Serializable
@@ -300,6 +302,10 @@ data class BackupFacetNotifications(
     val showMediaSkipButtons: Boolean,
     val mediaPlayerGlass: String,
 )
+
+/** An app one facet hides: its package, and the raw `AppProfile.name` of its profile. */
+@Serializable
+data class BackupHiddenApp(val packageName: String, val profile: String = "PERSONAL")
 
 /** A single app-list entry — dock, default favorites, or one facet's own favorites. */
 @Serializable

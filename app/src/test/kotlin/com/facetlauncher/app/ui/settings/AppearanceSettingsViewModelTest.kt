@@ -108,8 +108,8 @@ class AppearanceSettingsViewModelTest {
         `when`(settingsRepository.settings).thenReturn(flowOf(settings))
         `when`(facetRepository.observeFacets()).thenReturn(MutableStateFlow(facets))
         facetId?.let {
-            `when`(observePlacedItems.items(PlacementTarget(PlacementList.FAVORITES, it))).thenReturn(flowOf(facetFavorites))
-            `when`(observePlacedItems.items(PlacementTarget(PlacementList.DOCK, it))).thenReturn(flowOf(facetDockItems))
+            `when`(observePlacedItems.shownItems(PlacementTarget(PlacementList.FAVORITES, it))).thenReturn(flowOf(facetFavorites))
+            `when`(observePlacedItems.shownItems(PlacementTarget(PlacementList.DOCK, it))).thenReturn(flowOf(facetDockItems))
         }
         `when`(observeActiveFacetItems(PlacementList.FAVORITES)).thenReturn(flowOf(activeFacetFavorites))
         `when`(observeActiveFacetItems(PlacementList.DOCK)).thenReturn(flowOf(activeFacetDockItems))

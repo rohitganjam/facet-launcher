@@ -26,7 +26,9 @@ import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -96,18 +98,23 @@ class DockAppPickerViewModel @Inject constructor(
     private fun observeDockItems(): Flow<List<PlacedItem>> =
         chosenFacetId.flatMapLatest { id -> if (id == null) flowOf(emptyList()) else observePlacedItems.items(PlacementTarget(PlacementList.DOCK, id)) }
 
+    /** How many slots are taken: a hidden app is still ticked here but holds none. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeSlotsTaken(): Flow<Int> =
+        chosenFacetId.flatMapLatest { id -> if (id == null) flowOf(0) else observePlacedItems.shownItems(PlacementTarget(PlacementList.DOCK, id)).map { it.size } }
+
     /** Latched from the dock's live order the first time it's observed; never updated after — see [DockAppPickerUiState.selectedResults]. */
     private val loadOrder = MutableStateFlow<List<String>?>(null)
 
     val uiState: StateFlow<DockAppPickerUiState> = combine(
-        query,
+        combine(query, observeSlotsTaken()) { text, taken -> text to taken },
         installedApps,
         observeDockItems(),
         loadOrder,
         folderRepository.observeFolders(),
         sortOption,
         sortDirection,
-    ) { query, installed, dockItems, frozenOrder, folders, sortOption, sortDirection ->
+    ) { (query, itemCount), installed, dockItems, frozenOrder, folders, sortOption, sortDirection ->
         val dockApps = dockItems.filterIsInstance<PlacedItem.SingleApp>().map { it.app }
         val liveOrder = dockApps.map { it.listKey }
         if (frozenOrder == null) loadOrder.value = liveOrder
@@ -124,7 +131,6 @@ class DockAppPickerViewModel @Inject constructor(
         val other = otherCandidates.filterNot { it.listKey in placedFolderMemberComponents }
         // Item-counted, matching every other Dock-capacity check (ObserveQuickAddStateUseCase) —
         // a folder costs exactly one slot regardless of how many apps it holds.
-        val itemCount = dockApps.size + placedFolderIds.size
         DockAppPickerUiState(
             query = query,
             selectedResults = selected.sortedBy { order.indexOf(it.listKey) }.toImmutableList(),

@@ -74,6 +74,7 @@ class FacetSettingsScreenTest {
         seedDock: Boolean = false,
         onNavigateToNotifications: (Long) -> Unit = {},
         notificationAccessGranted: Boolean = true,
+        onNavigateToOrientation: (Long) -> Unit = {},
     ): FacetRepository {
         lateinit var facetRepository: FacetRepository
         composeRule.setContent {
@@ -121,6 +122,7 @@ class FacetSettingsScreenTest {
                     onNavigateToWidgets = onNavigateToWidgets,
                     onNavigateToNotifications = onNavigateToNotifications,
                     onFacetApply = onFacetApply,
+                    onNavigateToOrientation = onNavigateToOrientation,
                     viewModel = viewModel,
                 )
             }
@@ -228,6 +230,21 @@ class FacetSettingsScreenTest {
 
         composeRule.waitUntil(timeoutMillis = 5_000) { runBlocking { !facetRepository.observeFacets().first().first().showDock } }
         assertEquals(1, dockSize())
+    }
+
+    @Test
+    fun theOrientationRowNavigatesAndSaysWhenOnlyPortraitIsAllowed() {
+        var navigatedFacetId: Long? = null
+        val facetRepository = setContent(onNavigateToOrientation = { navigatedFacetId = it })
+        composeRule.onNodeWithTag("facet_orientation_row").assertTextContains("Portrait and landscape")
+
+        composeRule.onNodeWithTag("facet_orientation_row").performClick()
+        assertEquals(true, navigatedFacetId != null)
+
+        runBlocking { facetRepository.setAllowLandscape(checkNotNull(navigatedFacetId), false) }
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            runCatching { composeRule.onNodeWithTag("facet_orientation_row").assertTextContains("Portrait only") }.isSuccess
+        }
     }
 
     @Test

@@ -23,7 +23,8 @@ import com.facetlauncher.app.data.AppRepository
 import com.facetlauncher.app.data.DefaultAppRepository
 import com.facetlauncher.app.data.FolderRepository
 import com.facetlauncher.app.data.FacetRepository
-import com.facetlauncher.app.data.model.landscape
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.WallpaperRepository
 import com.facetlauncher.app.data.local.FacetDatabase
@@ -59,6 +60,7 @@ class HomeAppsListSettingsScreenTest {
     private fun setContent(
         onBack: () -> Unit = {},
         onEditFavorites: () -> Unit = {},
+        onOpenOrientation: () -> Unit = {},
         facetScoped: Boolean = false,
         onFacetRepo: (FacetRepository, Long?) -> Unit = { _, _ -> },
         seed: suspend (FolderRepository, PlacementRepository, FacetRepository, Long?) -> Unit = { _, _, _, _ -> },
@@ -94,7 +96,7 @@ class HomeAppsListSettingsScreenTest {
                 )
             }
             FacetLauncherTheme {
-                HomeAppsListSettingsScreen(onBack = onBack, onEditFavorites = onEditFavorites, viewModel = viewModel)
+                HomeAppsListSettingsScreen(onBack = onBack, onEditFavorites = onEditFavorites, viewModel = viewModel, onOpenOrientation = onOpenOrientation)
             }
         }
         composeRule.waitForIdle()
@@ -217,17 +219,9 @@ class HomeAppsListSettingsScreenTest {
     )
 
     @Test
-    fun appRowPositionPresentationAndVerticalAlignmentRowsChangeTheFacetsValues() {
+    fun thePresentationRowChangesTheFacetsValue() {
         // Given a facet's screen
         val repo = setFacetContent()
-        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("appearance_app_row_position_row"))
-
-        composeRule.onNodeWithTag("appearance_app_row_position_row").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("appearance_app_row_position_row_option_RIGHT").performClick()
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            facets(repo).any { it.appRowPosition == com.facetlauncher.app.data.model.AppRowPosition.RIGHT }
-        }
 
         composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("appearance_app_row_presentation_row"))
         composeRule.onNodeWithTag("appearance_app_row_presentation_row").performClick()
@@ -235,26 +229,6 @@ class HomeAppsListSettingsScreenTest {
         composeRule.onNodeWithTag("appearance_app_row_presentation_row_option_TEXT_ONLY").performClick()
         composeRule.waitUntil(timeoutMillis = 3_000) {
             facets(repo).any { it.appRowPresentation == com.facetlauncher.app.data.model.AppRowPresentation.TEXT_ONLY }
-        }
-
-        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("appearance_app_list_vertical_alignment_row"))
-        composeRule.onNodeWithTag("appearance_app_list_vertical_alignment_row").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("appearance_app_list_vertical_alignment_row_option_TOP").performClick()
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            facets(repo).any { it.appListVerticalAlignment == com.facetlauncher.app.data.model.AppListVerticalAlignment.TOP }
-        }
-    }
-
-    @Test
-    fun lookRowsShowTheirTitles() {
-        setFacetContent()
-
-        // The Clock card sits above these rows, so each is scrolled into view before it's checked.
-        listOf("Apps list alignment", "Show Home apps as", "Apps list position").forEach { title ->
-            composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasText(title))
-            // The Portrait and Landscape alignment cards share these two titles; the first is the Portrait one.
-            composeRule.onAllNodesWithText(title)[0].assertIsDisplayed()
         }
     }
 
@@ -291,70 +265,41 @@ class HomeAppsListSettingsScreenTest {
     }
 
     @Test
-    fun landscapeAlignmentRowsWriteTheLandscapeSettingAndLeavePortraitAlone() {
-        // Given a facet's screen
-        val repo = setFacetContent()
+    fun theOrientationLinkOpensOrientationAndAlignmentAndTheAlignmentRowsAreGone() {
+        var opened = false
+        setContent(facetScoped = true, onOpenOrientation = { opened = true })
+        awaitFacetTitle()
 
-        // When the landscape position and list position are chosen
-        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("appearance_landscape_app_row_position_row"))
-        composeRule.onNodeWithTag("appearance_landscape_app_row_position_row").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("appearance_landscape_app_row_position_row_option_CENTER").performClick()
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            facets(repo).any { it.landscape.appRowPosition == com.facetlauncher.app.data.model.AppRowPosition.CENTER }
-        }
-        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("appearance_landscape_app_list_vertical_alignment_row"))
-        composeRule.onNodeWithTag("appearance_landscape_app_list_vertical_alignment_row").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("appearance_landscape_app_list_vertical_alignment_row_option_TOP").performClick()
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            facets(repo).any { it.landscape.appListVerticalAlignment == com.facetlauncher.app.data.model.AppListVerticalAlignment.TOP }
-        }
+        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("apps_list_orientation_link"))
+        composeRule.onNodeWithTag("appearance_app_row_position_row").assertDoesNotExist()
+        composeRule.onNodeWithTag("appearance_allow_landscape_row").assertDoesNotExist()
+        composeRule.onNodeWithTag("apps_list_orientation_link").performClick()
 
-        // Then portrait's own values are unchanged
-        val facet = facets(repo).single()
-        org.junit.Assert.assertEquals(com.facetlauncher.app.data.model.AppRowPosition.LEFT, facet.appRowPosition)
-        org.junit.Assert.assertEquals(com.facetlauncher.app.data.model.AppListVerticalAlignment.BOTTOM, facet.appListVerticalAlignment)
+        assertEquals(true, opened)
     }
 
     @Test
-    fun choosingSameAsPortraitClearsTheLandscapeSetting() {
-        // Given a facet with a saved landscape position
-        val repo = setFacetContent()
-        runBlocking { repo.updateLandscape(facets(repo).single().id) { it.copy(appRowPosition = com.facetlauncher.app.data.model.AppRowPosition.RIGHT) } }
-        // The seeded value reaches the screen asynchronously; wait for it so choosing "Same as portrait" is a real change
-        composeRule.waitUntil(timeoutMillis = 3_000) { facets(repo).single().landscape.appRowPosition == com.facetlauncher.app.data.model.AppRowPosition.RIGHT }
-        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("appearance_landscape_app_row_position_row"))
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            composeRule.onAllNodes(hasTestTag("appearance_landscape_app_row_position_row") and hasText("Right", substring = true)).fetchSemanticsNodes().isNotEmpty()
-        }
+    fun copyFromFacetOffersToTakeOrientationAndAlignmentTickedToStart() {
+        // Given a second facet to copy from
+        var otherId = 0L
+        setContent(facetScoped = true, seed = { _, _, repo, _ -> otherId = repo.addFacet().id })
+        awaitFacetTitle()
+        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("home_apps_list_settings_copy_from_row"))
 
-        // When "Same as portrait" is chosen
-        composeRule.onNodeWithTag("appearance_landscape_app_row_position_row").performClick()
+        // When it is picked, once the other facets have loaded and the row is live
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            runCatching { composeRule.onNodeWithTag("home_apps_list_settings_copy_from_row").assertIsEnabled() }.isSuccess
+        }
+        composeRule.onNodeWithTag("home_apps_list_settings_copy_from_row").performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            composeRule.onAllNodesWithTag("home_apps_list_settings_copy_from_facet_$otherId").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("home_apps_list_settings_copy_from_facet_$otherId").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("appearance_landscape_app_row_position_row_option_null").performClick()
 
-        // Then the landscape value is cleared
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            facets(repo).single().landscape.appRowPosition == null
-        }
-    }
-
-    @Test
-    fun turningLandscapeOffHidesTheLandscapeAlignmentAndIsSavedOnTheFacet() {
-        // Given a facet's screen with landscape allowed
-        val repo = setFacetContent()
-        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("appearance_landscape_app_list_vertical_alignment_row"))
-        composeRule.onNodeWithTag("appearance_landscape_app_list_vertical_alignment_row").assertExists()
-
-        // When the facet's landscape switch is turned off
-        composeRule.onNodeWithTag("home_apps_list_settings_screen").performScrollToNode(hasTestTag("appearance_allow_landscape_row"))
-        composeRule.onNodeWithTag("appearance_allow_landscape_row").performClick()
-
-        // Then it is saved on that facet and the landscape alignment rows go away
-        composeRule.waitUntil(timeoutMillis = 3_000) { facets(repo).single().allowLandscape.not() }
-        composeRule.waitUntil(timeoutMillis = 3_000) {
-            composeRule.onAllNodesWithTag("appearance_landscape_app_list_vertical_alignment_row").fetchSemanticsNodes().isEmpty()
-        }
+        // Then the confirmation has the checkbox, ticked, and it can be unticked
+        composeRule.onNodeWithTag("home_apps_list_settings_copy_option").assertIsOn()
+        composeRule.onNodeWithTag("home_apps_list_settings_copy_option").performClick()
+        composeRule.onNodeWithTag("home_apps_list_settings_copy_option").assertIsOff()
     }
 }

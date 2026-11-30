@@ -36,6 +36,9 @@ import com.facetlauncher.app.ui.facets.ManageFacetsScreen
 import com.facetlauncher.app.ui.home.clock.ClockStyleGalleryRoute
 import com.facetlauncher.app.ui.home.stack.ClockStackScreen
 import com.facetlauncher.app.ui.launcher.HomeDrawerRoute
+import com.facetlauncher.app.ui.components.LocalAppHider
+import com.facetlauncher.app.ui.drawer.DrawerViewModel
+import com.facetlauncher.app.ui.hidden.HiddenAppsRoute
 import com.facetlauncher.app.ui.launcher.LauncherViewModel
 import com.facetlauncher.app.ui.pro.FacetProScreen
 import com.facetlauncher.app.ui.settings.AccessibilityAccessExplanationScreen
@@ -61,6 +64,7 @@ import com.facetlauncher.app.ui.settings.NotificationAccessExplanationScreen
 import com.facetlauncher.app.ui.settings.ClockAccessoriesNavigation
 import com.facetlauncher.app.ui.settings.ClockAccessoriesScreen
 import com.facetlauncher.app.ui.settings.NotificationSettingsScreen
+import com.facetlauncher.app.ui.settings.OrientationAlignmentScreen
 import com.facetlauncher.app.ui.settings.UnitsAndLocationNavigation
 import com.facetlauncher.app.ui.settings.UnitsAndLocationScreen
 import com.facetlauncher.app.ui.settings.WeatherLocationScreen
@@ -84,6 +88,11 @@ import kotlinx.collections.immutable.ImmutableList
  */
 fun NavHostController.popBackStackSafely() {
     if (previousBackStackEntry != null) popBackStack()
+}
+
+/** For two screens that link to each other: goes back to [routePattern] if it is the screen just left, so Back never loops. */
+fun NavHostController.navigateOrReturnTo(routePattern: String, route: String) {
+    if (previousBackStackEntry?.destination?.route == routePattern) popBackStack() else navigate(route)
 }
 
 /**
@@ -146,7 +155,9 @@ fun FacetNavHost(
                 val context = LocalContext.current
                 val appIconEditorViewModel: AppIconEditorViewModel = hiltViewModel()
                 val appIconEditor = remember(appIconEditorViewModel) { appIconEditorViewModel.editor(onFindPacks = { openIconPackSearch(context) }) }
-                CompositionLocalProvider(LocalAppIconEditor provides appIconEditor) {
+                val drawerViewModel: DrawerViewModel = hiltViewModel()
+                val hideApp: (AppInfo) -> Unit = remember(drawerViewModel) { drawerViewModel::hideApp }
+                CompositionLocalProvider(LocalAppIconEditor provides appIconEditor, LocalAppHider provides hideApp) {
                     HomeDrawerRoute(
                         apps = apps,
                         onAppClick = onAppClick,
@@ -304,6 +315,21 @@ fun FacetNavHost(
                 HomeAppsListSettingsScreen(
                     onBack = { navController.popBackStackSafely() },
                     onEditFavorites = { navController.navigate(FacetDestinations.favoritesPicker(facetId)) },
+                    onOpenOrientation = {
+                        navController.navigateOrReturnTo(FacetDestinations.ORIENTATION_ALIGNMENT, FacetDestinations.orientationAlignment(facetId))
+                    },
+                )
+            }
+            settingsComposable(
+                FacetDestinations.ORIENTATION_ALIGNMENT,
+                arguments = listOf(navArgument("facetId") { type = NavType.LongType; defaultValue = NO_ACTIVE_FACET_ID }),
+            ) { backStackEntry ->
+                val facetId = backStackEntry.arguments?.getLong("facetId") ?: NO_ACTIVE_FACET_ID
+                OrientationAlignmentScreen(
+                    onBack = { navController.popBackStackSafely() },
+                    onOpenAppsList = {
+                        navController.navigateOrReturnTo(FacetDestinations.HOME_APPS_LIST_SETTINGS, FacetDestinations.homeAppsListSettings(facetId))
+                    },
                 )
             }
             settingsComposable(FacetDestinations.APP_DRAWER_SETTINGS) {
@@ -433,7 +459,15 @@ fun FacetNavHost(
                     onNavigateToWidgets = { facetId -> navController.navigate(FacetDestinations.clockStack(facetId)) },
                     onNavigateToNotifications = { facetId -> navController.navigate(FacetDestinations.notificationSettings(facetId)) },
                     onFacetApply = { navController.popBackStack(FacetDestinations.HOME, inclusive = false) },
+                    onNavigateToHiddenApps = { facetId -> navController.navigate(FacetDestinations.hiddenApps(facetId)) },
+                    onNavigateToOrientation = { facetId -> navController.navigate(FacetDestinations.orientationAlignment(facetId)) },
                 )
+            }
+            settingsComposable(
+                FacetDestinations.HIDDEN_APPS,
+                arguments = listOf(navArgument("facetId") { type = NavType.LongType }),
+            ) {
+                HiddenAppsRoute(onClose = { navController.popBackStackSafely() }, onAppClick = onAppClick)
             }
             settingsComposable(
                 FacetDestinations.FAVORITES_PICKER,

@@ -168,23 +168,29 @@ class FacetRepository @Inject constructor(
         update(targetId) { it.copy(dockDisplayMode = source.dockDisplayMode, dockGlass = source.dockGlass, showDock = source.showDock) }
     }
 
-    /** Copies [sourceId]'s Apps list settings (content, count, look, landscape twins, Allow landscape) onto [targetId]. */
-    suspend fun copyAppsListSettings(sourceId: Long, targetId: Long) {
+    /**
+     * Copies [sourceId]'s Apps list settings (content, count, look) onto [targetId]. [includeOrientation] adds Allow
+     * landscape and the list's alignment in both orientations; without it the target keeps its own.
+     */
+    suspend fun copyAppsListSettings(sourceId: Long, targetId: Long, includeOrientation: Boolean = true) {
         val source = facetDao.getById(sourceId)?.toFacet() ?: return
         update(targetId) {
-            it.copy(
+            val copied = it.copy(
                 listContentMode = source.listContentMode,
                 appsToShowCount = source.appsToShowCount,
-                appRowPosition = source.appRowPosition,
                 appRowPresentation = source.appRowPresentation,
-                appListVerticalAlignment = source.appListVerticalAlignment,
                 appListLayout = source.appListLayout,
-                appListColumnAlignment = source.appListColumnAlignment,
                 appListGridColumns = source.appListGridColumns,
                 appListGridDisplayMode = source.appListGridDisplayMode,
                 appListShrinkToFit = source.appListShrinkToFit,
-                allowLandscape = source.allowLandscape,
                 showAppList = source.showAppList,
+            )
+            if (!includeOrientation) return@update copied
+            copied.copy(
+                appRowPosition = source.appRowPosition,
+                appListVerticalAlignment = source.appListVerticalAlignment,
+                appListColumnAlignment = source.appListColumnAlignment,
+                allowLandscape = source.allowLandscape,
             ).withLandscape(
                 it.landscape.copy(
                     appRowPosition = source.landscape.appRowPosition,
