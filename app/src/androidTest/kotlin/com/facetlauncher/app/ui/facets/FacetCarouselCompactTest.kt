@@ -48,7 +48,7 @@ class FacetCarouselCompactTest {
 
         // Then the title sits fully inside it, and the subtitle that needs more room is left out
         assertTrue("title $title should be inside page $page", title.top >= page.top && title.bottom <= page.bottom)
-        composeRule.onAllNodesWithText("Starts with", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("Pick a layout", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -57,7 +57,7 @@ class FacetCarouselCompactTest {
         setAddPage(height = 320, compact = false)
 
         // Then the full content, subtitle included, is there
-        composeRule.onAllNodesWithText("Starts with", substring = true).assertCountEquals(1)
+        composeRule.onAllNodesWithText("Pick a layout", substring = true).assertCountEquals(1)
     }
 
     @Test

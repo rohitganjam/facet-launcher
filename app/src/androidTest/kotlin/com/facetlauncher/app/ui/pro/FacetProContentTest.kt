@@ -89,7 +89,7 @@ class FacetProContentTest {
     fun theFeatureListNamesTheRuleLimitWidgetStacksAndDailyWallpaper() {
         show(state = FacetProUiState())
 
-        composeRule.onNodeWithText("Free includes 2 schedule rules", substring = true).assertExists()
+        composeRule.onNodeWithText("Free includes 2 rules, schedule or location", substring = true).assertExists()
         composeRule.onNodeWithText("Widget stacks").performScrollTo().assertExists()
         composeRule.onNodeWithText("Stack up to 5 clocks and widgets", substring = true).assertExists()
         composeRule.onNodeWithText("Daily wallpaper").performScrollTo().assertExists()
