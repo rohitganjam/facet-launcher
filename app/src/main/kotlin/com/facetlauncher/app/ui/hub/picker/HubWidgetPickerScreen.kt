@@ -63,6 +63,7 @@ import com.facetlauncher.app.data.model.NativeWidgetRef
 import com.facetlauncher.app.data.model.AppProfile
 import com.facetlauncher.app.data.model.WidgetProviderOption
 import com.facetlauncher.app.ui.components.SettingsScreenHeader
+import com.facetlauncher.app.ui.components.blockTouchesBehind
 import com.facetlauncher.app.ui.components.StickyHeaderLayout
 import com.facetlauncher.app.ui.components.OtherScopeBadge
 import com.facetlauncher.app.ui.components.ProfileTab
@@ -168,6 +169,7 @@ internal fun HubWidgetPickerContent(
         modifier = modifier
             .fillMaxSize()
             .background(Surface)
+            .blockTouchesBehind()
             .testTag("hub_widget_picker_screen"),
     ) {
         val tileWidth = widgetTileWidth(maxWidth - WIDGET_PICKER_HORIZONTAL_PADDING * 2)

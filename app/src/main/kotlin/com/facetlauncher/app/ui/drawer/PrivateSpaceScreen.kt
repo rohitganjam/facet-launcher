@@ -47,6 +47,7 @@ import com.facetlauncher.app.ui.components.FolderContentsSheet
 import com.facetlauncher.app.ui.components.FolderSheetHeaderAction
 import com.facetlauncher.app.ui.components.RecencyIcon
 import com.facetlauncher.app.ui.components.RecentlyInstalledIcon
+import com.facetlauncher.app.ui.components.blockTouchesBehind
 import com.facetlauncher.app.ui.theme.PrivateSpaceTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -77,6 +78,7 @@ fun PrivateSpaceScreen(
             modifier = modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
+                .blockTouchesBehind()
                 .windowInsetsPadding(WindowInsets.systemBars)
                 .testTag("private_space_screen"),
         ) {

@@ -46,6 +46,7 @@ import com.facetlauncher.app.ui.components.PrimaryButton
 import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.components.ThemedDropdownMenu
 import com.facetlauncher.app.ui.components.ThemedDropdownMenuItem
+import com.facetlauncher.app.ui.components.blockTouchesBehind
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.Muted
@@ -54,7 +55,7 @@ import com.facetlauncher.app.ui.theme.SurfaceContainer
 /** A facet's hidden apps, stateless: the list, or the Add apps picker while [HiddenAppsUiState.picking]. */
 @Composable
 fun HiddenAppsScreen(state: HiddenAppsUiState, callbacks: HiddenAppsCallbacks, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize().background(SurfaceContainer).testTag("hidden_apps_screen")) {
+    Box(modifier = modifier.fillMaxSize().background(SurfaceContainer).blockTouchesBehind().testTag("hidden_apps_screen")) {
         if (state.picking) HiddenAppsPicker(state, callbacks) else HiddenAppsList(state, callbacks)
     }
 }

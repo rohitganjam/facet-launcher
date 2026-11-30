@@ -62,6 +62,7 @@ import com.facetlauncher.app.ui.components.PrimaryButton
 import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.components.ThemedDropdownMenu
 import com.facetlauncher.app.ui.components.ThemedDropdownMenuItem
+import com.facetlauncher.app.ui.components.blockTouchesBehind
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.ErrorColor
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
@@ -83,7 +84,7 @@ fun AppVaultScreen(
     screenLockAvailable: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize().background(SurfaceContainer).testTag("app_vault_screen")) {
+    Box(modifier = modifier.fillMaxSize().background(SurfaceContainer).blockTouchesBehind().testTag("app_vault_screen")) {
         when (state.stage) {
             VaultStage.LOCKED -> Unit
             VaultStage.INTRO -> VaultIntroPage(screenLockAvailable, callbacks)
