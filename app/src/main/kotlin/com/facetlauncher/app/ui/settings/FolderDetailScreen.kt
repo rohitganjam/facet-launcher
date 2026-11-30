@@ -66,7 +66,6 @@ import com.facetlauncher.app.ui.components.RenameDialog
 import com.facetlauncher.app.ui.components.ReorderRowDefaults
 import com.facetlauncher.app.ui.components.SettingsCard
 import com.facetlauncher.app.ui.components.StickyHeaderLayout
-import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.components.TonalButton
 import com.facetlauncher.app.ui.components.rememberDragReorderState
 import com.facetlauncher.app.ui.theme.ErrorColor

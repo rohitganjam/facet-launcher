@@ -2,9 +2,6 @@ package com.facetlauncher.app.ui.settings
 
 import com.facetlauncher.app.data.WorkProfileInfo
 import com.facetlauncher.app.data.model.LauncherSettings
-import com.facetlauncher.app.data.model.PlacedItem
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 
 data class SettingsUiState(
     val settings: LauncherSettings = LauncherSettings(),

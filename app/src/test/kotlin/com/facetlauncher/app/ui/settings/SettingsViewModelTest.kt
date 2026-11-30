@@ -8,7 +8,6 @@ import com.facetlauncher.app.data.WorkProfileInfo
 import com.facetlauncher.app.data.WorkProfileRepository
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.LauncherSettings
-import com.facetlauncher.app.data.model.PlacedItem
 import com.facetlauncher.app.domain.ObserveSettingsScreenStateUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,8 +27,6 @@ import org.junit.runner.RunWith
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
 import org.robolectric.RobolectricTestRunner
-import com.facetlauncher.app.data.model.PlacementTarget
-import com.facetlauncher.app.domain.ObservePlacedItemsUseCase
 
 /** [SettingsViewModel] is purely observational now — every mutable section lives in its own screen/ViewModel — so this only exercises the summary state it composes for the main list's rows. */
 @OptIn(ExperimentalCoroutinesApi::class)

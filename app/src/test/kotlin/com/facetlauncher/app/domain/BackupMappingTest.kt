@@ -20,8 +20,6 @@ import com.facetlauncher.app.data.model.AppListVerticalAlignment
 import com.facetlauncher.app.data.model.AppRowPosition
 import com.facetlauncher.app.data.model.BackupFacet
 import com.facetlauncher.app.data.model.ClockAlignment
-import com.facetlauncher.app.data.model.ClockColorOption
-import com.facetlauncher.app.data.model.ClockDateStyle
 import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.data.local.AppPlacementEntity
 import com.facetlauncher.app.data.local.FolderPlacementEntity

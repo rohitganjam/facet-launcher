@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.toSize
 import com.facetlauncher.app.ui.components.ThemedModalBottomSheet
 import com.facetlauncher.app.ui.home.HomeMenuMode
 import com.facetlauncher.app.ui.home.HomeClockActions
-import com.facetlauncher.app.ui.home.HomeClockState
 import com.facetlauncher.app.ui.theme.SurfaceContainer
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter

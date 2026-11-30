@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetProviderInfo
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.center
 import androidx.compose.ui.test.junit4.createComposeRule

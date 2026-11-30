@@ -13,15 +13,11 @@ import com.facetlauncher.app.data.model.AppRowPresentation
 import com.facetlauncher.app.data.model.CalendarDisplayOptions
 import com.facetlauncher.app.data.model.ClockAlignment
 import com.facetlauncher.app.data.model.ClockWidgetConfig
-import com.facetlauncher.app.data.model.ClockColorOption
-import com.facetlauncher.app.data.model.ClockDateStyle
-import com.facetlauncher.app.data.model.ClockFontOption
 import com.facetlauncher.app.data.model.ClockStackItem
 import com.facetlauncher.app.data.model.ClockStackItemKind
 import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.data.model.clockStackLimit
 import com.facetlauncher.app.data.model.nativeClockPage
-import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.DEFAULT_CLOCK_SCALE
 import com.facetlauncher.app.data.model.Facet
@@ -32,8 +28,6 @@ import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.ListContentMode
 import com.facetlauncher.app.data.model.landscape
 import com.facetlauncher.app.data.model.resolveLandscape
-import com.facetlauncher.app.data.model.WeatherIconStyle
-import com.facetlauncher.app.data.model.WidgetWeatherLocation
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 

@@ -16,10 +16,8 @@ import com.facetlauncher.app.data.model.AppListColumnAlignment
 import com.facetlauncher.app.data.model.AppListGridColumns
 import com.facetlauncher.app.data.model.AppListGridDisplayMode
 import com.facetlauncher.app.data.model.AppListLayout
-import com.facetlauncher.app.data.model.ClockColorOption
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.RecentlyInstalledPosition
-import com.facetlauncher.app.data.model.ClockDateStyle
 import com.facetlauncher.app.data.model.ClockAlignment
 import com.facetlauncher.app.data.model.AppListVerticalAlignment
 import kotlinx.coroutines.flow.flowOf

@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.R
-import com.facetlauncher.app.data.model.AutomationTrigger
 import com.facetlauncher.app.data.model.ProReason
 import com.facetlauncher.app.ui.components.ConfirmDialog
 import com.facetlauncher.app.ui.components.LabeledDropdownRow

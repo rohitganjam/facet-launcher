@@ -6687,11 +6687,11 @@ Repositories, use cases, ViewModels, DAOs, converters and migrations that have n
 |---|---|
 | `data/AccessibilityAccessRepository.kt` | GesturesViewModelTest, PermissionsScreenTest, PermissionsViewModelTest |
 | `data/BillingRepository.kt` | FacetProViewModelTest, PlayEntitlementRepositoryTest |
-| `data/CalendarPermissionRepository.kt` | AppearanceSettingsViewModelTest, CalendarSettingsSheetTest, CalendarSettingsViewModelTest, EnsureCalendarColorsUseCaseTest, FacetCarouselScreenTest, HomeDrawerRouteTest, KeyboardDismissalTest, NativeWidgetAccessViewModelTest, NativeWidgetConfigViewModelTest, ObserveFacetPreviewsUseCaseTest, ObserveHomeScreenStateUseCaseTest, ObserveNativeWidgetOverridesUseCaseTest, PermissionsScreenTest, PermissionsViewModelTest |
+| `data/CalendarPermissionRepository.kt` | AppearanceSettingsViewModelTest, CalendarSettingsViewModelTest, EnsureCalendarColorsUseCaseTest, FacetCarouselScreenTest, HomeDrawerRouteTest, KeyboardDismissalTest, NativeWidgetAccessViewModelTest, NativeWidgetConfigViewModelTest, ObserveFacetPreviewsUseCaseTest, ObserveHomeScreenStateUseCaseTest, ObserveNativeWidgetOverridesUseCaseTest, PermissionsViewModelTest |
 | `data/ContactPermissionRepository.kt` | DrawerViewModelTest, HomeDrawerRouteTest, KeyboardDismissalTest, PermissionsScreenTest, PermissionsViewModelTest |
 | `data/DeviceConditionsRepository.kt` | **none** |
 | `data/EntitlementRepository.kt` | ClockWidgetFacetControllerTest, FacetCarouselScreenTest, HomeDrawerRouteTest, HomeViewModelTest, KeyboardDismissalTest, ManageFacetsScreenTest, SettingsScreenTest |
-| `data/NotificationAccessRepository.kt` | AppearanceSettingsViewModelTest, DrawerViewModelTest, FacetSettingsViewModelTest, HomeDrawerRouteTest, KeyboardDismissalTest, NativeWidgetAccessViewModelTest, NotificationAccessExplanationViewModelTest, ObserveAppNotificationsUseCaseTest, ObserveHomeScreenStateUseCaseTest, PermissionsScreenTest, PermissionsViewModelTest |
+| `data/NotificationAccessRepository.kt` | AppearanceSettingsViewModelTest, DrawerViewModelTest, FacetSettingsViewModelTest, KeyboardDismissalTest, NativeWidgetAccessViewModelTest, NotificationAccessExplanationViewModelTest, ObserveAppNotificationsUseCaseTest, ObserveHomeScreenStateUseCaseTest, PermissionsScreenTest, PermissionsViewModelTest |
 | `data/ScreenCaptureRepository.kt` | CaptureWallpaperUseCaseTest, WallpaperCaptureViewModelTest, WallpaperCopyPillViewModelTest |
 | `data/SecureFolderRepository.kt` | DrawerViewModelTest, HomeDrawerRouteTest, KeyboardDismissalTest |
 | `data/SystemThemeRepository.kt` | **none** |

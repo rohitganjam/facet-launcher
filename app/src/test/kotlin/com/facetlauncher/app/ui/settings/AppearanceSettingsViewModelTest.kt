@@ -1,9 +1,5 @@
 package com.facetlauncher.app.ui.settings
 
-import com.facetlauncher.app.eqOf
-import com.facetlauncher.app.LandscapeTransformCaptor
-import com.facetlauncher.app.data.model.LandscapeOverrides
-import com.facetlauncher.app.data.model.AppListColumnAlignment
 import androidx.lifecycle.SavedStateHandle
 import com.facetlauncher.app.data.CalendarPermissionRepository
 import com.facetlauncher.app.data.CalendarRepository
@@ -51,14 +47,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
 import com.facetlauncher.app.data.model.PlacementTarget
 import com.facetlauncher.app.domain.ApplyFacetDefaultsUseCase
-import com.facetlauncher.app.domain.FacetDefaultsScope
 import com.facetlauncher.app.domain.ObserveActiveFacetItemsUseCase
 import com.facetlauncher.app.domain.ObservePlacedItemsUseCase
 import com.facetlauncher.app.data.model.PlacementList

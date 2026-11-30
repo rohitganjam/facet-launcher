@@ -1,10 +1,8 @@
 package com.facetlauncher.app.ui.facets
 
 import com.facetlauncher.app.domain.SelectPreviewAppsUseCase
-import com.facetlauncher.app.domain.GetInstalledAppsUseCase
 import com.facetlauncher.app.data.model.PlacementTarget
 import com.facetlauncher.app.data.model.PlacementList
-import com.facetlauncher.app.data.model.AppRowPresentation
 import com.facetlauncher.app.data.getTestableApps
 import com.facetlauncher.app.data.WallpaperRepository
 import com.facetlauncher.app.data.DefaultAppRepository
@@ -36,7 +34,6 @@ import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.local.FacetDatabase
 import com.facetlauncher.app.domain.ObservePlacedItemsUseCase
-import com.facetlauncher.app.domain.ActivateFacetByIdUseCase
 import com.facetlauncher.app.ui.testAutomation
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import java.io.File

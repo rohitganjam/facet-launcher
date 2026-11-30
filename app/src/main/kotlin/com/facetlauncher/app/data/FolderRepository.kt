@@ -5,7 +5,6 @@ import com.facetlauncher.app.data.local.FolderDao
 import com.facetlauncher.app.data.local.FolderEntity
 import com.facetlauncher.app.data.local.FolderWithApps
 import com.facetlauncher.app.data.model.AppInfo
-import com.facetlauncher.app.data.model.AppProfile
 import com.facetlauncher.app.data.model.Folder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

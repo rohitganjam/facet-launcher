@@ -10,8 +10,6 @@ import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.ClockWidgetConfig
 import com.facetlauncher.app.domain.UpdateClockConfigUseCase
 import com.facetlauncher.app.domain.effectiveClockConfig
-import com.facetlauncher.app.data.model.landscape
-import com.facetlauncher.app.data.model.ClockAlignment
 import com.facetlauncher.app.data.model.ClockColorOption
 import com.facetlauncher.app.data.model.ClockDateStyle
 import com.facetlauncher.app.data.model.ClockFontOption

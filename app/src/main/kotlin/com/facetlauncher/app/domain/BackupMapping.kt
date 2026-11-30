@@ -33,18 +33,10 @@ import com.facetlauncher.app.data.model.NotificationBadgeStyle
 import com.facetlauncher.app.data.model.BackupFolder
 import com.facetlauncher.app.data.model.BackupFolderPlacement
 import com.facetlauncher.app.data.model.BackupWidgetPlacement
-import com.facetlauncher.app.data.model.CalendarDisplayOptions
 import com.facetlauncher.app.data.model.AppListVerticalAlignment
 import com.facetlauncher.app.data.model.ClockAlignment
-import com.facetlauncher.app.data.model.ClockColorOption
-import com.facetlauncher.app.data.model.ClockDateStyle
-import com.facetlauncher.app.data.model.ClockFontOption
-import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.ListContentMode
-import com.facetlauncher.app.data.model.WeatherIconStyle
-import com.facetlauncher.app.data.model.decodeWeatherLocation
-import com.facetlauncher.app.data.model.encodeWeatherLocation
 
 /** F14 Backup & Restore — entity <-> DTO mapping shared by [ExportBackupUseCase]/[ImportBackupUseCase]. Every enum round-trips through its raw name with a fallback to the field's own default, matching `Converters.kt`'s established pattern. */
 

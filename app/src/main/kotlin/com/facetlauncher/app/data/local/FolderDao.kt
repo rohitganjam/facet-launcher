@@ -7,7 +7,6 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.Transaction
-import com.facetlauncher.app.data.model.AppProfile
 import kotlinx.coroutines.flow.Flow
 
 data class FolderWithApps(

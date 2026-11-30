@@ -24,7 +24,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.facetlauncher.app.data.model.FacetNotifications
 import com.facetlauncher.app.data.model.NotificationBadgeStyle
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.ScreenRotation
 import com.facetlauncher.app.data.model.Facet

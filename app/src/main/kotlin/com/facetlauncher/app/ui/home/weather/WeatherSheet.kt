@@ -11,18 +11,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,35 +26,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalConfiguration
 import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.R
-import com.facetlauncher.app.data.model.RainUnit
-import com.facetlauncher.app.data.model.WeatherHour
-import com.facetlauncher.app.domain.RainIntensity
-import com.facetlauncher.app.domain.RainSummary
-import com.facetlauncher.app.domain.WeatherCondition
-import com.facetlauncher.app.domain.WeatherDay
 import com.facetlauncher.app.domain.WeatherState
 import com.facetlauncher.app.domain.conditionOf
 import com.facetlauncher.app.domain.isNightSymbol
 import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.components.ThemedModalBottomSheet
 import com.facetlauncher.app.ui.theme.Accent
-import com.facetlauncher.app.ui.theme.FacetLauncherTheme
-import com.facetlauncher.app.ui.theme.Hairline
 import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.ui.theme.SurfaceContainer
-import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle as DateTextStyle
 import java.util.Locale
-import kotlin.math.roundToInt
 
 private val SHEET_SIDE_PADDING = 20.dp
 

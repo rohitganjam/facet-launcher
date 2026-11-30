@@ -17,7 +17,6 @@ import com.facetlauncher.app.ui.hub.picker.HubAddWidgetEvent
 import com.facetlauncher.app.ui.hub.picker.HubWidgetPickerUiState
 import com.facetlauncher.app.ui.hub.picker.WidgetPickerTab
 import com.facetlauncher.app.ui.hub.picker.pickerState
-import com.facetlauncher.app.ui.hub.picker.toSortedGroups
 import com.facetlauncher.app.data.di.IoDispatcher
 import com.facetlauncher.app.ui.hub.picker.loadPickerOptions
 import dagger.hilt.android.lifecycle.HiltViewModel

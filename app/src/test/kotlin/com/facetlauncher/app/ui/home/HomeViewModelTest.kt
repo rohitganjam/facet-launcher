@@ -5,8 +5,6 @@ import com.facetlauncher.app.data.widgetItem
 import com.facetlauncher.app.domain.ClockPlacement
 import com.facetlauncher.app.PlacementChangeCaptor
 import com.facetlauncher.app.eqOf
-import com.facetlauncher.app.LandscapeTransformCaptor
-import com.facetlauncher.app.data.model.LandscapeOverrides
 import com.facetlauncher.app.data.EntitlementRepository
 import com.facetlauncher.app.data.LockScreenController
 import com.facetlauncher.app.data.DefaultLauncherRepository

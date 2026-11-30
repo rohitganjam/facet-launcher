@@ -1,7 +1,6 @@
 package com.facetlauncher.app.ui.home
 
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -84,7 +83,6 @@ import com.facetlauncher.app.ui.components.AppIcon
 import com.facetlauncher.app.ui.components.AppIconSize
 import com.facetlauncher.app.ui.components.dashedBorder
 import com.facetlauncher.app.ui.components.PickUpReorderHost
-import com.facetlauncher.app.ui.components.longPressReleaseClickable
 import com.facetlauncher.app.ui.home.AppRow
 import com.facetlauncher.app.ui.home.FolderRow
 import com.facetlauncher.app.ui.home.FolderTileGlyph

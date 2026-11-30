@@ -9,12 +9,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.facetlauncher.app.data.model.CalendarDisplayOptions
 import com.facetlauncher.app.data.model.ClockCalendarConfig
-import com.facetlauncher.app.data.model.ClockColorOption
-import com.facetlauncher.app.data.model.ClockDateStyle
-import com.facetlauncher.app.data.model.ClockFontOption
-import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.ClockWidgetConfig
-import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.data.model.decodeNativeWidgetConfig
 import com.facetlauncher.app.data.model.decodeWeatherLocation
 import com.facetlauncher.app.data.model.encode

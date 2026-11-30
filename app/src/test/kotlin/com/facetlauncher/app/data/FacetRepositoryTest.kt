@@ -1,9 +1,6 @@
 package com.facetlauncher.app.data
 
 import com.facetlauncher.app.data.model.GlassStyle
-import com.facetlauncher.app.data.model.WidgetWeatherLocation
-import com.facetlauncher.app.data.model.WeatherCity
-import com.facetlauncher.app.data.model.DEFAULT_CLOCK_SCALE
 import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.LandscapeOverrides
 import com.facetlauncher.app.data.model.LauncherSettings
@@ -22,11 +19,6 @@ import com.facetlauncher.app.data.local.ClockStackItemEntity
 import com.facetlauncher.app.data.model.ClockAlignment
 import com.facetlauncher.app.data.model.ClockStackItemKind
 import com.facetlauncher.app.data.model.ListContentMode
-import com.facetlauncher.app.data.model.ClockTemplateId
-import com.facetlauncher.app.data.model.ClockFontOption
-import com.facetlauncher.app.data.model.ClockColorOption
-import com.facetlauncher.app.data.model.ClockDateStyle
-import com.facetlauncher.app.data.model.FontWeightOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
