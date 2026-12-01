@@ -75,12 +75,13 @@ class DailyPhotosViewModelTest {
         override suspend fun thumbnail(source: DailyPhotoSource, photo: DailyPhoto): Bitmap? = null
     }
 
-    private fun repository(): FakeRepository {
+    private fun repository(hasKey: Boolean = false): FakeRepository {
         val api = object : DailyPhotoApi {
+            override val hasUnsplash = hasKey
             override suspend fun feedJson(source: DailyPhotoSource, country: String): String? = null
             override suspend fun download(url: String, maxBytes: Int): ByteArray? = null
         }
-        val cache = DailyPhotoCache(tempFolder.newFolder("cache"), java.time.Clock.systemUTC())
+        val cache = DailyPhotoCache(tempFolder.newFolder(), java.time.Clock.systemUTC())
         return FakeRepository(api, cache, WallpaperCopyRepository(RuntimeEnvironment.getApplication(), mock(WallpaperManager::class.java)))
     }
 
@@ -112,6 +113,27 @@ class DailyPhotosViewModelTest {
 
         // Then the sheet shows Spotlight, Home only, with no mobile data warning
         assertEquals(DailyWallpaperSheet(DailyPhotoSource.SPOTLIGHT, includeLock = false, onMobileData = false), viewModel.dailyWallpaper.value.sheet)
+    }
+
+    @Test
+    fun `turning the daily wallpaper on from the unsplash tab presets a source that can rotate`() = runTest {
+        // Given the Unsplash tab is on screen
+        val viewModel = viewModel(repository())
+        viewModel.observeDaily(this)
+        viewModel.selectSource(DailyPhotoSource.UNSPLASH)
+
+        // When the switch is turned on
+        viewModel.onDailyWallpaperSwitch(true)
+
+        // Then the sheet falls back to Bing
+        assertEquals(DailyPhotoSource.BING, viewModel.dailyWallpaper.value.sheet?.source)
+    }
+
+    @Test
+    fun `unsplash is offered only with an access key`() = runTest {
+        // Given a build with no key, then one with a key
+        assertEquals(listOf(DailyPhotoSource.BING, DailyPhotoSource.SPOTLIGHT), viewModel(repository()).uiState.value.sources)
+        assertEquals(DailyPhotoSource.entries.toList(), viewModel(repository(hasKey = true)).uiState.value.sources)
     }
 
     @Test

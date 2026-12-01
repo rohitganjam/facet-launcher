@@ -32,6 +32,12 @@ open class DailyPhotoRepository @Inject constructor(
 ) {
     private val thumbnails = LruCache<String, Bitmap>(THUMBNAILS_IN_MEMORY)
 
+    /** The sources this build can offer: Unsplash only with an access key. */
+    open val sources: List<DailyPhotoSource> get() = DailyPhotoSource.entries.filter { it != DailyPhotoSource.UNSPLASH || api.hasUnsplash }
+
+    /** Reports that the Unsplash photo with this [downloadLocation] was used. */
+    open suspend fun trackDownload(downloadLocation: String) = api.trackDownload(downloadLocation)
+
     /** [source]'s photos for the phone's country: today's cache when there is one, otherwise a fetch, otherwise the last cache. */
     open suspend fun photos(source: DailyPhotoSource): DailyPhotoFeed = photos(source, feedCountry(Locale.getDefault()))
 

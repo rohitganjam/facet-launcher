@@ -73,7 +73,7 @@ internal fun DailyWallpaperCard(state: DailyWallpaperUiState, actions: DailyWall
 private fun SourceRow(source: DailyPhotoSource, onSelect: (DailyPhotoSource) -> Unit, testTag: String) {
     LabeledDropdownRow(
         title = stringResource(R.string.daily_wallpaper_source),
-        options = DailyPhotoSource.entries,
+        options = DailyPhotoSource.entries.filter { it.rotates },
         selected = source,
         label = { stringResource(it.labelRes) },
         onSelect = onSelect,

@@ -13,6 +13,7 @@ import com.facetlauncher.app.data.model.DailyPhoto
 import com.facetlauncher.app.data.model.DailyPhotoSource
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -82,6 +83,20 @@ class DailyPhotosScreenTest {
         // Then the first photo is picked and Spotlight is chosen
         assertEquals("North Window, Arches", calls.picked?.title)
         assertEquals(DailyPhotoSource.SPOTLIGHT, calls.source)
+    }
+
+    @Test
+    fun `an unsplash tab shows when offered and every tile names its credit`() {
+        // Given a build that offers Unsplash
+        val calls = Calls()
+        setContent(DailyPhotosUiState(sources = DailyPhotoSource.entries.toList().toImmutableList(), photos = photos, loading = false), calls)
+
+        // Then each tile shows its credit
+        composeRule.onAllNodesWithTag("daily_photo_credit", useUnmergedTree = true).assertCountEquals(2)
+
+        // And the third tab chooses Unsplash
+        composeRule.onNodeWithTag("daily_source_unsplash").performClick()
+        assertEquals(DailyPhotoSource.UNSPLASH, calls.source)
     }
 
     @Test

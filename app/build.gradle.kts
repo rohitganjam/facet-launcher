@@ -17,6 +17,13 @@ val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
 }
 
+// Unsplash keys come from the git-ignored `local.properties`, and reach debug builds only until Unsplash approves the app.
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties().apply {
+    if (localPropertiesFile.exists()) localPropertiesFile.inputStream().use { load(it) }
+}
+fun localString(name: String): String = "\"${localProperties.getProperty(name, "").trim()}\""
+
 android {
     namespace = "com.facetlauncher.app"
     compileSdk = 37
@@ -28,6 +35,8 @@ android {
         versionCode = 56
         versionName = "0.2.10"
         testInstrumentationRunner = "com.facetlauncher.app.HiltTestRunner"
+        buildConfigField("String", "UNSPLASH_ACCESS_KEY", "\"\"")
+        buildConfigField("String", "UNSPLASH_COLLECTION_ID", "\"\"")
     }
 
     signingConfigs {
@@ -42,6 +51,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "UNSPLASH_ACCESS_KEY", localString("unsplash.accessKey"))
+            buildConfigField("String", "UNSPLASH_COLLECTION_ID", localString("unsplash.collectionId"))
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

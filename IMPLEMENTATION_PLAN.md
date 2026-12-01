@@ -5096,3 +5096,13 @@ Orientation and the apps list's alignment move out of Apps List into their own f
 - [x] Copy from facet: "Also copy orientation and alignment" checkbox, ticked to start.
 - [x] Unit and instrumented tests green, emulator check.
 - [x] Architecture docs and test registry.
+
+## Unsplash tab, manual only (direct request)
+
+A third Daily photos tab, picked by hand, in debug builds until Unsplash approves the app.
+
+- [x] Key from `local.properties`, photo list, credits on tiles and the fit step, download tracking on set, kept out of the daily wallpaper.
+- [x] Unit tests and `DailyPhotosScreenTest` green, architecture docs and test registry.
+- [x] Check with a real access key on the emulator.
+- [ ] Before release: Unsplash's reply and production approval, the access key's protection, privacy policy and Play data safety.
+- [ ] If approved: Unsplash in the daily wallpaper, with its credit on the daily card.

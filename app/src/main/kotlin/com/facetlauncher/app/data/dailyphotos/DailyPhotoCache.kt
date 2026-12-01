@@ -55,9 +55,14 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
         }
     }
 
-    /** Full-size photos live with their source's feed: Bing's and Spotlight's addresses are on different hosts, so the address says which. */
+    /** Full-size photos live with their source's feed: each source's addresses are on their own host, so the address says which. */
     private fun originalFile(url: String): File {
-        val source = if (URI(url).host.equals(BING_HOST, ignoreCase = true)) DailyPhotoSource.BING else DailyPhotoSource.SPOTLIGHT
+        val host = URI(url).host
+        val source = when {
+            host.equals(BING_HOST, ignoreCase = true) -> DailyPhotoSource.BING
+            host.equals(UNSPLASH_IMAGE_HOST, ignoreCase = true) -> DailyPhotoSource.UNSPLASH
+            else -> DailyPhotoSource.SPOTLIGHT
+        }
         return File(File(dir(source), "originals"), sha1(url))
     }
 

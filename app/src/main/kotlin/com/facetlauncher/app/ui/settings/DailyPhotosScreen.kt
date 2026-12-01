@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,9 +53,12 @@ import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.DailyPhoto
 import com.facetlauncher.app.data.model.DailyPhotoSource
 import com.facetlauncher.app.data.model.ProReason
+import com.facetlauncher.app.data.model.UnsplashCredit
 import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.BlockingProgressOverlay
-import com.facetlauncher.app.ui.components.PillTabPair
+import com.facetlauncher.app.ui.components.PillTabs
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import com.facetlauncher.app.ui.components.SettingsCard
 import com.facetlauncher.app.ui.components.StickyHeaderLayout
 import com.facetlauncher.app.ui.components.TextActionButton
@@ -69,13 +73,13 @@ import java.time.format.FormatStyle
 import java.time.format.DateTimeParseException
 
 /**
- * Settings → Change wallpaper → Set a wallpaper with Facet: a week of photos from Bing or Windows Spotlight. Tapping one downloads its
+ * Settings → Change wallpaper → Set a wallpaper with Facet: recent photos from Bing, Windows Spotlight or Unsplash. Tapping one downloads its
  * original and hands it to [onUsePhoto] with its credit, to be framed like any chosen image; at the foot, [onChooseImage] goes to the picker.
  */
 @Composable
 fun DailyPhotosScreen(
     onBack: () -> Unit,
-    onUsePhoto: (Bitmap, String, ByteArray?) -> Unit,
+    onUsePhoto: (Bitmap, String, ByteArray?, UnsplashCredit?) -> Unit,
     onChooseImage: () -> Unit,
     onOpenFacetPro: (ProReason) -> Unit,
     modifier: Modifier = Modifier,
@@ -87,7 +91,7 @@ fun DailyPhotosScreen(
     val currentOnUsePhoto by rememberUpdatedState(onUsePhoto)
     LaunchedEffect(uiState.picked) {
         uiState.picked?.let {
-            currentOnUsePhoto(it.bitmap, it.credit, it.original)
+            currentOnUsePhoto(it.bitmap, it.credit, it.original, it.unsplash)
             viewModel.consumePicked()
         }
     }
@@ -152,7 +156,7 @@ internal fun DailyPhotosContent(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item(span = { GridItemSpan(maxLineSpan) }) { DailyWallpaperCard(dailyWallpaper, dailyActions) }
-                    item(span = { GridItemSpan(maxLineSpan) }) { SourceTabs(uiState.source, onSelectSource) }
+                    item(span = { GridItemSpan(maxLineSpan) }) { SourceTabs(uiState.sources, uiState.source, onSelectSource) }
                     gridStatus(uiState, onRetry)
                     items(uiState.photos, key = { it.imageUrl }) { photo ->
                         PhotoTile(
@@ -209,23 +213,22 @@ private fun OwnImageRow(onChooseImage: () -> Unit) {
 }
 
 @Composable
-private fun SourceTabs(selected: DailyPhotoSource, onSelect: (DailyPhotoSource) -> Unit) {
+private fun SourceTabs(sources: ImmutableList<DailyPhotoSource>, selected: DailyPhotoSource, onSelect: (DailyPhotoSource) -> Unit) {
+    val subtitle = if (DailyPhotoSource.UNSPLASH in sources) R.string.daily_photos_subtitle_unsplash else R.string.daily_photos_subtitle
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text = stringResource(R.string.daily_photos_subtitle), style = MaterialTheme.typography.bodyMedium, color = Muted)
-        PillTabPair(
-            startLabel = stringResource(DailyPhotoSource.BING.labelRes),
-            endLabel = stringResource(DailyPhotoSource.SPOTLIGHT.labelRes),
-            endSelected = selected == DailyPhotoSource.SPOTLIGHT,
-            onSelect = { spotlight -> onSelect(if (spotlight) DailyPhotoSource.SPOTLIGHT else DailyPhotoSource.BING) },
-            startTag = "daily_source_bing",
-            endTag = "daily_source_spotlight",
+        Text(text = stringResource(subtitle), style = MaterialTheme.typography.bodyMedium, color = Muted)
+        PillTabs(
+            labels = sources.map { stringResource(it.labelRes) }.toImmutableList(),
+            selectedIndex = sources.indexOf(selected).coerceAtLeast(0),
+            onSelect = { onSelect(sources[it]) },
+            tags = sources.map { "daily_source_${it.name.lowercase()}" }.toImmutableList(),
             // The page is SurfaceContainer, so the default track would vanish into it
             trackColor = Surface,
         )
     }
 }
 
-/** A photo's preview with its title and, for Bing, its date over the foot of it. */
+/** A photo's preview with its title, its credit and, for Bing, its date over the foot of it. */
 @Composable
 private fun PhotoTile(photo: DailyPhoto, today: LocalDate, isWallpaper: Boolean, loadThumbnail: suspend (DailyPhoto) -> Bitmap?, onClick: () -> Unit) {
     val currentLoad by rememberUpdatedState(loadThumbnail)
@@ -263,7 +266,9 @@ private fun PhotoTile(photo: DailyPhoto, today: LocalDate, isWallpaper: Boolean,
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = SCRIM_ALPHA))))
                 .padding(horizontal = 10.dp, vertical = 8.dp),
         ) {
-            if (photo.title.isNotEmpty()) Text(text = photo.title, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 2)
+            if (photo.title.isNotEmpty()) Text(text = photo.title, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // A name only: Unsplash's links are on the fit step, so the whole tile selects the photo.
+            if (photo.credit.isNotEmpty()) Text(text = photo.credit, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("daily_photo_credit"))
             photo.date?.let { Text(text = dateLabel(it, today), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = DATE_ALPHA)) }
         }
     }

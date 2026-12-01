@@ -189,6 +189,8 @@ class RunDailyWallpaperUseCase @Inject constructor(
             if (newestFirst.firstOrNull()?.imageUrl == state.current?.imageUrl) emptyList() else newestFirst.filter { it.imageUrl !in state.history }
         }
         DailyPhotoSource.SPOTLIGHT -> photos.filter { it.imageUrl !in state.history && it.imageUrl != state.current?.imageUrl }
+        // Not offered for the daily change: Unsplash's API is for non-automated use.
+        DailyPhotoSource.UNSPLASH -> emptyList()
     }
 
     private suspend fun failed(problem: DailyWallpaperProblem): DailyRunOutcome {

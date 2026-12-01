@@ -9,10 +9,12 @@ import androidx.lifecycle.viewModelScope
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.WallpaperCopyRepository
 import com.facetlauncher.app.data.WallpaperRepository
+import com.facetlauncher.app.data.dailyphotos.DailyPhotoRepository
 import com.facetlauncher.app.data.dailyphotos.DailyWallpaperRepository
 import com.facetlauncher.app.data.model.HomeWallpaper
 import com.facetlauncher.app.data.model.OtherScreenPrompt
 import com.facetlauncher.app.data.model.ScreenSize
+import com.facetlauncher.app.data.model.UnsplashCredit
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import com.facetlauncher.app.domain.NoteManualWallpaperUseCase
@@ -56,6 +58,8 @@ data class WallpaperUiState(
     val offerCopy: Boolean = false,
     /** The credit of the daily photo being framed, shown as it was given; `null` for a photo the user chose. */
     val credit: String? = null,
+    /** Set while the photo being framed is from Unsplash: it is credited with links instead of [credit]. */
+    val unsplash: UnsplashCredit? = null,
     /** `true` while the photo being framed is a screenshot of the current wallpaper: it is stored as the copy only, not set as the wallpaper. */
     val copyOnly: Boolean = false,
     /** `true` while framing the user's own image with the daily wallpaper on: setting it turns the daily change off, and the fit step says so. */
@@ -78,6 +82,7 @@ class WallpaperViewModel @Inject constructor(
     dailyWallpaperRepository: DailyWallpaperRepository,
     private val noteManualWallpaper: NoteManualWallpaperUseCase,
     private val observeScreens: ObserveWallpaperScreensUseCase,
+    private val dailyPhotoRepository: DailyPhotoRepository,
 ) : ViewModel() {
 
     private data class Local(
@@ -96,6 +101,7 @@ class WallpaperViewModel @Inject constructor(
         val pickerBaseline: Int? = null,
         val offerCopy: Boolean = false,
         val credit: String? = null,
+        val unsplash: UnsplashCredit? = null,
         val copyOnly: Boolean = false,
         /** The photo being framed is one of the daily photos, not the user's own image. */
         val fromDailyPhoto: Boolean = false,
@@ -120,6 +126,7 @@ class WallpaperViewModel @Inject constructor(
             // Gone as soon as a matching copy exists, however it got there (the offer's button, the capture row, the pill).
             offerCopy = state.offerCopy && (copy == null || stale),
             credit = state.credit,
+            unsplash = state.unsplash,
             copyOnly = state.copyOnly,
             turnsOffDailyWallpaper = daily.enabled && state.picked != null && !state.copyOnly && !state.fromDailyPhoto,
             fitScreens = screens.sizes,
@@ -176,14 +183,14 @@ class WallpaperViewModel @Inject constructor(
         viewModelScope.launch {
             local.update { it.copy(working = true, failed = false, originalNotKept = false) }
             val photo = wallpaperCopyRepository.decodePicked(uri, MAX_PICKED_SIDE)
-            local.update { it.copy(picked = photo, pickedUri = uri, pickedBytes = null, credit = null, fromDailyPhoto = false, working = false, failed = photo == null) }
+            local.update { it.copy(picked = photo, pickedUri = uri, pickedBytes = null, credit = null, unsplash = null, fromDailyPhoto = false, working = false, failed = photo == null) }
         }
     }
 
     /** A daily photo was downloaded: frame it, with its [credit] shown on it. */
-    fun onPickedBitmap(photo: Bitmap, credit: String, original: ByteArray? = null) = local.update { it.copy(picked = photo, pickedUri = null, pickedBytes = original, credit = credit.ifBlank { null }, copyOnly = false, fromDailyPhoto = true, failed = false) }
+    fun onPickedBitmap(photo: Bitmap, credit: String, original: ByteArray? = null, unsplash: UnsplashCredit? = null) = local.update { it.copy(picked = photo, pickedUri = null, pickedBytes = original, credit = credit.ifBlank { null }, unsplash = unsplash, copyOnly = false, fromDailyPhoto = true, failed = false) }
 
-    fun cancelFit() = local.update { it.copy(picked = null, pickedUri = null, pickedBytes = null, credit = null, failed = false) }
+    fun cancelFit() = local.update { it.copy(picked = null, pickedUri = null, pickedBytes = null, credit = null, unsplash = null, failed = false) }
 
     /** The user framed [visible] of the picked photo: set it as the wallpaper, store what each screen shows of it as the glass copies, and keep the original. */
     fun confirmFit(visible: RectF, includeLock: Boolean) {
@@ -196,9 +203,17 @@ class WallpaperViewModel @Inject constructor(
             val result = if (copyOnly) SetWallpaperResult(useScreenshotAsCopy(photo, visible)) else setWallpaperFromPhoto(photo, visible, includeLock, original)
             val done = result.set
             if (done && !copyOnly) noteManualWallpaper(fromDailyPhoto = local.value.fromDailyPhoto)
-            local.update { it.copy(picked = if (done) null else it.picked, pickedUri = if (done) null else it.pickedUri, pickedBytes = if (done) null else it.pickedBytes, credit = if (done) null else it.credit, working = false, failed = !done, originalNotKept = done && !result.originalKept) }
+            if (done && !copyOnly) reportUse(local.value.unsplash)
+            local.update { (if (done) it.withoutPicked() else it).copy(working = false, failed = !done, originalNotKept = done && !result.originalKept) }
         }
     }
+
+    /** Unsplash counts a photo as used once it is set, not when it is only previewed. Not waited for. */
+    private fun reportUse(credit: UnsplashCredit?) {
+        if (credit != null) viewModelScope.launch { dailyPhotoRepository.trackDownload(credit.downloadLocation) }
+    }
+
+    private fun Local.withoutPicked() = copy(picked = null, pickedUri = null, pickedBytes = null, credit = null, unsplash = null)
 
     fun removeCopy() {
         local.update { it.copy(originalNotKept = false) }

@@ -19,10 +19,16 @@ interface DailyPhotoApi {
 
     /** The bytes at [url] (an address [isAllowedImageUrl] accepts), or `null` when it fails or is larger than [maxBytes]. */
     suspend fun download(url: String, maxBytes: Int): ByteArray?
+
+    /** `true` when this build has an Unsplash access key. */
+    val hasUnsplash: Boolean get() = false
+
+    /** Tells Unsplash its photo was used, at the photo's [downloadLocation]. A failure is ignored. */
+    suspend fun trackDownload(downloadLocation: String) {}
 }
 
 /**
- * Bing's photo of the day and Windows Spotlight, both from Microsoft's own services. With [MetWeatherApi][com.facetlauncher.app.data.weather.MetWeatherApi]
+ * Bing's photo of the day and Windows Spotlight from Microsoft's own services, and Unsplash's API. With [MetWeatherApi][com.facetlauncher.app.data.weather.MetWeatherApi]
  * the only code that opens a network connection in the app, and only when the user opens Daily photos or picks a photo.
  */
 @Singleton
@@ -30,25 +36,41 @@ class HttpDailyPhotoApi @Inject constructor(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : DailyPhotoApi {
 
-    override suspend fun feedJson(source: DailyPhotoSource, country: String): String? = withBrowserAgentFallback(USER_AGENT) { agent ->
-        when (source) {
-            DailyPhotoSource.BING -> fetchText(bingFeedUrl(country, Locale.getDefault()), agent)?.takeIf { parseBingFeed(it)?.isNotEmpty() == true }
-            DailyPhotoSource.SPOTLIGHT ->
-                fetchSpotlight(spotlightCandidates(country, Locale.getDefault()), SPOTLIGHT_CALLS, SPOTLIGHT_ENOUGH) { c, l -> fetchText(spotlightUrl(c, l), agent) }
+    override val hasUnsplash: Boolean = BuildConfig.UNSPLASH_ACCESS_KEY.isNotEmpty()
+
+    override suspend fun feedJson(source: DailyPhotoSource, country: String): String? = when (source) {
+        DailyPhotoSource.BING -> withBrowserAgentFallback(USER_AGENT) { agent ->
+            fetchText(bingFeedUrl(country, Locale.getDefault()), agent)?.takeIf { parseBingFeed(it)?.isNotEmpty() == true }
         }
+        DailyPhotoSource.SPOTLIGHT -> withBrowserAgentFallback(USER_AGENT) { agent ->
+            fetchSpotlight(spotlightCandidates(country, Locale.getDefault()), SPOTLIGHT_CALLS, SPOTLIGHT_ENOUGH) { c, l -> fetchText(spotlightUrl(c, l), agent) }
+        }
+        // No browser fallback: Unsplash knows the app by its key.
+        DailyPhotoSource.UNSPLASH ->
+            if (hasUnsplash) request(unsplashFeedUrl(BuildConfig.UNSPLASH_COLLECTION_ID), MAX_FEED_BYTES, USER_AGENT, unsplashKey = true)?.toString(Charsets.UTF_8) else null
+    }
+
+    override suspend fun trackDownload(downloadLocation: String) {
+        if (hasUnsplash && isUnsplashApiUrl(downloadLocation)) request(downloadLocation, MAX_FEED_BYTES, USER_AGENT, unsplashKey = true)
     }
 
     private suspend fun fetchText(address: String, userAgent: String): String? = request(address, MAX_FEED_BYTES, userAgent)?.toString(Charsets.UTF_8)
 
     override suspend fun download(url: String, maxBytes: Int): ByteArray? = if (isAllowedImageUrl(url)) request(url, maxBytes, USER_AGENT) else null
 
-    private suspend fun request(address: String, maxBytes: Int, userAgent: String): ByteArray? = withContext(ioDispatcher) {
+    private suspend fun request(address: String, maxBytes: Int, userAgent: String, unsplashKey: Boolean = false): ByteArray? = withContext(ioDispatcher) {
         runCatching {
             val connection = URL(address).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = TIMEOUT_MS
                 connection.readTimeout = TIMEOUT_MS
                 connection.setRequestProperty("User-Agent", userAgent)
+                if (unsplashKey) {
+                    // A redirect would carry the key to wherever it points.
+                    connection.instanceFollowRedirects = false
+                    connection.setRequestProperty("Authorization", "Client-ID ${BuildConfig.UNSPLASH_ACCESS_KEY}")
+                    connection.setRequestProperty("Accept-Version", "v1")
+                }
                 if (connection.responseCode != HttpURLConnection.HTTP_OK || connection.contentLength > maxBytes) return@runCatching null
                 connection.inputStream.use { readAtMost(it, maxBytes) }
             } finally {
@@ -86,6 +108,14 @@ class HttpDailyPhotoApi @Inject constructor(
         const val FEED_COUNT = 7
 
         val USER_AGENT = "FacetLauncher/${BuildConfig.VERSION_NAME} github.com/rohitganjam/facet-launcher"
+
+        /** The photos of the curated [collectionId], or of Unsplash's wallpapers topic when none is set. */
+        fun unsplashFeedUrl(collectionId: String): String {
+            val list = if (collectionId.isEmpty()) "topics/wallpapers" else "collections/$collectionId"
+            return "https://$UNSPLASH_API_HOST/$list/photos?per_page=$UNSPLASH_COUNT&orientation=portrait"
+        }
+
+        private const val UNSPLASH_COUNT = 20
 
         fun spotlightUrl(country: String, locale: String): String = "$SPOTLIGHT_URL&country=$country&locale=$locale"
 

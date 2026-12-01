@@ -274,6 +274,9 @@
     <string name="daily_own_image_subtitle">Da sua galeria ou dos seus arquivos</string>
     <string name="daily_source_bing">Bing</string>
     <string name="daily_source_spotlight">Spotlight</string>
+    <string name="daily_source_unsplash">Unsplash</string>
+    <string name="daily_photos_subtitle_unsplash">Fotos recentes do Bing, do Windows Spotlight e do Unsplash</string>
+    <string name="wallpaper_credit_unsplash">Foto de %1$s no %2$s</string>
     <string name="daily_today">Hoje</string>
     <string name="daily_failed">Não foi possível carregar as fotos. Verifique sua conexão e tente novamente.</string>
     <string name="daily_retry">Tentar novamente</string>
