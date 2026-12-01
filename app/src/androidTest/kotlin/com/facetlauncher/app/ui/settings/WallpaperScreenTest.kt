@@ -439,6 +439,20 @@ class WallpaperScreenTest {
         assertNull(calls.confirmedLock)
     }
 
+    @Test
+    fun `the back arrow on the fit step cancels it`() {
+        // Given a photo being framed
+        val calls = Calls()
+        setContent(WallpaperUiState(picked = bitmap(300, 400)), calls)
+
+        // When the header's back arrow is tapped
+        composeRule.onNodeWithTag("back_button").performClick()
+
+        // Then it is a cancel and nothing was confirmed
+        assertEquals(1, calls.cancelled)
+        assertNull(calls.confirmedLock)
+    }
+
     /** A landscape photo framed in the screen-shaped window: it can be moved sideways and zoomed. */
     private fun fitStep(calls: Calls) = setContent(WallpaperUiState(picked = bitmap(1200, 600)), calls)
 

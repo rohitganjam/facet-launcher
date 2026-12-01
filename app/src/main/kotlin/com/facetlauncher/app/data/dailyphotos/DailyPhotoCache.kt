@@ -21,7 +21,16 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
 
     private fun dir(source: DailyPhotoSource) = File(root, source.name.lowercase())
     private fun feedFile(source: DailyPhotoSource, country: String) = File(dir(source), "feed_$country.txt")
-    private fun thumbFile(source: DailyPhotoSource, url: String) = File(File(dir(source), "thumbs"), sha1(url))
+    private fun thumbFile(source: DailyPhotoSource, url: String) = File(File(dir(source), "thumbs"), fileName(url))
+
+    /**
+     * The name [url] is stored under. Unsplash's query carries tracking that can differ between lists, so its photos are known by the path
+     * alone; elsewhere the query can be what names the photo.
+     */
+    private fun fileName(url: String): String {
+        val isUnsplash = runCatching { URI(url).host }.getOrNull().equals(UNSPLASH_IMAGE_HOST, ignoreCase = true)
+        return sha1(if (isUnsplash) url.substringBefore('?') else url)
+    }
 
     fun readFeed(source: DailyPhotoSource, country: String): CachedFeed? = runCatching {
         val file = feedFile(source, country)
@@ -38,9 +47,9 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
             val file = feedFile(source, country)
             file.parentFile?.mkdirs()
             file.writeText("${today()}\n$json")
-            val keep = keepThumbUrls.map(::sha1).toSet()
+            val keep = keepThumbUrls.map(::fileName).toSet()
             File(dir(source), "thumbs").listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
-            val keepImages = keepImageUrls.map(::sha1).toSet()
+            val keepImages = keepImageUrls.map(::fileName).toSet()
             File(dir(source), "originals").listFiles()?.filter { it.name !in keepImages }?.forEach { it.delete() }
         }
     }
@@ -63,7 +72,7 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
             host.equals(UNSPLASH_IMAGE_HOST, ignoreCase = true) -> DailyPhotoSource.UNSPLASH
             else -> DailyPhotoSource.SPOTLIGHT
         }
-        return File(File(dir(source), "originals"), sha1(url))
+        return File(File(dir(source), "originals"), fileName(url))
     }
 
     /** [url]'s full-size photo if it was saved and its feed still lists it. */

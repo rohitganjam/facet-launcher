@@ -5104,5 +5104,6 @@ A third Daily photos tab, picked by hand, in debug builds until Unsplash approve
 - [x] Key from `local.properties`, photo list, credits on tiles and the fit step, download tracking on set, kept out of the daily wallpaper.
 - [x] Unit tests and `DailyPhotosScreenTest` green, architecture docs and test registry.
 - [x] Check with a real access key on the emulator.
+- [x] Landscape photos and the textures-patterns topic, cache matched without the query, standard header on the fit step.
 - [ ] Before release: Unsplash's reply and production approval, the access key's protection, privacy policy and Play data safety.
 - [ ] If approved: Unsplash in the daily wallpaper, with its credit on the daily card.

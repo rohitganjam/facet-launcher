@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -403,16 +405,16 @@ internal fun WallpaperFitStep(
     val geometry = if (boxSize.width == 0 || boxSize.height == 0) null else FitGeometry(photo.width, photo.height, boxSize.width.toFloat(), boxSize.height.toFloat())
     val currentFit = geometry?.let { fit ?: WallpaperFit.initial(it) }
 
+    // Nothing here scrolls, so the header just sits above the rest. It takes the top inset itself.
+    Column(modifier = modifier.fillMaxSize().background(SurfaceContainer).testTag("wallpaper_fit_step")) {
+    SettingsScreenHeader(title = stringResource(R.string.wallpaper_fit_title), onBack = onCancel)
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SurfaceContainer)
-            .testTag("wallpaper_fit_step")
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+        modifier = Modifier
+            .weight(1f)
+            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = stringResource(R.string.wallpaper_fit_title), style = MaterialTheme.typography.headlineSmall, color = Ink)
         Text(text = stringResource(R.string.wallpaper_fit_hint), style = MaterialTheme.typography.bodyMedium, color = Muted)
         if (frame.others.isNotEmpty()) OtherScreenNote()
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -446,6 +448,7 @@ internal fun WallpaperFitStep(
                 modifier = Modifier.testTag("wallpaper_fit_set"),
             )
         }
+    }
     }
 }
 

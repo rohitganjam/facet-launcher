@@ -47,8 +47,10 @@ class HttpDailyPhotoApi @Inject constructor(
         }
         // No browser fallback: Unsplash knows the app by its key.
         DailyPhotoSource.UNSPLASH ->
-            if (hasUnsplash) request(unsplashFeedUrl(BuildConfig.UNSPLASH_COLLECTION_ID), MAX_FEED_BYTES, USER_AGENT, unsplashKey = true)?.toString(Charsets.UTF_8) else null
+            if (hasUnsplash) mergeUnsplashResponses(unsplashFeedUrls(BuildConfig.UNSPLASH_COLLECTION_ID).mapNotNull { fetchUnsplash(it) }) else null
     }
+
+    private suspend fun fetchUnsplash(address: String): String? = request(address, MAX_UNSPLASH_FEED_BYTES, USER_AGENT, unsplashKey = true)?.toString(Charsets.UTF_8)
 
     override suspend fun trackDownload(downloadLocation: String) {
         if (hasUnsplash && isUnsplashApiUrl(downloadLocation)) request(downloadLocation, MAX_FEED_BYTES, USER_AGENT, unsplashKey = true)
@@ -109,13 +111,17 @@ class HttpDailyPhotoApi @Inject constructor(
 
         val USER_AGENT = "FacetLauncher/${BuildConfig.VERSION_NAME} github.com/rohitganjam/facet-launcher"
 
-        /** The photos of the curated [collectionId], or of Unsplash's wallpapers topic when none is set. */
-        fun unsplashFeedUrl(collectionId: String): String {
-            val list = if (collectionId.isEmpty()) "topics/wallpapers" else "collections/$collectionId"
-            return "https://$UNSPLASH_API_HOST/$list/photos?per_page=$UNSPLASH_COUNT&orientation=portrait"
+        /** The photos of the curated [collectionId], or when none is set, of each of Unsplash's [UNSPLASH_TOPICS]. */
+        fun unsplashFeedUrls(collectionId: String): List<String> {
+            val lists = if (collectionId.isEmpty()) UNSPLASH_TOPICS.map { "topics/$it" } else listOf("collections/$collectionId")
+            return lists.map { "https://$UNSPLASH_API_HOST/$it/photos?per_page=$UNSPLASH_COUNT" }
         }
 
+        private val UNSPLASH_TOPICS = listOf("wallpapers", "textures-patterns")
         private const val UNSPLASH_COUNT = 20
+
+        /** Unsplash describes each photo at length, so its lists outgrow [MAX_FEED_BYTES]. */
+        private const val MAX_UNSPLASH_FEED_BYTES = 1024 * 1024
 
         fun spotlightUrl(country: String, locale: String): String = "$SPOTLIGHT_URL&country=$country&locale=$locale"
 

@@ -29,7 +29,7 @@ class UnsplashFeedTest {
         assertEquals("misty ridge", photo.title)
         assertEquals("Alex Doe", photo.credit)
         assertEquals("https://images.unsplash.com/photo-1?ixid=a&w=400", photo.thumbUrl)
-        assertEquals("https://images.unsplash.com/photo-1?ixid=a&w=2160&q=85&fm=jpg", photo.imageUrl)
+        assertEquals("https://images.unsplash.com/photo-1?ixid=a&w=3072&h=3072&fit=max&q=85&fm=jpg", photo.imageUrl)
         assertEquals("https://unsplash.com/@alex?utm_source=facet_launcher&utm_medium=referral", photo.unsplash!!.profileUrl)
         assertEquals("https://api.unsplash.com/photos/1/download?ixid=a", photo.unsplash!!.downloadLocation)
         assertEquals("https://unsplash.com/photos/misty-ridge-1?utm_source=facet_launcher&utm_medium=referral", photo.unsplash!!.photoUrl)
@@ -66,9 +66,26 @@ class UnsplashFeedTest {
     }
 
     @Test
-    fun `the list asked for is the curated collection or else the wallpapers topic`() {
-        assertEquals("https://api.unsplash.com/collections/abc/photos?per_page=20&orientation=portrait", HttpDailyPhotoApi.unsplashFeedUrl("abc"))
-        assertEquals("https://api.unsplash.com/topics/wallpapers/photos?per_page=20&orientation=portrait", HttpDailyPhotoApi.unsplashFeedUrl(""))
+    fun `the lists asked for are the curated collection or else both topics`() {
+        assertEquals(listOf("https://api.unsplash.com/collections/abc/photos?per_page=20"), HttpDailyPhotoApi.unsplashFeedUrls("abc"))
+        assertEquals(
+            listOf(
+                "https://api.unsplash.com/topics/wallpapers/photos?per_page=20",
+                "https://api.unsplash.com/topics/textures-patterns/photos?per_page=20",
+            ),
+            HttpDailyPhotoApi.unsplashFeedUrls(""),
+        )
+    }
+
+    @Test
+    fun `two lists are interleaved without repeats and a failed one is skipped`() {
+        // Given two lists sharing a photo, and an error answer
+        val merged = mergeUnsplashResponses(listOf("""[{"id":"a"},{"id":"b"},{"id":"c"}]""", """{"errors":["x"]}""", """[{"id":"x"},{"id":"a"}]"""))
+
+        // Then they take turns and the repeat appears once
+        assertEquals("""[{"id":"a"},{"id":"x"},{"id":"b"},{"id":"c"}]""", merged)
+        assertNull(mergeUnsplashResponses(listOf("not json", "[]")))
+        assertNull(mergeUnsplashResponses(emptyList()))
     }
 
     @Test

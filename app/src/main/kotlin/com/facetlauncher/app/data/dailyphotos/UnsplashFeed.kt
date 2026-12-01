@@ -7,6 +7,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 private data class UnsplashPhoto(
@@ -41,8 +43,8 @@ private const val UTM = "utm_source=facet_launcher&utm_medium=referral"
 /** The Unsplash home page, for the second half of a credit. */
 internal const val UNSPLASH_HOME_URL = "https://$UNSPLASH_SITE_HOST/?$UTM"
 
-/** Wide enough to be sharp on a portrait screen without downloading the camera original. */
-private const val ORIGINAL_PARAMS = "w=2160&q=85&fm=jpg"
+/** The long side held to what the fit step decodes, whichever way the photo is turned, and never enlarged. */
+private const val ORIGINAL_PARAMS = "w=3072&h=3072&fit=max&q=85&fm=jpg"
 
 private fun String.withQuery(query: String): String = this + (if ('?' in this) "&" else "?") + query
 
@@ -53,6 +55,19 @@ private fun isHttpsOn(url: String, host: String): Boolean {
 
 /** `true` for an address on Unsplash's API, the only place the access key may be sent. */
 internal fun isUnsplashApiUrl(url: String): Boolean = isHttpsOn(url, UNSPLASH_API_HOST)
+
+/**
+ * Several photo lists as one, taking a photo from each in turn so none is buried below another, with repeats dropped. An answer that is not a
+ * list is skipped; `null` when none gave a photo.
+ */
+internal fun mergeUnsplashResponses(responses: List<String>): String? {
+    val lists = responses.mapNotNull { runCatching { unsplashJson.parseToJsonElement(it) as? JsonArray }.getOrNull() }
+    val longest = lists.maxOfOrNull { it.size } ?: return null
+    val merged = (0 until longest)
+        .flatMap { index -> lists.mapNotNull { it.getOrNull(index) } }
+        .distinctBy { (it as? JsonObject)?.get("id") ?: it }
+    return if (merged.isEmpty()) null else JsonArray(merged).toString()
+}
 
 /**
  * The photos in an Unsplash photo list, or `null` when it is not one. A photo without everything needed to credit it and report its use is left
