@@ -457,4 +457,18 @@ class HomeScreenStateBuilderTest {
         assertEquals(1, state(shown).dock.items.size)
         assertFalse(state(shown).clockStack.isBlank)
     }
+
+    @Test
+    fun `the widgets' time format follows the facet's clock and changes with it`() {
+        // Given a facet whose clock is set to 24-hour time, and one left at 12-hour
+        val on = Facet(id = 1L, name = "24", position = 0, clockStack = listOf(clockItemWith(ClockWidgetConfig(use24HourTime = true))))
+        val off = on.copy(name = "12", clockStack = listOf(clockItemWith(ClockWidgetConfig(use24HourTime = false))))
+
+        // When Home's state is built for each in turn, as a facet switch or a settings change does
+        val states = listOf(on, off, on).map { build(it, landscape = false) }
+
+        // Then the Agenda and Weather widgets are told the same as the clock every time
+        assertEquals(listOf(true, false, true), states.map { it.nativeWidgets.calendar.use24HourTime })
+        assertEquals(listOf(true, false, true), states.map { it.nativeWidgets.weather.use24HourTime })
+    }
 }

@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.ClockStackItemKind
+import com.facetlauncher.app.data.model.ClockWidgetConfig
 import com.facetlauncher.app.data.model.ProReason
 import com.facetlauncher.app.data.model.SwipeDirection
 import com.facetlauncher.app.ui.facets.FacetCarouselScreen
@@ -194,6 +195,10 @@ internal fun HomeClockWidgetPicker(overlays: HomeOverlayState, homeUiState: Home
     }
 }
 
+/** The weather drawn the way the active facet's clock is set: its icons and its 12 or 24-hour time. */
+internal fun WeatherUiState.inClockStyle(clock: ClockWidgetConfig): WeatherUiState =
+    copy(iconStyle = clock.weatherIconStyle, use24HourTime = clock.use24HourTime)
+
 /** What Home opens from its own controls: the weather sheet, the calendar settings sheet and a native widget's configuration. */
 @Composable
 internal fun HomeSheetOverlays(
@@ -211,7 +216,7 @@ internal fun HomeSheetOverlays(
     if (overlays.showWeatherSheet) {
         val sheetRef = overlays.weatherSheetRef
         WeatherSheet(
-            uiState = weatherUiState.copy(iconStyle = homeUiState.style.clock.weatherIconStyle).withWeatherOverride(sheetRef?.let { widgetAccess.overrides[it] }),
+            uiState = weatherUiState.inClockStyle(homeUiState.style.clock).withWeatherOverride(sheetRef?.let { widgetAccess.overrides[it] }),
             onConfigure = if (sheetRef != null) {
                 {
                     overlays.showWeatherSheet = false

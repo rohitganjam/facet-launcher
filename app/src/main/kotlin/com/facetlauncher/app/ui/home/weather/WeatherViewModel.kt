@@ -44,7 +44,7 @@ data class WeatherUiState(
     val units: ResolvedWeatherUnits = ResolvedWeatherUnits(),
     val notice: WeatherNotice? = null,
     val isRefreshing: Boolean = false,
-    /** The launcher's 12 or 24-hour setting, for the hourly labels. */
+    /** The facet clock's 12 or 24-hour switch, filled in by whoever draws the weather for a facet. */
     val use24HourTime: Boolean = false,
     val iconStyle: WeatherIconStyle = WeatherIconStyle.COLORED,
     /** Whether the active facet shows a place of its own, so [weather] is not the launcher-wide forecast. */
@@ -80,7 +80,6 @@ class WeatherViewModel @Inject constructor(
             ),
             notice = notice ?: ownNotice(clock),
             isRefreshing = refreshing,
-            use24HourTime = settings.use24HourTime,
             iconStyle = settings.weatherIconStyle,
             ownLocation = clock.own,
         )

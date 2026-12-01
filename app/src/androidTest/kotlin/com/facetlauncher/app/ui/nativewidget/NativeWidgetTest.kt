@@ -379,5 +379,24 @@ class NativeWidgetTest {
         assertTrue("a short title should stay put", before.contentEquals(after))
     }
 
+    @Test
+    fun agendaWritesTimesInTheClocksFormatAndFollowsAChange() {
+        // Given an afternoon event and a facet clock on 12-hour time
+        val start = java.time.LocalDate.now().atTime(15, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val event = CalendarEvent(id = 1L, calendarId = "c", title = "Review", startTimeMillis = start, endTimeMillis = start + 86_400_000L, isAllDay = false)
+        var use24 by mutableStateOf(false)
+        composeRule.setContent {
+            val state = sampleState.copy(calendar = HomeCalendarState(events = persistentListOf(event), use24HourTime = use24))
+            FacetLauncherTheme { NativeWidget(NativeWidgetType.AGENDA, DpSize(224.dp, 148.dp), state, NativeWidgetActions()) }
+        }
+        composeRule.onNodeWithText("3:00", substring = true).assertExists()
+
+        // When the clock switches to 24-hour time
+        use24 = true
+
+        // Then the widget follows
+        composeRule.waitUntil(timeoutMillis = 3_000) { composeRule.onAllText("15:00") }
+    }
+
     private fun ImageBitmap.toPixels() = IntArray(width * height).also { readPixels(it) }
 }

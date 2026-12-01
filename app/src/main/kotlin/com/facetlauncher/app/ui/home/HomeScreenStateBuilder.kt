@@ -150,6 +150,7 @@ fun ResolvedFacetStyle.toHomeScreenState(
         batteryPercent = content.clockAccessories?.batteryPercent?.takeIf { clock.showBattery },
         isCharging = content.clockAccessories?.isCharging ?: false,
         weather = content.weather?.takeIf { clock.showWeather && !it.isOutdated }?.toHomeWeather(settings, clock.weatherIconStyle),
+        use24HourTime = clock.use24HourTime,
     ),
     media = HomeMediaState(
         player = content.mediaPlayer.takeIf { notifications.showMediaPlayer },

@@ -54,6 +54,11 @@ No new repository. A widget reads `NativeWidgetState` (`ui/nativewidget/NativeWi
 `HomeDrawerRoute` passes the same value to `HubScreen` as a `NativeWidgetEnvironment` (state plus actions: open the weather
 sheet, open an event, the media buttons). Tapping a widget does what the equivalent Home element does.
 
+Times in the Agenda widget, the Weather widget and the weather sheet follow the active facet clock's 24-hour switch, so they
+change with a facet switch or an edit to that switch. The builder sets it on `HomeCalendarState` and `WeatherUiState`; the
+sheet, which reads `WeatherViewModel`, takes it from the facet in `WeatherUiState.inClockStyle`. The launcher-wide
+`use_24_hour_time` key plays no part.
+
 Now playing: a placed widget needs no setting. `ObserveHomeScreenStateUseCase` listens for sessions while a facet shows the
 media row **or** a Now playing widget is on the Hub or in any facet's clock stack, and the state builder hands the widget the
 track even where the facet's media row is off. The widget follows none of the row's settings: its layout alone decides

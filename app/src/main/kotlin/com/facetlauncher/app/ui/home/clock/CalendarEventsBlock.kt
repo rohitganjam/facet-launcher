@@ -92,9 +92,7 @@ fun CalendarEventsBlock(
     onEventClick: (CalendarEvent) -> Unit = {},
 ) {
     val now by rememberTickingNow(clock)
-    val timeFormatter = remember(locale, use24HourTime) {
-        DateTimeFormatter.ofPattern(if (use24HourTime) "HH:mm" else "h:mm", locale)
-    }
+    val timeFormatter = remember(locale, use24HourTime) { eventTimeFormatter(use24HourTime, locale) }
     val nowMillis = now.atZone(clock.zone).toInstant().toEpochMilli()
     val visibleEvents = remember(events, nowMillis, display.itemsToShow) {
         events.filter { it.isAllDay || it.endTimeMillis > nowMillis }.take(display.itemsToShow)
@@ -187,6 +185,10 @@ private fun EventRow(
         }
     }
 }
+
+/** How an event's start is written, here and in the Agenda widget: the facet clock's 24-hour switch decides. */
+internal fun eventTimeFormatter(use24HourTime: Boolean, locale: Locale): DateTimeFormatter =
+    DateTimeFormatter.ofPattern(if (use24HourTime) "HH:mm" else "h:mm", locale)
 
 /** The row's time text. An event not on today's date gets a locale weekday prefix (`Tue 9:00`), so tomorrow's rows aren't mistaken for today's. */
 internal fun eventTimeLabel(event: CalendarEvent, timeFormatter: DateTimeFormatter, clock: Clock, locale: Locale): String {

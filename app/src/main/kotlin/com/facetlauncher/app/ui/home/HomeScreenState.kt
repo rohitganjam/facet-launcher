@@ -124,6 +124,8 @@ data class HomeCalendarState(
     val batteryPercent: Int? = null,
     val isCharging: Boolean = false,
     val weather: HomeWeatherState? = null,
+    /** The facet clock's 24-hour switch, so the Agenda widget writes times the way its clock does. */
+    val use24HourTime: Boolean = false,
 )
 
 /** What the weather accessory shows: the current hour's symbol and temperature, with the unit already resolved. `null` hides it. */

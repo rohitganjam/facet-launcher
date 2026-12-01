@@ -37,6 +37,7 @@ import com.facetlauncher.app.data.model.CalendarEvent
 import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.domain.WidgetTier
 import com.facetlauncher.app.ui.home.HomeCalendarState
+import com.facetlauncher.app.ui.home.clock.eventTimeFormatter
 import com.facetlauncher.app.ui.home.clock.eventTimeLabel
 import com.facetlauncher.app.ui.home.rememberTickingNow
 import com.facetlauncher.app.ui.theme.Accent
@@ -83,7 +84,7 @@ internal fun AgendaNativeWidget(tier: WidgetTier, calendar: HomeCalendarState, o
     val nowMillis = now.atZone(clock.zone).toInstant().toEpochMilli()
     val upcoming = remember(calendar.events, nowMillis) { calendar.events.filter { it.isAllDay || it.endTimeMillis > nowMillis } }
     val locale = LocalConfiguration.current.locales[0]
-    val formatter = remember(locale) { DateTimeFormatter.ofPattern("h:mm", locale) }
+    val formatter = remember(locale, calendar.use24HourTime) { eventTimeFormatter(calendar.use24HourTime, locale) }
     val showRoom = tier != WidgetTier.SMALL
     val zone = clock.zone
     val today = now.atZone(zone).toLocalDate()
