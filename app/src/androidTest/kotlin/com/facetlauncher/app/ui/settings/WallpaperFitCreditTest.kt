@@ -27,7 +27,7 @@ class WallpaperFitCreditTest {
                 WallpaperPreviewStep(
                     photo = Bitmap.createBitmap(400, 200, Bitmap.Config.ARGB_8888),
                     credit = "Alex Doe",
-                    unsplash = UnsplashCredit("Alex Doe", profile, "https://api.unsplash.com/photos/1/download", page),
+                    unsplash = UnsplashCredit("Alex Doe", profile, "photo-1", page),
                     onCancel = {},
                     onUse = {},
                 )
@@ -56,7 +56,7 @@ class WallpaperFitCreditTest {
                     credit = "Alex Doe",
                     onCancel = {},
                     onConfirm = { _, _ -> },
-                    unsplash = UnsplashCredit("Alex Doe", profile, "https://api.unsplash.com/photos/1/download", page),
+                    unsplash = UnsplashCredit("Alex Doe", profile, "photo-1", page),
                 )
             }
         }

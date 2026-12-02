@@ -7,11 +7,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
 
 @Serializable
 private data class UnsplashPhoto(
+    val id: String? = null,
     val description: String? = null,
     @SerialName("alt_description") val altDescription: String? = null,
     val urls: UnsplashUrls? = null,
@@ -23,7 +22,7 @@ private data class UnsplashPhoto(
 private data class UnsplashUrls(val raw: String? = null, val small: String? = null)
 
 @Serializable
-private data class UnsplashLinks(val html: String? = null, @SerialName("download_location") val downloadLocation: String? = null)
+private data class UnsplashLinks(val html: String? = null)
 
 @Serializable
 private data class UnsplashUser(val name: String? = null, val links: UnsplashUserLinks? = null)
@@ -33,7 +32,6 @@ private data class UnsplashUserLinks(val html: String? = null)
 
 private val unsplashJson = Json { ignoreUnknownKeys = true }
 
-internal const val UNSPLASH_API_HOST = "api.unsplash.com"
 internal const val UNSPLASH_IMAGE_HOST = "images.unsplash.com"
 private const val UNSPLASH_SITE_HOST = "unsplash.com"
 
@@ -53,24 +51,10 @@ private fun isHttpsOn(url: String, host: String): Boolean {
     return uri.scheme.equals("https", ignoreCase = true) && uri.host.equals(host, ignoreCase = true)
 }
 
-/** `true` for an address on Unsplash's API, the only place the access key may be sent. */
-internal fun isUnsplashApiUrl(url: String): Boolean = isHttpsOn(url, UNSPLASH_API_HOST)
+private val PHOTO_ID = Regex("[A-Za-z0-9_-]+")
 
 /**
- * Several photo lists as one, taking a photo from each in turn so none is buried below another, with repeats dropped. An answer that is not a
- * list is skipped; `null` when none gave a photo.
- */
-internal fun mergeUnsplashResponses(responses: List<String>): String? {
-    val lists = responses.mapNotNull { runCatching { unsplashJson.parseToJsonElement(it) as? JsonArray }.getOrNull() }
-    val longest = lists.maxOfOrNull { it.size } ?: return null
-    val merged = (0 until longest)
-        .flatMap { index -> lists.mapNotNull { it.getOrNull(index) } }
-        .distinctBy { (it as? JsonObject)?.get("id") ?: it }
-    return if (merged.isEmpty()) null else JsonArray(merged).toString()
-}
-
-/**
- * The photos in an Unsplash photo list, or `null` when it is not one. A photo without everything needed to credit it and report its use is left
+ * The photos in the proxy's list, or `null` when it is not one. A photo without everything needed to credit it and report its use is left
  * out. The image addresses are the ones Unsplash returned, with only its own sizing parameters added.
  */
 internal fun parseUnsplashFeed(json: String): List<DailyPhoto>? {
@@ -94,7 +78,7 @@ private fun UnsplashPhoto.toDailyPhoto(): DailyPhoto? {
 private fun UnsplashPhoto.toCredit(): UnsplashCredit? {
     val name = user?.name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     val profile = user.links?.html?.takeIf { isHttpsOn(it, UNSPLASH_SITE_HOST) } ?: return null
-    val download = links?.downloadLocation?.takeIf(::isUnsplashApiUrl) ?: return null
-    val page = links.html?.takeIf { isHttpsOn(it, UNSPLASH_SITE_HOST) }?.withQuery(UTM)
-    return UnsplashCredit(photographer = name, profileUrl = profile.withQuery(UTM), downloadLocation = download, photoUrl = page)
+    val photoId = id?.takeIf { PHOTO_ID.matches(it) } ?: return null
+    val page = links?.html?.takeIf { isHttpsOn(it, UNSPLASH_SITE_HOST) }?.withQuery(UTM)
+    return UnsplashCredit(photographer = name, profileUrl = profile.withQuery(UTM), photoId = photoId, photoUrl = page)
 }

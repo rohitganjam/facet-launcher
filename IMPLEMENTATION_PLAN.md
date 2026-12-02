@@ -5105,5 +5105,6 @@ A third Daily photos tab, picked by hand, in debug builds until Unsplash approve
 - [x] Unit tests and `DailyPhotosScreenTest` green, architecture docs and test registry.
 - [x] Check with a real access key on the emulator.
 - [x] Landscape photos and the textures-patterns topic, cache matched without the query, standard header on the fit step.
-- [ ] Before release: Unsplash's reply and production approval, the access key's protection, privacy policy and Play data safety.
+- [x] The access key moved into the proxy Worker (`facet-unsplash-proxy`); the app talks to the proxy.
+- [ ] Before release: Unsplash's reply and production approval, Play Integrity on the proxy, privacy policy and Play data safety.
 - [ ] If approved: Unsplash in the daily wallpaper, with its credit on the daily card.

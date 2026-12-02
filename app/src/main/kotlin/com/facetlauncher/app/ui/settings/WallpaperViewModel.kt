@@ -217,7 +217,7 @@ class WallpaperViewModel @Inject constructor(
 
     /** Unsplash counts a photo as used once it is set, not when it is only previewed. Not waited for. */
     private fun reportUse(credit: UnsplashCredit?) {
-        if (credit != null) viewModelScope.launch { dailyPhotoRepository.trackDownload(credit.downloadLocation) }
+        if (credit != null) viewModelScope.launch { dailyPhotoRepository.reportUnsplashUse(credit.photoId) }
     }
 
     private fun Local.withoutPicked() = copy(picked = null, pickedUri = null, pickedBytes = null, credit = null, unsplash = null)

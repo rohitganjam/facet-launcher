@@ -5,6 +5,7 @@ import java.io.File
 import java.net.URI
 import java.security.MessageDigest
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 
 /** A feed as stored: the JSON, and the calendar day it was fetched on. */
@@ -27,10 +28,9 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
      * The name [url] is stored under. Unsplash's query carries tracking that can differ between lists, so its photos are known by the path
      * alone; elsewhere the query can be what names the photo.
      */
-    private fun fileName(url: String): String {
-        val isUnsplash = runCatching { URI(url).host }.getOrNull().equals(UNSPLASH_IMAGE_HOST, ignoreCase = true)
-        return sha1(if (isUnsplash) url.substringBefore('?') else url)
-    }
+    private fun fileName(url: String): String = sha1(if (isUnsplash(url)) url.substringBefore('?') else url)
+
+    private fun isUnsplash(url: String): Boolean = runCatching { URI(url).host }.getOrNull().equals(UNSPLASH_IMAGE_HOST, ignoreCase = true)
 
     fun readFeed(source: DailyPhotoSource, country: String): CachedFeed? = runCatching {
         val file = feedFile(source, country)
@@ -50,9 +50,14 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
             val keep = keepThumbUrls.map(::fileName).toSet()
             File(dir(source), "thumbs").listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
             val keepImages = keepImageUrls.map(::fileName).toSet()
-            File(dir(source), "originals").listFiles()?.filter { it.name !in keepImages }?.forEach { it.delete() }
+            // An Unsplash photo is also dropped once its day is over, listed or not.
+            File(dir(source), "originals").listFiles()
+                ?.filter { it.name !in keepImages || (source == DailyPhotoSource.UNSPLASH && savedDay(it) != today()) }
+                ?.forEach { it.delete() }
         }
     }
+
+    private fun savedDay(file: File): LocalDate = Instant.ofEpochMilli(file.lastModified()).atZone(clock.zone).toLocalDate()
 
     fun readThumbnail(source: DailyPhotoSource, url: String): ByteArray? = runCatching { thumbFile(source, url).takeIf { it.isFile }?.readBytes() }.getOrNull()
 
@@ -75,8 +80,18 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
         return File(File(dir(source), "originals"), fileName(url))
     }
 
-    /** [url]'s full-size photo if it was saved and its feed still lists it. */
-    fun readOriginal(url: String): ByteArray? = runCatching { originalFile(url).takeIf { it.isFile }?.readBytes() }.getOrNull()
+    /**
+     * [url]'s full-size photo if it was saved and its feed still lists it. An Unsplash photo is kept for the day it was saved on only,
+     * as Unsplash allows short-term caching but not an archive.
+     */
+    fun readOriginal(url: String): ByteArray? = runCatching {
+        val file = originalFile(url).takeIf { it.isFile } ?: return@runCatching null
+        if (isUnsplash(url) && savedDay(file) != today()) {
+            file.delete()
+            return@runCatching null
+        }
+        file.readBytes()
+    }.getOrNull()
 
     fun writeOriginal(url: String, bytes: ByteArray) {
         runCatching {

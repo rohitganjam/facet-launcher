@@ -2,7 +2,6 @@ package com.facetlauncher.app.data.dailyphotos
 
 import com.facetlauncher.app.data.model.DailyPhotoSource
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,14 +9,14 @@ import org.junit.Test
 class UnsplashFeedTest {
 
     private fun item(
+        id: String = "photo-1",
         small: String = "https://images.unsplash.com/photo-1?ixid=a&w=400",
         raw: String = "https://images.unsplash.com/photo-1?ixid=a",
         name: String = "Alex Doe",
         profile: String = "https://unsplash.com/@alex",
-        download: String = "https://api.unsplash.com/photos/1/download?ixid=a",
         page: String = "https://unsplash.com/photos/misty-ridge-1",
-    ) = """{"description":null,"alt_description":"misty ridge","urls":{"raw":"$raw","small":"$small"},
-        "links":{"html":"$page","download_location":"$download"},"user":{"name":"$name","links":{"html":"$profile"}}}"""
+    ) = """{"id":"$id","description":null,"alt_description":"misty ridge","urls":{"raw":"$raw","small":"$small"},
+        "links":{"html":"$page"},"user":{"name":"$name","links":{"html":"$profile"}}}"""
 
     @Test
     fun `a photo carries its credit and the addresses unsplash returned`() {
@@ -31,7 +30,7 @@ class UnsplashFeedTest {
         assertEquals("https://images.unsplash.com/photo-1?ixid=a&w=400", photo.thumbUrl)
         assertEquals("https://images.unsplash.com/photo-1?ixid=a&w=3072&h=3072&fit=max&q=85&fm=jpg", photo.imageUrl)
         assertEquals("https://unsplash.com/@alex?utm_source=facet_launcher&utm_medium=referral", photo.unsplash!!.profileUrl)
-        assertEquals("https://api.unsplash.com/photos/1/download?ixid=a", photo.unsplash!!.downloadLocation)
+        assertEquals("photo-1", photo.unsplash!!.photoId)
         assertEquals("https://unsplash.com/photos/misty-ridge-1?utm_source=facet_launcher&utm_medium=referral", photo.unsplash!!.photoUrl)
     }
 
@@ -45,12 +44,14 @@ class UnsplashFeedTest {
     }
 
     @Test
-    fun `a photo that cannot be credited or tracked or is on another host is left out`() {
-        // Given photos each missing something the app needs
+    fun `a photo that cannot be credited or reported or is on another host is left out`() {
+        // Given photos each missing something the app needs, one of them with an id that could change the address it is reported at
         val json = listOf(
             item(name = " "),
             item(profile = "https://example.com/@alex"),
-            item(download = "https://example.com/download"),
+            item(id = ""),
+            item(id = "../other"),
+            item(id = "a/b"),
             item(raw = "https://example.com/photo"),
             item(small = "http://images.unsplash.com/photo"),
         ).joinToString(",", "[", "]")
@@ -66,33 +67,10 @@ class UnsplashFeedTest {
     }
 
     @Test
-    fun `the lists asked for are the curated collection or else both topics`() {
-        assertEquals(listOf("https://api.unsplash.com/collections/abc/photos?per_page=20"), HttpDailyPhotoApi.unsplashFeedUrls("abc"))
-        assertEquals(
-            listOf(
-                "https://api.unsplash.com/topics/wallpapers/photos?per_page=20",
-                "https://api.unsplash.com/topics/textures-patterns/photos?per_page=20",
-            ),
-            HttpDailyPhotoApi.unsplashFeedUrls(""),
-        )
-    }
-
-    @Test
-    fun `two lists are interleaved without repeats and a failed one is skipped`() {
-        // Given two lists sharing a photo, and an error answer
-        val merged = mergeUnsplashResponses(listOf("""[{"id":"a"},{"id":"b"},{"id":"c"}]""", """{"errors":["x"]}""", """[{"id":"x"},{"id":"a"}]"""))
-
-        // Then they take turns and the repeat appears once
-        assertEquals("""[{"id":"a"},{"id":"x"},{"id":"b"},{"id":"c"}]""", merged)
-        assertNull(mergeUnsplashResponses(listOf("not json", "[]")))
-        assertNull(mergeUnsplashResponses(emptyList()))
-    }
-
-    @Test
-    fun `the access key only ever goes to unsplash's api`() {
-        assertTrue(isUnsplashApiUrl("https://api.unsplash.com/photos/1/download"))
-        assertFalse(isUnsplashApiUrl("http://api.unsplash.com/photos/1/download"))
-        assertFalse(isUnsplashApiUrl("https://api.unsplash.com.example.com/download"))
+    fun `the proxy is asked for the list and told about a use at its own addresses`() {
+        assertEquals("https://proxy.example/v1/photos", HttpDailyPhotoApi.unsplashListUrl("https://proxy.example"))
+        assertEquals("https://proxy.example/v1/photos", HttpDailyPhotoApi.unsplashListUrl("https://proxy.example/"))
+        assertEquals("https://proxy.example/v1/photos/abc_1/download", HttpDailyPhotoApi.unsplashDownloadUrl("https://proxy.example/", "abc_1"))
     }
 
     @Test

@@ -16,9 +16,9 @@ enum class DailyPhotoSource(@param:StringRes val labelRes: Int, val rotates: Boo
     UNSPLASH(R.string.daily_source_unsplash, rotates = false),
 }
 
-/** What goes with an Unsplash photo: who took it, their profile, the address to call when the photo is used, and the photo's own page when given. */
+/** What goes with an Unsplash photo: who took it, their profile, its id (to report its use) and the photo's own page when given. */
 @Immutable
-data class UnsplashCredit(val photographer: String, val profileUrl: String, val downloadLocation: String, val photoUrl: String? = null)
+data class UnsplashCredit(val photographer: String, val profileUrl: String, val photoId: String, val photoUrl: String? = null)
 
 /**
  * One photo from a feed. [credit] is the feed's copyright text, kept exactly as given; [date] is `yyyy-MM-dd` for Bing and `null` for Spotlight.

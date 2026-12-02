@@ -105,7 +105,7 @@ class WallpaperViewModelTest {
     private var dailyRepository: FakeDailyWallpaperRepository? = null
 
     private val dailyPhotos = mock(DailyPhotoRepository::class.java)
-    private val credit = UnsplashCredit("Alex Doe", "https://unsplash.com/@alex", "https://api.unsplash.com/photos/1/download")
+    private val credit = UnsplashCredit("Alex Doe", "https://unsplash.com/@alex", "photo-1")
 
     @Test
     fun `setting an unsplash photo reports its use`() = runTest {
@@ -120,7 +120,7 @@ class WallpaperViewModelTest {
         viewModel.uiState.first { it.picked == null && !it.isWorking }
 
         // Then Unsplash is told once
-        verify(dailyPhotos).trackDownload(credit.downloadLocation)
+        verify(dailyPhotos).reportUnsplashUse(credit.photoId)
     }
 
     @Test
@@ -137,7 +137,7 @@ class WallpaperViewModelTest {
         viewModel.cancelFit()
 
         // Then nothing is reported
-        verify(dailyPhotos, never()).trackDownload(credit.downloadLocation)
+        verify(dailyPhotos, never()).reportUnsplashUse(credit.photoId)
     }
 
     @Test
