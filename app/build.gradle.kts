@@ -17,7 +17,7 @@ val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
 }
 
-// The Unsplash proxy's address comes from the git-ignored `local.properties`, and reaches debug builds only until Unsplash approves the app.
+// The Unsplash proxy's address and the Play Integrity project number come from the git-ignored `local.properties`, for every build type.
 val localPropertiesFile = rootProject.file("local.properties")
 val localProperties = Properties().apply {
     if (localPropertiesFile.exists()) localPropertiesFile.inputStream().use { load(it) }
@@ -26,6 +26,15 @@ fun localString(name: String): String = "\"${localProperties.getProperty(name, "
 
 // The Google Cloud project that Play Integrity tokens are made for. Not a secret; 0 means none, so no token is requested.
 fun localLong(name: String): String = "${localProperties.getProperty(name, "").trim().toLongOrNull() ?: 0L}L"
+
+// A release built without them would ship with the Unsplash tab broken (no address, or every report refused for want of a token), so it stops instead.
+if (gradle.startParameter.taskNames.any { Regex("(assemble|bundle|package).*Release").containsMatchIn(it) }) {
+    val missing = listOfNotNull(
+        "unsplash.proxyUrl".takeIf { localProperties.getProperty(it, "").isBlank() },
+        "play.cloudProjectNumber".takeIf { (localProperties.getProperty(it, "").trim().toLongOrNull() ?: 0L) == 0L },
+    )
+    if (missing.isNotEmpty()) throw GradleException("A release build needs ${missing.joinToString()} in local.properties (see CLAUDE.md).")
+}
 
 android {
     namespace = "com.facetlauncher.app"
@@ -38,7 +47,7 @@ android {
         versionCode = 56
         versionName = "0.2.10"
         testInstrumentationRunner = "com.facetlauncher.app.HiltTestRunner"
-        buildConfigField("String", "UNSPLASH_PROXY_URL", "\"\"")
+        buildConfigField("String", "UNSPLASH_PROXY_URL", localString("unsplash.proxyUrl"))
         buildConfigField("long", "PLAY_CLOUD_PROJECT_NUMBER", localLong("play.cloudProjectNumber"))
     }
 
@@ -54,9 +63,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            buildConfigField("String", "UNSPLASH_PROXY_URL", localString("unsplash.proxyUrl"))
-        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
