@@ -44,10 +44,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
-import org.mockito.Mockito.never
-import org.mockito.Mockito.verify
-import com.facetlauncher.app.data.dailyphotos.DailyPhotoRepository
-import com.facetlauncher.app.data.model.UnsplashCredit
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
@@ -104,41 +100,6 @@ class WallpaperViewModelTest {
 
     private var dailyRepository: FakeDailyWallpaperRepository? = null
 
-    private val dailyPhotos = mock(DailyPhotoRepository::class.java)
-    private val credit = UnsplashCredit("Alex Doe", "https://unsplash.com/@alex", "photo-1")
-
-    @Test
-    fun `setting an unsplash photo reports its use`() = runTest {
-        // Given an Unsplash photo being framed
-        val viewModel = viewModel(FakeCopies(), settings())
-        viewModel.observe(this)
-        viewModel.onPickedBitmap(Bitmap.createBitmap(200, 100, Bitmap.Config.ARGB_8888), "Alex Doe", byteArrayOf(1), credit)
-        assertEquals(credit, viewModel.uiState.first { it.picked != null }.unsplash)
-
-        // When it is set
-        viewModel.confirmFit(RectF(0f, 0f, 50f, 100f), includeLock = false)
-        viewModel.uiState.first { it.picked == null && !it.isWorking }
-
-        // Then Unsplash is told once
-        verify(dailyPhotos).reportUnsplashUse(credit.photoId)
-    }
-
-    @Test
-    fun `previewing or failing to set an unsplash photo reports nothing`() = runTest {
-        // Given the system refuses to set it
-        val viewModel = viewModel(FakeCopies().apply { setSucceeds = false }, settings())
-        viewModel.observe(this)
-        viewModel.onPickedBitmap(Bitmap.createBitmap(200, 100, Bitmap.Config.ARGB_8888), "Alex Doe", byteArrayOf(1), credit)
-        viewModel.uiState.first { it.picked != null }
-
-        // When setting fails and the user backs out
-        viewModel.confirmFit(RectF(0f, 0f, 50f, 100f), includeLock = false)
-        viewModel.uiState.first { it.failed }
-        viewModel.cancelFit()
-
-        // Then nothing is reported
-        verify(dailyPhotos, never()).reportUnsplashUse(credit.photoId)
-    }
 
     @Test
     fun `a daily photo is previewed before framing and keeps its photo and credit through the step`() = runTest {
@@ -199,7 +160,7 @@ class WallpaperViewModelTest {
         return WallpaperViewModel(
             copies, wallpaper, settings, SetWallpaperFromPhotoUseCase(copies, settings, dispatcher), RemoveWallpaperCopyUseCase(copies, settings),
             UseScreenshotAsWallpaperCopyUseCase(copies, settings, dispatcher), daily, NoteManualWallpaperUseCase(daily, copies, dailyTestClock),
-            ObserveWallpaperScreensUseCase(copies), dailyPhotos,
+            ObserveWallpaperScreensUseCase(copies),
         )
     }
 

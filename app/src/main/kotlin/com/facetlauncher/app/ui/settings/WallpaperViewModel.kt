@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.WallpaperCopyRepository
 import com.facetlauncher.app.data.WallpaperRepository
-import com.facetlauncher.app.data.dailyphotos.DailyPhotoRepository
 import com.facetlauncher.app.data.dailyphotos.DailyWallpaperRepository
 import com.facetlauncher.app.data.model.HomeWallpaper
 import com.facetlauncher.app.data.model.OtherScreenPrompt
@@ -84,7 +83,6 @@ class WallpaperViewModel @Inject constructor(
     dailyWallpaperRepository: DailyWallpaperRepository,
     private val noteManualWallpaper: NoteManualWallpaperUseCase,
     private val observeScreens: ObserveWallpaperScreensUseCase,
-    private val dailyPhotoRepository: DailyPhotoRepository,
 ) : ViewModel() {
 
     private data class Local(
@@ -210,14 +208,8 @@ class WallpaperViewModel @Inject constructor(
             val result = if (copyOnly) SetWallpaperResult(useScreenshotAsCopy(photo, visible)) else setWallpaperFromPhoto(photo, visible, includeLock, original)
             val done = result.set
             if (done && !copyOnly) noteManualWallpaper(fromDailyPhoto = local.value.fromDailyPhoto)
-            if (done && !copyOnly) reportUse(local.value.unsplash)
             local.update { (if (done) it.withoutPicked() else it).copy(working = false, failed = !done, originalNotKept = done && !result.originalKept) }
         }
-    }
-
-    /** Unsplash counts a photo as used once it is set, not when it is only previewed. Not waited for. */
-    private fun reportUse(credit: UnsplashCredit?) {
-        if (credit != null) viewModelScope.launch { dailyPhotoRepository.reportUnsplashUse(credit.photoId) }
     }
 
     private fun Local.withoutPicked() = copy(picked = null, pickedUri = null, pickedBytes = null, credit = null, unsplash = null)

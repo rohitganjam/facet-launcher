@@ -852,7 +852,7 @@ How to read: one section per tier, one table per package (mirrors `app/src/main`
 | [BingFeedTest](app/src/test/kotlin/com/facetlauncher/app/data/dailyphotos/BingFeedTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/data/dailyphotos/BingFeed.kt` | 5 |  |
 | [DailyPhotoCacheTest](app/src/test/kotlin/com/facetlauncher/app/data/dailyphotos/DailyPhotoCacheTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/data/dailyphotos/DailyPhotoCache.kt` | 6 |  |
 | [DailyPhotoFeedsTest](app/src/test/kotlin/com/facetlauncher/app/data/dailyphotos/DailyPhotoFeedsTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/data/dailyphotos/DailyPhotoFeeds.kt` | 6 | runTest |
-| [DailyPhotoRepositoryTest](app/src/test/kotlin/com/facetlauncher/app/data/dailyphotos/DailyPhotoRepositoryTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/data/dailyphotos/DailyPhotoRepository.kt` | 10 | Robolectric, runTest |
+| [DailyPhotoRepositoryTest](app/src/test/kotlin/com/facetlauncher/app/data/dailyphotos/DailyPhotoRepositoryTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/data/dailyphotos/DailyPhotoRepository.kt` | 12 | Robolectric, runTest |
 | [DailyWallpaperRepositoryTest](app/src/test/kotlin/com/facetlauncher/app/data/dailyphotos/DailyWallpaperRepositoryTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/data/dailyphotos/DailyWallpaperRepository.kt` | 5 | Robolectric, runTest |
 | [IntegrityRequestHashTest](app/src/test/kotlin/com/facetlauncher/app/data/dailyphotos/IntegrityRequestHashTest.kt) |  | 2 | Robolectric |
 | [SpotlightFeedTest](app/src/test/kotlin/com/facetlauncher/app/data/dailyphotos/SpotlightFeedTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/data/dailyphotos/SpotlightFeed.kt` | 13 | runTest |
@@ -890,7 +890,7 @@ How to read: one section per tier, one table per package (mirrors `app/src/main`
 
 </details>
 
-<details><summary><code>DailyPhotoRepositoryTest</code> — 10 cases</summary>
+<details><summary><code>DailyPhotoRepositoryTest</code> — 12 cases</summary>
 
 - the first open of the day fetches and every later open that day uses the cache
 - the first open of a new day fetches again
@@ -900,6 +900,8 @@ How to read: one section per tier, one table per package (mirrors `app/src/main`
 - a new feed drops the thumbnails it no longer lists
 - a photo opened full size is downloaded once and kept while it is listed
 - a new day keeps the full size photos its feed still lists and drops the others
+- an unsplash photo is reported when downloaded and not when its saved copy is used
+- a failed or non unsplash download reports nothing
 - a failed download is not kept
 - storing one source's feed leaves the other's full size photos alone
 
@@ -4157,7 +4159,7 @@ How to read: one section per tier, one table per package (mirrors `app/src/main`
 | [UnitsAndLocationViewModelTest](app/src/test/kotlin/com/facetlauncher/app/ui/settings/UnitsAndLocationViewModelTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/settings/UnitsAndLocationViewModel.kt` | 3 | runTest |
 | [WallpaperCaptureViewModelTest](app/src/test/kotlin/com/facetlauncher/app/ui/settings/WallpaperCaptureViewModelTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/settings/WallpaperCaptureViewModel.kt` | 5 | Robolectric, runTest |
 | [WallpaperFitTest](app/src/test/kotlin/com/facetlauncher/app/ui/settings/WallpaperFitTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/settings/WallpaperFit.kt` | 8 | Robolectric |
-| [WallpaperViewModelTest](app/src/test/kotlin/com/facetlauncher/app/ui/settings/WallpaperViewModelTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/settings/WallpaperViewModel.kt` | 27 | Robolectric, runTest |
+| [WallpaperViewModelTest](app/src/test/kotlin/com/facetlauncher/app/ui/settings/WallpaperViewModelTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/settings/WallpaperViewModel.kt` | 25 | Robolectric, runTest |
 | [WhatsNewMarkdownTest](app/src/test/kotlin/com/facetlauncher/app/ui/settings/WhatsNewMarkdownTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/settings/WhatsNewMarkdown.kt` | 6 |  |
 | [WhatsNewViewModelTest](app/src/test/kotlin/com/facetlauncher/app/ui/settings/WhatsNewViewModelTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/settings/WhatsNewViewModel.kt` | 3 | runTest |
 
@@ -4424,10 +4426,8 @@ How to read: one section per tier, one table per package (mirrors `app/src/main`
 
 </details>
 
-<details><summary><code>WallpaperViewModelTest</code> — 27 cases</summary>
+<details><summary><code>WallpaperViewModelTest</code> — 25 cases</summary>
 
-- setting an unsplash photo reports its use
-- previewing or failing to set an unsplash photo reports nothing
 - a daily photo is previewed before framing and keeps its photo and credit through the step
 - cancelling the preview drops the photo
 - your own image goes straight to framing with no preview
