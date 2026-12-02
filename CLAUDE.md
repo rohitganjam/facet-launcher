@@ -103,6 +103,17 @@ Run tests:
 - Write tests that tolerate animation lag instead: `composeRule.waitForIdle()` and any assertion after `performClick()` already wait out Compose's real-time animation clock, so most interactions need no special handling.
 - For something async on top of an animation (a `StateFlow` update, real I/O), poll with `composeRule.waitUntil(timeoutMillis = ...) { ... }` rather than a fixed `Thread.sleep()` — see the many examples already in `IMPLEMENTATION_PLAN.md`'s "Real bugs found" sections.
 
+### Trying Unsplash download reports on the emulator
+
+The deployed proxy refuses a download report without a Play Integrity token, which only a Play-installed build can get. To try the report flow from a debug build, run the proxy on the Mac (its own repo, `../facet-unsplash-proxy`) with a bypass that exists only in a local file:
+
+1. In the proxy repo, `.dev.vars` (git-ignored) holds `UNSPLASH_ACCESS_KEY` and `ALLOW_UNVERIFIED=true`; start it with `npm run dev` (port 8787). Never set `ALLOW_UNVERIFIED` on the deployed Worker, and never commit `.dev.vars`.
+2. In this repo's `local.properties` (git-ignored) set `unsplash.proxyUrl=http://10.0.2.2:8787` (the emulator's name for the Mac; a debug-only network security config allows plain http to it and `localhost`). Rebuild and install, and clear the old list with `adb shell run-as com.facetlauncher.app rm -rf cache/daily_photos/unsplash`, since the list is cached per day.
+3. Open Wallpaper → Set a wallpaper with Facet → Unsplash, pick a photo, set it. The proxy's log shows the report: `POST /v1/photos/<id>/download` is `401` with the bypass off and `204` with it on (204 means Unsplash accepted it, and it is a real report that counts toward the 50 an hour of a demo key).
+4. Put `unsplash.proxyUrl` back to the deployed address when done, or later debug builds will point at a proxy that is not running.
+
+A real token needs an app installed from Google Play (an internal testing track) with `play.cloudProjectNumber` in `local.properties`; a debug build sends none. If `adb install` fails with `INSUFFICIENT_STORAGE`, the emulator needs space (uninstalling Facet first is enough, at the cost of its test data).
+
 ## Build & run
 
 ```bash
