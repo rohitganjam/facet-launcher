@@ -35,6 +35,7 @@ interface DailyPhotoApi {
 @Singleton
 class HttpDailyPhotoApi @Inject constructor(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val integrityTokens: IntegrityTokens,
 ) : DailyPhotoApi {
 
     override val hasUnsplash: Boolean = BuildConfig.UNSPLASH_PROXY_URL.isNotEmpty()
@@ -50,11 +51,11 @@ class HttpDailyPhotoApi @Inject constructor(
     }
 
     override suspend fun reportUnsplashUse(photoId: String) {
-        if (hasUnsplash) post(unsplashDownloadUrl(BuildConfig.UNSPLASH_PROXY_URL, photoId))
+        if (hasUnsplash) post(unsplashDownloadUrl(BuildConfig.UNSPLASH_PROXY_URL, photoId), integrityTokens.tokenFor(photoId))
     }
 
-    /** An empty POST, which the proxy answers with 204 when it has told Unsplash. */
-    private suspend fun post(address: String): Boolean = withContext(ioDispatcher) {
+    /** An empty POST with the Play Integrity [token] when there is one, which the proxy answers with 204 once it has told Unsplash. */
+    private suspend fun post(address: String, token: String?): Boolean = withContext(ioDispatcher) {
         runCatching {
             val connection = URL(address).openConnection() as HttpURLConnection
             try {
@@ -64,6 +65,7 @@ class HttpDailyPhotoApi @Inject constructor(
                 connection.connectTimeout = TIMEOUT_MS
                 connection.readTimeout = TIMEOUT_MS
                 connection.setRequestProperty("User-Agent", USER_AGENT)
+                token?.let { connection.setRequestProperty("X-Integrity-Token", it) }
                 connection.responseCode == HttpURLConnection.HTTP_NO_CONTENT
             } finally {
                 connection.disconnect()

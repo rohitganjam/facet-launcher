@@ -24,6 +24,9 @@ val localProperties = Properties().apply {
 }
 fun localString(name: String): String = "\"${localProperties.getProperty(name, "").trim()}\""
 
+// The Google Cloud project that Play Integrity tokens are made for. Not a secret; 0 means none, so no token is requested.
+fun localLong(name: String): String = "${localProperties.getProperty(name, "").trim().toLongOrNull() ?: 0L}L"
+
 android {
     namespace = "com.facetlauncher.app"
     compileSdk = 37
@@ -36,6 +39,7 @@ android {
         versionName = "0.2.10"
         testInstrumentationRunner = "com.facetlauncher.app.HiltTestRunner"
         buildConfigField("String", "UNSPLASH_PROXY_URL", "\"\"")
+        buildConfigField("long", "PLAY_CLOUD_PROJECT_NUMBER", localLong("play.cloudProjectNumber"))
     }
 
     signingConfigs {
@@ -200,6 +204,9 @@ dependencies {
 
     // Google Play Billing for the one-time Facet Pro purchase (docs/architecture/16-flow-billing.md)
     implementation("com.android.billingclient:billing-ktx:9.1.0")
+
+    // Play Integrity: proves to the Unsplash proxy that a download report comes from our genuine app
+    implementation("com.google.android.play:integrity:1.6.0")
 
     // Material You colours from Facet's own wallpaper copy, on every API level (MaterialKolor's build of Google's material-color-utilities)
     implementation("com.materialkolor:material-color-utilities:6.0.0")

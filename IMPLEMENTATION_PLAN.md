@@ -5106,5 +5106,8 @@ A third Daily photos tab, picked by hand, in debug builds until Unsplash approve
 - [x] Check with a real access key on the emulator.
 - [x] Landscape photos and the textures-patterns topic, cache matched without the query, standard header on the fit step.
 - [x] The access key moved into the proxy Worker (`facet-unsplash-proxy`); the app talks to the proxy.
-- [ ] Before release: Unsplash's reply and production approval, Play Integrity on the proxy, privacy policy and Play data safety.
+- [x] Play Integrity: the app sends a token with each download report and the proxy verifies it (code and unit tests done).
+- [x] Tried a debug build against a local proxy on the emulator: refused (401) without the bypass, accepted (204) and reported with it.
+- [ ] Try a Play-installed build against the deployed proxy with the Google Cloud project, service account and `play.cloudProjectNumber`.
+- [ ] Before release: Unsplash's reply and production approval, a rate limit on the proxy, privacy policy and Play data safety.
 - [ ] If approved: Unsplash in the daily wallpaper, with its credit on the daily card.
