@@ -175,6 +175,12 @@ fun WallpaperScreen(
         onCancelFit = viewModel::cancelFit,
         onConfirmFit = viewModel::confirmFit,
         onDismissOtherScreen = viewModel::dismissOtherScreenPrompt,
+        // Leaving the preview goes back to the photos, to try another.
+        onCancelPreview = {
+            viewModel.cancelFit()
+            showDaily = true
+        },
+        onStartPositioning = viewModel::startPositioning,
         modifier = modifier,
     )
 }
@@ -194,10 +200,14 @@ internal fun WallpaperContent(
     onConfirmFit: (RectF, Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onDismissOtherScreen: () -> Unit = {},
+    onCancelPreview: () -> Unit = {},
+    onStartPositioning: () -> Unit = {},
 ) {
     val photo = uiState.picked
     Box(modifier = modifier.fillMaxSize()) {
-        if (photo != null) {
+        if (photo != null && uiState.previewing) {
+            WallpaperPreviewStep(photo, uiState.credit, uiState.unsplash, onCancelPreview, onStartPositioning)
+        } else if (photo != null) {
             WallpaperFitStep(photo, uiState.isWorking, uiState.failed, uiState.copyOnly, uiState.credit, onCancelFit, onConfirmFit, Modifier, uiState.turnsOffDailyWallpaper, uiState.fitScreens, uiState.unsplash)
         } else {
         StickyHeaderLayout(
@@ -508,27 +518,33 @@ private fun FitWindow(
         }
         if (otherScreens.isNotEmpty()) OtherScreenOutlines(otherScreens, Modifier.fillMaxSize().testTag("wallpaper_fit_outline"))
         // The photo's credit, small, over its foot; it is only on screen and never in what is saved.
-        val creditText = if (unsplash != null) unsplashCreditText(unsplash) else credit?.takeIf { it.isNotBlank() }?.let(::AnnotatedString)
-        if (creditText != null) {
-            Text(
-                text = creditText,
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White,
-                maxLines = 2,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = CREDIT_SCRIM_ALPHA))
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .testTag("wallpaper_fit_credit"),
-            )
-        }
+        photoCreditText(credit, unsplash)?.let { PhotoCreditStrip(it, Modifier.align(Alignment.BottomCenter).testTag("wallpaper_fit_credit")) }
     }
+}
+
+/** The credit to show with a photo: Unsplash's linked one, else the feed's copyright text as given; `null` when there is none. */
+@Composable
+internal fun photoCreditText(credit: String?, unsplash: UnsplashCredit?): AnnotatedString? =
+    if (unsplash != null) unsplashCreditText(unsplash) else credit?.takeIf { it.isNotBlank() }?.let(::AnnotatedString)
+
+/** A photo's credit as a small dark strip, for the foot of the photo; the framing and preview screens both use it. */
+@Composable
+internal fun PhotoCreditStrip(text: AnnotatedString, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = Color.White,
+        maxLines = 2,
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color.Black.copy(alpha = CREDIT_SCRIM_ALPHA))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
 }
 
 /** "Photo by Name on Unsplash": the name links to the photographer's profile, as Unsplash requires, and "Unsplash" to the photo's page (else the home page). */
 @Composable
-private fun unsplashCreditText(credit: UnsplashCredit): AnnotatedString {
+internal fun unsplashCreditText(credit: UnsplashCredit): AnnotatedString {
     val site = stringResource(R.string.daily_source_unsplash)
     val text = stringResource(R.string.wallpaper_credit_unsplash, credit.photographer, site)
     val underlined = TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.Underline))

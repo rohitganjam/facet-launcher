@@ -44,6 +44,8 @@ class WallpaperScreenTest {
         var declined = 0
         var removed = 0
         var cancelled = 0
+        var cancelledPreview = 0
+        var positioned = 0
         var confirmedRect: RectF? = null
         var confirmedLock: Boolean? = null
     }
@@ -68,6 +70,8 @@ class WallpaperScreenTest {
                     onDeclineOffer = { calls.declined++ },
                     onRemoveCopy = { calls.removed++ },
                     onCancelFit = { calls.cancelled++ },
+                    onCancelPreview = { calls.cancelledPreview++ },
+                    onStartPositioning = { calls.positioned++ },
                     onConfirmFit = { rect, lock ->
                         calls.confirmedRect = rect
                         calls.confirmedLock = lock
@@ -436,6 +440,35 @@ class WallpaperScreenTest {
 
         // Then it is reported and nothing was confirmed
         assertEquals(1, calls.cancelled)
+        assertNull(calls.confirmedLock)
+    }
+
+    @Test
+    fun `a previewed photo shows whole with its credit and no framing yet`() {
+        // Given a daily photo being previewed
+        setContent(WallpaperUiState(picked = bitmap(1200, 600), credit = "© Someone", previewing = true), Calls())
+
+        // Then the preview shows with its credit, and the fit step does not
+        composeRule.onNodeWithTag("wallpaper_preview_image").assertIsDisplayed()
+        composeRule.onNodeWithTag("wallpaper_preview_credit").assertTextContains("© Someone")
+        composeRule.onNodeWithTag("wallpaper_fit_step").assertDoesNotExist()
+    }
+
+    @Test
+    fun `use this photo on the preview goes on to framing and cancel or back leaves`() {
+        // Given a photo being previewed
+        val calls = Calls()
+        setContent(WallpaperUiState(picked = bitmap(300, 400), previewing = true), calls)
+
+        // When use, cancel and the header arrow are tapped
+        composeRule.onNodeWithTag("wallpaper_preview_use").performClick()
+        composeRule.onNodeWithTag("wallpaper_preview_cancel").performClick()
+        composeRule.onNodeWithTag("back_button").performClick()
+
+        // Then each reports, and nothing was confirmed
+        assertEquals(1, calls.positioned)
+        assertEquals(2, calls.cancelledPreview)
+        assertEquals(0, calls.cancelled)
         assertNull(calls.confirmedLock)
     }
 

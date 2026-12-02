@@ -60,6 +60,8 @@ data class WallpaperUiState(
     val credit: String? = null,
     /** Set while the photo being framed is from Unsplash: it is credited with links instead of [credit]. */
     val unsplash: UnsplashCredit? = null,
+    /** `true` while the picked daily photo is only being looked at, whole, before the fit step. */
+    val previewing: Boolean = false,
     /** `true` while the photo being framed is a screenshot of the current wallpaper: it is stored as the copy only, not set as the wallpaper. */
     val copyOnly: Boolean = false,
     /** `true` while framing the user's own image with the daily wallpaper on: setting it turns the daily change off, and the fit step says so. */
@@ -102,6 +104,7 @@ class WallpaperViewModel @Inject constructor(
         val offerCopy: Boolean = false,
         val credit: String? = null,
         val unsplash: UnsplashCredit? = null,
+        val previewing: Boolean = false,
         val copyOnly: Boolean = false,
         /** The photo being framed is one of the daily photos, not the user's own image. */
         val fromDailyPhoto: Boolean = false,
@@ -127,6 +130,7 @@ class WallpaperViewModel @Inject constructor(
             offerCopy = state.offerCopy && (copy == null || stale),
             credit = state.credit,
             unsplash = state.unsplash,
+            previewing = state.previewing,
             copyOnly = state.copyOnly,
             turnsOffDailyWallpaper = daily.enabled && state.picked != null && !state.copyOnly && !state.fromDailyPhoto,
             fitScreens = screens.sizes,
@@ -183,14 +187,17 @@ class WallpaperViewModel @Inject constructor(
         viewModelScope.launch {
             local.update { it.copy(working = true, failed = false, originalNotKept = false) }
             val photo = wallpaperCopyRepository.decodePicked(uri, MAX_PICKED_SIDE)
-            local.update { it.copy(picked = photo, pickedUri = uri, pickedBytes = null, credit = null, unsplash = null, fromDailyPhoto = false, working = false, failed = photo == null) }
+            local.update { it.copy(picked = photo, pickedUri = uri, pickedBytes = null, credit = null, unsplash = null, previewing = false, fromDailyPhoto = false, working = false, failed = photo == null) }
         }
     }
 
     /** A daily photo was downloaded: frame it, with its [credit] shown on it. */
-    fun onPickedBitmap(photo: Bitmap, credit: String, original: ByteArray? = null, unsplash: UnsplashCredit? = null) = local.update { it.copy(picked = photo, pickedUri = null, pickedBytes = original, credit = credit.ifBlank { null }, unsplash = unsplash, copyOnly = false, fromDailyPhoto = true, failed = false) }
+    fun onPickedBitmap(photo: Bitmap, credit: String, original: ByteArray? = null, unsplash: UnsplashCredit? = null) = local.update { it.copy(picked = photo, pickedUri = null, pickedBytes = original, credit = credit.ifBlank { null }, unsplash = unsplash, previewing = true, copyOnly = false, fromDailyPhoto = true, failed = false) }
 
-    fun cancelFit() = local.update { it.copy(picked = null, pickedUri = null, pickedBytes = null, credit = null, unsplash = null, failed = false) }
+    /** "Use this photo" on the preview: on to the fit step with the same photo. */
+    fun startPositioning() = local.update { it.copy(previewing = false) }
+
+    fun cancelFit() = local.update { it.copy(picked = null, pickedUri = null, pickedBytes = null, credit = null, unsplash = null, previewing = false, failed = false) }
 
     /** The user framed [visible] of the picked photo: set it as the wallpaper, store what each screen shows of it as the glass copies, and keep the original. */
     fun confirmFit(visible: RectF, includeLock: Boolean) {

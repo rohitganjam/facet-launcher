@@ -277,6 +277,8 @@
     <string name="daily_source_unsplash">Unsplash</string>
     <string name="daily_photos_subtitle_unsplash">Photos récentes de Bing, de Windows Spotlight et d’Unsplash</string>
     <string name="wallpaper_credit_unsplash">Photo de %1$s sur %2$s</string>
+    <string name="wallpaper_preview_title">Aperçu</string>
+    <string name="wallpaper_preview_use">Utiliser cette photo</string>
     <string name="daily_today">Aujourd\'hui</string>
     <string name="daily_failed">Impossible de charger les photos. Vérifiez votre connexion et réessayez.</string>
     <string name="daily_retry">Réessayer</string>

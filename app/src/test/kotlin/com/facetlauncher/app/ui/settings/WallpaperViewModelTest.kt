@@ -140,6 +140,57 @@ class WallpaperViewModelTest {
         verify(dailyPhotos, never()).trackDownload(credit.downloadLocation)
     }
 
+    @Test
+    fun `a daily photo is previewed before framing and keeps its photo and credit through the step`() = runTest {
+        // Given a daily photo has been picked
+        val viewModel = viewModel(FakeCopies(), settings())
+        viewModel.observe(this)
+        viewModel.onPickedBitmap(Bitmap.createBitmap(200, 100, Bitmap.Config.ARGB_8888), "© Someone", byteArrayOf(1))
+
+        // Then it is previewing, with the photo and credit
+        val preview = viewModel.uiState.first { it.picked != null }
+        assertTrue(preview.previewing)
+        assertEquals("© Someone", preview.credit)
+
+        // When the user goes on
+        viewModel.startPositioning()
+
+        // Then the same photo is there to frame
+        val framing = viewModel.uiState.first { !it.previewing }
+        assertNotNull(framing.picked)
+        assertEquals("© Someone", framing.credit)
+    }
+
+    @Test
+    fun `cancelling the preview drops the photo`() = runTest {
+        // Given a daily photo being previewed
+        val viewModel = viewModel(FakeCopies(), settings())
+        viewModel.observe(this)
+        viewModel.onPickedBitmap(Bitmap.createBitmap(200, 100, Bitmap.Config.ARGB_8888), "© Someone", byteArrayOf(1))
+        viewModel.uiState.first { it.previewing }
+
+        // When it is cancelled
+        viewModel.cancelFit()
+
+        // Then there is no photo and no preview
+        val state = viewModel.uiState.first { it.picked == null }
+        assertFalse(state.previewing)
+    }
+
+    @Test
+    fun `your own image goes straight to framing with no preview`() = runTest {
+        // Given an image chosen from the gallery
+        val viewModel = viewModel(FakeCopies(), settings())
+        viewModel.observe(this)
+
+        // When it has been picked
+        viewModel.onPicked(Uri.parse("content://photo/1"))
+
+        // Then it is being framed, not previewed
+        val state = viewModel.uiState.first { it.picked != null }
+        assertFalse(state.previewing)
+    }
+
     private fun viewModel(copies: FakeCopies, settings: SettingsRepository): WallpaperViewModel {
         val wallpaper = object : WallpaperRepository(mock(WallpaperManager::class.java)) {
             override suspend fun currentHomeWallpaper(): HomeWallpaper = HomeWallpaper.Tones(listOf(1, 2))
