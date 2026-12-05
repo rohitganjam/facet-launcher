@@ -425,7 +425,6 @@ internal fun WallpaperFitStep(
             .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = stringResource(R.string.wallpaper_fit_hint), style = MaterialTheme.typography.bodyMedium, color = Muted)
         if (frame.others.isNotEmpty()) OtherScreenNote()
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             FitWindow(
@@ -440,6 +439,7 @@ internal fun WallpaperFitStep(
                 onFitChange = { fit = it },
             )
         }
+        Text(text = stringResource(R.string.wallpaper_fit_hint), style = MaterialTheme.typography.bodyMedium, color = Muted)
         if (!copyOnly) {
             PillTabPair(stringResource(R.string.wallpaper_fit_home), stringResource(R.string.wallpaper_fit_home_lock), includeLock, { includeLock = it }, "wallpaper_fit_home", "wallpaper_fit_home_lock", trackColor = Surface)
         }
