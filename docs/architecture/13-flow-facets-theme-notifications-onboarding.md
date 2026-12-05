@@ -189,8 +189,7 @@ The Home sheet has an *Adjust widget size & position* row (the same `widget_shee
 (`HomeWeatherState`, from `ObserveWeatherUseCase`) only when its switch is on and the forecast is not outdated.
 `HomeSlots` turns that into a `ClockWeatherAccessory` (`rememberClockWeatherAccessory`: icon, "27°C", and the spoken text
 "27°C, Light rain. Opens the weather details") and `ClockDisplay` hands it to every template through
-`LocalClockWeather`; `ClockAccessoryRow` and the templates that lay their accessories out one by one
-(`WeatherAccessoryContent`) draw it, and `hasAccessories` decides whether the row exists at all. The item's touch area is
+`LocalClockWeather`; `ClockAccessoryRow` draws it (every template uses that row), and `hasAccessories` decides whether the row exists at all. The item's touch area is
 smaller than 48 dp on purpose (a bigger one would shift the clock's rows); it is one merged TalkBack button. The style
 gallery shows a sample ("21°") on each card while weather is on for that scope.
 
@@ -271,9 +270,11 @@ flowchart LR
   scheme. Clock's own colour is each clock's own (`ClockWidgetConfig.colorOption`, stored on its clock stack page); the app-label colour
   (`app_label_color_option`) is global only.
 - The accessory row's activity items (steps, screen time, unlocks, water) reach every template the way the weather does: a
-  `LocalClockExtraAccessories` local, read by `WeatherAccessoryContent` (which now draws the weather, then these) and by
-  `ClockAccessoryRow`, and counted in `hasWeather`, so a template's own separators and `hasAccessories` checks keep working.
-  The rows that carry them are `FlowRow`s, so a long row wraps instead of squeezing. Each item is a clock switch
+  `LocalClockExtraAccessories` local, read by `ClockAccessoryRow` and counted in `hasWeather`, so `hasAccessories` checks keep working.
+  Every template draws one `ClockAccessoryRow`, so the items always come in the same order (alarm, battery, weather, then the activity
+  items) and wrap the same way; a template only passes an `AccessoryRowStyle` for its own look (separator, a pill or cell around each
+  item, an accent alarm, `spread` to space items between the edges as Stub and Shelf do, `vertical` for a column, `twoColumns` for two aligned columns filled row by row, as Hour Tile does under its clock).
+  Each item is a clock switch
   (`ClockWidgetConfig.showSteps`/`showScreenTime`/`showUnlocks`/`showWater`, default off, on the Clock accessories screen).
   `ObserveClockAccessoriesUseCase` reads the step sensor, the usage events and the water tally only while some facet's clock
   shows them and the access is held; the screen offers the access (activity recognition, Usage access) while an item is on without it.

@@ -3,10 +3,14 @@ package com.facetlauncher.app.ui.home.clock
 import androidx.compose.foundation.clickable
 import com.facetlauncher.app.ui.nativewidget.longPressFallback
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,6 +28,7 @@ import com.facetlauncher.app.R
 import com.facetlauncher.app.ui.theme.homeIconShadow
 import com.facetlauncher.app.ui.theme.homeTextShadow
 import com.facetlauncher.app.ui.components.HomeText
+import com.facetlauncher.app.ui.components.OnSolidFill
 
 /**
  * The next-alarm accessory item: [AlarmClockIcon] plus its time, in [color]. Renders nothing when
@@ -93,11 +99,43 @@ fun BatteryAccessoryContent(
     )
 }
 
+/** What sits between two items of an accessory row. */
+internal sealed interface AccessorySeparator {
+    /** The middot every plain row uses. */
+    data object Dot : AccessorySeparator
+
+    data object None : AccessorySeparator
+
+    /** A template's own mark (a rule, a colon, a square). */
+    class Custom(val content: @Composable () -> Unit) : AccessorySeparator
+}
+
 /**
- * The plain middot-joined accessory line used by every typographic template (and by a few
- * shape templates that prefix their own small decorative mark before calling this) — see
- * `ClockTemplates.kt`'s per-template docs for exactly which. Renders nothing at all when the
- * alarm, the battery and the weather ([LocalClockWeather]) are all absent.
+ * How a template wants its accessory row laid out; the items, their order (alarm, battery, weather, then the activity items) and
+ * their wrapping are the same for every template. [itemModifier] is a pill, cell or band around each item; [alarmModifier] and
+ * [alarmColor] set the alarm apart (an accent chip, an accent colour), and [alarmOnSolid] draws it on that solid fill. [spread]
+ * spaces the items between the edges instead of side by side. [vertical] stacks them one per line, aligned by [horizontalAlignment], with each icon after its text when [iconAtEnd]. [twoColumns] stacks them in two aligned columns, filled row by row, with [spacing] between the columns (separators are not drawn).
+ */
+@Immutable
+internal data class AccessoryRowStyle(
+    val separator: AccessorySeparator = AccessorySeparator.Dot,
+    val itemModifier: Modifier = Modifier,
+    val alarmModifier: Modifier? = null,
+    val alarmColor: Color? = null,
+    val alarmOnSolid: Boolean = false,
+    val spacing: Dp = 8.dp,
+    val lineSpacing: Dp = 4.dp,
+    val spread: Boolean = false,
+    val vertical: Boolean = false,
+    val twoColumns: Boolean = false,
+    val horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    val iconAtEnd: Boolean = false,
+)
+
+/**
+ * The accessory line every template ends with: the alarm, the battery, the weather and the activity items, in that order, wrapping
+ * onto a new line when they do not fit, laid out as [style] says (a middot between items by default). Renders nothing when
+ * there is nothing to show.
  */
 @Composable
 fun ClockAccessoryRow(
@@ -109,19 +147,79 @@ fun ClockAccessoryRow(
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 14.sp,
     fontWeight: FontWeight = FontWeight.Medium,
+) = ClockAccessoryRow(nextAlarmText, batteryPercent, isCharging, family, mutedColor, AccessoryRowStyle(), modifier, fontSize, fontWeight)
+
+@Composable
+internal fun ClockAccessoryRow(
+    nextAlarmText: String?,
+    batteryPercent: Int?,
+    isCharging: Boolean,
+    family: FontFamily,
+    mutedColor: Color,
+    style: AccessoryRowStyle,
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit = 14.sp,
+    fontWeight: FontWeight = FontWeight.Medium,
 ) {
-    val hasWeather = LocalClockWeather.current != null || LocalClockExtraAccessories.current.isNotEmpty()
-    if (nextAlarmText == null && batteryPercent == null && !hasWeather) return
-    FlowRow(modifier = modifier, itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        AlarmAccessoryContent(nextAlarmText, mutedColor, family, fontSize = fontSize, fontWeight = fontWeight)
-        if (nextAlarmText != null && batteryPercent != null) {
-            AccessoryDot(family, fontWeight, fontSize, mutedColor)
+    val items = accessoryItems(nextAlarmText, batteryPercent, isCharging, family, mutedColor, style, fontSize, fontWeight, LocalClockWeather.current, LocalClockExtraAccessories.current)
+    if (items.isEmpty()) return
+    val content = @Composable {
+        items.forEachIndexed { index, item ->
+            if (index > 0) AccessorySeparatorContent(style.separator, family, fontWeight, fontSize, mutedColor)
+            // Spread rows keep at least [spacing] between items when they only just fit
+            if (style.spread && index > 0) Box(Modifier.padding(start = style.spacing)) { item() } else item()
         }
-        BatteryAccessoryContent(batteryPercent, isCharging, mutedColor, family, fontSize = fontSize, fontWeight = fontWeight)
-        if ((nextAlarmText != null || batteryPercent != null) && hasWeather) {
-            AccessoryDot(family, fontWeight, fontSize, mutedColor)
+    }
+    if (style.twoColumns) {
+        Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(style.spacing)) {
+            listOf(0, 1).forEach { column ->
+                Column(horizontalAlignment = style.horizontalAlignment, verticalArrangement = Arrangement.spacedBy(style.lineSpacing)) {
+                    items.filterIndexed { index, _ -> index % 2 == column }.forEach { it() }
+                }
+            }
         }
-        WeatherAccessoryContent(mutedColor, family, fontSize = fontSize, fontWeight = fontWeight)
+    } else if (style.vertical) {
+        Column(modifier = modifier, horizontalAlignment = style.horizontalAlignment, verticalArrangement = Arrangement.spacedBy(style.lineSpacing)) { content() }
+    } else {
+        FlowRow(
+            modifier = modifier,
+            horizontalArrangement = if (style.spread) Arrangement.SpaceBetween else Arrangement.spacedBy(style.spacing),
+            verticalArrangement = Arrangement.spacedBy(style.lineSpacing),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) { content() }
+    }
+}
+
+private fun accessoryItems(
+    nextAlarmText: String?,
+    batteryPercent: Int?,
+    isCharging: Boolean,
+    family: FontFamily,
+    mutedColor: Color,
+    style: AccessoryRowStyle,
+    fontSize: TextUnit,
+    fontWeight: FontWeight,
+    weather: ClockWeatherAccessory?,
+    extras: List<ClockExtraAccessory>,
+): List<@Composable () -> Unit> = buildList {
+    if (nextAlarmText != null) add { AlarmItem(nextAlarmText, style.alarmColor ?: mutedColor, family, style, fontSize, fontWeight) }
+    if (batteryPercent != null) add { BatteryAccessoryContent(batteryPercent, isCharging, mutedColor, family, style.itemModifier, fontSize, fontWeight, style.iconAtEnd) }
+    if (weather != null) add { WeatherAccessoryContent(mutedColor, family, style.itemModifier, fontSize, fontWeight, style.iconAtEnd) }
+    extras.forEach { extra -> add { ExtraAccessoryItem(extra, mutedColor, family, style.itemModifier, fontSize, fontWeight, style.iconAtEnd) } }
+}
+
+@Composable
+private fun AlarmItem(text: String, color: Color, family: FontFamily, style: AccessoryRowStyle, fontSize: TextUnit, fontWeight: FontWeight) {
+    val alarm = @Composable { AlarmAccessoryContent(text, color, family, style.alarmModifier ?: style.itemModifier, fontSize, fontWeight, style.iconAtEnd) }
+    if (style.alarmOnSolid) OnSolidFill { alarm() } else alarm()
+}
+
+@Composable
+private fun AccessorySeparatorContent(separator: AccessorySeparator, family: FontFamily, fontWeight: FontWeight, fontSize: TextUnit, color: Color) {
+    when (separator) {
+        AccessorySeparator.Dot -> AccessoryDot(family, fontWeight, fontSize, color)
+        AccessorySeparator.None -> Unit
+        is AccessorySeparator.Custom -> separator.content()
     }
 }
 

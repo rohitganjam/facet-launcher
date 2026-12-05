@@ -3,6 +3,7 @@ package com.facetlauncher.app.ui.home.clock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.performClick
@@ -117,17 +118,6 @@ class ClockDisplayTest {
     }
 
     @Test
-    fun hourTileAccessoriesAreRightAlignedWhenTheClockIsRightAligned() {
-        // Given the hour tile, right aligned, with the alarm and weather items stacked
-        setHourTile(ClockAlignment.RIGHT)
-
-        // Then the weather item ends at the same right edge as the clock's accessory column
-        val weather = composeRule.onNodeWithContentDescription("21°C, Partly cloudy").fetchSemanticsNode().boundsInRoot
-        val battery = composeRule.onNodeWithText("80%", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        assertTrue("weather ${weather.right} vs battery text ${battery.right}", weather.right >= battery.right - 1f)
-    }
-
-    @Test
     fun activityItemsShowAfterTheWeatherAndWaterTapsAddAGlass() {
         // Given a clock with weather and all four activity items
         var glasses = 0
@@ -195,6 +185,15 @@ class ClockDisplayTest {
             // Then both items are there
             composeRule.onNodeWithContentDescription("6204 steps").assertExists("${id.name} has no steps item")
             composeRule.onNodeWithContentDescription("5 of 8 glasses").assertExists("${id.name} has no water item")
+
+            // And they read battery, steps, water: the same order everywhere
+            val battery = composeRule.onNodeWithText("80%").fetchSemanticsNode().boundsInRoot
+            val steps = composeRule.onNodeWithContentDescription("6204 steps").fetchSemanticsNode().boundsInRoot
+            val water = composeRule.onNodeWithContentDescription("5 of 8 glasses").fetchSemanticsNode().boundsInRoot
+            assertTrue("${id.name} order", battery.readsBefore(steps) && steps.readsBefore(water))
         }
     }
+
+    /** Left to right on a line, a lower line after a higher one. */
+    private fun Rect.readsBefore(other: Rect): Boolean = if (kotlin.math.abs(center.y - other.center.y) > height / 2) center.y < other.center.y else center.x < other.center.x
 }

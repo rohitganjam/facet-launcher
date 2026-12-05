@@ -5715,8 +5715,8 @@ How to read: one section per tier, one table per package (mirrors `app/src/main`
 |---|---|---:|---|
 | [AnalogAndFlipClockTest](app/src/androidTest/kotlin/com/facetlauncher/app/ui/home/clock/AnalogAndFlipClockTest.kt) |  | 2 | ComposeRule |
 | [CalendarEventsBlockTest](app/src/androidTest/kotlin/com/facetlauncher/app/ui/home/clock/CalendarEventsBlockTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/home/clock/CalendarEventsBlock.kt` | 4 | ComposeRule |
-| [ClockAccessoryRowTest](app/src/androidTest/kotlin/com/facetlauncher/app/ui/home/clock/ClockAccessoryRowTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/home/clock/ClockAccessoryRow.kt` | 6 | ComposeRule |
-| [ClockDisplayTest](app/src/androidTest/kotlin/com/facetlauncher/app/ui/home/clock/ClockDisplayTest.kt) |  | 7 | ComposeRule |
+| [ClockAccessoryRowTest](app/src/androidTest/kotlin/com/facetlauncher/app/ui/home/clock/ClockAccessoryRowTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/home/clock/ClockAccessoryRow.kt` | 7 | ComposeRule |
+| [ClockDisplayTest](app/src/androidTest/kotlin/com/facetlauncher/app/ui/home/clock/ClockDisplayTest.kt) |  | 6 | ComposeRule |
 | [ClockStyleGalleryScreenTest](app/src/androidTest/kotlin/com/facetlauncher/app/ui/home/clock/ClockStyleGalleryScreenTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/home/clock/ClockStyleGalleryScreen.kt` | 13 | ComposeRule |
 | [ClockWeatherAccessoryTest](app/src/androidTest/kotlin/com/facetlauncher/app/ui/home/clock/ClockWeatherAccessoryTest.kt) | `app/src/main/kotlin/com/facetlauncher/app/ui/home/clock/ClockWeatherAccessory.kt` | 4 | ComposeRule |
 
@@ -5736,7 +5736,7 @@ How to read: one section per tier, one table per package (mirrors `app/src/main`
 
 </details>
 
-<details><summary><code>ClockAccessoryRowTest</code> — 6 cases</summary>
+<details><summary><code>ClockAccessoryRowTest</code> — 7 cases</summary>
 
 - renders both items when both are present
 - drops the alarm item when there is no next alarm
@@ -5744,16 +5744,16 @@ How to read: one section per tier, one table per package (mirrors `app/src/main`
 - renders nothing when neither is present
 - tapping the battery item calls the battery click
 - long pressing the battery item calls the accessory long press and not the battery click
+- two columns fills row by row with the columns lined up
 
 </details>
 
-<details><summary><code>ClockDisplayTest</code> — 7 cases</summary>
+<details><summary><code>ClockDisplayTest</code> — 6 cases</summary>
 
 - everyTemplateRendersWithAlarmAndBatteryAccessories
 - hourTileAccessoriesPutTheIconBeforeTheTextWhenLeftAligned
 - hourTileAccessoriesPutTheIconBeforeTheTextWhenCentred
 - hourTileAccessoriesPutTheIconAfterTheTextWhenRightAligned
-- hourTileAccessoriesAreRightAlignedWhenTheClockIsRightAligned
 - activityItemsShowAfterTheWeatherAndWaterTapsAddAGlass
 - everyTemplateShowsTheActivityItems
 

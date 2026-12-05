@@ -45,45 +45,38 @@ data class ClockExtraAccessory(
 @Suppress("CompositionLocalAllowlist") // Read by every template's accessory row; threading it as a parameter would touch all of them.
 internal val LocalClockExtraAccessories = compositionLocalOf<List<ClockExtraAccessory>> { emptyList() }
 
-/**
- * The activity items, after the weather, for the places that lay the accessories out one by one. Each item takes [modifier]
- * (a pill or cell around it); items of a plain row are separated by a dot, as the row's own items are.
- */
+/** One activity item in [color]; [modifier] is the pill or cell around it. */
 @Composable
-internal fun ExtraAccessoriesContent(
+internal fun ExtraAccessoryItem(
+    extra: ClockExtraAccessory,
     color: Color,
     family: FontFamily,
-    leadingDot: Boolean,
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 14.sp,
     fontWeight: FontWeight = FontWeight.Medium,
     iconAtEnd: Boolean = false,
 ) {
-    val plain = modifier == Modifier
-    LocalClockExtraAccessories.current.forEachIndexed { index, extra ->
-        if (plain && (index > 0 || leadingDot)) AccessoryDot(family, fontWeight, fontSize, color)
-        val tap = extra.onClick
-        IconAndText(
-            modifier = modifier
-                .longPressFallback(LocalAccessoryLongPress.current)
-                .let { if (tap != null) it.clickable(role = Role.Button, onClick = tap) else it }
-                .semantics(mergeDescendants = true) {
-                    contentDescription = extra.contentDescription
-                    if (tap != null) role = Role.Button
-                },
-            iconAtEnd = iconAtEnd,
-            icon = { ExtraIcon(extra.kind, color, Modifier.size(ClockAccessoryIconSize).homeIconShadow(color).clearAndSetSemantics { }) },
-            text = {
-                HomeText(
-                    text = extra.text,
-                    style = TextStyle(fontFamily = family, fontWeight = fontWeight, fontSize = fontSize, shadow = homeTextShadow()),
-                    color = color,
-                    softWrap = false,
-                    modifier = Modifier.clearAndSetSemantics { },
-                )
+    val tap = extra.onClick
+    IconAndText(
+        modifier = modifier
+            .longPressFallback(LocalAccessoryLongPress.current)
+            .let { if (tap != null) it.clickable(role = Role.Button, onClick = tap) else it }
+            .semantics(mergeDescendants = true) {
+                contentDescription = extra.contentDescription
+                if (tap != null) role = Role.Button
             },
-        )
-    }
+        iconAtEnd = iconAtEnd,
+        icon = { ExtraIcon(extra.kind, color, Modifier.size(ClockAccessoryIconSize).homeIconShadow(color).clearAndSetSemantics { }) },
+        text = {
+            HomeText(
+                text = extra.text,
+                style = TextStyle(fontFamily = family, fontWeight = fontWeight, fontSize = fontSize, shadow = homeTextShadow()),
+                color = color,
+                softWrap = false,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+        },
+    )
 }
 
 /** The glyph of an activity item, drawn on a 12-unit grid like the alarm clock. */

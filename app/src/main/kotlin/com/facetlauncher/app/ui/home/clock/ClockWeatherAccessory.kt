@@ -50,10 +50,9 @@ internal val LocalClockWeather = compositionLocalOf<ClockWeatherAccessory?> { nu
 private val WeatherIconBoxSize = ClockAccessoryIconSize * 1.2f
 
 /**
- * The trailing accessories in [color] at the row's text size — the weather, then the activity items — for the places that lay the
- * accessories out one by one. Each is a no-op without data. The touch area is just the item, the same size as the alarm and battery
- * items: a bigger one would change the pills and push the clock's other rows around, so it also answers TalkBack's double tap
- * wherever it is focused.
+ * The weather accessory in [color] at the row's text size. A no-op without weather. The touch area is just the item, the same size
+ * as the alarm and battery items: a bigger one would change the pills and push the clock's other rows around, so it also answers
+ * TalkBack's double tap wherever it is focused.
  */
 @Composable
 fun WeatherAccessoryContent(
@@ -64,9 +63,8 @@ fun WeatherAccessoryContent(
     fontWeight: FontWeight = FontWeight.Medium,
     iconAtEnd: Boolean = false,
 ) {
-    val weather = LocalClockWeather.current
-    if (weather != null) WeatherItem(weather, color, family, modifier, fontSize, fontWeight, iconAtEnd)
-    ExtraAccessoriesContent(color, family, leadingDot = weather != null, modifier = modifier, fontSize = fontSize, fontWeight = fontWeight, iconAtEnd = iconAtEnd)
+    val weather = LocalClockWeather.current ?: return
+    WeatherItem(weather, color, family, modifier, fontSize, fontWeight, iconAtEnd)
 }
 
 @Composable
