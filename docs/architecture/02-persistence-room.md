@@ -9,6 +9,7 @@
 | `DataStore<Preferences>` | `facet_entitlement` (`datastore/facet_entitlement.preferences_pb`) | The cached Pro state (`pro_purchased`; excluded from Android backups and device transfer by `res/xml/data_extraction_rules.xml`), so Pro works offline and at cold start; debug builds also keep `debug_entitlement_mode` here | `PlayEntitlementRepository`, only from an explicit Google Play answer | Same as `facet_settings`; **not** in the backup file, so a restore can never grant Pro |
 | `DataStore<Preferences>` | `facet_automation` (`datastore/facet_automation.preferences_pb`) | Facet-automation bookkeeping: the baseline facet, the ordered active rule ids, the suppressed rule ids (§5.7) | `AutomationStateRepository` (via `ActivateFacetByIdUseCase`) | Same as `facet_settings`; **not** in the backup file |
 | `DataStore<Preferences>` | `facet_vault` (`datastore/facet_vault.preferences_pb`) | The App Vault: the vaulted apps' `vaultKey`s, the salted Keystore-keyed PIN hash, and the failed-attempt and lockout counters (see [23](23-flow-app-vault.md)) | `AppVaultRepository` only | Same as `facet_settings`; **not** in the backup file, and excluded from Android auto backup and device transfer (`data_extraction_rules.xml`, `backup_rules.xml`) |
+| `DataStore<Preferences>` | `facet_activity` (`datastore/facet_activity.preferences_pb`) | The clock's activity items: today's water count (`water_day`, `water_glasses`) and goal (`water_goal`), and the step counter's day baseline (`steps_day`, `steps_baseline`, `steps_carry`, `steps_last`). Never in a backup | `WaterRepository`, `StepsRepository` (`@ActivityDataStore`) |
 | `DataStore<Preferences>` | `facet_daily_wallpaper` (`datastore/facet_daily_wallpaper.preferences_pb`) | The daily wallpaper's settings and progress: on/off, source, Wi-Fi only, Home or Home and lock, the day's check and attempts, the prepared and current photo, the recorded wallpaper ids, the last 30 photos set (§5.8) | `DailyWallpaperRepository` (through `DailyWallpaperCoordinator` and the daily wallpaper use cases) | Same as `facet_settings`; **not** in the backup file |
 | Cache file | `cacheDir/daily_photos/pending.jpg` | The one daily photo prepared and waiting for screen-off, already cut to the screen's shape | `DailyWallpaperRepository` | Until it is set; the system may clear it, which only means it is prepared again |
 | System `AppWidgetService` | Android framework, keyed by `HUB_APP_WIDGET_HOST_ID = 1024` | Which `appWidgetId`s are bound to which providers for this host | `LauncherAppWidgetHost` via `AppWidgetRepository` (allocate/bind/delete) | App data clear **does not** clear it → orphan detection in `ObserveHubStateUseCase` |
@@ -547,7 +548,7 @@ erDiagram
         bool force_icon_shape "clip the pack's icons to icon_shape, default false"
         string launcher_font_option "LauncherFontOption, default SYSTEM"
         string font_scale_option "FontScaleOption, default DEFAULT"
-        string drawer_presentation "DrawerPresentation, default LIST"
+        string drawer_presentation "DrawerPresentation LIST/GRID/PAGES, default LIST"
         string drawer_grid_size "DrawerGridDensity, default REGULAR (legacy FIVE_BY_SIX etc. still read)"
         string drawer_list_item_size "DrawerListItemSize, default REGULAR"
         boolean show_drawer_icons "default true"

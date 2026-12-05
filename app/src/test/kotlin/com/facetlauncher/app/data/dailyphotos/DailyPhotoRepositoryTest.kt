@@ -3,6 +3,7 @@ package com.facetlauncher.app.data.dailyphotos
 import android.app.WallpaperManager
 import com.facetlauncher.app.data.WallpaperCopyRepository
 import com.facetlauncher.app.data.model.DailyPhotoSource
+import com.facetlauncher.app.data.model.UnsplashCredit
 import java.io.File
 import java.time.Clock
 import java.time.Instant
@@ -42,6 +43,10 @@ class DailyPhotoRepositoryTest {
             feedCalls++
             lastCountry = country
             return feed
+        }
+        val reports = mutableListOf<String>()
+        override suspend fun reportUnsplashUse(photoId: String) {
+            reports += photoId
         }
         var downloadBytes: ByteArray? = null
         val downloads = mutableListOf<String>()
@@ -208,6 +213,39 @@ class DailyPhotoRepositoryTest {
         // Then b came from the cache and a, no longer listed, was downloaded again
         assertEquals(3, api.downloads.size)
         assertTrue(api.downloads.last().endsWith("OHR.a_UHD.jpg"))
+    }
+
+    @Test
+    fun `an unsplash photo is reported when downloaded and not when its saved copy is used`() = runTest {
+        // Given an Unsplash photo
+        api.downloadBytes = byteArrayOf(1, 2, 3)
+        val repository = repository()
+        val unsplash = photo.copy(unsplash = UnsplashCredit("Alex Doe", "https://unsplash.com/@alex", "photo-1"))
+
+        // When it is opened three times in one day
+        repository.originalBytes(unsplash)
+        repository.originalBytes(unsplash)
+        repository.originalBytes(unsplash)
+
+        // Then it was downloaded and reported once
+        assertEquals(1, api.downloads.size)
+        assertEquals(listOf("photo-1"), api.reports)
+    }
+
+    @Test
+    fun `a failed or non unsplash download reports nothing`() = runTest {
+        // Given an Unsplash photo whose download fails, and a Bing photo that works
+        val repository = repository()
+        val unsplash = photo.copy(unsplash = UnsplashCredit("Alex Doe", "https://unsplash.com/@alex", "photo-1"))
+        api.downloadBytes = null
+        repository.originalBytes(unsplash)
+        api.downloadBytes = byteArrayOf(1)
+
+        // When the Bing photo is downloaded
+        repository.originalBytes(photoNamed("a"))
+
+        // Then nothing is reported
+        assertEquals(emptyList<String>(), api.reports)
     }
 
     @Test

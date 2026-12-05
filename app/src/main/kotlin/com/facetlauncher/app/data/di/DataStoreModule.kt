@@ -20,6 +20,7 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
 private val Context.automationDataStore: DataStore<Preferences> by preferencesDataStore(name = "facet_automation")
 private val Context.entitlementDataStore: DataStore<Preferences> by preferencesDataStore(name = "facet_entitlement")
 private val Context.dailyWallpaperDataStore: DataStore<Preferences> by preferencesDataStore(name = "facet_daily_wallpaper")
+private val Context.activityDataStore: DataStore<Preferences> by preferencesDataStore(name = "facet_activity")
 private val Context.vaultDataStore: DataStore<Preferences> by preferencesDataStore(name = "facet_vault")
 
 @Module
@@ -54,4 +55,10 @@ object DataStoreModule {
     @VaultDataStore
     fun provideVaultDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
         context.vaultDataStore
+
+    @Provides
+    @Singleton
+    @ActivityDataStore
+    fun provideActivityDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        context.activityDataStore
 }

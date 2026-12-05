@@ -4,6 +4,8 @@ import android.content.Context
 import com.facetlauncher.app.data.dailyphotos.DailyPhotoApi
 import com.facetlauncher.app.data.dailyphotos.DailyPhotoCache
 import com.facetlauncher.app.data.dailyphotos.HttpDailyPhotoApi
+import com.facetlauncher.app.data.dailyphotos.IntegrityTokens
+import com.facetlauncher.app.data.dailyphotos.PlayIntegrityTokens
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -19,6 +21,9 @@ import javax.inject.Singleton
 abstract class DailyPhotoBindingModule {
     @Binds
     abstract fun bindDailyPhotoApi(api: HttpDailyPhotoApi): DailyPhotoApi
+
+    @Binds
+    abstract fun bindIntegrityTokens(tokens: PlayIntegrityTokens): IntegrityTokens
 }
 
 @Module

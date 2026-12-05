@@ -51,6 +51,10 @@
     </queries>
 
     <!-- F1 Calendar integration — normal runtime permission, requested from CalendarSettingsScreen's "Turn on" action. -->
+    <!-- The clock's steps item: the step counter sensor, asked for when the item is switched on. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <!-- The clock's screen time and unlocks items: a special access the user turns on in Settings, read on the phone only. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <!-- F6 Contacts search — normal runtime permission, requested when Settings' "Search contacts" row is turned on. -->

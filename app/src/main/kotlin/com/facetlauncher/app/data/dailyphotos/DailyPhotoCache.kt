@@ -5,6 +5,7 @@ import java.io.File
 import java.net.URI
 import java.security.MessageDigest
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 
 /** A feed as stored: the JSON, and the calendar day it was fetched on. */
@@ -21,7 +22,15 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
 
     private fun dir(source: DailyPhotoSource) = File(root, source.name.lowercase())
     private fun feedFile(source: DailyPhotoSource, country: String) = File(dir(source), "feed_$country.txt")
-    private fun thumbFile(source: DailyPhotoSource, url: String) = File(File(dir(source), "thumbs"), sha1(url))
+    private fun thumbFile(source: DailyPhotoSource, url: String) = File(File(dir(source), "thumbs"), fileName(url))
+
+    /**
+     * The name [url] is stored under. Unsplash's query carries tracking that can differ between lists, so its photos are known by the path
+     * alone; elsewhere the query can be what names the photo.
+     */
+    private fun fileName(url: String): String = sha1(if (isUnsplash(url)) url.substringBefore('?') else url)
+
+    private fun isUnsplash(url: String): Boolean = runCatching { URI(url).host }.getOrNull().equals(UNSPLASH_IMAGE_HOST, ignoreCase = true)
 
     fun readFeed(source: DailyPhotoSource, country: String): CachedFeed? = runCatching {
         val file = feedFile(source, country)
@@ -38,12 +47,17 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
             val file = feedFile(source, country)
             file.parentFile?.mkdirs()
             file.writeText("${today()}\n$json")
-            val keep = keepThumbUrls.map(::sha1).toSet()
+            val keep = keepThumbUrls.map(::fileName).toSet()
             File(dir(source), "thumbs").listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
-            val keepImages = keepImageUrls.map(::sha1).toSet()
-            File(dir(source), "originals").listFiles()?.filter { it.name !in keepImages }?.forEach { it.delete() }
+            val keepImages = keepImageUrls.map(::fileName).toSet()
+            // An Unsplash photo is also dropped once its day is over, listed or not.
+            File(dir(source), "originals").listFiles()
+                ?.filter { it.name !in keepImages || (source == DailyPhotoSource.UNSPLASH && savedDay(it) != today()) }
+                ?.forEach { it.delete() }
         }
     }
+
+    private fun savedDay(file: File): LocalDate = Instant.ofEpochMilli(file.lastModified()).atZone(clock.zone).toLocalDate()
 
     fun readThumbnail(source: DailyPhotoSource, url: String): ByteArray? = runCatching { thumbFile(source, url).takeIf { it.isFile }?.readBytes() }.getOrNull()
 
@@ -55,14 +69,29 @@ class DailyPhotoCache(private val root: File, private val clock: Clock) {
         }
     }
 
-    /** Full-size photos live with their source's feed: Bing's and Spotlight's addresses are on different hosts, so the address says which. */
+    /** Full-size photos live with their source's feed: each source's addresses are on their own host, so the address says which. */
     private fun originalFile(url: String): File {
-        val source = if (URI(url).host.equals(BING_HOST, ignoreCase = true)) DailyPhotoSource.BING else DailyPhotoSource.SPOTLIGHT
-        return File(File(dir(source), "originals"), sha1(url))
+        val host = URI(url).host
+        val source = when {
+            host.equals(BING_HOST, ignoreCase = true) -> DailyPhotoSource.BING
+            host.equals(UNSPLASH_IMAGE_HOST, ignoreCase = true) -> DailyPhotoSource.UNSPLASH
+            else -> DailyPhotoSource.SPOTLIGHT
+        }
+        return File(File(dir(source), "originals"), fileName(url))
     }
 
-    /** [url]'s full-size photo if it was saved and its feed still lists it. */
-    fun readOriginal(url: String): ByteArray? = runCatching { originalFile(url).takeIf { it.isFile }?.readBytes() }.getOrNull()
+    /**
+     * [url]'s full-size photo if it was saved and its feed still lists it. An Unsplash photo is kept for the day it was saved on only,
+     * as Unsplash allows short-term caching but not an archive.
+     */
+    fun readOriginal(url: String): ByteArray? = runCatching {
+        val file = originalFile(url).takeIf { it.isFile } ?: return@runCatching null
+        if (isUnsplash(url) && savedDay(file) != today()) {
+            file.delete()
+            return@runCatching null
+        }
+        file.readBytes()
+    }.getOrNull()
 
     fun writeOriginal(url: String, bytes: ByteArray) {
         runCatching {

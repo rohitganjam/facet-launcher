@@ -78,7 +78,7 @@ import kotlinx.collections.immutable.toImmutableList
 /** The sheet is always a grid: the drawer's own density when the drawer is a grid, else Regular. */
 internal fun DrawerAppearance.forSearchSheet(): DrawerAppearance = copy(
     presentation = DrawerPresentation.GRID,
-    gridDensity = if (presentation == DrawerPresentation.GRID) gridDensity else DrawerGridDensity.REGULAR,
+    gridDensity = if (presentation.isGrid) gridDensity else DrawerGridDensity.REGULAR,
 )
 
 /** Rows of tiles each suggestion section shows. */

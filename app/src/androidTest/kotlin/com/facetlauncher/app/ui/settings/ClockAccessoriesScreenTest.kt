@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.facetlauncher.app.data.model.ClockStackItem
@@ -213,5 +214,63 @@ class ClockAccessoriesScreenTest {
         val picker = composeRule.onNodeWithTag("accessory_location_follow").getUnclippedBoundsInRoot()
         assertTrue(icons.top >= toggle.bottom)
         assertTrue(picker.top >= icons.bottom)
+    }
+
+    @Test
+    fun theWaterSwitchReportsTheNewValue() {
+        // Given water off
+        var shown: Boolean? = null
+        setContent(stateFor(ClockWidgetConfig()), actions = ClockAccessoriesActions(onShowWater = { shown = it }))
+
+        // When flipping the switch
+        composeRule.onNodeWithTag("accessory_water_toggle").performScrollTo().performClick()
+
+        // Then it asks to turn water on
+        assertEquals(true, shown)
+    }
+
+    @Test
+    fun usageAccessIsOfferedWhileScreenTimeIsOnWithoutIt() {
+        // Given screen time on and no usage access
+        var asked = false
+        setContent(stateFor(ClockWidgetConfig(showScreenTime = true)), actions = ClockAccessoriesActions(onAllowUsage = { asked = true }))
+
+        // When tapping the row that offers it
+        composeRule.onNodeWithTag("accessory_allow_usage_row").performScrollTo().performClick()
+
+        // Then it asks for the access, and the activity row is not offered
+        assertEquals(true, asked)
+        composeRule.onNodeWithTag("accessory_allow_activity_row").assertDoesNotExist()
+    }
+
+    @Test
+    fun noAccessIsOfferedOnceItIsGranted() {
+        // Given every activity item on and both accesses granted
+        setContent(stateFor(ClockWidgetConfig(showSteps = true, showScreenTime = true, showUnlocks = true)).copy(activityPermissionGranted = true, usageAccessGranted = true))
+
+        // Then nothing offers an access
+        composeRule.onNodeWithTag("accessory_allow_usage_row").assertDoesNotExist()
+        composeRule.onNodeWithTag("accessory_allow_activity_row").assertDoesNotExist()
+    }
+
+    @Test
+    fun theStepsSwitchIsHiddenOnAPhoneWithoutAStepCounter() {
+        // Given a phone with no step counter
+        setContent(stateFor(ClockWidgetConfig()).copy(stepCounterAvailable = false))
+
+        // Then there is no steps switch, but the others remain
+        composeRule.onNodeWithTag("accessory_steps_toggle").assertDoesNotExist()
+        composeRule.onNodeWithTag("accessory_water_toggle").assertExists()
+    }
+
+    @Test
+    fun thePreviewShowsTheActivitySamplesThatAreOn() {
+        // Given water and unlocks on
+        setContent(stateFor(ClockWidgetConfig(showWater = true, showUnlocks = true)))
+
+        // Then the preview carries their samples
+        composeRule.onNodeWithTag("clock_accessories_preview").assertExists()
+        composeRule.onNodeWithContentDescription("5 of 8 glasses of water today", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("41 unlocks").assertExists()
     }
 }

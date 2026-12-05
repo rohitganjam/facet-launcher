@@ -101,7 +101,7 @@ internal fun AppDrawerSettingsPreview(
     val shape = MaterialTheme.shapes.extraLarge
     val description = stringResource(R.string.app_drawer_preview_description)
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val isGrid = settings.drawerPresentation == DrawerPresentation.GRID
+    val isGrid = settings.drawerPresentation.isGrid
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // The drawer is laid out at the real screen width and shrunk to the card, so its columns and rows are the ones a phone gets.
         val scale = maxWidth / screenWidth

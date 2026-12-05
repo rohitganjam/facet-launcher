@@ -119,6 +119,10 @@
     <string name="clock_template_echo">Echo</string>
     <string name="clock_template_day_line">Daglijn</string>
     <string name="clock_template_liquid_hour">Vloeibaar uur</string>
+    <string name="clock_template_analog_hairline">Analoog fijn</string>
+    <string name="clock_template_analog_bars">Analoog met streepjes</string>
+    <string name="clock_template_analog_numerals">Analoog met cijfers</string>
+    <string name="clock_template_flip_cards">Klapkaarten</string>
 
     <string name="accent_swatch_blue">Blauw</string>
     <string name="accent_swatch_indigo">Indigo</string>
@@ -272,11 +276,14 @@
     <string name="wallpaper_screenshot_link">Mijn huidige achtergrond vastleggen</string>
     <string name="wallpaper_current_subtitle">Maak een screenshot zodat glas het kan vervagen. Je achtergrond blijft zoals hij is.</string>
     <string name="wallpaper_current_in_use">Al in gebruik. Tik om een nieuwe screenshot te gebruiken.</string>
-    <string name="daily_photos_subtitle">Recente foto\'s van Bing en Windows Spotlight</string>
     <string name="daily_own_image_title">Je eigen afbeelding kiezen</string>
     <string name="daily_own_image_subtitle">Uit je galerij of bestanden</string>
     <string name="daily_source_bing">Bing</string>
     <string name="daily_source_spotlight">Spotlight</string>
+    <string name="daily_source_unsplash">Unsplash</string>
+    <string name="wallpaper_credit_unsplash">Foto van %1$s op %2$s</string>
+    <string name="wallpaper_preview_title">Voorbeeld</string>
+    <string name="wallpaper_preview_use">Deze foto gebruiken</string>
     <string name="daily_today">Vandaag</string>
     <string name="daily_failed">De foto\'s konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="daily_retry">Opnieuw proberen</string>
@@ -284,7 +291,7 @@
     <string name="daily_download_failed">Die foto is niet gedownload. Probeer het opnieuw.</string>
     <string name="daily_downloading">Foto downloaden…</string>
     <string name="daily_wallpaper_title">Dagelijkse achtergrond</string>
-    <string name="daily_wallpaper_subtitle">Elke dag een nieuwe foto van Bing of Spotlight</string>
+    <string name="daily_wallpaper_subtitle">Elke dag automatisch een nieuwe achtergrond instellen</string>
     <string name="daily_wallpaper_source">Bron</string>
     <string name="daily_wallpaper_set_on">Instellen op</string>
     <string name="daily_wallpaper_wifi_only">Alleen via wifi downloaden</string>
@@ -391,6 +398,7 @@
 
     <string name="drawer_presentation_list">Lijst</string>
     <string name="drawer_presentation_grid">Raster</string>
+    <string name="drawer_presentation_pages">Pagina\'s</string>
     <string name="drawer_grid_density_compact">Compact</string>
     <string name="drawer_grid_density_regular">Normaal</string>
     <string name="drawer_grid_density_spacious">Ruim</string>
@@ -655,7 +663,7 @@
         <item quantity="other">Je hebt %d facets</item>
     </plurals>
     <string name="pro_feature_daily_wallpaper_title">Dagelijkse achtergrond</string>
-    <string name="pro_feature_daily_wallpaper_body">Elke dag een nieuwe Bing- of Spotlight-foto op je beginscherm.</string>
+    <string name="pro_feature_daily_wallpaper_body">Elke dag een nieuwe achtergrond op je beginscherm.</string>
     <string name="pro_feature_future_title">Toekomstige Pro-functies inbegrepen</string>
     <string name="pro_feature_future_body">Alles wat later aan Pro wordt toegevoegd, is van jou.</string>
     <string name="pro_unlock">Levenslang Pro ontgrendelen</string>
@@ -685,7 +693,7 @@
     <string name="pro_upgrade_facet_locked">Dit facet is gepauzeerd in het gratis abonnement. Verwijder een facet om terug te gaan naar 3, of ga Pro om er tot 10 te gebruiken.</string>
     <string name="facet_locked_content_description">Uitgeschakeld in het gratis abonnement</string>
     <string name="pro_upgrade_widget_stack">Meer dan één klok of widget op Home is een Pro-functie. Het gratis abonnement heeft er één.</string>
-    <string name="pro_upgrade_daily_wallpaper">Elke dag een nieuwe Bing- of Spotlight-foto als achtergrond is onderdeel van Pro.</string>
+    <string name="pro_upgrade_daily_wallpaper">Elke dag een nieuwe achtergrond is onderdeel van Pro.</string>
     <string name="pro_upgrade_about">Eén aankoop ontgrendelt meer facets en elke automatiseringstrigger. Geen abonnement.</string>
     <string name="pro_message_unavailable">Google Play is nu niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="pro_message_no_purchase">Geen Pro-aankoop gevonden voor dit Google-account.</string>
@@ -1342,4 +1350,27 @@
     <string name="app_hiding_list_note">Deze apps zijn alleen verborgen in %1$s: in de app-lade, de zoekfunctie en het startscherm. Andere facets tonen ze nog.</string>
     <string name="app_menu_hide">Verbergen</string>
     <string name="facet_settings_hidden_apps_none">Geen</string>
+    <plurals name="accessory_steps_description">
+        <item quantity="one">%1$d stap</item>
+        <item quantity="other">%1$d stappen</item>
+    </plurals>
+    <plurals name="accessory_unlocks_description">
+        <item quantity="one">%1$d keer ontgrendeld</item>
+        <item quantity="other">%1$d keer ontgrendeld</item>
+    </plurals>
+    <string name="accessory_duration_hours_minutes">%1$d u %2$d min</string>
+    <string name="accessory_duration_minutes">%1$d min</string>
+    <string name="accessory_screen_time_description">Schermtijd vandaag, %1$s</string>
+    <string name="accessory_water_text">%1$d/%2$d</string>
+    <string name="accessory_water_description">%1$d van %2$d glazen water vandaag. Voegt een glas toe</string>
+    <string name="clock_accessories_show_steps">Stappen tonen</string>
+    <string name="clock_accessories_show_screen_time">Schermtijd tonen</string>
+    <string name="clock_accessories_show_unlocks">Ontgrendelingen tonen</string>
+    <string name="clock_accessories_show_water">Water tonen</string>
+    <string name="clock_accessories_activity">Activiteit</string>
+    <string name="clock_accessories_allow_activity">Lichamelijke activiteit toestaan</string>
+    <string name="clock_accessories_allow_usage">Toegang tot gebruik toestaan</string>
+    <string name="clock_accessories_no_step_counter">Deze telefoon heeft geen stappenteller</string>
+    <string name="clock_accessories_allow_activity_subtitle">Nodig om je stappen te tellen</string>
+    <string name="clock_accessories_allow_usage_subtitle">Nodig voor schermtijd en ontgrendelingen. Blijft op deze telefoon.</string>
 </resources>

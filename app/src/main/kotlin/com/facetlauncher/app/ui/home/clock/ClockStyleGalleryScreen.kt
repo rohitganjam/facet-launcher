@@ -302,7 +302,7 @@ private fun rememberClockPreviewSample(showWeather: Boolean, weatherIconStyle: W
 }
 
 /** The most of the screen width a template card may take; a wider clock is scaled down to fit. */
-private const val TEMPLATE_CARD_MAX_WIDTH_FRACTION = 0.75f
+private const val TEMPLATE_CARD_MAX_WIDTH_FRACTION = 0.6f
 private val TemplateCardPadding = 16.dp
 private val TemplateCardMinWidth = 140.dp
 

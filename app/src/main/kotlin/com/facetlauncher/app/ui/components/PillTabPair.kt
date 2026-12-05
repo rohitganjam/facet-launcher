@@ -37,13 +37,14 @@ import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.Surface
 import com.facetlauncher.app.ui.theme.SurfaceContainer
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 private const val PILL_TAB_TRANSITION_MS = 220
 
 /**
  * Two tabs in a pill track with an accent indicator that slides between them — the Apps/Folders switch
- * in the pickers, as a reusable component. Full shape (M3's segmented-control shape). Exactly two
- * options, so callers pass a boolean instead of a list. [trackColor] is [SurfaceContainer] unless the page behind it is that colour too.
+ * in the pickers, as a reusable component. The two-option form of [PillTabs], so callers pass a boolean instead of a list.
  */
 @Composable
 fun PillTabPair(
@@ -53,6 +54,29 @@ fun PillTabPair(
     onSelect: (endSelected: Boolean) -> Unit,
     startTag: String,
     endTag: String,
+    modifier: Modifier = Modifier,
+    trackColor: Color = SurfaceContainer,
+) {
+    PillTabs(
+        labels = persistentListOf(startLabel, endLabel),
+        selectedIndex = if (endSelected) 1 else 0,
+        onSelect = { onSelect(it == 1) },
+        tags = persistentListOf(startTag, endTag),
+        modifier = modifier,
+        trackColor = trackColor,
+    )
+}
+
+/**
+ * Equal-width tabs in a pill track with a sliding accent indicator. Full shape (M3's segmented-control shape). [tags] matches [labels] one for one.
+ * [trackColor] is [SurfaceContainer] unless the page behind it is that colour too.
+ */
+@Composable
+fun PillTabs(
+    labels: ImmutableList<String>,
+    selectedIndex: Int,
+    onSelect: (index: Int) -> Unit,
+    tags: ImmutableList<String>,
     modifier: Modifier = Modifier,
     trackColor: Color = SurfaceContainer,
 ) {
@@ -68,10 +92,10 @@ fun PillTabPair(
             .onSizeChanged { rowSizePx = it },
     ) {
         if (rowSizePx.width > 0) {
-            val tabWidth = with(density) { (rowSizePx.width / 2).toDp() }
+            val tabWidth = with(density) { (rowSizePx.width / labels.size).toDp() }
             val tabHeight = with(density) { rowSizePx.height.toDp() }
             val indicatorOffset by animateDpAsState(
-                targetValue = if (endSelected) tabWidth else 0.dp,
+                targetValue = tabWidth * selectedIndex,
                 animationSpec = tween(PILL_TAB_TRANSITION_MS),
                 label = "pill_tab_indicator",
             )
@@ -85,8 +109,9 @@ fun PillTabPair(
         }
         // Equal height, so a label that wraps in one tab does not leave the other's text off-centre against the indicator.
         Row(modifier = Modifier.selectableGroup().height(IntrinsicSize.Min)) {
-            PillTab(startLabel, selected = !endSelected, tag = startTag, onClick = { onSelect(false) }, modifier = Modifier.weight(1f))
-            PillTab(endLabel, selected = endSelected, tag = endTag, onClick = { onSelect(true) }, modifier = Modifier.weight(1f))
+            labels.forEachIndexed { index, label ->
+                PillTab(label, selected = index == selectedIndex, tag = tags[index], onClick = { onSelect(index) }, modifier = Modifier.weight(1f))
+            }
         }
     }
 }

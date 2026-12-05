@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -62,6 +64,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -69,6 +77,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
+import com.facetlauncher.app.data.dailyphotos.UNSPLASH_HOME_URL
+import com.facetlauncher.app.data.model.UnsplashCredit
 import com.facetlauncher.app.data.model.OtherScreenPrompt
 import com.facetlauncher.app.data.model.OtherScreenPromptKind
 import com.facetlauncher.app.data.model.ScreenSize
@@ -133,7 +143,7 @@ fun WallpaperScreen(
     if (showDaily) {
         DailyPhotosScreen(
             onBack = { showDaily = false },
-            onUsePhoto = { photo, credit, original -> viewModel.onPickedBitmap(photo, credit, original) },
+            onUsePhoto = { photo, credit, original, unsplash -> viewModel.onPickedBitmap(photo, credit, original, unsplash) },
             onChooseImage = {
                 viewModel.onPickStarted(copyOnly = false)
                 picker.launch("image/*")
@@ -165,6 +175,12 @@ fun WallpaperScreen(
         onCancelFit = viewModel::cancelFit,
         onConfirmFit = viewModel::confirmFit,
         onDismissOtherScreen = viewModel::dismissOtherScreenPrompt,
+        // Leaving the preview goes back to the photos, to try another.
+        onCancelPreview = {
+            viewModel.cancelFit()
+            showDaily = true
+        },
+        onStartPositioning = viewModel::startPositioning,
         modifier = modifier,
     )
 }
@@ -184,11 +200,15 @@ internal fun WallpaperContent(
     onConfirmFit: (RectF, Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onDismissOtherScreen: () -> Unit = {},
+    onCancelPreview: () -> Unit = {},
+    onStartPositioning: () -> Unit = {},
 ) {
     val photo = uiState.picked
     Box(modifier = modifier.fillMaxSize()) {
-        if (photo != null) {
-            WallpaperFitStep(photo, uiState.isWorking, uiState.failed, uiState.copyOnly, uiState.credit, onCancelFit, onConfirmFit, Modifier, uiState.turnsOffDailyWallpaper, uiState.fitScreens)
+        if (photo != null && uiState.previewing) {
+            WallpaperPreviewStep(photo, uiState.credit, uiState.unsplash, onCancelPreview, onStartPositioning)
+        } else if (photo != null) {
+            WallpaperFitStep(photo, uiState.isWorking, uiState.failed, uiState.copyOnly, uiState.credit, onCancelFit, onConfirmFit, Modifier, uiState.turnsOffDailyWallpaper, uiState.fitScreens, uiState.unsplash)
         } else {
         StickyHeaderLayout(
             header = { SettingsScreenHeader(title = stringResource(R.string.wallpaper_title), onBack = onBack) },
@@ -384,6 +404,7 @@ internal fun WallpaperFitStep(
     modifier: Modifier = Modifier,
     turnsOffDailyWallpaper: Boolean = false,
     screens: ImmutableList<ScreenSize> = persistentListOf(),
+    unsplash: UnsplashCredit? = null,
 ) {
     BackHandler(onBack = onCancel)
     val window = LocalWindowInfo.current.containerSize
@@ -394,17 +415,16 @@ internal fun WallpaperFitStep(
     val geometry = if (boxSize.width == 0 || boxSize.height == 0) null else FitGeometry(photo.width, photo.height, boxSize.width.toFloat(), boxSize.height.toFloat())
     val currentFit = geometry?.let { fit ?: WallpaperFit.initial(it) }
 
+    // Nothing here scrolls, so the header just sits above the rest. It takes the top inset itself.
+    Column(modifier = modifier.fillMaxSize().background(SurfaceContainer).testTag("wallpaper_fit_step")) {
+    SettingsScreenHeader(title = stringResource(R.string.wallpaper_fit_title), onBack = onCancel)
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SurfaceContainer)
-            .testTag("wallpaper_fit_step")
-            .windowInsetsPadding(WindowInsets.systemBars)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+        modifier = Modifier
+            .weight(1f)
+            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = stringResource(R.string.wallpaper_fit_title), style = MaterialTheme.typography.headlineSmall, color = Ink)
-        Text(text = stringResource(R.string.wallpaper_fit_hint), style = MaterialTheme.typography.bodyMedium, color = Muted)
         if (frame.others.isNotEmpty()) OtherScreenNote()
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             FitWindow(
@@ -414,10 +434,12 @@ internal fun WallpaperFitStep(
                 aspect = frame.aspect,
                 otherScreens = frame.others,
                 credit = credit,
+                unsplash = unsplash,
                 onSizeChange = { boxSize = it },
                 onFitChange = { fit = it },
             )
         }
+        Text(text = stringResource(R.string.wallpaper_fit_hint), style = MaterialTheme.typography.bodyMedium, color = Muted)
         if (!copyOnly) {
             PillTabPair(stringResource(R.string.wallpaper_fit_home), stringResource(R.string.wallpaper_fit_home_lock), includeLock, { includeLock = it }, "wallpaper_fit_home", "wallpaper_fit_home_lock", trackColor = Surface)
         }
@@ -437,6 +459,7 @@ internal fun WallpaperFitStep(
             )
         }
     }
+    }
 }
 
 /** The frame as the gestures last left it, ahead of the composition that shows it. */
@@ -451,6 +474,7 @@ private fun FitWindow(
     aspect: Float,
     otherScreens: ImmutableList<ScreenSize>,
     credit: String?,
+    unsplash: UnsplashCredit?,
     onSizeChange: (IntSize) -> Unit,
     onFitChange: (WallpaperFit) -> Unit,
 ) {
@@ -493,21 +517,43 @@ private fun FitWindow(
             )
         }
         if (otherScreens.isNotEmpty()) OtherScreenOutlines(otherScreens, Modifier.fillMaxSize().testTag("wallpaper_fit_outline"))
-        if (!credit.isNullOrBlank()) {
-            // The photo's credit as it was given, small, over its foot; it is only on screen and never in what is saved.
-            Text(
-                text = credit,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
-                maxLines = 2,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = CREDIT_SCRIM_ALPHA))
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .testTag("wallpaper_fit_credit"),
-            )
-        }
+        // The photo's credit, small, over its foot; it is only on screen and never in what is saved.
+        photoCreditText(credit, unsplash)?.let { PhotoCreditStrip(it, Modifier.align(Alignment.BottomCenter).testTag("wallpaper_fit_credit")) }
+    }
+}
+
+/** The credit to show with a photo: Unsplash's linked one, else the feed's copyright text as given; `null` when there is none. */
+@Composable
+internal fun photoCreditText(credit: String?, unsplash: UnsplashCredit?): AnnotatedString? =
+    if (unsplash != null) unsplashCreditText(unsplash) else credit?.takeIf { it.isNotBlank() }?.let(::AnnotatedString)
+
+/** A photo's credit as a small dark strip, for the foot of the photo; the framing and preview screens both use it. */
+@Composable
+internal fun PhotoCreditStrip(text: AnnotatedString, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = Color.White,
+        maxLines = 2,
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color.Black.copy(alpha = CREDIT_SCRIM_ALPHA))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
+}
+
+/** "Photo by Name on Unsplash": the name links to the photographer's profile, as Unsplash requires, and "Unsplash" to the photo's page (else the home page). */
+@Composable
+internal fun unsplashCreditText(credit: UnsplashCredit): AnnotatedString {
+    val site = stringResource(R.string.daily_source_unsplash)
+    val text = stringResource(R.string.wallpaper_credit_unsplash, credit.photographer, site)
+    val underlined = TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.Underline))
+    return buildAnnotatedString {
+        append(text)
+        val name = text.indexOf(credit.photographer)
+        if (name >= 0) addLink(LinkAnnotation.Url(credit.profileUrl, underlined), name, name + credit.photographer.length)
+        val home = text.lastIndexOf(site)
+        if (home >= 0) addLink(LinkAnnotation.Url(credit.photoUrl ?: UNSPLASH_HOME_URL, underlined), home, home + site.length)
     }
 }
 

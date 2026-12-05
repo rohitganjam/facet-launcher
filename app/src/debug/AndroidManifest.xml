@@ -10,7 +10,7 @@
          READ_CALENDAR entry). -->
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
-    <application>
+    <application android:networkSecurityConfig="@xml/network_security_config">
         <!-- Host for Hilt-aware Compose tests (createAndroidComposeRule), so hiltViewModel() works under test. -->
         <activity android:name="com.facetlauncher.app.debug.HiltTestActivity" android:exported="false" />
     </application>

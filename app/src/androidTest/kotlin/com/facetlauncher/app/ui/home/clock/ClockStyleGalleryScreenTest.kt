@@ -107,14 +107,14 @@ class ClockStyleGalleryScreenTest {
         setContent()
         val screenWidth = composeRule.onRoot().getUnclippedBoundsInRoot().width
 
-        // Then the template row comes before the clock controls, and every card it holds fits within 75% of the screen
+        // Then the template row comes before the clock controls, and every card it holds fits within 60% of the screen
         val rowBottom = composeRule.onNodeWithTag("clock_template_row").getUnclippedBoundsInRoot().bottom
         val controlsTop = composeRule.onNodeWithTag("clock_font_row").getUnclippedBoundsInRoot().top
         assertTrue("templates above the controls: $rowBottom vs $controlsTop", rowBottom <= controlsTop)
         ClockTemplateId.entries.forEach { id ->
             composeRule.onNodeWithTag("clock_template_card_${id.name}").performScrollTo()
             val width = composeRule.onNodeWithTag("clock_template_card_${id.name}").getUnclippedBoundsInRoot().width
-            assertTrue("${id.name} is ${width} wide on a $screenWidth screen", width <= screenWidth * 0.75f + 1.dp)
+            assertTrue("${id.name} is ${width} wide on a $screenWidth screen", width <= screenWidth * 0.6f + 1.dp)
         }
     }
 

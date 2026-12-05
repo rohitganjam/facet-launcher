@@ -51,7 +51,7 @@ internal fun pinnedFoldersFor(sortedFolders: List<Folder>, mode: DrawerFolderDis
  * comes after it.
  */
 internal fun recentlyInstalledLeadingSlots(presentation: DrawerPresentation, position: RecentlyInstalledPosition, hasApps: Boolean): Int =
-    if (presentation != DrawerPresentation.GRID && position == RecentlyInstalledPosition.SHOW_FIRST && hasApps) RECENTLY_INSTALLED_SLOTS else 0
+    if (!presentation.isGrid && position == RecentlyInstalledPosition.SHOW_FIRST && hasApps) RECENTLY_INSTALLED_SLOTS else 0
 
 private const val RECENTLY_INSTALLED_SLOTS = 2
 

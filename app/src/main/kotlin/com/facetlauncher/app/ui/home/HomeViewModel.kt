@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.facetlauncher.app.data.DefaultLauncherRepository
 import com.facetlauncher.app.data.NotificationShadeRepository
+import com.facetlauncher.app.data.WaterRepository
 import com.facetlauncher.app.data.EntitlementRepository
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.LockScreenController
@@ -61,6 +62,7 @@ class HomeViewModel @Inject constructor(
     val clockWidgetFacet: ClockWidgetFacetController,
     entitlementRepository: EntitlementRepository,
     private val lockScreenController: LockScreenController,
+    private val waterRepository: WaterRepository,
 ) : ViewModel() {
 
     private val isDefaultLauncher = MutableStateFlow<Boolean?>(null)
@@ -134,6 +136,11 @@ class HomeViewModel @Inject constructor(
 
     fun dismissGestureHint() {
         viewModelScope.launch { settingsRepository.markCoachMarkSeen(HOME_GESTURES_COACH_MARK_ID) }
+    }
+
+    /** A tap on the clock's water item: one more glass today. */
+    fun addWaterGlass() {
+        viewModelScope.launch { waterRepository.addGlass() }
     }
 
     fun onMediaPrevious() = mediaSessionRepository.skipToPrevious()

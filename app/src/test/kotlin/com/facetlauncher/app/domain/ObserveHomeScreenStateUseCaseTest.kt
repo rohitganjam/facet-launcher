@@ -64,8 +64,10 @@ class ObserveHomeScreenStateUseCaseTest {
             .also { `when`(it.badgeCounts).thenReturn(MutableStateFlow(emptyMap())) }
         val notificationAccessRepository = mock(NotificationAccessRepository::class.java)
             .also { `when`(it.isGranted()).thenReturn(false) }
-        val observeClockAccessories = mock(ObserveClockAccessoriesUseCase::class.java)
-            .also { `when`(it.invoke()).thenReturn(flowOf(ClockAccessoryState(nextAlarmMillis = null, batteryPercent = 0, isCharging = false))) }
+        // Answers whichever demand it is asked with.
+        val observeClockAccessories = mock(ObserveClockAccessoriesUseCase::class.java) {
+            flowOf(ClockAccessoryState(nextAlarmMillis = null, batteryPercent = 0, isCharging = false))
+        }
 
         val mediaFlow = MutableStateFlow<MediaPlayerState?>(null)
         val mediaSessionRepository = mock(MediaSessionRepository::class.java).also { `when`(it.observe()).thenReturn(mediaFlow) }

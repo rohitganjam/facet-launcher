@@ -132,7 +132,16 @@ class ObserveHomeScreenStateUseCase @Inject constructor(
 
         // Paired with badgeCounts (rather than added as a 7th argument below) purely to stay
         // within the combine() overload's supported arity — unrelated to badgeCounts otherwise.
-        val badgeCountsAndAccessories = combine(badgeCounts, observeClockAccessories()) { badges, accessories -> badges to accessories }
+        // The activity items are read only while some facet's clock shows them; refreshTrigger re-checks the access on resume.
+        val extraDemand = combine(settingsRepository.settings, facetRepository.observeFacets(), refreshTrigger) { settings, facets, _ ->
+            val clocks = facets.ifEmpty { listOf(null) }.map { effectiveClockConfig(it, settings) }
+            ExtraAccessoryDemand(
+                steps = clocks.any { it.showSteps },
+                usage = clocks.any { it.showScreenTime || it.showUnlocks },
+                water = clocks.any { it.showWater },
+            )
+        }
+        val badgeCountsAndAccessories = combine(badgeCounts, observeClockAccessories(extraDemand)) { badges, accessories -> badges to accessories }
 
         // Only subscribes to the framework while something shows the track and access is granted: a facet's media row,
         // or a Now playing widget, which needs no setting. refreshTrigger re-evaluates the grant on resume.

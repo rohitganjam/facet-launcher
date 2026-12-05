@@ -15,6 +15,11 @@ data class ClockWidgetConfig(
     val showAlarm: Boolean = true,
     val showBattery: Boolean = true,
     val showWeather: Boolean = false,
+    /** The activity items, off until switched on; the ones that read the phone need their access first. */
+    val showSteps: Boolean = false,
+    val showScreenTime: Boolean = false,
+    val showUnlocks: Boolean = false,
+    val showWater: Boolean = false,
     val weatherIconStyle: WeatherIconStyle = WeatherIconStyle.COLORED,
     /** Where this clock shows the weather for; `null` follows Weather settings. */
     val weatherLocation: WidgetWeatherLocation? = null,

@@ -41,11 +41,21 @@ class AppIconStyleTest {
         return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888).asImageBitmap()
     }
 
-    private fun show(mode: IconRenderMode) {
+    /** Light, varied artwork to the very edge, with no plate: a photo-like icon, which has no glyph to draw. */
+    private fun photo(): ImageBitmap {
+        val side = 64
+        val pixels = IntArray(side * side) { i ->
+            val shade = 0xC8 + ((i % side) * 7 + (i / side) * 13) % 0x37
+            (0xFF shl 24) or (shade shl 16) or (shade shl 8) or shade
+        }
+        return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888).asImageBitmap()
+    }
+
+    private fun show(mode: IconRenderMode, icon: ImageBitmap = logo()) {
         composeRule.setContent {
             FacetLauncherTheme(themeMode = ThemeMode.LIGHT, accentFromSystem = false, customAccentSwatch = AccentSwatch.BLUE, iconRenderMode = mode) {
                 Box(modifier = Modifier.background(backdrop).testTag("frame")) {
-                    AppIcon(icon = logo(), size = 64.dp, contentDescription = "logo")
+                    AppIcon(icon = icon, size = 64.dp, contentDescription = "logo")
                 }
             }
         }
@@ -152,5 +162,22 @@ class AppIconStyleTest {
         // Then the plate is still there
         composeRule.waitForIdle()
         assertTrue(!pixels().corner().near(backdrop))
+    }
+
+    @Test
+    fun `an icon with no glyph sits a little inside its tile`() {
+        // Given a photo-like icon shown in the glyph tile theme style
+        show(IconRenderMode.GLYPH_TILE_INK, photo())
+
+        // When it has been drawn on its tile (the magenta backdrop is red too, so wait for the tile band itself)
+        fun androidx.compose.ui.graphics.PixelMap.edge() = this[width / 100 + 1, height / 2].convert(ColorSpaces.Srgb)
+        waitForPixels { it.edge().red < 0.2f && it.centre().red > 0.5f }
+
+        // Then the tile shows in a thin band around the artwork, which still fills the middle
+        val frame = pixels()
+        val edge = frame.edge()
+        val inside = frame[frame.width / 8, frame.height / 2].convert(ColorSpaces.Srgb)
+        assertTrue("edge $edge", edge.red < 0.2f)
+        assertTrue("inside $inside", inside.red > 0.5f)
     }
 }

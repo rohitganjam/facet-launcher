@@ -45,7 +45,7 @@ app/src/main/kotlin/com/facetlauncher/app/
     │                                    the list and tiles `HomeAppList` (two-column list, column, grid), `AppRow`, `FolderRow`, `DockIcon`, with `HomeItemSpec`
     │                                    (`HomeItemActions` / `HomeItemStyle` / `HomeAppListContent`, the one parameter group they share);
     │                                    landscape: `HomeLandscapeLayout`, `HomeLandscapeGeometry`, `HomeClockHandleGeometry`, `HomeLayoutMode`; `ClockPlacement`/`ListAlignment` (now in `domain/HomePlacement.kt`)
-    │   ├── clock/                 (9)   Clock templates, accessory row/icons, ClockWeatherAccessory (the weather item and `LocalClockWeather`), calendar strip, ClockStyleGallery screen+VM
+    │   ├── clock/                 (12)  Clock templates (`ClockTemplatesAnalog.kt`: analog faces, flip cards), accessory row/icons, ClockWeatherAccessory (the weather item and `LocalClockWeather`), ClockExtraAccessories (the activity items and `LocalClockExtraAccessories`), HomeExtraAccessories, calendar strip, ClockStyleGallery screen+VM
     │   ├── weather/               (11)  The weather sheet over Home: WeatherSheet (+ WeatherSheetParts, RainSummaryText), WeatherViewModel, ClockWeatherAccessoryState, and the formatting and icon helpers (WeatherFormat, WeatherConditionText, WeatherIconKind, WeatherIconColors, WeatherCompass, WindArrow)
     │   ├── stack/                 (2)   ClockStackScreen / ClockStackViewModel (the clock stack: reorder, Add, remove, per-page size)
     │   └── widget/                (3)   ClockWidgetPickerScreen / ClockWidgetPickerViewModel / ClockWidgetPickerTarget (custom clock widget bind flow; Replace a page or Add one)

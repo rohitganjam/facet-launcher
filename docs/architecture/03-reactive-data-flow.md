@@ -162,6 +162,9 @@ flowchart TB
 
     BAT["BatteryRepository.observeBatteryStatus()"] --> CA
     ALM["NextAlarmRepository.observeNextAlarmMillis()"] --> CA
+    STP["StepsRepository.observeToday() (sensor, only while shown)"] --> CA
+    USG["UsageRepository.observeToday() (usage events, once a minute while shown)"] --> CA
+    WTR["WaterRepository.observe()"] --> CA
     CA["ObserveClockAccessoriesUseCase"]
 
     S --> MP

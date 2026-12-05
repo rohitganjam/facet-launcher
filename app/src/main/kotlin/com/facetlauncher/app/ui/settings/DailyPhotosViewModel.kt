@@ -11,6 +11,7 @@ import com.facetlauncher.app.data.dailyphotos.DailyPhotoRepository
 import com.facetlauncher.app.data.dailyphotos.DailyWallpaperRepository
 import com.facetlauncher.app.data.model.DailyPhoto
 import com.facetlauncher.app.data.model.DailyPhotoSource
+import com.facetlauncher.app.data.model.UnsplashCredit
 import com.facetlauncher.app.domain.DailyWallpaperCoordinator
 import java.time.Clock
 import java.time.LocalDate
@@ -32,7 +33,7 @@ import kotlinx.coroutines.launch
 /** A photo the user tapped, downloaded and ready to frame, with its credit. */
 @Immutable
 /** A daily photo ready to frame: shrunk to the size the fit step works on, with the file as it was downloaded so it can be kept. */
-class PickedDailyPhoto(val bitmap: Bitmap, val credit: String, val original: ByteArray? = null)
+class PickedDailyPhoto(val bitmap: Bitmap, val credit: String, val original: ByteArray? = null, val unsplash: UnsplashCredit? = null)
 
 /**
  * What the daily photos screen shows. [savedEarlier] is set when today's refresh failed and the photos are from an earlier day;
@@ -41,6 +42,7 @@ class PickedDailyPhoto(val bitmap: Bitmap, val credit: String, val original: Byt
 @Immutable
 data class DailyPhotosUiState(
     val source: DailyPhotoSource = DailyPhotoSource.BING,
+    val sources: ImmutableList<DailyPhotoSource> = persistentListOf(DailyPhotoSource.BING, DailyPhotoSource.SPOTLIGHT),
     val photos: ImmutableList<DailyPhoto> = persistentListOf(),
     val loading: Boolean = true,
     val failed: Boolean = false,
@@ -95,7 +97,7 @@ class DailyPhotosViewModel @Inject constructor(
     private val entitlementRepository: EntitlementRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(DailyPhotosUiState())
+    private val _uiState = MutableStateFlow(DailyPhotosUiState(sources = repository.sources.toImmutableList()))
     val uiState: StateFlow<DailyPhotosUiState> = _uiState.asStateFlow()
     private var loadJob: Job? = null
     private val sheet = MutableStateFlow<DailyWallpaperSheet?>(null)
@@ -149,7 +151,7 @@ class DailyPhotosViewModel @Inject constructor(
         viewModelScope.launch {
             val downloaded = repository.originalWithBytes(photo, MAX_PICKED_SIDE)
             _uiState.update {
-                if (downloaded != null) it.copy(downloading = false, picked = PickedDailyPhoto(downloaded.first, photo.credit, downloaded.second)) else it.copy(downloading = false, downloadFailed = true)
+                if (downloaded != null) it.copy(downloading = false, picked = PickedDailyPhoto(downloaded.first, photo.credit, downloaded.second, photo.unsplash)) else it.copy(downloading = false, downloadFailed = true)
             }
         }
     }
@@ -170,7 +172,8 @@ class DailyPhotosViewModel @Inject constructor(
         }
         val network = deviceConditions.network()
         val onMobileData = dailyWallpaper.value.wifiOnly && network.connected && !network.unmetered
-        sheet.value = DailyWallpaperSheet(source = _uiState.value.source, includeLock = dailyWallpaper.value.includeLock, onMobileData = onMobileData)
+        val preset = _uiState.value.source.takeIf { it.rotates } ?: DailyPhotoSource.BING
+        sheet.value = DailyWallpaperSheet(source = preset,includeLock = dailyWallpaper.value.includeLock, onMobileData = onMobileData)
     }
 
     fun onSheetSource(source: DailyPhotoSource) = sheet.update { it?.copy(source = source) }

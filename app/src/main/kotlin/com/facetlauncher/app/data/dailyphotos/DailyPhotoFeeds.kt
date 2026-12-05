@@ -25,9 +25,10 @@ internal suspend fun <T : Any> withBrowserAgentFallback(ownAgent: String, attemp
 internal fun parseFeed(source: DailyPhotoSource, json: String): List<DailyPhoto>? = when (source) {
     DailyPhotoSource.BING -> parseBingFeed(json)
     DailyPhotoSource.SPOTLIGHT -> parseSpotlightFeed(json)
+    DailyPhotoSource.UNSPLASH -> parseUnsplashFeed(json)
 }
 
-/** Only https, and only the photo hosts of Bing and Microsoft's Spotlight: a feed cannot send the app to fetch from anywhere else. */
+/** Only https, and only the photo hosts of Bing, Spotlight and Unsplash: a feed cannot send the app to fetch from anywhere else. */
 internal fun isAllowedImageUrl(url: String): Boolean {
     val uri = runCatching { URI(url) }.getOrNull() ?: return false
     val host = uri.host?.lowercase(Locale.ROOT) ?: return false
@@ -35,4 +36,4 @@ internal fun isAllowedImageUrl(url: String): Boolean {
 }
 
 internal const val BING_HOST = "www.bing.com"
-private val ALLOWED_IMAGE_HOSTS = setOf(BING_HOST, "res.public.onecdn.static.microsoft")
+private val ALLOWED_IMAGE_HOSTS = setOf(BING_HOST, "res.public.onecdn.static.microsoft", UNSPLASH_IMAGE_HOST)

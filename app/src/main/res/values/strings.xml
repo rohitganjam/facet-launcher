@@ -134,6 +134,10 @@
     <string name="clock_template_echo">Echo</string>
     <string name="clock_template_day_line">Day Line</string>
     <string name="clock_template_liquid_hour">Liquid Hour</string>
+    <string name="clock_template_analog_hairline">Analog Hairline</string>
+    <string name="clock_template_analog_bars">Analog Bars</string>
+    <string name="clock_template_analog_numerals">Analog Numerals</string>
+    <string name="clock_template_flip_cards">Flip Cards</string>
 
     <!-- AccentSwatch -->
     <string name="accent_swatch_blue">Blue</string>
@@ -308,11 +312,14 @@
     <string name="wallpaper_screenshot_link">Capture my current wallpaper</string>
     <string name="wallpaper_current_subtitle">Take a screenshot of it so glass can blur it. Your wallpaper stays as it is.</string>
     <string name="wallpaper_current_in_use">Already in use. Tap to use a new screenshot.</string>
-    <string name="daily_photos_subtitle">Recent photos from Bing and Windows Spotlight</string>
     <string name="daily_own_image_title">Choose your own image</string>
     <string name="daily_own_image_subtitle">From your gallery or files</string>
     <string name="daily_source_bing">Bing</string>
     <string name="daily_source_spotlight">Spotlight</string>
+    <string name="daily_source_unsplash">Unsplash</string>
+    <string name="wallpaper_credit_unsplash">Photo by %1$s on %2$s</string>
+    <string name="wallpaper_preview_title">Preview</string>
+    <string name="wallpaper_preview_use">Use this photo</string>
     <string name="daily_today">Today</string>
     <string name="daily_failed">Couldn\'t load the photos. Check your connection and try again.</string>
     <string name="daily_retry">Try again</string>
@@ -320,7 +327,7 @@
     <string name="daily_download_failed">That photo didn\'t download. Try again.</string>
     <string name="daily_downloading">Downloading the photo…</string>
     <string name="daily_wallpaper_title">Daily wallpaper</string>
-    <string name="daily_wallpaper_subtitle">A new Bing or Spotlight photo each day</string>
+    <string name="daily_wallpaper_subtitle">Automatically set a new wallpaper each day</string>
     <string name="daily_wallpaper_source">Source</string>
     <string name="daily_wallpaper_set_on">Set on</string>
     <string name="daily_wallpaper_wifi_only">Only download over Wi-Fi</string>
@@ -435,6 +442,7 @@
          mappings, so AppDrawerSettingsScreen and any future consumer share one translation. -->
     <string name="drawer_presentation_list">List</string>
     <string name="drawer_presentation_grid">Grid</string>
+    <string name="drawer_presentation_pages">Pages</string>
     <string name="drawer_grid_density_compact">Compact</string>
     <string name="drawer_grid_density_regular">Regular</string>
     <string name="drawer_grid_density_spacious">Spacious</string>
@@ -716,7 +724,7 @@
         <item quantity="other">You have %d facets</item>
     </plurals>
     <string name="pro_feature_daily_wallpaper_title">Daily wallpaper</string>
-    <string name="pro_feature_daily_wallpaper_body">A new Bing or Spotlight photo on your Home screen every day.</string>
+    <string name="pro_feature_daily_wallpaper_body">A new wallpaper on your Home screen every day.</string>
     <string name="pro_feature_future_title">Future Pro features included</string>
     <string name="pro_feature_future_body">Anything added to Pro later is yours.</string>
     <string name="pro_unlock">Unlock Lifetime Pro</string>
@@ -746,7 +754,7 @@
     <string name="pro_upgrade_facet_locked">This facet is paused on the free plan. Delete a facet to get back to 3, or go Pro to use up to 10.</string>
     <string name="facet_locked_content_description">Disabled on the free plan</string>
     <string name="pro_upgrade_widget_stack">Putting more than one clock or widget on Home is a Pro feature. The free plan has one.</string>
-    <string name="pro_upgrade_daily_wallpaper">A new Bing or Spotlight photo as your wallpaper each day is part of Pro.</string>
+    <string name="pro_upgrade_daily_wallpaper">A new wallpaper each day is part of Pro.</string>
     <string name="pro_upgrade_about">One purchase unlocks more facets and every automation trigger. No subscription.</string>
     <string name="pro_message_unavailable">Google Play isn\'t available right now. Try again later.</string>
     <string name="pro_message_no_purchase">No Pro purchase found for this Google account.</string>
@@ -1486,4 +1494,27 @@
     <string name="app_hiding_list_note">These apps are hidden from %1$s only: its app drawer, search and home screen. Other facets still show them.</string>
     <string name="app_menu_hide">Hide</string>
     <string name="facet_settings_hidden_apps_none">None</string>
+    <plurals name="accessory_steps_description">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <plurals name="accessory_unlocks_description">
+        <item quantity="one">%1$d unlock</item>
+        <item quantity="other">%1$d unlocks</item>
+    </plurals>
+    <string name="accessory_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="accessory_duration_minutes">%1$dm</string>
+    <string name="accessory_screen_time_description">Screen time today, %1$s</string>
+    <string name="accessory_water_text">%1$d/%2$d</string>
+    <string name="accessory_water_description">%1$d of %2$d glasses of water today. Adds a glass</string>
+    <string name="clock_accessories_show_steps">Show steps</string>
+    <string name="clock_accessories_show_screen_time">Show screen time</string>
+    <string name="clock_accessories_show_unlocks">Show unlocks</string>
+    <string name="clock_accessories_show_water">Show water</string>
+    <string name="clock_accessories_activity">Activity</string>
+    <string name="clock_accessories_allow_activity">Allow physical activity</string>
+    <string name="clock_accessories_allow_usage">Allow Usage access</string>
+    <string name="clock_accessories_no_step_counter">This phone has no step counter</string>
+    <string name="clock_accessories_allow_activity_subtitle">Needed to count your steps</string>
+    <string name="clock_accessories_allow_usage_subtitle">Needed to read screen time and unlocks. Stays on this phone.</string>
 </resources>

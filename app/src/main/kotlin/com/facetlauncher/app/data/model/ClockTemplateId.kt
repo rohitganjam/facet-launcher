@@ -53,6 +53,10 @@ enum class ClockTemplateId(@param:StringRes val displayNameRes: Int) {
     ECHO(R.string.clock_template_echo),
     DAY_LINE(R.string.clock_template_day_line),
     LIQUID_HOUR(R.string.clock_template_liquid_hour),
+    FLIP_CARDS(R.string.clock_template_flip_cards),
+    ANALOG_HAIRLINE(R.string.clock_template_analog_hairline),
+    ANALOG_BARS(R.string.clock_template_analog_bars),
+    ANALOG_NUMERALS(R.string.clock_template_analog_numerals),
 }
 
 /**
@@ -82,6 +86,9 @@ val ClockTemplateId.usesAccentColor: Boolean
         ClockTemplateId.ECHO,
         ClockTemplateId.DAY_LINE,
         ClockTemplateId.LIQUID_HOUR,
+        ClockTemplateId.ANALOG_HAIRLINE,
+        ClockTemplateId.ANALOG_BARS,
+        ClockTemplateId.ANALOG_NUMERALS,
         -> true
         ClockTemplateId.LIGHT_STACK,
         ClockTemplateId.RULE_MERIDIEM,
@@ -103,5 +110,6 @@ val ClockTemplateId.usesAccentColor: Boolean
         ClockTemplateId.HOUR_TILE,
         ClockTemplateId.HOLLOW_HOUR,
         ClockTemplateId.SHELF,
+        ClockTemplateId.FLIP_CARDS,
         -> false
     }

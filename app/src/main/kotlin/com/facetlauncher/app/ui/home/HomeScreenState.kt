@@ -8,6 +8,7 @@ import com.facetlauncher.app.domain.ClockPlacement
 import android.appwidget.AppWidgetHostView
 import android.content.Context
 import androidx.compose.runtime.Immutable
+import com.facetlauncher.app.ui.home.clock.HomeExtraAccessories
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
@@ -124,6 +125,8 @@ data class HomeCalendarState(
     val batteryPercent: Int? = null,
     val isCharging: Boolean = false,
     val weather: HomeWeatherState? = null,
+    /** The activity items after the weather. */
+    val extras: HomeExtraAccessories = HomeExtraAccessories(),
     /** The facet clock's 24-hour switch, so the Agenda widget writes times the way its clock does. */
     val use24HourTime: Boolean = false,
 )
@@ -207,6 +210,8 @@ data class HomeScreenState(
 data class HomeClockActions(
     val onClockClick: () -> Unit = {},
     val onWeatherClick: () -> Unit = {},
+    /** A tap on the water item adds a glass. */
+    val onWaterClick: () -> Unit = {},
     /** A tap on a Weather widget page, and the request to open a widget's settings; both say which widget. */
     val onOpenNativeWeather: (NativeWidgetRef?) -> Unit = {},
     val onConfigureNativeWidget: (NativeWidgetRef) -> Unit = {},

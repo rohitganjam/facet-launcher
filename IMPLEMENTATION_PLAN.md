@@ -5096,3 +5096,19 @@ Orientation and the apps list's alignment move out of Apps List into their own f
 - [x] Copy from facet: "Also copy orientation and alignment" checkbox, ticked to start.
 - [x] Unit and instrumented tests green, emulator check.
 - [x] Architecture docs and test registry.
+
+## Unsplash tab, manual only (direct request)
+
+A third Daily photos tab, picked by hand.
+
+- [x] Key from `local.properties`, photo list, credits on tiles and the fit step, download tracking on set, kept out of the daily wallpaper.
+- [x] Unit tests and `DailyPhotosScreenTest` green, architecture docs and test registry.
+- [x] Check with a real access key on the emulator.
+- [x] Landscape photos and the textures-patterns topic, cache matched without the query, standard header on the fit step.
+- [x] The access key moved into the proxy Worker (`facet-unsplash-proxy`); the app talks to the proxy.
+- [x] Every build type reads the proxy address and project number from `local.properties`; a release build stops with a message if either is missing.
+- [x] Play Integrity: the app sends a token with each download report and the proxy verifies it (code and unit tests done).
+- [x] Tried a debug build against a local proxy on the emulator: refused (401) without the bypass, accepted (204) and reported with it.
+- [ ] Try a Play-installed build against the deployed proxy with the Google Cloud project, service account and `play.cloudProjectNumber`.
+- [ ] Before release: Unsplash's reply and production approval, a rate limit on the proxy, privacy policy and Play data safety.
+- [ ] If approved: Unsplash in the daily wallpaper, with its credit on the daily card.

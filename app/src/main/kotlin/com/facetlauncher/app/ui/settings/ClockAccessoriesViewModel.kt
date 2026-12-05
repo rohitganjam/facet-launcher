@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.LocationRepository
 import com.facetlauncher.app.data.SettingsRepository
+import com.facetlauncher.app.data.StepsRepository
+import com.facetlauncher.app.data.UsageRepository
 import com.facetlauncher.app.data.model.ClockWidgetConfig
 import com.facetlauncher.app.data.model.Facet
 import com.facetlauncher.app.data.model.LauncherSettings
@@ -32,11 +34,18 @@ data class ClockAccessoriesUiState(
     val facet: Facet? = null,
     val settings: LauncherSettings = LauncherSettings(),
     val locationPermissionGranted: Boolean = false,
+    val activityPermissionGranted: Boolean = false,
+    val usageAccessGranted: Boolean = false,
+    val stepCounterAvailable: Boolean = true,
 ) {
     val clockStyle: ClockWidgetConfig get() = effectiveClockConfig(facet, settings)
     val showAlarm: Boolean get() = clockStyle.showAlarm
     val showBattery: Boolean get() = clockStyle.showBattery
     val showWeather: Boolean get() = clockStyle.showWeather
+    val showSteps: Boolean get() = clockStyle.showSteps
+    val showScreenTime: Boolean get() = clockStyle.showScreenTime
+    val showUnlocks: Boolean get() = clockStyle.showUnlocks
+    val showWater: Boolean get() = clockStyle.showWater
     val weatherIconStyle: WeatherIconStyle get() = clockStyle.weatherIconStyle
 
     /** This clock's own weather place, `null` (same as Weather settings) while it follows them. */
@@ -63,29 +72,49 @@ class ClockAccessoriesViewModel @Inject constructor(
     private val facetRepository: FacetRepository,
     private val locationRepository: LocationRepository,
     private val updateClockConfig: UpdateClockConfigUseCase,
+    private val stepsRepository: StepsRepository,
+    private val usageRepository: UsageRepository,
 ) : ViewModel() {
 
     private val facetId: Long = savedStateHandle.get<Long>("facetId") ?: NO_ACTIVE_FACET_ID
-    private val permissionGranted = MutableStateFlow(locationRepository.isPermissionGranted())
+    private val permissionGranted = MutableStateFlow(readGrants())
 
     val uiState: StateFlow<ClockAccessoriesUiState> = combine(
         settingsRepository.settings,
         facetRepository.observeFacets(),
         permissionGranted,
-    ) { settings, facets, granted ->
-        ClockAccessoriesUiState(facet = facets.find { it.id == facetId }, settings = settings, locationPermissionGranted = granted)
+    ) { settings, facets, grants ->
+        ClockAccessoriesUiState(
+            facet = facets.find { it.id == facetId }, settings = settings, locationPermissionGranted = grants.location,
+            activityPermissionGranted = grants.activity, usageAccessGranted = grants.usage, stepCounterAvailable = grants.stepCounter,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS), ClockAccessoriesUiState())
 
     /** Called when the screen resumes and after the permission dialog: the grant can change outside the app. */
     fun refreshPermission() {
-        permissionGranted.value = locationRepository.isPermissionGranted()
+        permissionGranted.value = readGrants()
     }
+
+    private fun readGrants() = Grants(
+        location = locationRepository.isPermissionGranted(),
+        activity = stepsRepository.isGranted(),
+        usage = usageRepository.isGranted(),
+        stepCounter = stepsRepository.isAvailable(),
+    )
 
     fun setShowAlarm(enabled: Boolean) = change { it.copy(showAlarm = enabled) }
 
     fun setShowBattery(enabled: Boolean) = change { it.copy(showBattery = enabled) }
 
     fun setShowWeather(enabled: Boolean) = change { it.copy(showWeather = enabled) }
+
+    fun setShowSteps(enabled: Boolean) = change { it.copy(showSteps = enabled) }
+
+    fun setShowScreenTime(enabled: Boolean) = change { it.copy(showScreenTime = enabled) }
+
+    fun setShowUnlocks(enabled: Boolean) = change { it.copy(showUnlocks = enabled) }
+
+    fun setShowWater(enabled: Boolean) = change { it.copy(showWater = enabled) }
 
     fun setWeatherIconStyle(style: WeatherIconStyle) = change { it.copy(weatherIconStyle = style) }
 
@@ -96,6 +125,9 @@ class ClockAccessoriesViewModel @Inject constructor(
         if (facetId == NO_ACTIVE_FACET_ID) return
         viewModelScope.launch { updateClockConfig(facetId, edit) }
     }
+
+    /** What the phone has granted, read together so one refresh updates every row. */
+    private data class Grants(val location: Boolean, val activity: Boolean, val usage: Boolean, val stepCounter: Boolean)
 
     private companion object {
         const val SUBSCRIPTION_TIMEOUT_MS = 5_000L

@@ -103,6 +103,10 @@
     <string name="clock_template_echo">Écho</string>
     <string name="clock_template_day_line">Ligne du jour</string>
     <string name="clock_template_liquid_hour">Heure liquide</string>
+    <string name="clock_template_analog_hairline">Analogique fin</string>
+    <string name="clock_template_analog_bars">Analogique à barres</string>
+    <string name="clock_template_analog_numerals">Analogique à chiffres</string>
+    <string name="clock_template_flip_cards">Cartes à rabat</string>
 
     <!-- AccentSwatch -->
     <string name="accent_swatch_blue">Bleu</string>
@@ -269,11 +273,14 @@
     <string name="wallpaper_screenshot_link">Capturer mon fond d\'écran actuel</string>
     <string name="wallpaper_current_subtitle">Faites une capture pour que le verre puisse le flouter. Votre fond d\'écran ne change pas.</string>
     <string name="wallpaper_current_in_use">Déjà utilisé. Touchez pour utiliser une nouvelle capture.</string>
-    <string name="daily_photos_subtitle">Photos récentes de Bing et de Windows Spotlight</string>
     <string name="daily_own_image_title">Choisir votre propre image</string>
     <string name="daily_own_image_subtitle">Depuis votre galerie ou vos fichiers</string>
     <string name="daily_source_bing">Bing</string>
     <string name="daily_source_spotlight">Spotlight</string>
+    <string name="daily_source_unsplash">Unsplash</string>
+    <string name="wallpaper_credit_unsplash">Photo de %1$s sur %2$s</string>
+    <string name="wallpaper_preview_title">Aperçu</string>
+    <string name="wallpaper_preview_use">Utiliser cette photo</string>
     <string name="daily_today">Aujourd\'hui</string>
     <string name="daily_failed">Impossible de charger les photos. Vérifiez votre connexion et réessayez.</string>
     <string name="daily_retry">Réessayer</string>
@@ -281,7 +288,7 @@
     <string name="daily_download_failed">Cette photo n\'a pas pu être téléchargée. Réessayez.</string>
     <string name="daily_downloading">Téléchargement de la photo…</string>
     <string name="daily_wallpaper_title">Fond d\'écran quotidien</string>
-    <string name="daily_wallpaper_subtitle">Une nouvelle photo Bing ou Spotlight chaque jour</string>
+    <string name="daily_wallpaper_subtitle">Définir automatiquement un nouveau fond d’écran chaque jour</string>
     <string name="daily_wallpaper_source">Source</string>
     <string name="daily_wallpaper_set_on">Appliquer à</string>
     <string name="daily_wallpaper_wifi_only">Télécharger uniquement en Wi-Fi</string>
@@ -390,6 +397,7 @@
     <!-- Drawer enums -->
     <string name="drawer_presentation_list">Liste</string>
     <string name="drawer_presentation_grid">Grille</string>
+    <string name="drawer_presentation_pages">Pages</string>
     <string name="drawer_grid_density_compact">Compacte</string>
     <string name="drawer_grid_density_regular">Normale</string>
     <string name="drawer_grid_density_spacious">Spacieux</string>
@@ -669,7 +677,7 @@
         <item quantity="many">Vous avez %d de facettes</item>
     </plurals>
     <string name="pro_feature_daily_wallpaper_title">Fond d\'écran quotidien</string>
-    <string name="pro_feature_daily_wallpaper_body">Une nouvelle photo Bing ou Spotlight sur votre écran d\'accueil chaque jour.</string>
+    <string name="pro_feature_daily_wallpaper_body">Un nouveau fond d\'écran sur votre écran d\'accueil chaque jour.</string>
     <string name="pro_feature_future_title">Futures fonctions Pro incluses</string>
     <string name="pro_feature_future_body">Tout ce qui sera ajouté à Pro plus tard est à vous.</string>
     <string name="pro_unlock">Débloquer Pro à vie</string>
@@ -701,7 +709,7 @@
     <string name="pro_upgrade_facet_locked">Cette facette est en pause dans l\'offre gratuite. Supprimez une facette pour revenir à 3, ou passez à Pro pour en utiliser jusqu\'à 10.</string>
     <string name="facet_locked_content_description">Désactivée dans l\'offre gratuite</string>
     <string name="pro_upgrade_widget_stack">Mettre plusieurs horloges ou widgets sur l\'accueil est une fonction Pro. L\'offre gratuite en inclut un.</string>
-    <string name="pro_upgrade_daily_wallpaper">Une nouvelle photo Bing ou Spotlight en fond d\'écran chaque jour fait partie de Pro.</string>
+    <string name="pro_upgrade_daily_wallpaper">Un nouveau fond d\'écran chaque jour fait partie de Pro.</string>
     <string name="pro_upgrade_about">Un seul achat débloque plus de facettes et tous les déclencheurs d\'automatisation. Sans abonnement.</string>
     <string name="pro_message_unavailable">Google Play n\'est pas disponible pour le moment. Réessayez plus tard.</string>
     <string name="pro_message_no_purchase">Aucun achat Pro trouvé pour ce compte Google.</string>
@@ -1417,4 +1425,27 @@
     <string name="app_hiding_list_note">Ces applis sont masquées uniquement dans %1$s : son tiroir, sa recherche et son écran d\'accueil. Les autres facets les affichent toujours.</string>
     <string name="app_menu_hide">Masquer</string>
     <string name="facet_settings_hidden_apps_none">Aucune</string>
+    <plurals name="accessory_steps_description">
+        <item quantity="one">%1$d pas</item>
+        <item quantity="other">%1$d pas</item>
+    </plurals>
+    <plurals name="accessory_unlocks_description">
+        <item quantity="one">%1$d déverrouillage</item>
+        <item quantity="other">%1$d déverrouillages</item>
+    </plurals>
+    <string name="accessory_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="accessory_duration_minutes">%1$d min</string>
+    <string name="accessory_screen_time_description">Temps d’écran aujourd’hui, %1$s</string>
+    <string name="accessory_water_text">%1$d/%2$d</string>
+    <string name="accessory_water_description">%1$d verres d’eau sur %2$d aujourd’hui. Ajoute un verre</string>
+    <string name="clock_accessories_show_steps">Afficher les pas</string>
+    <string name="clock_accessories_show_screen_time">Afficher le temps d’écran</string>
+    <string name="clock_accessories_show_unlocks">Afficher les déverrouillages</string>
+    <string name="clock_accessories_show_water">Afficher l’eau</string>
+    <string name="clock_accessories_activity">Activité</string>
+    <string name="clock_accessories_allow_activity">Autoriser l’activité physique</string>
+    <string name="clock_accessories_allow_usage">Autoriser l’accès à l’utilisation</string>
+    <string name="clock_accessories_no_step_counter">Ce téléphone n’a pas de compteur de pas</string>
+    <string name="clock_accessories_allow_activity_subtitle">Nécessaire pour compter vos pas</string>
+    <string name="clock_accessories_allow_usage_subtitle">Nécessaire pour le temps d’écran et les déverrouillages. Reste sur ce téléphone.</string>
 </resources>

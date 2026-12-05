@@ -3,6 +3,7 @@ package com.facetlauncher.app.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
@@ -222,6 +223,8 @@ private fun AppIconGlyph(icon: ImageBitmap?, monochromeIcon: ImageBitmap?, fromI
         val tintColor = paint.tone
         val shadeColor = tintColor ?: Accent
         val pending = renderMode.isStyled() && styled == null
+        // A whole-icon fallback sits a little inside its tile or panel, as a glyph does; without one it stays the full size.
+        val insetsFallback = insetsFallback(shadedIcon, styledPicture, fromIconPack, paint.tile, paint.glass)
         val shadeFilter = remember(shadeColor) { toneShadeFilter(shadeColor) }
         val fallbackFilter = remember(shadeColor, styled) { styled?.let { anchoredShadeFilter(shadeColor, it.fallbackAnchor(shadeColor.lightness())) } }
         Image(
@@ -233,7 +236,9 @@ private fun AppIconGlyph(icon: ImageBitmap?, monochromeIcon: ImageBitmap?, fromI
                 else -> tintColor.asColorTint()
             },
             alpha = if (pending) 0f else 1f,
-            modifier = modifier.size(size).iconClip(iconShape, paint.tile.takeUnless { pending }, paint.glass.takeUnless { pending }, unclipped = styledPicture != null || (fromIconPack && !outline.clipsPackIcons)),
+            modifier = modifier.size(size)
+                .iconClip(iconShape, paint.tile.takeUnless { pending }, paint.glass.takeUnless { pending }, unclipped = styledPicture != null || (fromIconPack && !outline.clipsPackIcons))
+                .fallbackInset(insetsFallback, size, iconShape),
         )
     } else {
         Box(
@@ -250,6 +255,14 @@ private fun AppIconGlyph(icon: ImageBitmap?, monochromeIcon: ImageBitmap?, fromI
         )
     }
 }
+
+/** How far, as a share of the icon's size on each side, a fallback icon is inset within its tile. */
+internal const val FALLBACK_INSET = 0.08f
+
+private fun insetsFallback(fallback: Any?, picture: Any?, fromIconPack: Boolean, tile: Any?, glass: Any?) =
+    fallback != null && picture == null && !fromIconPack && (tile != null || glass != null)
+
+private fun Modifier.fallbackInset(apply: Boolean, size: Dp, shape: Shape): Modifier = if (apply) padding(size * FALLBACK_INSET).clip(shape) else this
 
 private fun Color?.asColorTint(): ColorFilter? = this?.let { ColorFilter.tint(it, BlendMode.Color) }
 

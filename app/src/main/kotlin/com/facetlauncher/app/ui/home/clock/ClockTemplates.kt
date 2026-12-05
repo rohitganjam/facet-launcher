@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,6 +62,8 @@ import com.facetlauncher.app.ui.theme.contentColorFor
 import com.facetlauncher.app.ui.theme.homeTextShadow
 import com.facetlauncher.app.ui.theme.resolve
 import com.facetlauncher.app.ui.theme.resolveFontFamily
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -102,6 +105,8 @@ fun ClockDisplay(
     isCharging: Boolean = false,
     /** The weather accessory next to the alarm and battery, or `null` for none (weather off, outdated, or no data). */
     weather: ClockWeatherAccessory? = null,
+    /** The activity items after the weather (steps, screen time, unlocks, water). */
+    extraAccessories: ImmutableList<ClockExtraAccessory> = persistentListOf(),
     /** "Full" vs "Condensed" — see [ClockDateStyle]. */
     dateStyle: ClockDateStyle = ClockDateStyle.FULL,
     locale: Locale = Locale.getDefault(),
@@ -125,9 +130,9 @@ fun ClockDisplay(
         },
         batteryPercent = batteryPercent,
         isCharging = isCharging,
-        hasWeather = weather != null,
+        hasWeather = weather != null || extraAccessories.isNotEmpty(),
     )
-    CompositionLocalProvider(LocalClockWeather provides weather) {
+    CompositionLocalProvider(LocalClockWeather provides weather, LocalClockExtraAccessories provides extraAccessories) {
         ClockTemplateRenderers.getValue(templateId)(data, modifier)
     }
 }
@@ -173,12 +178,16 @@ internal val ClockTemplateRenderers: Map<ClockTemplateId, @Composable ClockTempl
     put(ClockTemplateId.ECHO) { EchoTemplate(modifier = it) }
     put(ClockTemplateId.DAY_LINE) { DayLineTemplate(modifier = it) }
     put(ClockTemplateId.LIQUID_HOUR) { LiquidHourTemplate(modifier = it) }
+    put(ClockTemplateId.ANALOG_HAIRLINE) { AnalogTemplate(AnalogFaceStyle.HAIRLINE, modifier = it) }
+    put(ClockTemplateId.ANALOG_BARS) { AnalogTemplate(AnalogFaceStyle.BARS, modifier = it) }
+    put(ClockTemplateId.ANALOG_NUMERALS) { AnalogTemplate(AnalogFaceStyle.NUMERALS, modifier = it) }
+    put(ClockTemplateId.FLIP_CARDS) { FlipCardsTemplate(modifier = it) }
 }
 
-private fun timeFormatter(use24HourTime: Boolean, locale: Locale) =
+internal fun timeFormatter(use24HourTime: Boolean, locale: Locale) =
     DateTimeFormatter.ofPattern(if (use24HourTime) "HH:mm" else "h:mm", locale)
 
-private fun dateFormatter(locale: Locale, dateStyle: ClockDateStyle) = DateTimeFormatter.ofPattern(
+internal fun dateFormatter(locale: Locale, dateStyle: ClockDateStyle) = DateTimeFormatter.ofPattern(
     if (dateStyle == ClockDateStyle.CONDENSED) "EEE, d MMM" else "EEEE, d MMMM",
     locale,
 )
@@ -188,7 +197,7 @@ private fun meridiemText(now: LocalDateTime, use24HourTime: Boolean, showMeridie
     if (use24HourTime || !showMeridiem) null else now.format(DateTimeFormatter.ofPattern("a", locale))
 
 @Composable
-private fun MeridiemText(text: String, family: FontFamily, color: Color, modifier: Modifier = Modifier) {
+internal fun MeridiemText(text: String, family: FontFamily, color: Color, modifier: Modifier = Modifier) {
     HomeText(
         text = text,
         style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, letterSpacing = 1.sp, shadow = homeTextShadow()),
@@ -204,7 +213,7 @@ private fun MeridiemText(text: String, family: FontFamily, color: Color, modifie
  * normal filled glyph, or a [Stroke] for an outline-only one (see [HollowHourTemplate]).
  */
 @Composable
-private fun ClockGlyphText(
+internal fun ClockGlyphText(
     text: String,
     color: Color,
     fontSize: TextUnit,
@@ -269,7 +278,7 @@ private fun SeparatorText(
 
 /** The date line beneath the time — its own part purely for naming symmetry with the parts above; callers pass an already-`uppercase(locale)`d string where a template wants tracked caps, matching every other template's own convention. */
 @Composable
-private fun TemplateDateText(
+internal fun TemplateDateText(
     text: String,
     family: FontFamily,
     color: Color,
@@ -754,13 +763,12 @@ private fun ClockTemplateData.ColonAccessoryRow() {
     val colon: @Composable () -> Unit = {
         HomeText(text = stringResource(R.string.clock_template_colon), style = TextStyle(fontFamily = RobotoFlexBlack, fontSize = 20.sp, shadow = homeTextShadow()), color = textColor)
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 5.dp)) {
-        AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 20.sp)
-        if (nextAlarmText != null && batteryPercent != null) colon()
-        BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 20.sp)
-        if ((nextAlarmText != null || batteryPercent != null) && hasWeather) colon()
-        WeatherAccessoryContent(mutedTextColor, family, fontSize = 20.sp)
-    }
+    ClockAccessoryRow(
+        nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+        style = AccessoryRowStyle(separator = AccessorySeparator.Custom(colon), spacing = 6.dp, lineSpacing = 6.dp),
+        modifier = Modifier.padding(top = 5.dp),
+        fontSize = 20.sp,
+    )
 }
 
 @Composable
@@ -812,17 +820,12 @@ private fun ClockTemplateData.VariableDividerTemplate(
             modifier = Modifier.padding(top = 5.dp)
         )
         if (hasAccessories) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 5.dp)) {
-                AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 22.sp)
-                if (nextAlarmText != null && batteryPercent != null) {
-                    Box(modifier = Modifier.width(1.dp).height(12.dp).background(mutedTextColor.copy(alpha = 0.5f)))
-                }
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 22.sp)
-                if ((nextAlarmText != null || batteryPercent != null) && hasWeather) {
-                    Box(modifier = Modifier.width(1.dp).height(12.dp).background(mutedTextColor.copy(alpha = 0.5f)))
-                }
-                WeatherAccessoryContent(mutedTextColor, family, fontSize = 22.sp)
-            }
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(separator = AccessorySeparator.Custom { Box(modifier = Modifier.width(1.dp).height(12.dp).background(mutedTextColor.copy(alpha = 0.5f))) }, spacing = 10.dp, lineSpacing = 6.dp),
+                modifier = Modifier.padding(top = 5.dp),
+                fontSize = 22.sp,
+            )
         }
     }
 }
@@ -892,17 +895,12 @@ private fun ClockTemplateData.FluidStackTemplate(
         if (accentHour) {
             // `8r`/`8s` — accent hour, accent alarm time; nothing else takes colour.
             if (hasAccessories) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp)) {
-                    AlarmAccessoryContent(nextAlarmText, accentColor, family, fontSize = 19.sp)
-                    if (nextAlarmText != null && batteryPercent != null) {
-                        HomeText(text = stringResource(R.string.clock_accessory_separator_dot), style = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 19.sp, shadow = homeTextShadow()), color = mutedTextColor)
-                    }
-                    BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 19.sp)
-                    if ((nextAlarmText != null || batteryPercent != null) && hasWeather) {
-                        HomeText(text = stringResource(R.string.clock_accessory_separator_dot), style = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 19.sp, shadow = homeTextShadow()), color = mutedTextColor)
-                    }
-                    WeatherAccessoryContent(mutedTextColor, family, fontSize = 19.sp)
-                }
+                ClockAccessoryRow(
+                    nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                    style = AccessoryRowStyle(alarmColor = accentColor, lineSpacing = 6.dp),
+                    modifier = Modifier.padding(top = 16.dp),
+                    fontSize = 19.sp,
+                )
             }
         } else {
             // `8m`/`8n` — shares the date's own light, quiet block under the digits.
@@ -990,17 +988,18 @@ private fun ClockTemplateData.RobotoFlexNarrowTemplate(
                 color = mutedTextColor,
                 textAlign = if (isRightAligned) TextAlign.End else TextAlign.Start,
             )
-            // One accessory per line (not the shared ClockAccessoryRow's single horizontal line)
-            // so the column grows downward and stays narrow, matching this template's own design.
-            Column(
-                horizontalAlignment = if (isRightAligned) Alignment.End else Alignment.Start,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            // One accessory per line so the column grows downward and stays narrow.
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(
+                    separator = AccessorySeparator.None,
+                    vertical = true,
+                    lineSpacing = 2.dp,
+                    horizontalAlignment = if (isRightAligned) Alignment.End else Alignment.Start,
+                ),
                 modifier = Modifier.padding(top = 7.dp),
-            ) {
-                AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 19.sp)
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 19.sp)
-                WeatherAccessoryContent(mutedTextColor, family, fontSize = 19.sp)
-            }
+                fontSize = 19.sp,
+            )
         }
     }
     Row(
@@ -1090,17 +1089,11 @@ private fun ClockTemplateData.AccentContrastTemplate(
             letterSpacing = 1.3.sp,
         )
         if (hasAccessories) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AlarmAccessoryContent(nextAlarmText, accentColor, family, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                if (nextAlarmText != null && batteryPercent != null) {
-                    HomeText(text = stringResource(R.string.clock_accessory_separator_dot), style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, shadow = homeTextShadow()), color = mutedTextColor)
-                }
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                if ((nextAlarmText != null || batteryPercent != null) && hasWeather) {
-                    HomeText(text = stringResource(R.string.clock_accessory_separator_dot), style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, shadow = homeTextShadow()), color = mutedTextColor)
-                }
-                WeatherAccessoryContent(mutedTextColor, family, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            }
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(alarmColor = accentColor, lineSpacing = 6.dp),
+                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
@@ -1128,16 +1121,10 @@ private fun ClockTemplateData.AccentFieldTemplate(
         }
         TemplateDateText(now.format(dateFormatter(locale, dateStyle)), family, mutedTextColor)
         if (hasAccessories) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OnSolidFill {
-                    AlarmAccessoryContent(
-                        nextAlarmText, Surface, family,
-                        modifier = Modifier.clip(RoundedCornerShape(7.dp)).background(accentColor, RoundedCornerShape(7.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family)
-                WeatherAccessoryContent(mutedTextColor, family)
-            }
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(separator = AccessorySeparator.None, alarmColor = Surface, alarmOnSolid = true, alarmModifier = Modifier.clip(RoundedCornerShape(7.dp)).background(accentColor, RoundedCornerShape(7.dp)).padding(horizontal = 10.dp, vertical = 4.dp), spacing = 12.dp, lineSpacing = 6.dp),
+            )
         }
     }
 }
@@ -1167,18 +1154,17 @@ private fun ClockTemplateData.HourTileTemplate(
         TemplateDateText(now.format(dateFormatter(locale, dateStyle)).uppercase(locale), family, mutedTextColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.3.sp)
         if (hasAccessories) {
             // Left and centre line the items up with the clock; right lines them up to the right, with each icon after its text.
-            val iconAtEnd = horizontalAlignment == Alignment.End
-            Column(horizontalAlignment = horizontalAlignment, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 14.sp, iconAtEnd = iconAtEnd)
-                if (nextAlarmText != null && batteryPercent != null) {
-                    Box(modifier = Modifier.width(40.dp).height(1.dp).background(Hairline))
-                }
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 14.sp, iconAtEnd = iconAtEnd)
-                if ((nextAlarmText != null || batteryPercent != null) && hasWeather) {
-                    Box(modifier = Modifier.width(40.dp).height(1.dp).background(Hairline))
-                }
-                WeatherAccessoryContent(mutedTextColor, family, fontSize = 14.sp, iconAtEnd = iconAtEnd)
-            }
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(
+                    separator = AccessorySeparator.None,
+                    twoColumns = true,
+                    spacing = 24.dp,
+                    lineSpacing = 6.dp,
+                    horizontalAlignment = horizontalAlignment,
+                    iconAtEnd = horizontalAlignment == Alignment.End,
+                ),
+            )
         }
     }
 }
@@ -1208,11 +1194,11 @@ private fun ClockTemplateData.ChipTemplate(
         if (hasAccessories) {
             val pillModifier = Modifier.clip(CircleShape).background(SurfaceContainer, CircleShape).border(1.dp, Hairline, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp)
             OnSolidFill {
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 14.sp, modifier = pillModifier)
-                    BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 14.sp, modifier = pillModifier)
-                    WeatherAccessoryContent(mutedTextColor, family, fontSize = 14.sp, modifier = pillModifier)
-                }
+                ClockAccessoryRow(
+                    nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                    style = AccessoryRowStyle(separator = AccessorySeparator.None, itemModifier = pillModifier, spacing = 7.dp, lineSpacing = 6.dp),
+                    fontSize = 14.sp,
+                )
             }
         }
     }
@@ -1233,17 +1219,11 @@ private fun ClockTemplateData.DuotoneOverlapTemplate(
         }
         TemplateDateText(now.format(dateFormatter(locale, dateStyle)), family, mutedTextColor)
         if (hasAccessories) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AlarmAccessoryContent(nextAlarmText, accentColor, family, fontSize = 19.sp)
-                if (nextAlarmText != null && batteryPercent != null) {
-                    HomeText(text = stringResource(R.string.clock_accessory_separator_dot), style = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 19.sp, shadow = homeTextShadow()), color = mutedTextColor)
-                }
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 19.sp)
-                if ((nextAlarmText != null || batteryPercent != null) && hasWeather) {
-                    HomeText(text = stringResource(R.string.clock_accessory_separator_dot), style = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 19.sp, shadow = homeTextShadow()), color = mutedTextColor)
-                }
-                WeatherAccessoryContent(mutedTextColor, family, fontSize = 19.sp)
-            }
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(alarmColor = accentColor, lineSpacing = 6.dp),
+                fontSize = 19.sp,
+            )
         }
     }
 }
@@ -1355,20 +1335,16 @@ private fun ClockTemplateData.StubCard() {
 @Composable
 private fun ClockTemplateData.StubAccessoryRow() {
     val accessoryDividerColor = Hairline
-    Row(
+    ClockAccessoryRow(
+        nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+        AccessoryRowStyle(separator = AccessorySeparator.None, spread = true, lineSpacing = 6.dp),
         modifier = Modifier
             .fillMaxWidth()
             .drawBehind {
                 drawLine(accessoryDividerColor, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f), 0f))
             }
             .padding(horizontal = 19.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AlarmAccessoryContent(nextAlarmText, mutedTextColor, family)
-        WeatherAccessoryContent(mutedTextColor, family)
-        BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family)
-    }
+    )
 }
 
 /** `6k` — a large thin [accentColor]-stroked circle bleeding past the time's own bounds, drawn behind it via [drawBehind] (so the bleed is decorative only and never grows this template's own measured/tappable size). */
@@ -1415,11 +1391,11 @@ private fun ClockTemplateData.DigitCellsTemplate(
         if (hasAccessories) {
             val cellModifier = Modifier.clip(RoundedCornerShape(8.dp)).background(SurfaceContainer, RoundedCornerShape(8.dp)).border(1.dp, Hairline, RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 6.dp)
             OnSolidFill {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 14.sp, modifier = cellModifier)
-                    BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 14.sp, modifier = cellModifier)
-                    WeatherAccessoryContent(mutedTextColor, family, fontSize = 14.sp, modifier = cellModifier)
-                }
+                ClockAccessoryRow(
+                    nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                    style = AccessoryRowStyle(separator = AccessorySeparator.None, itemModifier = cellModifier, spacing = 6.dp, lineSpacing = 6.dp),
+                    fontSize = 14.sp,
+                )
             }
         }
     }
@@ -1495,11 +1471,11 @@ private fun ClockTemplateData.HollowHourTemplate(
         TemplateDateText(now.format(dateFormatter(locale, dateStyle)), family, mutedTextColor)
         if (hasAccessories) {
             val boxModifier = Modifier.clip(RoundedCornerShape(9.dp)).border(1.dp, Hairline, RoundedCornerShape(9.dp)).padding(horizontal = 11.dp, vertical = 5.dp)
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 14.sp, modifier = boxModifier)
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 14.sp, modifier = boxModifier)
-                WeatherAccessoryContent(mutedTextColor, family, fontSize = 14.sp, modifier = boxModifier)
-            }
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(separator = AccessorySeparator.None, itemModifier = boxModifier, spacing = 7.dp, lineSpacing = 6.dp),
+                fontSize = 14.sp,
+            )
         }
     }
 }
@@ -1536,11 +1512,11 @@ private fun ClockTemplateData.HighlighterTemplate(
                 val bandTop = size.height * 0.55f
                 drawRoundRect(color = bandColor, topLeft = Offset(-2.dp.toPx(), bandTop), size = Size(size.width + 4.dp.toPx(), size.height - bandTop), cornerRadius = CornerRadius(2.dp.toPx()))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, modifier = bandModifier, fontSize = 19.sp)
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, modifier = bandModifier, fontSize = 19.sp)
-                WeatherAccessoryContent(mutedTextColor, family, fontSize = 19.sp, modifier = bandModifier)
-            }
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(separator = AccessorySeparator.None, itemModifier = bandModifier, lineSpacing = 6.dp),
+                fontSize = 19.sp,
+            )
         }
     }
 }
@@ -1613,17 +1589,11 @@ private fun ClockTemplateData.ColonMarkTemplate(
         }
         TemplateDateText(now.format(dateFormatter(locale, dateStyle)), family, mutedTextColor)
         if (hasAccessories) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 19.sp)
-                if (nextAlarmText != null && batteryPercent != null) {
-                    Box(modifier = Modifier.size(4.dp).clip(RoundedCornerShape(1.dp)).background(accentColor))
-                }
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 19.sp)
-                if ((nextAlarmText != null || batteryPercent != null) && hasWeather) {
-                    Box(modifier = Modifier.size(4.dp).clip(RoundedCornerShape(1.dp)).background(accentColor))
-                }
-                WeatherAccessoryContent(mutedTextColor, family, fontSize = 19.sp)
-            }
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                style = AccessoryRowStyle(separator = AccessorySeparator.Custom { Box(modifier = Modifier.size(4.dp).clip(RoundedCornerShape(1.dp)).background(accentColor)) }, lineSpacing = 6.dp),
+                fontSize = 19.sp,
+            )
         }
     }
 }
@@ -1654,11 +1624,11 @@ private fun ClockTemplateData.PillPairTemplate(
         if (hasAccessories) {
             val pillModifier = Modifier.clip(CircleShape).background(SurfaceContainer, CircleShape).border(1.dp, Hairline, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp)
             OnSolidFill {
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    AlarmAccessoryContent(nextAlarmText, mutedTextColor, family, fontSize = 14.sp, modifier = pillModifier)
-                    BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family, fontSize = 14.sp, modifier = pillModifier)
-                    WeatherAccessoryContent(mutedTextColor, family, fontSize = 14.sp, modifier = pillModifier)
-                }
+                ClockAccessoryRow(
+                    nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                    style = AccessoryRowStyle(separator = AccessorySeparator.None, itemModifier = pillModifier, spacing = 7.dp, lineSpacing = 6.dp),
+                    fontSize = 14.sp,
+                )
             }
         }
     }
@@ -1713,15 +1683,11 @@ private fun ClockTemplateData.ShelfCard(modifier: Modifier = Modifier) {
             }
         }
         if (hasAccessories) {
-            Row(
+            ClockAccessoryRow(
+                nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                AccessoryRowStyle(separator = AccessorySeparator.None, spread = true, lineSpacing = 6.dp),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AlarmAccessoryContent(nextAlarmText, mutedTextColor, family)
-                WeatherAccessoryContent(mutedTextColor, family)
-                BatteryAccessoryContent(batteryPercent, isCharging, mutedTextColor, family)
-            }
+            )
         }
     }
 }

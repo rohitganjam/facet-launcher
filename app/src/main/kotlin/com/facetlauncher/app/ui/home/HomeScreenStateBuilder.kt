@@ -12,6 +12,7 @@ import com.facetlauncher.app.data.model.MediaPlayerState
 import com.facetlauncher.app.data.model.PlacedItem
 import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.domain.ClockAccessoryState
+import com.facetlauncher.app.ui.home.clock.HomeExtraAccessories
 import com.facetlauncher.app.data.model.ClockAlignment
 import com.facetlauncher.app.data.model.ClockStackItemKind
 import com.facetlauncher.app.data.model.NativeWidgetType
@@ -150,6 +151,12 @@ fun ResolvedFacetStyle.toHomeScreenState(
         batteryPercent = content.clockAccessories?.batteryPercent?.takeIf { clock.showBattery },
         isCharging = content.clockAccessories?.isCharging ?: false,
         weather = content.weather?.takeIf { clock.showWeather && !it.isOutdated }?.toHomeWeather(settings, clock.weatherIconStyle),
+        extras = HomeExtraAccessories(
+            steps = content.clockAccessories?.steps?.takeIf { clock.showSteps },
+            screenTimeMinutes = content.clockAccessories?.screenTimeMinutes?.takeIf { clock.showScreenTime },
+            unlocks = content.clockAccessories?.unlocks?.takeIf { clock.showUnlocks },
+            water = content.clockAccessories?.water?.takeIf { clock.showWater },
+        ),
         use24HourTime = clock.use24HourTime,
     ),
     media = HomeMediaState(

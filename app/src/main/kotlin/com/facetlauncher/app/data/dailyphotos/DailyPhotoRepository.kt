@@ -11,6 +11,9 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** What a feed gave: its photos ([savedEarlier] when the refresh failed and these are from an earlier day), or nothing at all. */
@@ -31,6 +34,11 @@ open class DailyPhotoRepository @Inject constructor(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
     private val thumbnails = LruCache<String, Bitmap>(THUMBNAILS_IN_MEMORY)
+
+    /** The sources this build can offer: Unsplash only with an access key. */
+    open val sources: List<DailyPhotoSource> get() = DailyPhotoSource.entries.filter { it != DailyPhotoSource.UNSPLASH || api.hasUnsplash }
+
+    private val reports = CoroutineScope(SupervisorJob() + ioDispatcher)
 
     /** [source]'s photos for the phone's country: today's cache when there is one, otherwise a fetch, otherwise the last cache. */
     open suspend fun photos(source: DailyPhotoSource): DailyPhotoFeed = photos(source, feedCountry(Locale.getDefault()))
@@ -68,9 +76,15 @@ open class DailyPhotoRepository @Inject constructor(
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
-    /** The original of [photo] as downloaded, not decoded: the saved copy when it was opened before and is still listed, else a download; `null` when it cannot be had. */
+    /**
+     * The original of [photo] as downloaded, not decoded: the saved copy when it was opened before and is still listed, else a download; `null` when
+     * it cannot be had. An Unsplash photo is reported to Unsplash only when it is downloaded, never when the saved copy is used.
+     */
     open suspend fun originalBytes(photo: DailyPhoto): ByteArray? = withContext(ioDispatcher) {
-        cache.readOriginal(photo.imageUrl) ?: api.download(photo.imageUrl, MAX_ORIGINAL_BYTES)?.also { cache.writeOriginal(photo.imageUrl, it) }
+        cache.readOriginal(photo.imageUrl) ?: api.download(photo.imageUrl, MAX_ORIGINAL_BYTES)?.also {
+            cache.writeOriginal(photo.imageUrl, it)
+            photo.unsplash?.let { credit -> reports.launch { api.reportUnsplashUse(credit.photoId) } }
+        }
     }
 
     /** The original of [photo], upright and shrunk to [maxSide] on its long side; `null` when it cannot be downloaded or read. */

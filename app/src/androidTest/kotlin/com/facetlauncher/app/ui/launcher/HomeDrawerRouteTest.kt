@@ -50,6 +50,9 @@ import androidx.room.Room
 import androidx.test.espresso.Espresso
 import com.facetlauncher.app.data.AppRepository
 import com.facetlauncher.app.data.BatteryRepository
+import com.facetlauncher.app.data.StepsRepository
+import com.facetlauncher.app.data.UsageRepository
+import com.facetlauncher.app.data.WaterRepository
 import com.facetlauncher.app.data.CalendarPermissionRepository
 import com.facetlauncher.app.ui.nativewidget.NativeWidgetAccess
 import com.facetlauncher.app.ui.nativewidget.NativeWidgetAccessControls
@@ -316,7 +319,7 @@ class HomeDrawerRouteTest {
                         CalendarRepository(context.contentResolver),
                         notificationBadgeRepository,
                         notificationAccessRepository,
-                        ObserveClockAccessoriesUseCase(BatteryRepository(context), NextAlarmRepository(context, Clock.systemDefaultZone())),
+                        ObserveClockAccessoriesUseCase(BatteryRepository(context), NextAlarmRepository(context, Clock.systemDefaultZone()), mock(StepsRepository::class.java), mock(UsageRepository::class.java), mock(WaterRepository::class.java)),
                         MediaSessionRepository(context, notificationBadgeRepository),
                         WidgetPlacementRepository(database.widgetPlacementDao()),
                     ),
@@ -338,6 +341,7 @@ class HomeDrawerRouteTest {
                     ),
                     EntitlementRepository(),
                     LockScreenController(),
+                    mock(WaterRepository::class.java),
                 )
             }
             launcherViewModel = remember {

@@ -16,7 +16,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.ui.home.clock.ClockDisplay
+import com.facetlauncher.app.data.WaterRepository
+import com.facetlauncher.app.data.WaterState
 import com.facetlauncher.app.ui.home.clock.ClockWeatherAccessory
+import com.facetlauncher.app.ui.home.clock.HomeExtraAccessories
+import com.facetlauncher.app.ui.home.clock.rememberClockExtraAccessories
 import com.facetlauncher.app.domain.WeatherUnits
 import com.facetlauncher.app.ui.home.weather.WeatherIconKind
 import com.facetlauncher.app.ui.home.weather.temperatureText
@@ -29,6 +33,10 @@ import java.time.ZoneId
 
 private const val SAMPLE_TEMPERATURE_C = 21.0
 private const val SAMPLE_BATTERY_PERCENT = 64
+private const val SAMPLE_STEPS = 6_204
+private const val SAMPLE_SCREEN_MINUTES = 134
+private const val SAMPLE_UNLOCKS = 41
+private const val SAMPLE_GLASSES = 5
 private const val SAMPLE_ALARM_HOUR = 7
 private val SAMPLE_NOW: LocalDateTime = LocalDateTime.of(2026, 8, 27, 9, 5)
 
@@ -52,6 +60,15 @@ internal fun ClockAccessoriesPreview(uiState: ClockAccessoriesUiState, modifier:
     } else {
         null
     }
+    val extras = rememberClockExtraAccessories(
+        HomeExtraAccessories(
+            steps = SAMPLE_STEPS.takeIf { clock.showSteps && uiState.stepCounterAvailable },
+            screenTimeMinutes = SAMPLE_SCREEN_MINUTES.takeIf { clock.showScreenTime },
+            unlocks = SAMPLE_UNLOCKS.takeIf { clock.showUnlocks },
+            water = WaterState(SAMPLE_GLASSES, WaterRepository.DEFAULT_GOAL).takeIf { clock.showWater },
+        ),
+        onWaterClick = {},
+    )
     val shape = MaterialTheme.shapes.medium
     Column(
         modifier = modifier
@@ -75,6 +92,7 @@ internal fun ClockAccessoriesPreview(uiState: ClockAccessoriesUiState, modifier:
             nextAlarmMillis = alarmMillis.takeIf { clock.showAlarm },
             batteryPercent = SAMPLE_BATTERY_PERCENT.takeIf { clock.showBattery },
             weather = weather,
+            extraAccessories = extras,
             dateStyle = clock.dateStyle,
             launcherFontOption = settings.launcherFontOption,
             clockAlignment = ClockAlignment.LEFT,

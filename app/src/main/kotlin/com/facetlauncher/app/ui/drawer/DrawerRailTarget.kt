@@ -23,7 +23,7 @@ internal fun railScrollTarget(
     recentlyInstalledPosition: RecentlyInstalledPosition,
     recentlyInstalledOffset: Int,
 ): Int? {
-    val isGrid = presentation == DrawerPresentation.GRID
+    val isGrid = presentation.isGrid
     val folderSlots = pinnedSectionSlots(isGrid, pinnedFolderCount)
     val afterLettered = recentlyInstalledOffset + groupedItems.groups.values.sumOf { if (isGrid) it.size else 1 + it.size }
     return when (selection) {
