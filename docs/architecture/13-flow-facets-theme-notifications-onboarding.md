@@ -270,6 +270,13 @@ flowchart LR
   (`THEME` / `ACCENT_PRIMARY` / …) resolves through `ui/theme/ClockColors.kt` against the current
   scheme. Clock's own colour is each clock's own (`ClockWidgetConfig.colorOption`, stored on its clock stack page); the app-label colour
   (`app_label_color_option`) is global only.
+- The accessory row's activity items (steps, screen time, unlocks, water) reach every template the way the weather does: a
+  `LocalClockExtraAccessories` local, read by `WeatherAccessoryContent` (which now draws the weather, then these) and by
+  `ClockAccessoryRow`, and counted in `hasWeather`, so a template's own separators and `hasAccessories` checks keep working.
+  The rows that carry them are `FlowRow`s, so a long row wraps instead of squeezing. Each item is a clock switch
+  (`ClockWidgetConfig.showSteps`/`showScreenTime`/`showUnlocks`/`showWater`, default off, on the Clock accessories screen).
+  `ObserveClockAccessoriesUseCase` reads the step sensor, the usage events and the water tally only while some facet's clock
+  shows them and the access is held; the screen offers the access (activity recognition, Usage access) while an item is on without it.
 - `ClockTemplatesAnalog.kt` holds the three analog faces (`ANALOG_HAIRLINE`/`BARS`/`NUMERALS`, drawn on a
   Canvas, no digits, so the time is the node's content description) and `FLIP_CARDS`. A flip card's tone
   comes from `flipCardColor(textColor)`: whichever of a dark or light card contrasts more with the digits,

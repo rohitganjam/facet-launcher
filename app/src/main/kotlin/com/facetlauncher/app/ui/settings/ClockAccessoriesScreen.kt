@@ -1,7 +1,10 @@
 package com.facetlauncher.app.ui.settings
 
 import android.Manifest
+import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -58,6 +62,9 @@ fun ClockAccessoriesScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     val requestLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refreshPermission() }
+    val requestActivity = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refreshPermission() }
+    val context = LocalContext.current
+    val openUsageAccess = { context.openUsageAccessSettings() }
     ClockAccessoriesContent(
         uiState = uiState,
         navigation = navigation,
@@ -70,6 +77,21 @@ fun ClockAccessoriesScreen(
                 val needsPermission = enabled && uiState.weatherNeedsPosition && !uiState.locationPermissionGranted
                 if (needsPermission) requestLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             },
+            onShowSteps = { enabled ->
+                viewModel.setShowSteps(enabled)
+                if (enabled && !uiState.activityPermissionGranted && uiState.stepCounterAvailable) requestActivity.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+            },
+            onShowScreenTime = { enabled ->
+                viewModel.setShowScreenTime(enabled)
+                if (enabled && !uiState.usageAccessGranted) openUsageAccess()
+            },
+            onShowUnlocks = { enabled ->
+                viewModel.setShowUnlocks(enabled)
+                if (enabled && !uiState.usageAccessGranted) openUsageAccess()
+            },
+            onShowWater = viewModel::setShowWater,
+            onAllowActivity = { requestActivity.launch(Manifest.permission.ACTIVITY_RECOGNITION) },
+            onAllowUsage = openUsageAccess,
             onIconStyle = viewModel::setWeatherIconStyle,
             onWeatherLocation = { location ->
                 viewModel.setWeatherLocation(location)
@@ -85,6 +107,12 @@ data class ClockAccessoriesActions(
     val onShowAlarm: (Boolean) -> Unit = {},
     val onShowBattery: (Boolean) -> Unit = {},
     val onShowWeather: (Boolean) -> Unit = {},
+    val onShowSteps: (Boolean) -> Unit = {},
+    val onShowScreenTime: (Boolean) -> Unit = {},
+    val onShowUnlocks: (Boolean) -> Unit = {},
+    val onShowWater: (Boolean) -> Unit = {},
+    val onAllowActivity: () -> Unit = {},
+    val onAllowUsage: () -> Unit = {},
     val onIconStyle: (WeatherIconStyle) -> Unit = {},
     val onWeatherLocation: (WidgetWeatherLocation?) -> Unit = {},
 )
@@ -105,6 +133,7 @@ internal fun ClockAccessoriesContent(
     ) {
         ClockAccessoriesPreview(uiState)
         SwitchesCards(uiState, actions)
+        ActivityCard(uiState, actions)
         if (uiState.showIconStyleCard) IconStyleCard(uiState, actions)
         // Where the weather is for comes after how it looks, and goes away with the weather.
         if (uiState.showWeather) {
@@ -124,6 +153,44 @@ private fun SwitchesCards(uiState: ClockAccessoriesUiState, actions: ClockAccess
     }
     SettingsCard {
         SettingsToggleRow(stringResource(R.string.clock_accessories_show_weather), uiState.showWeather, actions.onShowWeather, "accessory_weather_toggle")
+    }
+}
+
+/** Steps, screen time, unlocks and water: each its own switch, with a way to give the access an item needs while it is on without it. */
+@Composable
+private fun ActivityCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
+    SettingsSectionHeader(stringResource(R.string.clock_accessories_activity))
+    SettingsCard {
+        if (uiState.stepCounterAvailable) {
+            SettingsToggleRow(stringResource(R.string.clock_accessories_show_steps), uiState.showSteps, actions.onShowSteps, "accessory_steps_toggle")
+            CardDivider()
+        }
+        SettingsToggleRow(stringResource(R.string.clock_accessories_show_screen_time), uiState.showScreenTime, actions.onShowScreenTime, "accessory_screen_time_toggle")
+        CardDivider()
+        SettingsToggleRow(stringResource(R.string.clock_accessories_show_unlocks), uiState.showUnlocks, actions.onShowUnlocks, "accessory_unlocks_toggle")
+        CardDivider()
+        SettingsToggleRow(stringResource(R.string.clock_accessories_show_water), uiState.showWater, actions.onShowWater, "accessory_water_toggle")
+    }
+    val needsActivity = uiState.showSteps && uiState.stepCounterAvailable && !uiState.activityPermissionGranted
+    val needsUsage = (uiState.showScreenTime || uiState.showUnlocks) && !uiState.usageAccessGranted
+    if (needsActivity || needsUsage) {
+        SettingsCard(fullBleedRows = true) {
+            if (needsActivity) {
+                ClickableRow(title = stringResource(R.string.clock_accessories_allow_activity), subtitle = stringResource(R.string.clock_accessories_allow_activity_subtitle), onClick = actions.onAllowActivity, testTag = "accessory_allow_activity_row", trailing = { NavigationChevron() })
+            }
+            if (needsActivity && needsUsage) CardDivider()
+            if (needsUsage) {
+                ClickableRow(title = stringResource(R.string.clock_accessories_allow_usage), subtitle = stringResource(R.string.clock_accessories_allow_usage_subtitle), onClick = actions.onAllowUsage, testTag = "accessory_allow_usage_row", trailing = { NavigationChevron() })
+            }
+        }
+    }
+}
+
+/** Opens this app's Usage access page, or the list of apps when the phone has no page per app. */
+private fun android.content.Context.openUsageAccessSettings() {
+    val perApp = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.fromParts("package", packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { startActivity(perApp) }.onFailure {
+        runCatching { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 }
 

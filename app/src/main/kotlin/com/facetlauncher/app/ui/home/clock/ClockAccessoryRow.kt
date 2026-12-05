@@ -3,6 +3,7 @@ package com.facetlauncher.app.ui.home.clock
 import androidx.compose.foundation.clickable
 import com.facetlauncher.app.ui.nativewidget.longPressFallback
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -109,9 +110,9 @@ fun ClockAccessoryRow(
     fontSize: TextUnit = 14.sp,
     fontWeight: FontWeight = FontWeight.Medium,
 ) {
-    val hasWeather = LocalClockWeather.current != null
+    val hasWeather = LocalClockWeather.current != null || LocalClockExtraAccessories.current.isNotEmpty()
     if (nextAlarmText == null && batteryPercent == null && !hasWeather) return
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier = modifier, itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         AlarmAccessoryContent(nextAlarmText, mutedColor, family, fontSize = fontSize, fontWeight = fontWeight)
         if (nextAlarmText != null && batteryPercent != null) {
             AccessoryDot(family, fontWeight, fontSize, mutedColor)
@@ -125,6 +126,6 @@ fun ClockAccessoryRow(
 }
 
 @Composable
-private fun AccessoryDot(family: FontFamily, fontWeight: FontWeight, fontSize: TextUnit, color: Color) {
+internal fun AccessoryDot(family: FontFamily, fontWeight: FontWeight, fontSize: TextUnit, color: Color) {
     HomeText(text = stringResource(R.string.clock_accessory_separator_dot), style = TextStyle(fontFamily = family, fontWeight = fontWeight, fontSize = fontSize, shadow = homeTextShadow()), color = color)
 }

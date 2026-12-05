@@ -67,6 +67,7 @@ import com.facetlauncher.app.ui.home.HomeMenuMode
 import com.facetlauncher.app.ui.home.DockIcon
 import com.facetlauncher.app.ui.home.MediaPlayerRow
 import com.facetlauncher.app.ui.home.clock.LocalAccessoryLongPress
+import com.facetlauncher.app.ui.home.clock.rememberClockExtraAccessories
 import com.facetlauncher.app.ui.home.clock.LocalBatteryClick
 import com.facetlauncher.app.ui.home.weather.rememberClockWeatherAccessory
 import com.facetlauncher.app.ui.theme.Ink
@@ -248,6 +249,7 @@ private fun ClockPageContent(frame: HomeFrame, page: ClockPageSpec, scaleOriginY
         batteryPercent = state.calendar.batteryPercent,
         isCharging = state.calendar.isCharging,
         weather = rememberClockWeatherAccessory(state.calendar.weather, actions.clock.onWeatherClick),
+        extraAccessories = rememberClockExtraAccessories(state.calendar.extras, actions.clock.onWaterClick),
         clockWidgetAppWidgetId = widget?.appWidgetId,
         clockWidgetOrphaned = widget?.isOrphaned == true,
         onClockWidgetRemove = callbacks.onRemove,

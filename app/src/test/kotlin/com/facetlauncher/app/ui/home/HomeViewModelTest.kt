@@ -7,6 +7,7 @@ import com.facetlauncher.app.PlacementChangeCaptor
 import com.facetlauncher.app.eqOf
 import com.facetlauncher.app.data.EntitlementRepository
 import com.facetlauncher.app.data.LockScreenController
+import com.facetlauncher.app.data.WaterRepository
 import com.facetlauncher.app.data.DefaultLauncherRepository
 import com.facetlauncher.app.data.NotificationShadeRepository
 import com.facetlauncher.app.data.FacetRepository
@@ -110,6 +111,7 @@ class HomeViewModelTest {
             clockWidgetFacet,
             EntitlementRepository(),
             lockScreenController,
+            mock(WaterRepository::class.java),
         )
     }
 
@@ -237,6 +239,7 @@ class HomeViewModelTest {
             mock(ClockWidgetFacetController::class.java),
             EntitlementRepository(),
             LockScreenController(),
+            mock(WaterRepository::class.java),
         )
 
         // Then it's still loading well before the timeout

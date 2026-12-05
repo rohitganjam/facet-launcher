@@ -1349,4 +1349,27 @@
     <string name="app_hiding_list_note">Deze apps zijn alleen verborgen in %1$s: in de app-lade, de zoekfunctie en het startscherm. Andere facets tonen ze nog.</string>
     <string name="app_menu_hide">Verbergen</string>
     <string name="facet_settings_hidden_apps_none">Geen</string>
+    <plurals name="accessory_steps_description">
+        <item quantity="one">%1$d stap</item>
+        <item quantity="other">%1$d stappen</item>
+    </plurals>
+    <plurals name="accessory_unlocks_description">
+        <item quantity="one">%1$d keer ontgrendeld</item>
+        <item quantity="other">%1$d keer ontgrendeld</item>
+    </plurals>
+    <string name="accessory_duration_hours_minutes">%1$d u %2$d min</string>
+    <string name="accessory_duration_minutes">%1$d min</string>
+    <string name="accessory_screen_time_description">Schermtijd vandaag, %1$s</string>
+    <string name="accessory_water_text">%1$d/%2$d</string>
+    <string name="accessory_water_description">%1$d van %2$d glazen water vandaag. Voegt een glas toe</string>
+    <string name="clock_accessories_show_steps">Stappen tonen</string>
+    <string name="clock_accessories_show_screen_time">Schermtijd tonen</string>
+    <string name="clock_accessories_show_unlocks">Ontgrendelingen tonen</string>
+    <string name="clock_accessories_show_water">Water tonen</string>
+    <string name="clock_accessories_activity">Activiteit</string>
+    <string name="clock_accessories_allow_activity">Lichamelijke activiteit toestaan</string>
+    <string name="clock_accessories_allow_usage">Toegang tot gebruik toestaan</string>
+    <string name="clock_accessories_no_step_counter">Deze telefoon heeft geen stappenteller</string>
+    <string name="clock_accessories_allow_activity_subtitle">Nodig om je stappen te tellen</string>
+    <string name="clock_accessories_allow_usage_subtitle">Nodig voor schermtijd en ontgrendelingen. Blijft op deze telefoon.</string>
 </resources>

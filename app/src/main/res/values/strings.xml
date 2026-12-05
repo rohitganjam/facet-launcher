@@ -1493,4 +1493,27 @@
     <string name="app_hiding_list_note">These apps are hidden from %1$s only: its app drawer, search and home screen. Other facets still show them.</string>
     <string name="app_menu_hide">Hide</string>
     <string name="facet_settings_hidden_apps_none">None</string>
+    <plurals name="accessory_steps_description">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <plurals name="accessory_unlocks_description">
+        <item quantity="one">%1$d unlock</item>
+        <item quantity="other">%1$d unlocks</item>
+    </plurals>
+    <string name="accessory_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="accessory_duration_minutes">%1$dm</string>
+    <string name="accessory_screen_time_description">Screen time today, %1$s</string>
+    <string name="accessory_water_text">%1$d/%2$d</string>
+    <string name="accessory_water_description">%1$d of %2$d glasses of water today. Adds a glass</string>
+    <string name="clock_accessories_show_steps">Show steps</string>
+    <string name="clock_accessories_show_screen_time">Show screen time</string>
+    <string name="clock_accessories_show_unlocks">Show unlocks</string>
+    <string name="clock_accessories_show_water">Show water</string>
+    <string name="clock_accessories_activity">Activity</string>
+    <string name="clock_accessories_allow_activity">Allow physical activity</string>
+    <string name="clock_accessories_allow_usage">Allow Usage access</string>
+    <string name="clock_accessories_no_step_counter">This phone has no step counter</string>
+    <string name="clock_accessories_allow_activity_subtitle">Needed to count your steps</string>
+    <string name="clock_accessories_allow_usage_subtitle">Needed to read screen time and unlocks. Stays on this phone.</string>
 </resources>

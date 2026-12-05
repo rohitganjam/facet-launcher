@@ -43,6 +43,7 @@ import com.facetlauncher.app.data.model.FontWeightOption
 import com.facetlauncher.app.data.model.LauncherFontOption
 import com.facetlauncher.app.ui.home.clock.CalendarEventsBlock
 import com.facetlauncher.app.ui.home.clock.ClockDisplay
+import com.facetlauncher.app.ui.home.clock.ClockExtraAccessory
 import com.facetlauncher.app.ui.home.clock.ClockWeatherAccessory
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import com.facetlauncher.app.ui.theme.fontFamily
@@ -128,6 +129,8 @@ fun ClockBlock(
     isCharging: Boolean = false,
     /** The weather accessory, or `null` for none. */
     weather: ClockWeatherAccessory? = null,
+    /** The activity items after the weather. */
+    extraAccessories: ImmutableList<ClockExtraAccessory> = persistentListOf(),
     /**
      * PRD F15 — non-null when the active facet has a hosted third-party `AppWidget` bound as its
      * clock, replacing every param above (`templateId`, `fontOption`, `clockScale`, ...) with that
@@ -199,6 +202,7 @@ fun ClockBlock(
                 batteryPercent = batteryPercent,
                 isCharging = isCharging,
                 weather = weather,
+                extraAccessories = extraAccessories,
                 clockWidgetAppWidgetId = clockWidgetAppWidgetId,
                 clockWidgetOrphaned = clockWidgetOrphaned,
                 onClockWidgetRemove = onClockWidgetRemove,
@@ -319,6 +323,7 @@ private fun ClockOrWidgetContent(
     batteryPercent: Int?,
     isCharging: Boolean,
     weather: ClockWeatherAccessory?,
+    extraAccessories: ImmutableList<ClockExtraAccessory>,
     clockWidgetAppWidgetId: Int?,
     clockWidgetOrphaned: Boolean,
     onClockWidgetRemove: () -> Unit,
@@ -384,6 +389,7 @@ private fun ClockOrWidgetContent(
                 batteryPercent = batteryPercent,
                 isCharging = isCharging,
                 weather = weather,
+                extraAccessories = extraAccessories,
             )
         }
     }

@@ -1404,4 +1404,27 @@
     <string name="app_hiding_list_note">Diese Apps sind nur in %1$s ausgeblendet: in der App-Übersicht, in der Suche und auf dem Startbildschirm. Andere Facets zeigen sie weiterhin.</string>
     <string name="app_menu_hide">Ausblenden</string>
     <string name="facet_settings_hidden_apps_none">Keine</string>
+    <plurals name="accessory_steps_description">
+        <item quantity="one">%1$d Schritt</item>
+        <item quantity="other">%1$d Schritte</item>
+    </plurals>
+    <plurals name="accessory_unlocks_description">
+        <item quantity="one">%1$d Entsperrung</item>
+        <item quantity="other">%1$d Entsperrungen</item>
+    </plurals>
+    <string name="accessory_duration_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="accessory_duration_minutes">%1$d Min.</string>
+    <string name="accessory_screen_time_description">Bildschirmzeit heute, %1$s</string>
+    <string name="accessory_water_text">%1$d/%2$d</string>
+    <string name="accessory_water_description">%1$d von %2$d Gläsern Wasser heute. Fügt ein Glas hinzu</string>
+    <string name="clock_accessories_show_steps">Schritte anzeigen</string>
+    <string name="clock_accessories_show_screen_time">Bildschirmzeit anzeigen</string>
+    <string name="clock_accessories_show_unlocks">Entsperrungen anzeigen</string>
+    <string name="clock_accessories_show_water">Wasser anzeigen</string>
+    <string name="clock_accessories_activity">Aktivität</string>
+    <string name="clock_accessories_allow_activity">Körperliche Aktivität erlauben</string>
+    <string name="clock_accessories_allow_usage">Nutzungszugriff erlauben</string>
+    <string name="clock_accessories_no_step_counter">Dieses Telefon hat keinen Schrittzähler</string>
+    <string name="clock_accessories_allow_activity_subtitle">Nötig, um Ihre Schritte zu zählen</string>
+    <string name="clock_accessories_allow_usage_subtitle">Nötig für Bildschirmzeit und Entsperrungen. Bleibt auf diesem Telefon.</string>
 </resources>
