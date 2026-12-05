@@ -214,18 +214,14 @@ private fun OwnImageRow(onChooseImage: () -> Unit) {
 
 @Composable
 private fun SourceTabs(sources: ImmutableList<DailyPhotoSource>, selected: DailyPhotoSource, onSelect: (DailyPhotoSource) -> Unit) {
-    val subtitle = if (DailyPhotoSource.UNSPLASH in sources) R.string.daily_photos_subtitle_unsplash else R.string.daily_photos_subtitle
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text = stringResource(subtitle), style = MaterialTheme.typography.bodyMedium, color = Muted)
-        PillTabs(
-            labels = sources.map { stringResource(it.labelRes) }.toImmutableList(),
-            selectedIndex = sources.indexOf(selected).coerceAtLeast(0),
-            onSelect = { onSelect(sources[it]) },
-            tags = sources.map { "daily_source_${it.name.lowercase()}" }.toImmutableList(),
-            // The page is SurfaceContainer, so the default track would vanish into it
-            trackColor = Surface,
-        )
-    }
+    PillTabs(
+        labels = sources.map { stringResource(it.labelRes) }.toImmutableList(),
+        selectedIndex = sources.indexOf(selected).coerceAtLeast(0),
+        onSelect = { onSelect(sources[it]) },
+        tags = sources.map { "daily_source_${it.name.lowercase()}" }.toImmutableList(),
+        // The page is SurfaceContainer, so the default track would vanish into it
+        trackColor = Surface,
+    )
 }
 
 /** A photo's preview with its title, its credit and, for Bing, its date over the foot of it. */

@@ -269,13 +269,11 @@
     <string name="wallpaper_screenshot_link">Capturer mon fond d\'écran actuel</string>
     <string name="wallpaper_current_subtitle">Faites une capture pour que le verre puisse le flouter. Votre fond d\'écran ne change pas.</string>
     <string name="wallpaper_current_in_use">Déjà utilisé. Touchez pour utiliser une nouvelle capture.</string>
-    <string name="daily_photos_subtitle">Photos récentes de Bing et de Windows Spotlight</string>
     <string name="daily_own_image_title">Choisir votre propre image</string>
     <string name="daily_own_image_subtitle">Depuis votre galerie ou vos fichiers</string>
     <string name="daily_source_bing">Bing</string>
     <string name="daily_source_spotlight">Spotlight</string>
     <string name="daily_source_unsplash">Unsplash</string>
-    <string name="daily_photos_subtitle_unsplash">Photos récentes de Bing, de Windows Spotlight et d’Unsplash</string>
     <string name="wallpaper_credit_unsplash">Photo de %1$s sur %2$s</string>
     <string name="wallpaper_preview_title">Aperçu</string>
     <string name="wallpaper_preview_use">Utiliser cette photo</string>
@@ -286,7 +284,7 @@
     <string name="daily_download_failed">Cette photo n\'a pas pu être téléchargée. Réessayez.</string>
     <string name="daily_downloading">Téléchargement de la photo…</string>
     <string name="daily_wallpaper_title">Fond d\'écran quotidien</string>
-    <string name="daily_wallpaper_subtitle">Une nouvelle photo Bing ou Spotlight chaque jour</string>
+    <string name="daily_wallpaper_subtitle">Définir automatiquement un nouveau fond d’écran chaque jour</string>
     <string name="daily_wallpaper_source">Source</string>
     <string name="daily_wallpaper_set_on">Appliquer à</string>
     <string name="daily_wallpaper_wifi_only">Télécharger uniquement en Wi-Fi</string>
@@ -674,7 +672,7 @@
         <item quantity="many">Vous avez %d de facettes</item>
     </plurals>
     <string name="pro_feature_daily_wallpaper_title">Fond d\'écran quotidien</string>
-    <string name="pro_feature_daily_wallpaper_body">Une nouvelle photo Bing ou Spotlight sur votre écran d\'accueil chaque jour.</string>
+    <string name="pro_feature_daily_wallpaper_body">Un nouveau fond d\'écran sur votre écran d\'accueil chaque jour.</string>
     <string name="pro_feature_future_title">Futures fonctions Pro incluses</string>
     <string name="pro_feature_future_body">Tout ce qui sera ajouté à Pro plus tard est à vous.</string>
     <string name="pro_unlock">Débloquer Pro à vie</string>
@@ -706,7 +704,7 @@
     <string name="pro_upgrade_facet_locked">Cette facette est en pause dans l\'offre gratuite. Supprimez une facette pour revenir à 3, ou passez à Pro pour en utiliser jusqu\'à 10.</string>
     <string name="facet_locked_content_description">Désactivée dans l\'offre gratuite</string>
     <string name="pro_upgrade_widget_stack">Mettre plusieurs horloges ou widgets sur l\'accueil est une fonction Pro. L\'offre gratuite en inclut un.</string>
-    <string name="pro_upgrade_daily_wallpaper">Une nouvelle photo Bing ou Spotlight en fond d\'écran chaque jour fait partie de Pro.</string>
+    <string name="pro_upgrade_daily_wallpaper">Un nouveau fond d\'écran chaque jour fait partie de Pro.</string>
     <string name="pro_upgrade_about">Un seul achat débloque plus de facettes et tous les déclencheurs d\'automatisation. Sans abonnement.</string>
     <string name="pro_message_unavailable">Google Play n\'est pas disponible pour le moment. Réessayez plus tard.</string>
     <string name="pro_message_no_purchase">Aucun achat Pro trouvé pour ce compte Google.</string>

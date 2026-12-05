@@ -272,13 +272,11 @@
     <string name="wallpaper_screenshot_link">Mijn huidige achtergrond vastleggen</string>
     <string name="wallpaper_current_subtitle">Maak een screenshot zodat glas het kan vervagen. Je achtergrond blijft zoals hij is.</string>
     <string name="wallpaper_current_in_use">Al in gebruik. Tik om een nieuwe screenshot te gebruiken.</string>
-    <string name="daily_photos_subtitle">Recente foto\'s van Bing en Windows Spotlight</string>
     <string name="daily_own_image_title">Je eigen afbeelding kiezen</string>
     <string name="daily_own_image_subtitle">Uit je galerij of bestanden</string>
     <string name="daily_source_bing">Bing</string>
     <string name="daily_source_spotlight">Spotlight</string>
     <string name="daily_source_unsplash">Unsplash</string>
-    <string name="daily_photos_subtitle_unsplash">Recente foto\'s van Bing, Windows Spotlight en Unsplash</string>
     <string name="wallpaper_credit_unsplash">Foto van %1$s op %2$s</string>
     <string name="wallpaper_preview_title">Voorbeeld</string>
     <string name="wallpaper_preview_use">Deze foto gebruiken</string>
@@ -289,7 +287,7 @@
     <string name="daily_download_failed">Die foto is niet gedownload. Probeer het opnieuw.</string>
     <string name="daily_downloading">Foto downloaden…</string>
     <string name="daily_wallpaper_title">Dagelijkse achtergrond</string>
-    <string name="daily_wallpaper_subtitle">Elke dag een nieuwe foto van Bing of Spotlight</string>
+    <string name="daily_wallpaper_subtitle">Elke dag automatisch een nieuwe achtergrond instellen</string>
     <string name="daily_wallpaper_source">Bron</string>
     <string name="daily_wallpaper_set_on">Instellen op</string>
     <string name="daily_wallpaper_wifi_only">Alleen via wifi downloaden</string>
@@ -660,7 +658,7 @@
         <item quantity="other">Je hebt %d facets</item>
     </plurals>
     <string name="pro_feature_daily_wallpaper_title">Dagelijkse achtergrond</string>
-    <string name="pro_feature_daily_wallpaper_body">Elke dag een nieuwe Bing- of Spotlight-foto op je beginscherm.</string>
+    <string name="pro_feature_daily_wallpaper_body">Elke dag een nieuwe achtergrond op je beginscherm.</string>
     <string name="pro_feature_future_title">Toekomstige Pro-functies inbegrepen</string>
     <string name="pro_feature_future_body">Alles wat later aan Pro wordt toegevoegd, is van jou.</string>
     <string name="pro_unlock">Levenslang Pro ontgrendelen</string>
@@ -690,7 +688,7 @@
     <string name="pro_upgrade_facet_locked">Dit facet is gepauzeerd in het gratis abonnement. Verwijder een facet om terug te gaan naar 3, of ga Pro om er tot 10 te gebruiken.</string>
     <string name="facet_locked_content_description">Uitgeschakeld in het gratis abonnement</string>
     <string name="pro_upgrade_widget_stack">Meer dan één klok of widget op Home is een Pro-functie. Het gratis abonnement heeft er één.</string>
-    <string name="pro_upgrade_daily_wallpaper">Elke dag een nieuwe Bing- of Spotlight-foto als achtergrond is onderdeel van Pro.</string>
+    <string name="pro_upgrade_daily_wallpaper">Elke dag een nieuwe achtergrond is onderdeel van Pro.</string>
     <string name="pro_upgrade_about">Eén aankoop ontgrendelt meer facets en elke automatiseringstrigger. Geen abonnement.</string>
     <string name="pro_message_unavailable">Google Play is nu niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="pro_message_no_purchase">Geen Pro-aankoop gevonden voor dit Google-account.</string>
