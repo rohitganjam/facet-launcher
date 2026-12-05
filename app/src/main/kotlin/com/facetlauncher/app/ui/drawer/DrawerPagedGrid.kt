@@ -30,6 +30,7 @@ import com.facetlauncher.app.data.model.Folder
 import com.facetlauncher.app.ui.components.AppMenuNotifications
 import com.facetlauncher.app.ui.theme.DrawerHeaderTextColor
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.math.ceil
 
@@ -63,6 +64,7 @@ internal fun pagedGridItems(items: List<DrawerItem>, pinnedFolders: List<Folder>
 @Composable
 internal fun DrawerPagedGridContent(
     items: ImmutableList<DrawerItem>,
+    itemLetters: ImmutableMap<String, String>,
     pagerState: PagerState,
     onPageSizeChange: (Int) -> Unit,
     appearance: DrawerAppearance,
@@ -91,6 +93,7 @@ internal fun DrawerPagedGridContent(
                     columns = columns,
                     rows = rows,
                     rowHeight = rowHeight,
+                    itemLetters = itemLetters,
                     appearance = appearance,
                     actions = actions,
                     appMenuNotifications = appMenuNotifications,
@@ -112,6 +115,7 @@ private fun PagedGridPage(
     columns: Int,
     rows: Int,
     rowHeight: Dp,
+    itemLetters: ImmutableMap<String, String>,
     appearance: DrawerAppearance,
     actions: DrawerItemActions,
     appMenuNotifications: AppMenuNotifications,
@@ -127,7 +131,7 @@ private fun PagedGridPage(
                     val item = pageItems.getOrNull(row * columns + column)
                     Box(Modifier.weight(1f).height(rowHeight)) {
                         if (item != null) {
-                            DrawerGridCell(item, columns, rowHeight, appearance, actions, appMenuNotifications, folderCandidates)
+                            DrawerGridCell(item, columns, rowHeight, appearance, actions, appMenuNotifications, folderCandidates, itemLetters[item.itemKey()].orEmpty())
                         }
                     }
                 }

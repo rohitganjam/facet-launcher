@@ -4,6 +4,12 @@ import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -29,6 +35,7 @@ import com.facetlauncher.app.ui.components.RecencyIcon
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.DrawerRailTextColor
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
+import com.facetlauncher.app.ui.theme.InkInverted
 import com.facetlauncher.app.ui.theme.SurfaceContainer
 import kotlin.math.abs
 import kotlin.math.cos
@@ -43,7 +50,7 @@ private val RAIL_LETTER_SPACING = 6.dp
 private const val MAGNIFY_MAX_SCALE = 1.7f
 
 /** How many letters out the magnify effect tapers over — a gradual cosine falloff, not discrete steps, so neighbors ease smoothly back to rest scale rather than stepping down abruptly. */
-private const val MAGNIFY_FALLOFF_RADIUS = 4
+private const val MAGNIFY_FALLOFF_RADIUS = 6
 
 /** How far (px) an enlarged letter shifts left, toward the app list, per unit of scale above 1 — a subtle "pop toward the finger" cue, not just growth in place. */
 private const val MAGNIFY_SHIFT_PX_PER_SCALE_UNIT = 200f
@@ -118,15 +125,18 @@ fun AlphabetRail(
                     animationSpec = spring(dampingRatio = 0.6f, stiffness = 700f),
                     label = "railLetterScale",
                 )
+                val pillColor = Accent
                 Text(
                     text = letter,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (letter == activeLetter) Accent else DrawerRailTextColor,
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        translationX = -(scale - 1f) * MAGNIFY_SHIFT_PX_PER_SCALE_UNIT
-                    },
+                    color = if (letter == activeLetter) InkInverted else DrawerRailTextColor,
+                    modifier = Modifier
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                            translationX = -(scale - 1f) * MAGNIFY_SHIFT_PX_PER_SCALE_UNIT
+                        }
+                        .then(if (letter == activeLetter) Modifier.drawBehind { drawActiveLetterPill(pillColor) } else Modifier),
                 )
             }
             RailGlyph(icon = Icons.Outlined.FolderIcon, contentDescription = stringResource(R.string.app_picker_tab_folders), active = folderActive, visible = folderPosition == RailFolderPosition.BOTTOM)
@@ -286,4 +296,12 @@ private fun AlphabetRailFontScalePreview() {
             folderPosition = RailFolderPosition.TOP,
         )
     }
+}
+
+/** An [Accent] pill behind the rail's active letter, drawn outside its layout box so the other letters don't move. */
+private fun DrawScope.drawActiveLetterPill(color: Color) {
+    val padX = 5.dp.toPx()
+    val padY = 2.dp.toPx()
+    val pill = Size(size.width + padX * 2, size.height + padY * 2)
+    drawRoundRect(color, Offset(-padX, -padY), pill, CornerRadius(pill.height / 2))
 }

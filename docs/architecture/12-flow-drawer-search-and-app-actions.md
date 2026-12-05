@@ -138,6 +138,10 @@ The third option beside List and Grid (`DrawerPresentation.isGrid` is true for b
 - **Recently installed:** list-only, hidden like in Grid. Search is unchanged (always tiles).
 - `DrawerPagedGridTest` (unit), `AppDrawerPagesTest` (instrumented: page swipe and rail jump).
 
+### 1c-rail. Rail letter dimming
+
+While the finger is on a letter of the rail, `DrawerBrowseBody` provides it as `LocalRailLetter`, and every list row, header, grid tile and page tile under another letter fades to 25% (`railDimModifier`, an animated `graphicsLayer` alpha, so it eases back on lift). A tile's letter comes from `itemLettersOf(groupedItems)`; pinned folders and Recently installed have none and dim too in the grid (the list's folder section and Recently installed row do not). The rail marks the active letter with an `Accent` pill behind it (`drawActiveLetterPill`, drawn outside the letter's layout box so nothing shifts).
+
 ### 1e. List item size and folder sheets
 
 List presentation only. `DrawerListItemSize` is a row's icon and the padding above and below it: Compact 36dp + 4,

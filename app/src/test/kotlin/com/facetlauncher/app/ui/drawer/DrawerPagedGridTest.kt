@@ -5,6 +5,7 @@ import com.facetlauncher.app.data.model.DrawerFolderDisplayMode
 import com.facetlauncher.app.data.model.DrawerItem
 import com.facetlauncher.app.data.model.DrawerPresentation
 import com.facetlauncher.app.data.model.Folder
+import com.facetlauncher.app.domain.GroupedItems
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -64,5 +65,26 @@ class DrawerPagedGridTest {
         assertTrue(DrawerPresentation.PAGES.isGrid)
         assertTrue(DrawerPresentation.GRID.isGrid)
         assertFalse(DrawerPresentation.LIST.isGrid)
+    }
+
+    @Test
+    fun `item letters map each item to its letter group`() {
+        // Given apps grouped under A and B
+        val a = app("a1")
+        val b = app("b1")
+        val grouped = GroupedItems(
+            groups = linkedMapOf("A" to listOf<DrawerItem>(a), "B" to listOf<DrawerItem>(b)),
+            letters = listOf("A", "B"),
+            headerIndexForLetter = emptyMap(),
+            firstAppIndexForLetter = emptyMap(),
+        )
+
+        // When the letters are mapped
+        val letters = itemLettersOf(grouped)
+
+        // Then each item resolves to its own letter and an unknown item to none
+        assertEquals("A", letters[a.itemKey()])
+        assertEquals("B", letters[b.itemKey()])
+        assertEquals(null, letters[DrawerItem.FolderEntry(folder).itemKey()])
     }
 }
