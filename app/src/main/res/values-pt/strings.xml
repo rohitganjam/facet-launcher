@@ -103,6 +103,10 @@
     <string name="clock_template_echo">Eco</string>
     <string name="clock_template_day_line">Linha do dia</string>
     <string name="clock_template_liquid_hour">Hora líquida</string>
+    <string name="clock_template_analog_hairline">Analógico fino</string>
+    <string name="clock_template_analog_bars">Analógico com barras</string>
+    <string name="clock_template_analog_numerals">Analógico com números</string>
+    <string name="clock_template_flip_cards">Cartões de virar</string>
 
     <!-- AccentSwatch -->
     <string name="accent_swatch_blue">Azul</string>

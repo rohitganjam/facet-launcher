@@ -103,6 +103,10 @@
     <string name="clock_template_echo">Écho</string>
     <string name="clock_template_day_line">Ligne du jour</string>
     <string name="clock_template_liquid_hour">Heure liquide</string>
+    <string name="clock_template_analog_hairline">Analogique fin</string>
+    <string name="clock_template_analog_bars">Analogique à barres</string>
+    <string name="clock_template_analog_numerals">Analogique à chiffres</string>
+    <string name="clock_template_flip_cards">Cartes à rabat</string>
 
     <!-- AccentSwatch -->
     <string name="accent_swatch_blue">Bleu</string>

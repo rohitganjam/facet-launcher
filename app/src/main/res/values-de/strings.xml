@@ -103,6 +103,10 @@
     <string name="clock_template_echo">Echo</string>
     <string name="clock_template_day_line">Tageslinie</string>
     <string name="clock_template_liquid_hour">Flüssige Stunde</string>
+    <string name="clock_template_analog_hairline">Analog – Haarlinie</string>
+    <string name="clock_template_analog_bars">Analog – Balken</string>
+    <string name="clock_template_analog_numerals">Analog – Ziffern</string>
+    <string name="clock_template_flip_cards">Flip-Karten</string>
 
     <!-- AccentSwatch -->
     <string name="accent_swatch_blue">Blau</string>

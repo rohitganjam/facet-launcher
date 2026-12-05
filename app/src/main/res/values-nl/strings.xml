@@ -119,6 +119,10 @@
     <string name="clock_template_echo">Echo</string>
     <string name="clock_template_day_line">Daglijn</string>
     <string name="clock_template_liquid_hour">Vloeibaar uur</string>
+    <string name="clock_template_analog_hairline">Analoog fijn</string>
+    <string name="clock_template_analog_bars">Analoog met streepjes</string>
+    <string name="clock_template_analog_numerals">Analoog met cijfers</string>
+    <string name="clock_template_flip_cards">Klapkaarten</string>
 
     <string name="accent_swatch_blue">Blauw</string>
     <string name="accent_swatch_indigo">Indigo</string>

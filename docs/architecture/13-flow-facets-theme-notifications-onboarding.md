@@ -270,6 +270,11 @@ flowchart LR
   (`THEME` / `ACCENT_PRIMARY` / …) resolves through `ui/theme/ClockColors.kt` against the current
   scheme. Clock's own colour is each clock's own (`ClockWidgetConfig.colorOption`, stored on its clock stack page); the app-label colour
   (`app_label_color_option`) is global only.
+- `ClockTemplatesAnalog.kt` holds the three analog faces (`ANALOG_HAIRLINE`/`BARS`/`NUMERALS`, drawn on a
+  Canvas, no digits, so the time is the node's content description) and `FLIP_CARDS`. A flip card's tone
+  comes from `flipCardColor(textColor)`: whichever of a dark or light card contrasts more with the digits,
+  so light text gets a dark card and dark text a light one (accent text included). Each card is two halves
+  with a see-through hinge gap, and a changed digit folds down over about 400ms.
 - `ClockTemplates.kt`'s `NegativePanelTemplate` fills its panel with the resolved clock colour
   itself, so its digits/meridiem/accessory row can't reuse that same colour as their own — they're
   knocked out via `ui/theme/Color.kt`'s `contentColorFor(panelBackground)`, which derives the

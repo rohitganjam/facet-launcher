@@ -173,12 +173,16 @@ internal val ClockTemplateRenderers: Map<ClockTemplateId, @Composable ClockTempl
     put(ClockTemplateId.ECHO) { EchoTemplate(modifier = it) }
     put(ClockTemplateId.DAY_LINE) { DayLineTemplate(modifier = it) }
     put(ClockTemplateId.LIQUID_HOUR) { LiquidHourTemplate(modifier = it) }
+    put(ClockTemplateId.ANALOG_HAIRLINE) { AnalogTemplate(AnalogFaceStyle.HAIRLINE, modifier = it) }
+    put(ClockTemplateId.ANALOG_BARS) { AnalogTemplate(AnalogFaceStyle.BARS, modifier = it) }
+    put(ClockTemplateId.ANALOG_NUMERALS) { AnalogTemplate(AnalogFaceStyle.NUMERALS, modifier = it) }
+    put(ClockTemplateId.FLIP_CARDS) { FlipCardsTemplate(modifier = it) }
 }
 
-private fun timeFormatter(use24HourTime: Boolean, locale: Locale) =
+internal fun timeFormatter(use24HourTime: Boolean, locale: Locale) =
     DateTimeFormatter.ofPattern(if (use24HourTime) "HH:mm" else "h:mm", locale)
 
-private fun dateFormatter(locale: Locale, dateStyle: ClockDateStyle) = DateTimeFormatter.ofPattern(
+internal fun dateFormatter(locale: Locale, dateStyle: ClockDateStyle) = DateTimeFormatter.ofPattern(
     if (dateStyle == ClockDateStyle.CONDENSED) "EEE, d MMM" else "EEEE, d MMMM",
     locale,
 )
@@ -188,7 +192,7 @@ private fun meridiemText(now: LocalDateTime, use24HourTime: Boolean, showMeridie
     if (use24HourTime || !showMeridiem) null else now.format(DateTimeFormatter.ofPattern("a", locale))
 
 @Composable
-private fun MeridiemText(text: String, family: FontFamily, color: Color, modifier: Modifier = Modifier) {
+internal fun MeridiemText(text: String, family: FontFamily, color: Color, modifier: Modifier = Modifier) {
     HomeText(
         text = text,
         style = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, letterSpacing = 1.sp, shadow = homeTextShadow()),
@@ -204,7 +208,7 @@ private fun MeridiemText(text: String, family: FontFamily, color: Color, modifie
  * normal filled glyph, or a [Stroke] for an outline-only one (see [HollowHourTemplate]).
  */
 @Composable
-private fun ClockGlyphText(
+internal fun ClockGlyphText(
     text: String,
     color: Color,
     fontSize: TextUnit,
@@ -269,7 +273,7 @@ private fun SeparatorText(
 
 /** The date line beneath the time — its own part purely for naming symmetry with the parts above; callers pass an already-`uppercase(locale)`d string where a template wants tracked caps, matching every other template's own convention. */
 @Composable
-private fun TemplateDateText(
+internal fun TemplateDateText(
     text: String,
     family: FontFamily,
     color: Color,
