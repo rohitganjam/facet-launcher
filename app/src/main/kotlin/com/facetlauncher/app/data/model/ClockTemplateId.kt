@@ -53,10 +53,10 @@ enum class ClockTemplateId(@param:StringRes val displayNameRes: Int) {
     ECHO(R.string.clock_template_echo),
     DAY_LINE(R.string.clock_template_day_line),
     LIQUID_HOUR(R.string.clock_template_liquid_hour),
+    FLIP_CARDS(R.string.clock_template_flip_cards),
     ANALOG_HAIRLINE(R.string.clock_template_analog_hairline),
     ANALOG_BARS(R.string.clock_template_analog_bars),
     ANALOG_NUMERALS(R.string.clock_template_analog_numerals),
-    FLIP_CARDS(R.string.clock_template_flip_cards),
 }
 
 /**
