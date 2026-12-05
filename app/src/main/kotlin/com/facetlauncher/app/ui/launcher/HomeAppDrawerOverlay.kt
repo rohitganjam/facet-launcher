@@ -397,7 +397,8 @@ internal fun drawerNestedScroll(
         // that list's state, not the untouched browse list's, which is always "at top" while searching.
         val atTop = when {
             isSearching -> searchListState.firstVisibleItemIndex == 0 && searchListState.firstVisibleItemScrollOffset == 0
-            presentation == DrawerPresentation.GRID -> gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0
+            presentation == DrawerPresentation.PAGES -> true // pages never scroll vertically
+            presentation.isGrid -> gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0
             else -> listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
         }
         val pullsClosed = source == NestedScrollSource.Drag && available.y > 0f && atTop && drawer.progress.value > 0f && !swipeBlocked()

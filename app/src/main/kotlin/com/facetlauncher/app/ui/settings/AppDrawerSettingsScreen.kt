@@ -243,7 +243,7 @@ private fun ColumnScope.DrawerPresentationDetailRows(
     onShowDrawerLabelsChange: (Boolean) -> Unit,
 ) {
     val presentation = settings.drawerPresentation
-    if (presentation == DrawerPresentation.GRID) {
+    if (presentation.isGrid) {
         CardDivider()
         LabeledDropdownRow(
             title = stringResource(R.string.app_drawer_grid_density),
@@ -273,7 +273,7 @@ private fun ColumnScope.DrawerPresentationDetailRows(
             testTag = "show_drawer_icons_toggle",
         )
     }
-    if (presentation == DrawerPresentation.GRID) {
+    if (presentation.isGrid) {
         CardDivider()
         SettingsToggleRow(
             title = stringResource(R.string.app_drawer_show_labels_title),

@@ -13,7 +13,7 @@ flowchart TB
     S --> TAB["DrawerTab.Personal → profile ∈ {PERSONAL, OTHER}\nDrawerTab.Work(handle) → userHandle == handle"]
     TAB --> GRP["GroupAppsByLetterUseCase(items, locale) { displayName }\nICU AlphabeticIndex buckets → GroupedItems&lt;DrawerItem&gt;\n(headers + AlphabetRail index maps)\nitems = apps only, or apps+folders merged when INLINE"]
     DVM[DrawerViewModel] -- "badgeCounts, contactResults, settingsResults,\nshowContactsPermissionPrompt, showContactsSettingPrompt,\nprivateSpaceState, secureFolderIntent, folders" --> S
-    SET["SettingsRepository.settings"] -- "drawerPresentation LIST/GRID, gridDensity,\nlistItemSize, opacity, showIcons/Labels,\nsearchBarPosition, notificationBadgeStyle,\ndrawerFolderDisplayMode, recentlyInstalledPosition" --> S
+    SET["SettingsRepository.settings"] -- "drawerPresentation LIST/GRID/PAGES, gridDensity,\nlistItemSize, opacity, showIcons/Labels,\nsearchBarPosition, notificationBadgeStyle,\ndrawerFolderDisplayMode, recentlyInstalledPosition" --> S
 ```
 
 ### 1a. Folders in the drawer (`DrawerFolderDisplayMode`)
@@ -36,7 +36,7 @@ above everything, even a `SHOW_FIRST` folder section; `SHOW_LAST` places it belo
 a `SHOW_LAST` folder section — each independent of the other (a folder section and the category can
 sit at opposite ends, or the same end, with the category always the outermost item at that end).
 **List-only**: it has no grid-tile counterpart, so it disappears entirely when
-`DrawerPresentation.GRID` is selected (`recentlyInstalledLeadingSlots` in `DrawerTab.kt` returns 0
+`DrawerPresentation.GRID` or `PAGES` is selected (`recentlyInstalledLeadingSlots` in `DrawerTab.kt` returns 0
 whenever `presentation == GRID`, so `recentlyInstalledOffset` is 0 there). Computed live via `RecentlyInstalledAppsUseCase`
 (`domain/`, pure/stateless — filters `AppInfo.firstInstallTime` within the last 72 hours, sorted
 newest-first) over `tabScopedApps`, the *same* tab-filtered source the lettered list uses —
@@ -127,6 +127,16 @@ names still load (`DrawerGridDensity.fromStored`) and map to the nearest density
 (`AppListGridColumns`) is a separate setting and still fixed-column. Density changes the cells, never the icon: grid
 icons are always `AppIconSize.ICON` × the Icon size setting, with a one-line label (`showDrawerLabels`) as wide as its cell
 (columns round down, so a cell is never narrower than the density's cell width; cells sit 2dp apart).
+
+### 1c-pages. Pages presentation (`DrawerPresentation.PAGES`)
+
+The third option beside List and Grid (`DrawerPresentation.isGrid` is true for both tile presentations, so density, labels, folder sheets and the rail treat Pages as a grid). `DrawerPagedGridContent` (`ui/drawer/DrawerPagedGrid.kt`) uses the same column and row counts as the scrolling grid (less a 24dp indicator strip), so a page holds `columns × rows` cells, and lays the items out in a `HorizontalPager`, one page per screenful, with a dot indicator under it (`drawer_pages`, `drawer_page_indicator`). Items come from `pagedGridItems`: the lettered apps with pinned folders before or after, the same order as the scrolling grid, and `DrawerGridCell` draws a cell for both. `DrawerBrowseBody` owns the `PagerState`; the content reports its page size back so the page count is `drawerPageCount(items, pageSize)`.
+
+- **Rail:** `railScrollTarget` returns the same item index as for Grid; the body scrolls the pager to `drawerPageOfIndex(index, pageSize)`.
+- **Tabs:** `SwipeTabs` is disabled in Pages (a horizontal swipe turns the page), so the Personal/Work tabs change by tapping the tab row.
+- **Close:** pages never scroll vertically, so `drawerNestedScroll` treats the drawer as always at its top while Pages is shown and a downward drag pulls it closed.
+- **Recently installed:** list-only, hidden like in Grid. Search is unchanged (always tiles).
+- `DrawerPagedGridTest` (unit), `AppDrawerPagesTest` (instrumented: page swipe and rail jump).
 
 ### 1e. List item size and folder sheets
 

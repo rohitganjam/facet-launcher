@@ -548,7 +548,7 @@ erDiagram
         bool force_icon_shape "clip the pack's icons to icon_shape, default false"
         string launcher_font_option "LauncherFontOption, default SYSTEM"
         string font_scale_option "FontScaleOption, default DEFAULT"
-        string drawer_presentation "DrawerPresentation, default LIST"
+        string drawer_presentation "DrawerPresentation LIST/GRID/PAGES, default LIST"
         string drawer_grid_size "DrawerGridDensity, default REGULAR (legacy FIVE_BY_SIX etc. still read)"
         string drawer_list_item_size "DrawerListItemSize, default REGULAR"
         boolean show_drawer_icons "default true"

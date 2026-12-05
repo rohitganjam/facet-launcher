@@ -442,6 +442,7 @@
          mappings, so AppDrawerSettingsScreen and any future consumer share one translation. -->
     <string name="drawer_presentation_list">List</string>
     <string name="drawer_presentation_grid">Grid</string>
+    <string name="drawer_presentation_pages">Pages</string>
     <string name="drawer_grid_density_compact">Compact</string>
     <string name="drawer_grid_density_regular">Regular</string>
     <string name="drawer_grid_density_spacious">Spacious</string>

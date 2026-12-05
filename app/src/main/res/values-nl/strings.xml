@@ -398,6 +398,7 @@
 
     <string name="drawer_presentation_list">Lijst</string>
     <string name="drawer_presentation_grid">Raster</string>
+    <string name="drawer_presentation_pages">Pagina\'s</string>
     <string name="drawer_grid_density_compact">Compact</string>
     <string name="drawer_grid_density_regular">Normaal</string>
     <string name="drawer_grid_density_spacious">Ruim</string>

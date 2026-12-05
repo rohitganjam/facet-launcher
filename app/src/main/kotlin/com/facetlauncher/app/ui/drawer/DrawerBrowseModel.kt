@@ -103,7 +103,7 @@ internal fun rememberDrawerBrowseModel(
         railFolderPosition = railFolderPositionFor(pinnedFolders.isNotEmpty(), folderDisplayMode),
         railRecentlyInstalledPosition = railRecentlyInstalledPositionFor(
             hasLeadingRow = recentlyInstalledOffset > 0,
-            hasTrailingRow = presentation != DrawerPresentation.GRID &&
+            hasTrailingRow = !presentation.isGrid &&
                 recentlyInstalledPosition == RecentlyInstalledPosition.SHOW_LAST &&
                 recentlyInstalledApps.isNotEmpty(),
         ),

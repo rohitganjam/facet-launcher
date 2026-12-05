@@ -397,6 +397,7 @@
     <!-- Drawer enums -->
     <string name="drawer_presentation_list">Liste</string>
     <string name="drawer_presentation_grid">Grille</string>
+    <string name="drawer_presentation_pages">Pages</string>
     <string name="drawer_grid_density_compact">Compacte</string>
     <string name="drawer_grid_density_regular">Normale</string>
     <string name="drawer_grid_density_spacious">Spacieux</string>

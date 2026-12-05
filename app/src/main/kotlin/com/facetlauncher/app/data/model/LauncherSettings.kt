@@ -15,6 +15,13 @@ enum class DockDisplayMode(@param:StringRes val displayNameRes: Int) {
 enum class DrawerPresentation(@param:StringRes val displayNameRes: Int) {
     LIST(R.string.drawer_presentation_list),
     GRID(R.string.drawer_presentation_grid),
+
+    /** The grid split into horizontally swipeable pages, one screenful each, with a page indicator. */
+    PAGES(R.string.drawer_presentation_pages),
+    ;
+
+    /** Tiles rather than rows: true for [GRID] and [PAGES]. */
+    val isGrid: Boolean get() = this != LIST
 }
 
 /**

@@ -38,6 +38,11 @@ class DrawerRailTargetTest {
     }
 
     @Test
+    fun `pages letter jumps to the same item index as the grid`() {
+        assertEquals(2, target(RailSelection.Letter("B"), presentation = DrawerPresentation.PAGES))
+    }
+
+    @Test
     fun `leading folders and recents shift the letter by their slots`() {
         val index = target(
             RailSelection.Letter("B"),

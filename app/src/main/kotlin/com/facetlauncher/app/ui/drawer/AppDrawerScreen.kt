@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -67,6 +68,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -250,7 +252,7 @@ Column(
             // The sheet is modal: hide the list from accessibility (and tests) while it is open.
             DrawerTabsPager(
                 browse, DrawerBrowseInputs(apps, workProfiles, folderCandidates, appearance, actions, appMenuNotifications, listUseCases), listState, gridState,
-                enabled = workProfiles.isNotEmpty() && !search.isOpen,
+                enabled = workProfiles.isNotEmpty() && !search.isOpen && appearance.presentation != DrawerPresentation.PAGES,
                 modifier = Modifier.weight(1f).then(if (search.isOpen) Modifier.clearAndSetSemantics {} else Modifier),
             )
 
@@ -345,7 +347,13 @@ private fun BoxScope.DrawerBrowseBody(
     val coroutineScope = rememberCoroutineScope()
     var draggingSelection by remember { mutableStateOf<RailSelection?>(null) }
     var railHeightPx by remember { mutableFloatStateOf(0f) }
-    val isGrid = appearance.presentation == DrawerPresentation.GRID
+    val isGrid = appearance.presentation.isGrid
+    val isPages = appearance.presentation == DrawerPresentation.PAGES
+    val pagedItems = remember(browse.groupedItems, browse.pinnedFolders, appearance.folderDisplayMode) {
+        pagedGridItems(browse.groupedItems.groups.values.flatten(), browse.pinnedFolders, appearance.folderDisplayMode).toImmutableList()
+    }
+    var pageSize by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val pagerState = rememberPagerState { drawerPageCount(pagedItems.size, pageSize) }
 
     // The pure index math lives in [railScrollTarget]; this only scrolls there.
     fun onRailSelectionChanged(selection: RailSelection?) {
@@ -361,11 +369,28 @@ private fun BoxScope.DrawerBrowseBody(
                 recentlyInstalledOffset = browse.recentlyInstalledOffset,
             )
         } ?: return
-        coroutineScope.launch { if (isGrid) gridState.scrollToItem(target) else listState.scrollToItem(target) }
+        coroutineScope.launch {
+            when {
+                isPages -> pagerState.scrollToPage(drawerPageOfIndex(target, pageSize))
+                isGrid -> gridState.scrollToItem(target)
+                else -> listState.scrollToItem(target)
+            }
+        }
     }
 
     Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-        if (isGrid) {
+        if (isPages) {
+            DrawerPagedGridContent(
+                items = pagedItems,
+                pagerState = pagerState,
+                onPageSizeChange = { pageSize = it },
+                appearance = appearance,
+                actions = actions,
+                appMenuNotifications = appMenuNotifications,
+                folderCandidates = folderCandidates,
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("drawer_grid"),
+            )
+        } else if (isGrid) {
             DrawerGridContent(
                 groupedItems = browse.groupedItems,
                 pinnedFolders = browse.pinnedFolders,
@@ -760,7 +785,7 @@ private fun LazyListScope.appsSection(
     folderCandidates: ImmutableList<Folder>?,
 ) {
     item { SearchSectionHeader(R.string.drawer_search_section_apps) }
-    if (appearance.presentation == DrawerPresentation.GRID) {
+    if (appearance.presentation.isGrid) {
         item { SearchAppsGrid(apps, appearance, actions, appMenuNotifications, folderCandidates) }
     } else {
         items(apps, key = { "app_" + it.packageName + it.activityName + it.userHandle.hashCode() }) { app ->
@@ -1327,11 +1352,11 @@ private fun DrawerAppRow(
     }
 }
 
-private val GRID_CONTENT_TOP_PADDING = 4.dp
+internal val GRID_CONTENT_TOP_PADDING = 4.dp
 private val GRID_CONTENT_BOTTOM_PADDING = 16.dp
-private val GRID_VERTICAL_SPACING = 20.dp
+internal val GRID_VERTICAL_SPACING = 20.dp
 internal val GRID_HORIZONTAL_SPACING = 2.dp
-private val GRID_START_PADDING = 36.dp
+internal val GRID_START_PADDING = 36.dp
 
 /**
  * Grid layout (`1i`): [density]-driven columns, icons `44×44`/`13dp` corners, centered label
@@ -1382,31 +1407,46 @@ private fun DrawerGridContent(
                 drawerFolderTiles(pinnedFolders, columns, rowHeight, appearance, actions, appMenuNotifications)
             }
             items(items, key = { it.itemKey() }) { item ->
-                when (item) {
-                    is DrawerItem.AppEntry -> DrawerGridTile(
-                        app = item.app,
-                        onClick = { actions.onAppClick(item.app) },
-                        appearance = appearance,
-                        badgeCount = appearance.badgeCounts[item.app.packageName],
-                        appMenuNotifications = appMenuNotifications,
-                        actions = actions,
-                        folderCandidates = folderCandidates,
-                        modifier = Modifier.height(rowHeight),
-                    )
-                    is DrawerItem.FolderEntry -> DrawerFolderTile(
-                        folder = item.folder,
-                        appearance = appearance,
-                        actions = actions,
-                        appMenuNotifications = appMenuNotifications,
-                        gridColumns = columns,
-                        modifier = Modifier.height(rowHeight),
-                    )
-                }
+                DrawerGridCell(item, columns, rowHeight, appearance, actions, appMenuNotifications, folderCandidates)
             }
             if (folderDisplayMode == DrawerFolderDisplayMode.SHOW_LAST) {
                 drawerFolderTiles(pinnedFolders, columns, rowHeight, appearance, actions, appMenuNotifications)
             }
         }
+    }
+}
+
+/** One grid cell: an app tile or a folder tile, [rowHeight] tall. Shared by the scrolling grid and the paged one. */
+@Composable
+internal fun DrawerGridCell(
+    item: DrawerItem,
+    columns: Int,
+    rowHeight: Dp,
+    appearance: DrawerAppearance,
+    actions: DrawerItemActions,
+    appMenuNotifications: AppMenuNotifications,
+    folderCandidates: ImmutableList<Folder>?,
+    modifier: Modifier = Modifier,
+) {
+    when (item) {
+        is DrawerItem.AppEntry -> DrawerGridTile(
+            app = item.app,
+            onClick = { actions.onAppClick(item.app) },
+            appearance = appearance,
+            badgeCount = appearance.badgeCounts[item.app.packageName],
+            appMenuNotifications = appMenuNotifications,
+            actions = actions,
+            folderCandidates = folderCandidates,
+            modifier = modifier.height(rowHeight),
+        )
+        is DrawerItem.FolderEntry -> DrawerFolderTile(
+            folder = item.folder,
+            appearance = appearance,
+            actions = actions,
+            appMenuNotifications = appMenuNotifications,
+            gridColumns = columns,
+            modifier = modifier.height(rowHeight),
+        )
     }
 }
 

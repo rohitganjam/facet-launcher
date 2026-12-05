@@ -49,6 +49,7 @@
     <string name="notification_preview_disabled">Os emblemas e o reprodutor estão desativados, por isso o Início não mostrará notificações.</string>
 
     <string name="drawer_presentation_grid">Grelha</string>
+    <string name="drawer_presentation_pages">Páginas</string>
     <string name="drawer_folder_display_mode_do_not_show">Não mostrar</string>
     <string name="drawer_folder_display_mode_inline">Mostrar pastas na lista</string>
     <string name="drawer_folder_display_mode_show_first">Mostrar pastas primeiro</string>

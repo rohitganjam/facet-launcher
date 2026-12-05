@@ -397,6 +397,7 @@
     <!-- Drawer enums -->
     <string name="drawer_presentation_list">Lista</string>
     <string name="drawer_presentation_grid">Grade</string>
+    <string name="drawer_presentation_pages">Páginas</string>
     <string name="drawer_grid_density_compact">Compacta</string>
     <string name="drawer_grid_density_regular">Normal</string>
     <string name="drawer_grid_density_spacious">Espaçoso</string>

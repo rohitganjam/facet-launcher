@@ -281,7 +281,7 @@ private fun FolderSheetBody(
 ) {
     if (folder.apps.isEmpty()) {
         FolderContentsEmptyState()
-    } else if (presentation == DrawerPresentation.GRID) {
+    } else if (presentation.isGrid) {
         FolderContentsGrid(
             folder = folder,
             columns = gridColumns,
