@@ -12,6 +12,7 @@ import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performScrollToNode
 import com.facetlauncher.app.data.model.OtherScreenPrompt
 import com.facetlauncher.app.data.model.OtherScreenPromptKind
 import com.facetlauncher.app.data.model.ScreenSize
+import com.facetlauncher.app.data.model.UnsplashCredit
 import kotlinx.collections.immutable.persistentListOf
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntSize
@@ -79,6 +81,25 @@ class WallpaperScreenTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `an unsplash wallpaper is credited under the preview and another wallpaper is not`() {
+        // Given a wallpaper made from an Unsplash photo
+        val credit = UnsplashCredit("Alex Doe", "https://unsplash.com/@alex", "photo-1", "https://unsplash.com/photos/p1")
+        setContent(WallpaperUiState(copy = bitmap(100, 200), wallpaperCredit = credit), Calls())
+
+        // Then the credit is shown with the photographer and Unsplash
+        composeRule.onNodeWithTag("wallpaper_credit").assertTextContains("Photo by Alex Doe on Unsplash")
+    }
+
+    @Test
+    fun `with no unsplash wallpaper there is no credit under the preview`() {
+        // Given a wallpaper that is not from Unsplash
+        setContent(WallpaperUiState(copy = bitmap(100, 200)), Calls())
+
+        // Then no credit is shown
+        composeRule.onAllNodesWithTag("wallpaper_credit").assertCountEquals(0)
     }
 
     @Test

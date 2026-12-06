@@ -1,5 +1,6 @@
 package com.facetlauncher.app.domain
 
+import com.facetlauncher.app.data.model.UnsplashCredit
 import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -118,6 +119,24 @@ class SetWallpaperFromPhotoUseCaseTest {
         assertEquals(9, settings.settings.first().wallpaperCopySystemId)
         // And the screen has a copy in each orientation, at the sizes of its views
         assertEquals(setOf(ScreenSize(50, 100), ScreenSize(100, 50)), copies.savedBySize.keys)
+    }
+
+    @Test
+    fun `an unsplash photo records its credit and a later wallpaper without one clears it`() = runTest {
+        // Given an Unsplash photo set as the wallpaper
+        val copies = FakeCopies(systemId = 9)
+        val settings = settingsRepository()
+        val credit = UnsplashCredit("Alex Doe", "https://unsplash.com/@alex", "photo-1", "https://unsplash.com/photos/p1")
+        useCase(copies, settings)(photo(), RectF(0f, 0f, 50f, 100f), includeLock = false, credit = credit)
+
+        // Then its credit is recorded
+        assertEquals(credit, settings.settings.first().wallpaperUnsplashCredit)
+
+        // When another photo is set without one
+        useCase(copies, settings)(photo(), RectF(0f, 0f, 50f, 100f), includeLock = false)
+
+        // Then the credit is gone
+        assertEquals(null, settings.settings.first().wallpaperUnsplashCredit)
     }
 
     private fun TestScope.backgroundUseCase(copies: FakeCopies) = SetWallpaperFromPhotoUseCase(

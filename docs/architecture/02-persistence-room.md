@@ -574,6 +574,7 @@ erDiagram
         boolean show_media_skip_buttons "default true"
         string media_player_glass_style "GlassStyle, default OFF"
         int wallpaper_copy_system_id "default -1, not in backups"
+        string wallpaper_unsplash_credit "UnsplashCredit joined by U+001F, absent = none, not in backups"
         boolean wallpaper_prompt_dismissed "default false, not in backups"
         boolean show_notifications_in_app_menu "default true"
         boolean calendar_permission_requested "default false"
@@ -703,7 +704,7 @@ DataStore serialises writes and is main-safe; callers `viewModelScope.launch { }
 | `setShowMediaPlayerOnHome(Boolean)` | `show_media_player_on_home` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setShowMediaSkipButtons(Boolean)` | `show_media_skip_buttons` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setMediaPlayerGlass(GlassStyle)` | `media_player_glass_style` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
-| `setWallpaperCopySystemId(Int)` | `wallpaper_copy_system_id` | set (-1 clears it) | `SetWallpaperFromPhotoUseCase`, `RemoveWallpaperCopyUseCase` |
+| `setWallpaperCopySystemId(Int, UnsplashCredit?)` | `wallpaper_copy_system_id`, `wallpaper_unsplash_credit` | set (-1 clears the id; no credit removes the credit key) | `SetWallpaperFromPhotoUseCase` (passes the Unsplash credit), `UseScreenshotAsWallpaperCopyUseCase`, `RemoveWallpaperCopyUseCase` |
 | `setWallpaperPromptDismissed(Boolean)` | `wallpaper_prompt_dismissed` | set | none yet (the "Not now" choice of the first-use prompt, not built) |
 | `setShowNotificationsInAppMenu(Boolean)` | `show_notifications_in_app_menu` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setCalendarPermissionRequested(Boolean)` | `calendar_permission_requested` | set | `PermissionsViewModel` |
@@ -858,6 +859,7 @@ accessibility grant, and the pair is small enough to set again after a restore.
 | Key | Type | Field | Default | Notes |
 |---|---|---|---|---|
 | `wallpaper_copy_system_id` | Int | `wallpaperCopySystemId` | `-1` | The system wallpaper's `getWallpaperId()` when the glass copy was stored; a different current id means the copy is stale. -1 is none |
+| `wallpaper_unsplash_credit` | String | `wallpaperUnsplashCredit` | none | The Unsplash credit (photographer, profile URL, photo id, photo page URL, joined by U+001F) of the photo set as the wallpaper; shown under the Wallpaper screen's preview while the copy is current, and cleared by any wallpaper set without one |
 | `wallpaper_prompt_dismissed` | Boolean | `wallpaperPromptDismissed` | `false` | The user chose "Not now" on the wallpaper-copy prompt, so it is not offered again unprompted |
 
 #### Permission-prompt bookkeeping

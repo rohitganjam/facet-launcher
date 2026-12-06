@@ -59,6 +59,7 @@ import com.facetlauncher.app.data.model.MAX_SAVED_WEATHER_CITIES
 import com.facetlauncher.app.data.model.decodeWeatherCities
 import com.facetlauncher.app.data.model.encodeWeatherCities
 import com.facetlauncher.app.data.model.isSamePlaceAs
+import com.facetlauncher.app.data.model.UnsplashCredit
 import com.facetlauncher.app.data.model.weatherCityOrNull
 import com.facetlauncher.app.data.model.whatsNewSeenId
 import javax.inject.Inject
@@ -88,6 +89,7 @@ private object Keys {
     val SHOW_MEDIA_SKIP_BUTTONS = booleanPreferencesKey("show_media_skip_buttons")
     val MEDIA_PLAYER_GLASS = stringPreferencesKey("media_player_glass_style")
     val WALLPAPER_COPY_SYSTEM_ID = intPreferencesKey("wallpaper_copy_system_id")
+    val WALLPAPER_UNSPLASH_CREDIT = stringPreferencesKey("wallpaper_unsplash_credit")
     val WALLPAPER_PROMPT_DISMISSED = booleanPreferencesKey("wallpaper_prompt_dismissed")
     val SHOW_NOTIFICATIONS_IN_APP_MENU = booleanPreferencesKey("show_notifications_in_app_menu")
     val SHOW_DRAWER_ICONS = booleanPreferencesKey("show_drawer_icons")
@@ -183,6 +185,7 @@ class SettingsRepository @Inject constructor(
             mediaPlayerGlass = preferences[Keys.MEDIA_PLAYER_GLASS]?.let { runCatching { GlassStyle.valueOf(it) }.getOrNull() }
                 ?: defaults.mediaPlayerGlass,
             wallpaperCopySystemId = preferences[Keys.WALLPAPER_COPY_SYSTEM_ID] ?: defaults.wallpaperCopySystemId,
+            wallpaperUnsplashCredit = preferences[Keys.WALLPAPER_UNSPLASH_CREDIT]?.let(::decodeCredit),
             wallpaperPromptDismissed = preferences[Keys.WALLPAPER_PROMPT_DISMISSED] ?: defaults.wallpaperPromptDismissed,
             showNotificationsInAppMenu = preferences[Keys.SHOW_NOTIFICATIONS_IN_APP_MENU] ?: defaults.showNotificationsInAppMenu,
             showDrawerIcons = preferences[Keys.SHOW_DRAWER_ICONS] ?: defaults.showDrawerIcons,
@@ -342,9 +345,12 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[Keys.MEDIA_PLAYER_GLASS] = style.name }
     }
 
-    /** Records the system wallpaper id the glass copy was stored against; -1 clears it. */
-    suspend fun setWallpaperCopySystemId(id: Int) {
-        dataStore.edit { it[Keys.WALLPAPER_COPY_SYSTEM_ID] = id }
+    /** Records the system wallpaper id the glass copy was stored against (-1 clears it) and the Unsplash [credit] of its photo; no credit clears the last one. */
+    suspend fun setWallpaperCopySystemId(id: Int, credit: UnsplashCredit? = null) {
+        dataStore.edit {
+            it[Keys.WALLPAPER_COPY_SYSTEM_ID] = id
+            if (credit == null) it.remove(Keys.WALLPAPER_UNSPLASH_CREDIT) else it[Keys.WALLPAPER_UNSPLASH_CREDIT] = encodeCredit(credit)
+        }
     }
 
     suspend fun setWallpaperPromptDismissed(dismissed: Boolean) {
@@ -715,4 +721,14 @@ private fun Preferences.swipeActions(): SwipeActions {
 
 private fun MutablePreferences.putSwipeActions(actions: SwipeActions) {
     SWIPE_ACTION_KEYS.forEach { (direction, key) -> this[key] = actions.actionFor(direction).name }
+}
+
+private const val CREDIT_SEPARATOR = '\u001F'
+
+private fun encodeCredit(credit: UnsplashCredit) = listOf(credit.photographer, credit.profileUrl, credit.photoId, credit.photoUrl.orEmpty()).joinToString(CREDIT_SEPARATOR.toString())
+
+private fun decodeCredit(encoded: String): UnsplashCredit? {
+    val parts = encoded.split(CREDIT_SEPARATOR)
+    if (parts.size != 4 || parts[0].isBlank()) return null
+    return UnsplashCredit(photographer = parts[0], profileUrl = parts[1], photoId = parts[2], photoUrl = parts[3].ifEmpty { null })
 }

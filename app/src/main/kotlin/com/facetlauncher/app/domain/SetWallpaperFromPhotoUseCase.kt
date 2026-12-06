@@ -5,6 +5,7 @@ import android.graphics.RectF
 import android.net.Uri
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.WallpaperCopyRepository
+import com.facetlauncher.app.data.model.UnsplashCredit
 import com.facetlauncher.app.data.di.ApplicationScope
 import com.facetlauncher.app.data.di.DefaultDispatcher
 import com.facetlauncher.app.data.model.ScreenSize
@@ -50,7 +51,7 @@ class SetWallpaperFromPhotoUseCase @Inject constructor(
     @ApplicationScope private val backgroundScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
 ) {
     /** [SetWallpaperResult.set] is `true` when the wallpaper was set and the copies stored; [SetWallpaperResult.originalKept] is `false` when [original] could not be kept. */
-    suspend operator fun invoke(photo: Bitmap, visible: RectF, includeLock: Boolean, original: KeptOriginal? = null, originalFraming: RectF? = null): SetWallpaperResult {
+    suspend operator fun invoke(photo: Bitmap, visible: RectF, includeLock: Boolean, original: KeptOriginal? = null, originalFraming: RectF? = null, credit: UnsplashCredit? = null): SetWallpaperResult {
         val screens = wallpaperCopyRepository.knownScreens()
         val region = wallpaperRegion(visible, photo.width, photo.height)
         val (width, height) = wallpaperSize(region, screens)
@@ -66,7 +67,7 @@ class SetWallpaperFromPhotoUseCase @Inject constructor(
         var handedOver = false
         try {
             val stored = storeCopy(wallpaper, showing)
-            val kept = stored && record(systemId, originalFraming ?: photo.fractionsOf(visible), original)
+            val kept = stored && record(systemId, originalFraming ?: photo.fractionsOf(visible), original, credit)
             if (stored) handedOver = finishInBackground(wallpaper, views - showing, systemId)
             return SetWallpaperResult(set = stored, originalKept = kept || original == null)
         } finally {
@@ -100,8 +101,8 @@ class SetWallpaperFromPhotoUseCase @Inject constructor(
     private fun Bitmap.fractionsOf(part: RectF) = RectF(part.left / width, part.top / height, part.right / width, part.bottom / height)
 
     /** `true` when the original, if there is one, was kept. */
-    private suspend fun record(systemId: Int, framing: RectF, original: KeptOriginal?): Boolean {
-        settingsRepository.setWallpaperCopySystemId(systemId)
+    private suspend fun record(systemId: Int, framing: RectF, original: KeptOriginal?, credit: UnsplashCredit?): Boolean {
+        settingsRepository.setWallpaperCopySystemId(systemId, credit)
         return when (original) {
             null -> true
             is KeptOriginal.Bytes -> wallpaperCopyRepository.saveOriginal(original.bytes, framing, systemId)
