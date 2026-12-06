@@ -5112,3 +5112,9 @@ A third Daily photos tab, picked by hand.
 - [ ] Try a Play-installed build against the deployed proxy with the Google Cloud project, service account and `play.cloudProjectNumber`.
 - [ ] Before release: Unsplash's reply and production approval, a rate limit on the proxy, privacy policy and Play data safety.
 - [ ] If approved: Unsplash in the daily wallpaper, with its credit on the daily card.
+
+## Health Connect as an optional source for steps and water (future, not approved)
+
+Today steps come from the phone's step counter sensor and water is logged by hand, both kept on the phone; that stays the default. Design, the Health Connect limits and the work list are in [`docs/proposals/health-connect-source.md`](docs/proposals/health-connect-source.md).
+
+- [ ] Build the optional Health Connect source: a Source row per item (Steps read-only; Water with sync and a glass size), a `HealthConnectRepository` behind `StepsRepository` / `WaterRepository`, tests, architecture docs and test registry. Play Console health declarations and the privacy-policy section come first.
