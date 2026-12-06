@@ -324,7 +324,8 @@
     <string name="weather_no_city">Escolha uma cidade para ver o tempo.</string>
     <string name="weather_empty">Ainda sem dados meteorológicos</string>
     <string name="weather_direction_e">E</string>
-    <string name="clock_accessories_summary">Alarme, bateria e tempo</string>
+    <string name="clock_accessories_summary">Alarme, bateria, tempo e atividade</string>
+    <string name="clock_accessories_common_weather_settings">Definições de tempo comuns</string>
     <string name="clock_accessories_show_battery">Mostrar a percentagem da bateria</string>
     <string name="clock_accessories_show_weather">Mostrar o tempo</string>
     <string name="weather_unit_option_kmh">Quilómetros por hora (km/h)</string>

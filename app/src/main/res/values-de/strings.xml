@@ -1135,7 +1135,8 @@
     <string name="weather_direction_w">W</string>
     <string name="weather_direction_nw">NW</string>
     <string name="clock_accessories_title">Uhr-Zubehör</string>
-    <string name="clock_accessories_summary">Wecker, Akku und Wetter</string>
+    <string name="clock_accessories_summary">Wecker, Akku, Wetter und Aktivität</string>
+    <string name="clock_accessories_common_weather_settings">Allgemeine Wettereinstellungen</string>
     <string name="clock_accessories_show_alarm">Nächsten Wecker anzeigen</string>
     <string name="clock_accessories_show_battery">Akkustand in Prozent anzeigen</string>
     <string name="clock_accessories_show_weather">Wetter anzeigen</string>

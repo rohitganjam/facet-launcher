@@ -8,7 +8,10 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -34,11 +37,13 @@ import com.facetlauncher.app.data.model.WidgetWeatherLocation
 import com.facetlauncher.app.ui.components.StickyHeaderScrollColumn
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.LabeledDropdownRow
+import com.facetlauncher.app.ui.components.LocalSettingsRowInset
 import com.facetlauncher.app.ui.components.SettingsCard
 import com.facetlauncher.app.ui.components.SettingsSectionHeader
 import com.facetlauncher.app.ui.components.SettingsToggleRow
 import com.facetlauncher.app.ui.components.WeatherLocationPicker
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
+import com.facetlauncher.app.ui.theme.Ink
 
 /** What this screen does beyond editing: go back, and open the Weather settings screen. */
 data class ClockAccessoriesNavigation(
@@ -141,17 +146,12 @@ internal fun ClockAccessoriesContent(
     ) {
         ClockAccessoriesPreview(uiState)
         SwitchesCards(uiState, actions)
+        WeatherCard(uiState, actions, navigation.onOpenWeatherSettings)
         ActivityCard(uiState, actions)
-        if (uiState.showIconStyleCard) IconStyleCard(uiState, actions)
-        // Where the weather is for comes after how it looks, and goes away with the weather.
-        if (uiState.showWeather) {
-            LocationCard(uiState, actions)
-            WeatherSettingsLink(navigation.onOpenWeatherSettings)
-        }
     }
 }
 
-/** Cards one and two: the alarm and battery switches, then the weather switch. */
+/** The alarm and battery switches. */
 @Composable
 private fun SwitchesCards(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
     SettingsCard {
@@ -159,49 +159,28 @@ private fun SwitchesCards(uiState: ClockAccessoriesUiState, actions: ClockAccess
         CardDivider()
         SettingsToggleRow(stringResource(R.string.clock_accessories_show_battery), uiState.showBattery, actions.onShowBattery, "accessory_battery_toggle")
     }
-    SettingsCard {
-        SettingsToggleRow(stringResource(R.string.clock_accessories_show_weather), uiState.showWeather, actions.onShowWeather, "accessory_weather_toggle")
-    }
 }
 
-/** Steps, screen time, unlocks and water: each its own switch, with a way to give the access an item needs while it is on without it. */
+/** Steps, screen time, unlocks and water: each switch in a card of its own, with the goal or the access it needs under it while it is on. */
 @Composable
 private fun ActivityCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
     SettingsSectionHeader(stringResource(R.string.clock_accessories_activity))
-    SettingsCard {
-        if (uiState.stepCounterAvailable) {
-            SettingsToggleRow(stringResource(R.string.clock_accessories_show_steps), uiState.showSteps, actions.onShowSteps, "accessory_steps_toggle")
-            CardDivider()
-        }
-        SettingsToggleRow(stringResource(R.string.clock_accessories_show_screen_time), uiState.showScreenTime, actions.onShowScreenTime, "accessory_screen_time_toggle")
-        CardDivider()
-        SettingsToggleRow(stringResource(R.string.clock_accessories_show_unlocks), uiState.showUnlocks, actions.onShowUnlocks, "accessory_unlocks_toggle")
-        CardDivider()
-        SettingsToggleRow(stringResource(R.string.clock_accessories_show_water), uiState.showWater, actions.onShowWater, "accessory_water_toggle")
-    }
-    ActivityGoalsCard(uiState, actions)
-    val needsActivity = uiState.showSteps && uiState.stepCounterAvailable && !uiState.activityPermissionGranted
-    val needsUsage = (uiState.showScreenTime || uiState.showUnlocks) && !uiState.usageAccessGranted
-    if (needsActivity || needsUsage) {
-        SettingsCard(fullBleedRows = true) {
-            if (needsActivity) {
-                ClickableRow(title = stringResource(R.string.clock_accessories_allow_activity), subtitle = stringResource(R.string.clock_accessories_allow_activity_subtitle), onClick = actions.onAllowActivity, testTag = "accessory_allow_activity_row", trailing = { NavigationChevron() })
-            }
-            if (needsActivity && needsUsage) CardDivider()
-            if (needsUsage) {
-                ClickableRow(title = stringResource(R.string.clock_accessories_allow_usage), subtitle = stringResource(R.string.clock_accessories_allow_usage_subtitle), onClick = actions.onAllowUsage, testTag = "accessory_allow_usage_row", trailing = { NavigationChevron() })
-            }
-        }
-    }
+    if (uiState.stepCounterAvailable) StepsCard(uiState, actions)
+    UsageItemCard(R.string.clock_accessories_show_screen_time, uiState.showScreenTime, actions.onShowScreenTime, "accessory_screen_time_toggle", uiState, actions)
+    UsageItemCard(R.string.clock_accessories_show_unlocks, uiState.showUnlocks, actions.onShowUnlocks, "accessory_unlocks_toggle", uiState, actions)
+    WaterCard(uiState, actions)
 }
 
-/** The daily goals of the items that have one, shown while their switch is on. */
+/** The steps switch, with its goal and, while the permission is missing, the way to allow it. */
 @Composable
-private fun ActivityGoalsCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
-    val stepsGoalShown = uiState.showSteps && uiState.stepCounterAvailable
-    if (stepsGoalShown || uiState.showWater) {
-        SettingsCard {
-            if (stepsGoalShown) {
+private fun StepsCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
+    SettingsCard(fullBleedRows = true) {
+        Box(Modifier.padding(horizontal = LocalSettingsRowInset.current)) {
+            SettingsToggleRow(stringResource(R.string.clock_accessories_show_steps), uiState.showSteps, actions.onShowSteps, "accessory_steps_toggle")
+        }
+        if (uiState.showSteps) {
+            CardDivider()
+            Box(Modifier.padding(horizontal = LocalSettingsRowInset.current)) {
                 GoalStepperRow(
                     title = stringResource(R.string.native_widget_steps_goal),
                     value = String.format(Locale.getDefault(), "%,d", uiState.stepsGoal),
@@ -212,18 +191,44 @@ private fun ActivityGoalsCard(uiState: ClockAccessoriesUiState, actions: ClockAc
                     testTag = "accessory_steps_goal",
                 )
             }
-            if (stepsGoalShown && uiState.showWater) CardDivider()
-            if (uiState.showWater) {
-                GoalStepperRow(
-                    title = stringResource(R.string.native_widget_water_goal),
-                    value = uiState.waterGoal.toString(),
-                    onDecrease = { actions.onWaterGoal(uiState.waterGoal - 1) },
-                    onIncrease = { actions.onWaterGoal(uiState.waterGoal + 1) },
-                    canDecrease = uiState.waterGoal > WaterRepository.MIN_GOAL,
-                    canIncrease = uiState.waterGoal < WaterRepository.MAX_GOAL,
-                    testTag = "accessory_water_goal",
-                )
+            if (!uiState.activityPermissionGranted) {
+                CardDivider()
+                ClickableRow(title = stringResource(R.string.clock_accessories_allow_activity), subtitle = stringResource(R.string.clock_accessories_allow_activity_subtitle), onClick = actions.onAllowActivity, testTag = "accessory_allow_activity_row", trailing = { NavigationChevron() })
             }
+        }
+    }
+}
+
+/** A screen time or unlocks switch, with the Usage access row under it while that access is missing. */
+@Composable
+private fun UsageItemCard(titleRes: Int, checked: Boolean, onChange: (Boolean) -> Unit, tag: String, uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
+    SettingsCard(fullBleedRows = true) {
+        Box(Modifier.padding(horizontal = LocalSettingsRowInset.current)) {
+            SettingsToggleRow(stringResource(titleRes), checked, onChange, tag)
+        }
+        if (checked && !uiState.usageAccessGranted) {
+            CardDivider()
+            ClickableRow(title = stringResource(R.string.clock_accessories_allow_usage), subtitle = stringResource(R.string.clock_accessories_allow_usage_subtitle), onClick = actions.onAllowUsage, testTag = "accessory_allow_usage_row", trailing = { NavigationChevron() })
+        }
+    }
+}
+
+/** The water switch, with its daily goal under it while it is on. */
+@Composable
+private fun WaterCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
+    SettingsCard {
+        SettingsToggleRow(stringResource(R.string.clock_accessories_show_water), uiState.showWater, actions.onShowWater, "accessory_water_toggle")
+        if (uiState.showWater) {
+            CardDivider()
+            GoalStepperRow(
+                title = stringResource(R.string.native_widget_water_goal),
+                value = uiState.waterGoal.toString(),
+                onDecrease = { actions.onWaterGoal(uiState.waterGoal - 1) },
+                onIncrease = { actions.onWaterGoal(uiState.waterGoal + 1) },
+                canDecrease = uiState.waterGoal > WaterRepository.MIN_GOAL,
+                canIncrease = uiState.waterGoal < WaterRepository.MAX_GOAL,
+                testTag = "accessory_water_goal",
+            )
         }
     }
 }
@@ -236,50 +241,49 @@ internal fun android.content.Context.openUsageAccessSettings() {
     }
 }
 
-/** Where this facet's clock shows the weather for: the same control as a Weather widget's, defaulting to Weather settings. */
+/** The weather switch, with while it is on how the weather looks (icon style), where it is for, and the way to the launcher-wide Weather settings, all in the one card. */
 @Composable
-private fun LocationCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
-    SettingsSectionHeader(stringResource(R.string.weather_location_title))
-    SettingsCard {
-        WeatherLocationPicker(
-            location = uiState.weatherLocation,
-            savedCities = uiState.savedCities,
-            onChange = actions.onWeatherLocation,
-            tagPrefix = "accessory_location",
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-        )
-    }
-}
-
-/** A way back to Weather settings (units and the launcher-wide location) from where the clock's weather is set up, on the default screen and on every facet's. */
-@Composable
-private fun WeatherSettingsLink(onOpenWeatherSettings: () -> Unit) {
+private fun WeatherCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions, onOpenWeatherSettings: () -> Unit) {
     SettingsCard(fullBleedRows = true) {
-        ClickableRow(
-            title = stringResource(R.string.settings_weather_title),
-            subtitle = stringResource(R.string.settings_weather_subtitle),
-            onClick = onOpenWeatherSettings,
-            testTag = "accessory_weather_settings_row",
-            trailing = { NavigationChevron() },
-        )
-    }
-}
-
-/** Monochrome or coloured weather pictures, with every picture shown in the chosen style. A facet's own while it overrides the clock. */
-@Composable
-private fun IconStyleCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
-    SettingsSectionHeader(stringResource(R.string.clock_accessories_icons))
-    SettingsCard {
-        LabeledDropdownRow(
-            title = stringResource(R.string.weather_icon_style),
-            options = WeatherIconStyle.entries,
-            selected = uiState.weatherIconStyle,
-            label = { stringResource(weatherIconStyleLabel(it)) },
-            onSelect = actions.onIconStyle,
-            testTag = "icon_style_row",
-        )
-        CardDivider()
-        WeatherIconsPreviewRow(style = uiState.weatherIconStyle)
+        Box(Modifier.padding(horizontal = LocalSettingsRowInset.current)) {
+            SettingsToggleRow(stringResource(R.string.clock_accessories_show_weather), uiState.showWeather, actions.onShowWeather, "accessory_weather_toggle")
+        }
+        if (uiState.showWeather) {
+            CardDivider()
+            // The dropdown row pads itself with the card's row inset.
+            LabeledDropdownRow(
+                title = stringResource(R.string.weather_icon_style),
+                options = WeatherIconStyle.entries,
+                selected = uiState.weatherIconStyle,
+                label = { stringResource(weatherIconStyleLabel(it)) },
+                onSelect = actions.onIconStyle,
+                testTag = "icon_style_row",
+            )
+            CardDivider()
+            Box(Modifier.padding(horizontal = LocalSettingsRowInset.current)) { WeatherIconsPreviewRow(style = uiState.weatherIconStyle) }
+            CardDivider()
+            Text(
+                text = stringResource(R.string.weather_location_title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Ink,
+                modifier = Modifier.padding(horizontal = LocalSettingsRowInset.current).padding(top = 13.dp),
+            )
+            WeatherLocationPicker(
+                location = uiState.weatherLocation,
+                savedCities = uiState.savedCities,
+                onChange = actions.onWeatherLocation,
+                tagPrefix = "accessory_location",
+                modifier = Modifier.padding(horizontal = LocalSettingsRowInset.current).padding(bottom = 12.dp),
+            )
+            CardDivider()
+            ClickableRow(
+                title = stringResource(R.string.clock_accessories_common_weather_settings),
+                subtitle = stringResource(R.string.settings_weather_subtitle),
+                onClick = onOpenWeatherSettings,
+                testTag = "accessory_weather_settings_row",
+                trailing = { NavigationChevron() },
+            )
+        }
     }
 }
 

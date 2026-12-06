@@ -1212,7 +1212,8 @@
 
     <!-- Settings: Clock accessories -->
     <string name="clock_accessories_title">Clock accessories</string>
-    <string name="clock_accessories_summary">Alarm, battery and weather</string>
+    <string name="clock_accessories_summary">Alarm, battery, weather and activity</string>
+    <string name="clock_accessories_common_weather_settings">Common weather settings</string>
     <string name="clock_accessories_show_alarm">Show next alarm</string>
     <string name="clock_accessories_show_battery">Show battery percentage</string>
     <string name="clock_accessories_show_weather">Show weather</string>

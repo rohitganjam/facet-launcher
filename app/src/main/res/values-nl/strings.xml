@@ -1075,7 +1075,8 @@
     <string name="weather_direction_nw">NW</string>
 
     <string name="clock_accessories_title">Klokaccessoires</string>
-    <string name="clock_accessories_summary">Wekker, batterij en weer</string>
+    <string name="clock_accessories_summary">Wekker, batterij, weer en activiteit</string>
+    <string name="clock_accessories_common_weather_settings">Algemene weerinstellingen</string>
     <string name="clock_accessories_show_alarm">Volgende wekker tonen</string>
     <string name="clock_accessories_show_battery">Batterijpercentage tonen</string>
     <string name="clock_accessories_show_weather">Weer tonen</string>

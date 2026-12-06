@@ -1153,7 +1153,8 @@
     <string name="weather_direction_w">O</string>
     <string name="weather_direction_nw">NO</string>
     <string name="clock_accessories_title">Complementos del reloj</string>
-    <string name="clock_accessories_summary">Alarma, batería y tiempo</string>
+    <string name="clock_accessories_summary">Alarma, batería, tiempo y actividad</string>
+    <string name="clock_accessories_common_weather_settings">Ajustes de tiempo comunes</string>
     <string name="clock_accessories_show_alarm">Mostrar la próxima alarma</string>
     <string name="clock_accessories_show_battery">Mostrar el porcentaje de batería</string>
     <string name="clock_accessories_show_weather">Mostrar el tiempo</string>
