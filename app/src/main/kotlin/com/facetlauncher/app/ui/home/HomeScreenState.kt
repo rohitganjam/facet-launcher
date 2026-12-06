@@ -1,6 +1,7 @@
 package com.facetlauncher.app.ui.home
 
 import com.facetlauncher.app.data.model.GlassStyle
+import com.facetlauncher.app.data.model.MediaPlayerChoice
 import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.domain.SavedGridCells
 import com.facetlauncher.app.domain.ListAlignment
@@ -190,6 +191,8 @@ data class HomeMediaState(
     val player: MediaPlayerState? = null,
     val showSkipButtons: Boolean = true,
     val glass: GlassStyle = GlassStyle.OFF,
+    /** A Now playing widget's chosen app, opened by a tap while nothing is playing. */
+    val defaultPlayer: MediaPlayerChoice? = null,
 )
 
 /** Everything `HomeScreen` shows. */
@@ -273,6 +276,8 @@ data class HomeMediaActions(
     val onPlayPause: () -> Unit = {},
     val onNext: () -> Unit = {},
     val onOpen: () -> Unit = {},
+    /** Opens the app with this package name. */
+    val onOpenApp: (String) -> Unit = {},
 )
 
 /** Everything `HomeScreen` can do. */

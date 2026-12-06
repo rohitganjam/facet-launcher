@@ -1256,6 +1256,10 @@
     <string name="native_widget_goal_increase">Augmenter l’objectif</string>
     <string name="native_widget_agenda_empty">Aucun événement à venir</string>
     <string name="native_widget_media_empty">Aucune lecture en cours</string>
+    <string name="native_widget_media_open_app">Touchez pour ouvrir %1$s</string>
+    <string name="native_widget_default_player">Lecteur par défaut</string>
+    <string name="native_widget_default_player_hint">S\'ouvre quand vous touchez le widget sans lecture en cours</string>
+    <string name="native_widget_default_player_none">Aucun</string>
     <string name="native_widget_media_access_off">Accès aux notifications requis</string>
     <string name="native_widget_picker_section">Widgets Facet</string>
     <string name="hub_widget_configure">Configurer</string>

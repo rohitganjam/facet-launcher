@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.data.model.CalendarEvent
 import com.facetlauncher.app.data.model.NativeWidgetType
+import com.facetlauncher.app.data.model.MediaPlayerChoice
 import com.facetlauncher.app.ui.home.HomeCalendarState
 import com.facetlauncher.app.ui.home.HomeMediaActions
 import com.facetlauncher.app.ui.home.HomeMediaState
@@ -266,6 +267,43 @@ class NativeWidgetTest {
         }
 
         composeRule.onNodeWithText("Nothing playing").assertExists()
+    }
+
+    @Test
+    fun nowPlayingWithNothingPlayingOffersTheChosenAppAndOpensItOnTap() {
+        // Given nothing playing and a default player chosen
+        var opened: String? = null
+        val media = HomeMediaState(defaultPlayer = MediaPlayerChoice("com.example.music", "Tunes"))
+        composeRule.setContent {
+            FacetLauncherTheme {
+                NativeWidget(
+                    NativeWidgetType.NOW_PLAYING, DpSize(300.dp, 72.dp), sampleState.copy(media = media),
+                    NativeWidgetActions(media = HomeMediaActions(onOpenApp = { opened = it })),
+                )
+            }
+        }
+
+        // When the widget is tapped
+        composeRule.onNodeWithText("Tap to open Tunes").assertExists()
+        composeRule.onNodeWithTag("now_playing_empty").performClick()
+
+        // Then that app is opened
+        assertEquals("com.example.music", opened)
+    }
+
+    @Test
+    fun nowPlayingShowsThePlayingAppEvenWithADefaultChosen() {
+        // Given a track playing and a different default player chosen
+        val media = previewMediaState("Song", "Artist").copy(defaultPlayer = MediaPlayerChoice("com.example.other", "Other"))
+        composeRule.setContent {
+            FacetLauncherTheme {
+                NativeWidget(NativeWidgetType.NOW_PLAYING, DpSize(300.dp, 72.dp), sampleState.copy(media = media), NativeWidgetActions())
+            }
+        }
+
+        // Then the track shows and the prompt does not
+        composeRule.onNodeWithText("Song").assertExists()
+        composeRule.onNodeWithText("Tap to open Other").assertDoesNotExist()
     }
 
     @Test

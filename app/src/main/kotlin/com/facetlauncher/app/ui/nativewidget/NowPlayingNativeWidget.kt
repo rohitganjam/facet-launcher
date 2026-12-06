@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
@@ -64,7 +65,15 @@ internal fun NowPlayingNativeWidget(
         if (player == null && accessMissing) {
             NotificationAccessPrompt(size, onAllowAccess)
         } else if (player == null) {
-            Text(stringResource(R.string.native_widget_media_empty), style = MaterialTheme.typography.bodyMedium, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Nothing is playing: with an app chosen in the settings the whole widget opens it.
+            val chosen = media.defaultPlayer
+            val text = chosen?.let { stringResource(R.string.native_widget_media_open_app, it.label) } ?: stringResource(R.string.native_widget_media_empty)
+            Box(
+                modifier = Modifier.fillMaxSize().then(if (chosen != null) Modifier.clickable { actions.onOpenApp(chosen.packageName) } else Modifier).testTag("now_playing_empty"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            }
         } else {
             val layout = nowPlayingLayoutFor(size.width.value.toInt(), size.height.value.toInt())
             Box(modifier = Modifier.fillMaxSize().testTag("now_playing_layout_${layout.name}"), contentAlignment = Alignment.Center) {

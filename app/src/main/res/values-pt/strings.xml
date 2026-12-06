@@ -1256,6 +1256,10 @@
     <string name="native_widget_goal_increase">Aumentar a meta</string>
     <string name="native_widget_agenda_empty">Nenhum evento próximo</string>
     <string name="native_widget_media_empty">Nada tocando</string>
+    <string name="native_widget_media_open_app">Toque para abrir %1$s</string>
+    <string name="native_widget_default_player">Player padrão</string>
+    <string name="native_widget_default_player_hint">Abre ao tocar no widget quando nada está tocando</string>
+    <string name="native_widget_default_player_none">Nenhum</string>
     <string name="native_widget_media_access_off">Acesso às notificações necessário</string>
     <string name="native_widget_picker_section">Widgets do Facet</string>
     <string name="hub_widget_configure">Configurar</string>

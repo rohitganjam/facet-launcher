@@ -83,11 +83,12 @@ it was read, kept in `facet_activity` and reset at midnight, so counted only whi
 the step permission (`NativeWidgetAccess.stepsMissing`, only on a phone with a step counter) or Usage access (`usageMissing`) the widget
 shows an **Allow** prompt (`onRequestActivityAccess` runtime request, `onRequestUsageAccess` the Usage access settings page).
 
-Now playing: a placed widget needs no setting. `ObserveHomeScreenStateUseCase` listens for sessions while a facet shows the
+Now playing: a placed widget works with no setting, but it is configurable at any size (its default player, below), so adding one opens its settings like the others. `ObserveHomeScreenStateUseCase` listens for sessions while a facet shows the
 media row **or** a Now playing widget is on the Hub or in any facet's clock stack, and the state builder hands the widget the
 track even where the facet's media row is off. The widget follows none of the row's settings: its layout alone decides
 whether previous and next show (strip, card and full do, tile, compact and cover card don't). Notification access is still required (Android ties media sessions to it);
 without it the widget asks for it (below).
+A widget can also be given a **default player** in its settings sheet (`DefaultPlayerRow`, `NativeWidgetConfig.mediaPlayer`, stored as `playerPackage` and `playerLabel`; the list is `MusicAppRepository.musicApps()`, the apps with a media browser service, hence the `<queries>` entry). It matters only while nothing is playing: the widget then says "Tap to open <app>" and the whole box opens it (`HomeMediaActions.onOpenApp`, `MediaSessionRepository.openApp`). With a session playing nothing changes, and with no app chosen it says "Nothing playing". The choice travels as `NativeWidgetOverride.mediaPlayer` into `HomeMediaState.defaultPlayer`.
 
 Weather: `HomeDrawerRoute` keeps the forecast fresh while the clock's weather accessory is on **or** a weather widget is on a
 Home page (`HomeUiState.showsNativeWeather`) **or** on the Hub (`HubViewModel.hasNativeWeather`). It goes through the same
@@ -110,7 +111,7 @@ path, keyed by `NativeWidgetRef` (`Hub(appWidgetId)` or `Home(itemId)`):
   `NativeWidgetOverride` (its events, its `WeatherState`, or just its `glass` and `textTheme` for a widget that only chose a look) through `NativeWidgetOverrideResolver`, re-derived every five minutes.
   `NativeWidgetAccessViewModel` exposes the map; `HomeDrawerRoute` puts it in `NativeWidgetState.overrides`, and `NativeWidget` reads
   its own entry by its `ref`.
-- An Agenda's calendar list also offers the Work Profile's calendars, read through Android's cross-profile (enterprise) calendar API
+- An Agenda's calendar list has a select-all checkbox in its header (`hub_widget_config_select_all_calendars`), indeterminate while only some are chosen, like Calendar settings. It also offers the Work Profile's calendars, read through Android's cross-profile (enterprise) calendar API
   (`CalendarRepository.getWorkCalendars`, `ENTERPRISE_CONTENT_URI`): they work only when the work admin allows this app
   (`setCrossProfileCalendarPackages`) and the user has turned on showing work events, and Android hides their names, so each is listed as
   "Work calendar" (numbered when there are several) with an id prefixed `work:`. Android also blocks their account and every other identifying column

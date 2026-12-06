@@ -82,6 +82,7 @@ fun NativeWidgetState.withOverride(override: NativeWidgetOverride?): NativeWidge
     else -> copy(
         weather = if (override.weather != null || override.weatherUnavailable) weather.copy(weather = override.weather) else weather,
         calendar = override.events?.let { calendar.copy(events = it.toImmutableList()) } ?: calendar,
+        media = media.copy(defaultPlayer = override.mediaPlayer),
         access = when {
             override.weatherUnavailable -> access.copy(locationMissing = override.locationMissing)
             override.weather != null -> access.copy(locationMissing = false)

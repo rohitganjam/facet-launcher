@@ -195,4 +195,15 @@ class NativeWidgetConfigTest {
         assertNull(decodeWeatherLocation("""{"weather":{"city":"Oslo"}}"""))
         assertNull(decodeWeatherLocation("not a location"))
     }
+
+    @Test
+    fun `a Now playing default player round trips and a widget with one no longer follows the launcher`() {
+        // Given a widget set to open a music app
+        val config = NativeWidgetConfig(mediaPlayer = MediaPlayerChoice("com.example.music", "Tunes"))
+
+        // Then it is stored, and reads back as it was
+        assertTrue(!config.followsLauncher)
+        assertEquals(config, decodeNativeWidgetConfig(config.encode()))
+        assertNull(NativeWidgetConfig().mediaPlayer)
+    }
 }

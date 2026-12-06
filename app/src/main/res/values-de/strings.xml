@@ -1238,6 +1238,10 @@
     <string name="native_widget_goal_increase">Ziel erhöhen</string>
     <string name="native_widget_agenda_empty">Keine anstehenden Termine</string>
     <string name="native_widget_media_empty">Keine Wiedergabe</string>
+    <string name="native_widget_media_open_app">Tippen, um %1$s zu öffnen</string>
+    <string name="native_widget_default_player">Standard-Player</string>
+    <string name="native_widget_default_player_hint">Wird geöffnet, wenn du das Widget antippst und nichts abgespielt wird</string>
+    <string name="native_widget_default_player_none">Keiner</string>
     <string name="native_widget_media_access_off">Benachrichtigungszugriff nötig</string>
     <string name="native_widget_picker_section">Facet-Widgets</string>
     <string name="hub_widget_configure">Konfigurieren</string>

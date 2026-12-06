@@ -1256,6 +1256,10 @@
     <string name="native_widget_goal_increase">Subir el objetivo</string>
     <string name="native_widget_agenda_empty">No hay eventos próximos</string>
     <string name="native_widget_media_empty">Nada en reproducción</string>
+    <string name="native_widget_media_open_app">Toca para abrir %1$s</string>
+    <string name="native_widget_default_player">Reproductor predeterminado</string>
+    <string name="native_widget_default_player_hint">Se abre al tocar el widget cuando no se reproduce nada</string>
+    <string name="native_widget_default_player_none">Ninguno</string>
     <string name="native_widget_media_access_off">Se necesita acceso a notificaciones</string>
     <string name="native_widget_picker_section">Widgets de Facet</string>
     <string name="hub_widget_configure">Configurar</string>

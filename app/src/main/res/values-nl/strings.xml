@@ -1183,6 +1183,10 @@
     <string name="native_widget_goal_increase">Doel verhogen</string>
     <string name="native_widget_agenda_empty">Geen aankomende afspraken</string>
     <string name="native_widget_media_empty">Er wordt niets afgespeeld</string>
+    <string name="native_widget_media_open_app">Tik om %1$s te openen</string>
+    <string name="native_widget_default_player">Standaardspeler</string>
+    <string name="native_widget_default_player_hint">Wordt geopend als je op de widget tikt terwijl er niets speelt</string>
+    <string name="native_widget_default_player_none">Geen</string>
     <string name="native_widget_media_access_off">Toegang tot meldingen nodig</string>
     <string name="native_widget_picker_section">Facet-widgets</string>
     <string name="hub_widget_configure">Configureren</string>

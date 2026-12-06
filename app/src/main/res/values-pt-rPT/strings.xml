@@ -356,6 +356,10 @@
     <string name="native_widget_now_playing">A reproduzir</string>
     <string name="native_widget_agenda_empty">Sem eventos próximos</string>
     <string name="native_widget_media_empty">Nada em reprodução</string>
+    <string name="native_widget_media_open_app">Toque para abrir %1$s</string>
+    <string name="native_widget_default_player">Leitor predefinido</string>
+    <string name="native_widget_default_player_hint">Abre ao tocar no widget quando nada está em reprodução</string>
+    <string name="native_widget_default_player_none">Nenhum</string>
     <string name="native_widget_picker_section">Widgets do Facet</string>
 
     <string name="defaults_screen_note">Usado quando cria uma faceta ou repõe uma.</string>

@@ -86,6 +86,9 @@ open class MediaSessionRepository @Inject constructor(
             null
         }
 
+    /** Opens [packageName]'s launch activity: the app a Now playing widget is set to while nothing plays. */
+    open fun openApp(packageName: String) = launchPlayerApp(packageName)
+
     private fun launchPlayerApp(packageName: String) {
         context.packageManager.getLaunchIntentForPackage(packageName)
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

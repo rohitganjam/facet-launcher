@@ -72,6 +72,7 @@ internal fun homeScreenActions(
         onPlayPause = viewModel::onMediaPlayPause,
         onNext = viewModel::onMediaNext,
         onOpen = viewModel::onMediaOpen,
+        onOpenApp = viewModel::onMediaOpenApp,
     ),
     onEmptySpaceDoubleTap = viewModel::onEmptySpaceDoubleTap,
     onAppListBoundsChange = hooks.setAppListBounds,

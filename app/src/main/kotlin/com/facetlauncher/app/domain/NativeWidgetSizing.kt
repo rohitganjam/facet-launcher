@@ -38,10 +38,9 @@ fun NativeWidgetType.minSizeDp(): Pair<Int, Int> = minSpan().let { spanDp(it.col
 /** The Home size in dp before the user resizes: the default span's size on a nominal Hub grid. */
 fun NativeWidgetType.defaultSizeDp(): Pair<Int, Int> = defaultSpan().let { spanDp(it.cols) to spanDp(it.rows) }
 
-/** Whether [this] has settings of its own to offer at this size: Weather and Agenda from [WidgetTier.MEDIUM] up, since the small layouts show too little for a choice to matter; the widgets with a goal always. */
+/** Whether [this] has settings of its own to offer at this size: Weather and Agenda from [WidgetTier.MEDIUM] up, since the small layouts show too little for a choice to matter; the widgets with a goal, and Now playing (its default player), always. */
 fun NativeWidgetType.isConfigurable(widthDp: Int, heightDp: Int): Boolean = when (this) {
-    NativeWidgetType.NOW_PLAYING -> false
-    NativeWidgetType.STEPS, NativeWidgetType.WATER, NativeWidgetType.PULSE -> true
+    NativeWidgetType.NOW_PLAYING, NativeWidgetType.STEPS, NativeWidgetType.WATER, NativeWidgetType.PULSE -> true
     else -> tierFor(widthDp, heightDp) != WidgetTier.SMALL
 }
 

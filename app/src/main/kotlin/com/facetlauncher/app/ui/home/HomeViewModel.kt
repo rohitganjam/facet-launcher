@@ -156,6 +156,8 @@ class HomeViewModel @Inject constructor(
 
     fun onMediaOpen() = mediaSessionRepository.openPlayer()
 
+    fun onMediaOpenApp(packageName: String) = mediaSessionRepository.openApp(packageName)
+
     /** Double-tap on empty Home: locks the screen if "Double-tap to lock" is on and its accessibility service is running. */
     fun onEmptySpaceDoubleTap() {
         // Disabled until the Play AccessibilityService declaration is approved.

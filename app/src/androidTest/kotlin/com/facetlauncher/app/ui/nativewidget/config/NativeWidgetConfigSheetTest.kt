@@ -82,6 +82,34 @@ class NativeWidgetConfigSheetTest {
     }
 
     @Test
+    fun theSelectAllCheckboxClearsEveryCalendarWhenAllAreChosen() {
+        // Given an agenda widget with every calendar chosen
+        var saved: NativeWidgetConfig? = null
+        show(NativeWidgetType.AGENDA, NativeWidgetConfig(calendarIds = setOf("1", "2", "work:1")), onChange = { saved = it })
+
+        // When the select-all checkbox is tapped
+        composeRule.onNodeWithTag("hub_widget_config_select_all_calendars").performClick()
+        composeRule.waitForIdle()
+
+        // Then no calendar is chosen
+        assertEquals(emptySet<String>(), saved?.calendarIds)
+    }
+
+    @Test
+    fun theSelectAllCheckboxSelectsEveryCalendarWhenSomeAreOff() {
+        // Given an agenda widget with only one calendar chosen
+        var saved: NativeWidgetConfig? = null
+        show(NativeWidgetType.AGENDA, NativeWidgetConfig(calendarIds = setOf("1")), onChange = { saved = it })
+
+        // When the select-all checkbox is tapped
+        composeRule.onNodeWithTag("hub_widget_config_select_all_calendars").performClick()
+        composeRule.waitForIdle()
+
+        // Then every calendar is chosen
+        assertEquals(setOf("1", "2", "work:1"), saved?.calendarIds)
+    }
+
+    @Test
     fun weatherCanBeSetToASavedCityAndBackToTheLauncher() {
         // Given a weather widget that follows the launcher
         var saved: NativeWidgetConfig? = null
