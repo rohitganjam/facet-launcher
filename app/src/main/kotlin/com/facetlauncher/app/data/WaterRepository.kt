@@ -31,6 +31,8 @@ class WaterRepository internal constructor(
     fun observe(): Flow<WaterState> =
         combine(store.data, minuteTicker()) { prefs, _ -> prefs.toState(today().toEpochDay()) }.distinctUntilChanged()
 
+    fun observeGoal(): Flow<Int> = store.data.map { it[GOAL] ?: DEFAULT_GOAL }.distinctUntilChanged()
+
     suspend fun addGlass() = change(+1)
 
     suspend fun removeGlass() = change(-1)

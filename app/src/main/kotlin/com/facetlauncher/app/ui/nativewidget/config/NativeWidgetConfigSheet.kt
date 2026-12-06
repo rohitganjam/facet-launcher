@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.facetlauncher.app.R
+import com.facetlauncher.app.data.StepsRepository
+import com.facetlauncher.app.data.WaterRepository
 import com.facetlauncher.app.data.model.NativeWidgetConfig
 import com.facetlauncher.app.data.model.WidgetTextTheme
 import com.facetlauncher.app.data.model.NativeWidgetRef
@@ -38,6 +40,7 @@ import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.data.model.WeatherCity
 import com.facetlauncher.app.data.model.selectsCalendar
 import com.facetlauncher.app.ui.components.GlassBackgroundRow
+import com.facetlauncher.app.ui.components.GoalStepperRow
 import com.facetlauncher.app.ui.components.LabeledDropdownRow
 import com.facetlauncher.app.ui.components.ThemedModalBottomSheet
 import com.facetlauncher.app.ui.components.WeatherLocationPicker
@@ -71,6 +74,8 @@ fun NativeWidgetConfigSheet(
             state = state,
             onDismiss = onDismiss,
             onConfigChange = { config -> viewModel.save(ref, config) },
+            onStepsGoalChange = viewModel::setStepsGoal,
+            onWaterGoalChange = viewModel::setWaterGoal,
         )
     }
 }
@@ -82,6 +87,8 @@ internal fun NativeWidgetConfigContent(
     state: NativeWidgetConfigUiState,
     onDismiss: () -> Unit,
     onConfigChange: (NativeWidgetConfig) -> Unit,
+    onStepsGoalChange: (Int) -> Unit = {},
+    onWaterGoalChange: (Int) -> Unit = {},
 ) {
     ThemedModalBottomSheet(onDismissRequest = onDismiss, skipPartiallyExpanded = true, containerColor = SurfaceContainer) {
         Column(
@@ -93,6 +100,11 @@ internal fun NativeWidgetConfigContent(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(text = stringResource(type.labelRes()), style = MaterialTheme.typography.titleMedium, color = Ink)
+            when (type) {
+                NativeWidgetType.WATER -> WaterHint(R.string.native_widget_water_hint)
+                NativeWidgetType.PULSE -> WaterHint(R.string.native_widget_pulse_water_hint)
+                else -> Unit
+            }
             GlassBackgroundRow(
                 title = stringResource(R.string.native_widget_background),
                 selected = config.glass ?: NativeWidgetConfig.DEFAULT_GLASS,
@@ -111,7 +123,13 @@ internal fun NativeWidgetConfigContent(
             when (type) {
                 NativeWidgetType.AGENDA -> AgendaConfig(config, state, onConfigChange)
                 NativeWidgetType.WEATHER -> WeatherConfig(config, state.savedCities, onConfigChange)
-                NativeWidgetType.NOW_PLAYING -> Unit
+                NativeWidgetType.NOW_PLAYING, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS -> Unit
+                NativeWidgetType.STEPS -> StepsGoalRow(state.stepsGoal, onStepsGoalChange)
+                NativeWidgetType.WATER -> WaterGoalRow(state.waterGoal, onWaterGoalChange)
+                NativeWidgetType.PULSE -> {
+                    StepsGoalRow(state.stepsGoal, onStepsGoalChange)
+                    WaterGoalRow(state.waterGoal, onWaterGoalChange)
+                }
             }
         }
     }
@@ -183,3 +201,31 @@ private fun WeatherConfig(config: NativeWidgetConfig, savedCities: ImmutableList
 private fun SectionLabel(text: String) {
     Text(text = text, style = MaterialTheme.typography.labelLarge, color = Muted, modifier = Modifier.padding(top = 12.dp))
 }
+
+@Composable
+private fun StepsGoalRow(goal: Int, onChange: (Int) -> Unit) = GoalStepperRow(
+    title = stringResource(R.string.native_widget_steps_goal),
+    value = String.format(java.util.Locale.getDefault(), "%,d", goal),
+    onDecrease = { onChange(goal - StepsRepository.GOAL_STEP) },
+    onIncrease = { onChange(goal + StepsRepository.GOAL_STEP) },
+    canDecrease = goal > StepsRepository.MIN_GOAL,
+    canIncrease = goal < StepsRepository.MAX_GOAL,
+    testTag = "hub_widget_config_steps_goal",
+)
+
+/** How to log a glass, which the goal row alone doesn't say. */
+@Composable
+private fun WaterHint(textRes: Int) {
+    Text(text = stringResource(textRes), style = MaterialTheme.typography.bodySmall, color = Muted, modifier = Modifier.padding(bottom = 8.dp).testTag("hub_widget_config_water_hint"))
+}
+
+@Composable
+private fun WaterGoalRow(goal: Int, onChange: (Int) -> Unit) = GoalStepperRow(
+    title = stringResource(R.string.native_widget_water_goal),
+    value = goal.toString(),
+    onDecrease = { onChange(goal - 1) },
+    onIncrease = { onChange(goal + 1) },
+    canDecrease = goal > WaterRepository.MIN_GOAL,
+    canIncrease = goal < WaterRepository.MAX_GOAL,
+    testTag = "hub_widget_config_water_goal",
+)

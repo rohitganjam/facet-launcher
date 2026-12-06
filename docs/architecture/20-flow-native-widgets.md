@@ -1,7 +1,7 @@
 # 20 — Flow: widgets Facet draws itself (Hub and Home stack)
 
 A *native widget* is a widget the app draws in Compose, as opposed to an `AppWidgetHost` widget from an installed
-app (see [10](10-flow-hub-widgets.md)). There are three, `NativeWidgetType`: `WEATHER`, `AGENDA`, `NOW_PLAYING`.
+app (see [10](10-flow-hub-widgets.md)). There are eight, `NativeWidgetType`: `WEATHER`, `AGENDA`, `NOW_PLAYING`, and the five activity widgets `STEPS`, `SCREEN_TIME`, `UNLOCKS`, `WATER`, `PULSE` (§5a).
 They sit in the same two places hosted widgets do and behave the same way there: the Hub grid and Home's clock stack.
 
 ## 1. Storage
@@ -38,6 +38,8 @@ follow the room.
 | Weather | icon, temperature | + condition, high/low, place | + hourly strip, then day rows as height allows | 1×1 | 2×2 |
 | Agenda | as many one-line events as fit (time then title, 4dp above and below), no headings | an "Agenda" heading, then a scrolling list of up to 20 events under a heading per day (Today, Tomorrow, then dates), each with its room under the title | larger rows | 2×1 | 3×2 |
 | Now playing | six layouts from `nowPlayingLayoutFor` (the box inside the inset), not the tier: tile (width < 100dp), compact (height < 100dp, < 190dp wide: cover, title, play/pause), strip (short, wider: Home's media row, cover then title and transport on one line, the progress line under the text), cover card (at least 100 each way, i.e. 116dp outside the inset, so a 2×2 is always one and a 1×1 a tile, and < 200dp wide: cover with a title/play scrim), card (cover left, title, progress, transport right), full (≥ 180dp tall: big cover with the title beside it, or below it when the cover would pass half the width, then progress, transport) | same | same | 1×1 | 4×1 |
+| Steps, Screen time, Unlocks, Water | the icon and the number | a ring (filled to the goal for Steps and Water, none for the other two) around the icon and number, the name under it | the ring or icon beside the name, a big number and, for Steps and Water, the goal line (`activityTier`: ≥ 140dp each way, ≥ 220 × 140) | 1×1 | 2×2 |
+| Pulse | all four numbers in a 2×2 grid (below 220dp wide) | same | one row of four (≥ 220dp wide) | 2×2 | 4×2 |
 
 The agenda's room line is `CalendarEvent.location` (`EVENT_LOCATION`, read with the other instance columns, no new permission),
 shortened by `roomLabel`: a Workspace room such as `BLR-Innovate-2-Marie Curie (4)` shows as `Marie Curie (4)`; a plain
@@ -58,6 +60,28 @@ Times in the Agenda widget, the Weather widget and the weather sheet follow the 
 change with a facet switch or an edit to that switch. The builder sets it on `HomeCalendarState` and `WeatherUiState`; the
 sheet, which reads `WeatherViewModel`, takes it from the facet in `WeatherUiState.inClockStyle`. The launcher-wide
 `use_24_hour_time` key plays no part.
+
+### 5a. The activity widgets
+
+`STEPS`, `SCREEN_TIME`, `UNLOCKS`, `WATER` and `PULSE` (all four) draw `ActivityNativeWidget` from `NativeWidgetState.activity`
+(`ActivityWidgetState`). They read the same data as the clock's activity items, through `ObserveClockAccessoriesUseCase`: a placed widget
+(on the Hub or in a facet's clock stack) raises `ExtraAccessoryDemand` through `NativeWidgetType.readsSteps/readsUsage/readsWater`, so the
+step sensor, the usage events and the water tally are read only while a clock item or a widget wants them, and the clock row still
+shows only what its own switches allow. Goals are launcher-wide, kept in `facet_activity` (`steps_goal`, default 8,000, 1,000 to 50,000 in
+steps of 500; `water_goal`, default 8, 1 to 30) and set from the widget's own settings sheet (`GoalStepperRow`, Steps, Water and Pulse) and from
+the Clock accessories screen while the item is on; the Water and Pulse sheets add a line saying how to log a glass (tap and double tap, or the Today sheet's buttons). Layouts grow with the tier: Water is a filling glass (small), plus a plus button (2 x 2), plus one droplet per goal glass (wide: the droplets wrap onto more lines, and only when even the wrapped block doesn't fit the widget's height (`dropletBlockHeight`) does the plus return);
+Screen time shows the total over an hour-by-hour strip; Pulse is two concentric rings (steps outer, water inner) with an icon-and-count
+grid (square) or a legend (wide). **Taps:** Water adds a glass (`onAddWater`) and a double tap takes one back (`onRemoveWater`, so the single tap
+waits out the double-tap window); Steps, Unlocks and Pulse open a detail sheet (`ActivitySheet`, a `ThemedModalBottomSheet` held in the widget's
+own state): Steps has the count, the percent of goal with an approximate stride-based distance (km or miles by locale), the hourly bars with the
+running total against a dashed goal line and the most active hour; Unlocks the hourly bars and first and last unlock; Pulse ("Today") steps, water (with minus and plus buttons that take back or add a glass, and droplets that wrap in the sheet),
+the screen-time hours with an **Open Digital Wellbeing** link, and unlocks. Screen time opens Digital Wellbeing (the Usage access page where it
+is absent). Every chart has vertical axis labels (`HourChart`). The long press stays the Hub's (resize, configure, remove). The hourly numbers
+are today only: `ClockAccessoryState` carries `stepsByHour` (`StepsRepository.observeHours`: the gain between sensor readings added to the hour
+it was read, kept in `facet_activity` and reset at midnight, so counted only while a Steps or Pulse widget is placed) and `usageDetail`
+(`UsageRepository.observeDetail`: unlocks and screen minutes per hour, first and last unlock, from the same events as `UsageSummary`). Without
+the step permission (`NativeWidgetAccess.stepsMissing`, only on a phone with a step counter) or Usage access (`usageMissing`) the widget
+shows an **Allow** prompt (`onRequestActivityAccess` runtime request, `onRequestUsageAccess` the Usage access settings page).
 
 Now playing: a placed widget needs no setting. `ObserveHomeScreenStateUseCase` listens for sessions while a facet shows the
 media row **or** a Now playing widget is on the Hub or in any facet's clock stack, and the state builder hands the widget the

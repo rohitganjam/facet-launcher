@@ -401,8 +401,11 @@ fun HubGrid(
                                 // below closes over them, and without a key change on resize, this
                                 // coroutine wouldn't restart — so a move commit right after a resize
                                 // would silently re-commit the widget's OLD (pre-resize) span,
-                                // reverting it (see chat history).
-                                .pointerInput(widget.appWidgetId, columns, cellWidthPx, rowHeightPx, baseColSpan, baseRowSpan) {
+                                // reverting it (see chat history). widget.row/col are keys for the
+                                // same reason: the drop cell and the drag's origin are computed from
+                                // them, so a stale pair (after an earlier move) put the preview and
+                                // the drop away from the tile under the finger.
+                                .pointerInput(widget.appWidgetId, widget.row, widget.col, columns, cellWidthPx, rowHeightPx, baseColSpan, baseRowSpan) {
                                     detectGrabOrResizeGesture(
                                         onLongPressHold = {
                                             // A long-press on any tile — including the one

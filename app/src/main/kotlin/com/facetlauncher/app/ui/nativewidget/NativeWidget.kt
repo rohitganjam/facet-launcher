@@ -35,6 +35,11 @@ fun NativeWidgetType.labelRes(): Int = when (this) {
     NativeWidgetType.WEATHER -> R.string.native_widget_weather
     NativeWidgetType.AGENDA -> R.string.native_widget_agenda
     NativeWidgetType.NOW_PLAYING -> R.string.native_widget_now_playing
+    NativeWidgetType.STEPS -> R.string.native_widget_steps
+    NativeWidgetType.SCREEN_TIME -> R.string.native_widget_screen_time
+    NativeWidgetType.UNLOCKS -> R.string.native_widget_unlocks
+    NativeWidgetType.WATER -> R.string.native_widget_water
+    NativeWidgetType.PULSE -> R.string.native_widget_pulse
 }
 
 /**
@@ -90,5 +95,7 @@ private fun NativeWidgetContent(type: NativeWidgetType, tier: WidgetTier, size: 
         NativeWidgetType.WEATHER -> WeatherNativeWidget(tier, inner, state.weather, onOpenWeather, state.access.locationMissing, actions.onRequestLocationAccess)
         NativeWidgetType.AGENDA -> AgendaNativeWidget(tier, state.calendar, actions.onOpenEvent, state.access.calendarMissing, actions.onRequestCalendarAccess)
         NativeWidgetType.NOW_PLAYING -> NowPlayingNativeWidget(inner, state.media, actions.media, state.access.notificationsMissing, actions.onRequestNotificationAccess)
+        NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER, NativeWidgetType.PULSE ->
+            ActivityNativeWidget(type, tier, inner, state, actions)
     }
 }

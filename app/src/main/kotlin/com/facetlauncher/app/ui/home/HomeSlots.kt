@@ -483,6 +483,10 @@ private fun nativeWidgetActions(actions: HomeScreenActions) = NativeWidgetAction
     onRequestCalendarAccess = actions.clock.onRequestCalendarAccess,
     onRequestLocationAccess = actions.clock.onRequestLocationAccess,
     onRequestNotificationAccess = actions.clock.onRequestNotificationAccess,
+    onRequestActivityAccess = actions.clock.onRequestActivityAccess,
+    onRequestUsageAccess = actions.clock.onRequestUsageAccess,
+    onAddWater = actions.clock.onWaterClick,
+    onRemoveWater = actions.clock.onWaterRemove,
 )
 
 /** Drops Home's side margin for the grid in portrait: it spans the screen like the dock, so the two line up. */

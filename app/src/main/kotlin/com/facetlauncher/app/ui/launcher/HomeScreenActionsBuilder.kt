@@ -92,6 +92,7 @@ private fun homeClockActions(
         onClockClick = { inputs.context.openClockApp() },
         onWeatherClick = hooks.openWeather,
         onWaterClick = viewModel::addWaterGlass,
+        onWaterRemove = viewModel::removeWaterGlass,
         onBatteryClick = { inputs.context.openBatterySettings() },
         onClockStylesClick = { state.activeFacet?.let { navigation.toClockStyle(it.id) } },
         onClockAccessoriesClick = { state.activeFacet?.let { navigation.toClockAccessories(it.id) } },

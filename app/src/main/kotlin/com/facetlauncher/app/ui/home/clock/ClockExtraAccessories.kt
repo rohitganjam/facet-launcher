@@ -112,12 +112,14 @@ private fun DrawScope.hourglass(tint: Color, unit: Float, stroke: Stroke) {
 }
 
 private fun DrawScope.unlock(tint: Color, unit: Float, stroke: Stroke) {
-    drawRoundRect(tint, Offset(2f * unit, 5.4f * unit), androidx.compose.ui.geometry.Size(8f * unit, 5.6f * unit), androidx.compose.ui.geometry.CornerRadius(1.4f * unit), style = stroke)
+    drawRoundRect(tint, Offset(2f * unit, 6f * unit), androidx.compose.ui.geometry.Size(8f * unit, 5.2f * unit), androidx.compose.ui.geometry.CornerRadius(1.4f * unit), style = stroke)
+    // The shackle is lifted clear of the body and only its left leg is attached, so it reads as open.
     val shackle = Path().apply {
-        moveTo(4f * unit, 5.4f * unit); lineTo(4f * unit, 3.6f * unit)
-        cubicTo(4f * unit, 0.9f * unit, 8.6f * unit, 0.9f * unit, 8.6f * unit, 3.6f * unit); lineTo(8.6f * unit, 4f * unit)
+        moveTo(4f * unit, 6f * unit); lineTo(4f * unit, 3.2f * unit)
+        cubicTo(4f * unit, 0.6f * unit, 8.6f * unit, 0.6f * unit, 8.6f * unit, 3.2f * unit); lineTo(8.6f * unit, 3.4f * unit)
     }
     drawPath(shackle, tint, style = stroke)
+    drawCircle(tint, 0.7f * unit, Offset(6f * unit, 8.6f * unit))
 }
 
 private fun DrawScope.drop(tint: Color, unit: Float, stroke: Stroke) {

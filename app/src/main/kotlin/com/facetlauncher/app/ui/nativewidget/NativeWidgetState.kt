@@ -3,8 +3,11 @@ package com.facetlauncher.app.ui.nativewidget
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
+import com.facetlauncher.app.data.StepsRepository
+import com.facetlauncher.app.data.WaterState
 import com.facetlauncher.app.data.model.CalendarEvent
 import com.facetlauncher.app.data.model.NativeWidgetRef
 import com.facetlauncher.app.data.model.NativeWidgetType
@@ -14,12 +17,29 @@ import com.facetlauncher.app.ui.home.HomeMediaActions
 import com.facetlauncher.app.ui.home.HomeMediaState
 import com.facetlauncher.app.ui.home.weather.WeatherUiState
 
+/** The numbers the activity widgets show; `null` is "no reading" (nothing placed asked for it, or its access is missing). */
+@Immutable
+data class ActivityWidgetState(
+    val steps: Int? = null,
+    val stepsGoal: Int = StepsRepository.DEFAULT_GOAL,
+    val screenTimeMinutes: Int? = null,
+    val unlocks: Int? = null,
+    val water: WaterState? = null,
+    /** Today by hour for the detail sheets; empty until read. */
+    val stepsByHour: ImmutableList<Int> = persistentListOf(),
+    val unlocksByHour: ImmutableList<Int> = persistentListOf(),
+    val screenMinutesByHour: ImmutableList<Int> = persistentListOf(),
+    val firstUnlockMillis: Long? = null,
+    val lastUnlockMillis: Long? = null,
+)
+
 /** What the widgets Facet draws itself show: the same weather, calendar and media state Home already holds. */
 @Immutable
 data class NativeWidgetState(
     val weather: WeatherUiState = WeatherUiState(),
     val calendar: HomeCalendarState = HomeCalendarState(),
     val media: HomeMediaState = HomeMediaState(),
+    val activity: ActivityWidgetState = ActivityWidgetState(),
     val access: NativeWidgetAccess = NativeWidgetAccess(),
     /** What each widget set to its own calendars or location shows instead of the above, Hub and Home alike. */
     val overrides: ImmutableMap<NativeWidgetRef, NativeWidgetOverride> = persistentMapOf(),
@@ -37,6 +57,12 @@ data class NativeWidgetActions(
     val onRequestCalendarAccess: () -> Unit = {},
     val onRequestLocationAccess: () -> Unit = {},
     val onRequestNotificationAccess: () -> Unit = {},
+    val onRequestActivityAccess: () -> Unit = {},
+    val onRequestUsageAccess: () -> Unit = {},
+    /** A tap on a Water widget: one more glass today. */
+    val onAddWater: () -> Unit = {},
+    /** A double tap on a Water widget: one glass back. */
+    val onRemoveWater: () -> Unit = {},
 )
 
 /** A native widget on a Home clock page: which widget, and what it reads and does. */

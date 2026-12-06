@@ -143,6 +143,11 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { waterRepository.addGlass() }
     }
 
+    /** A double tap on a Water widget: one glass back. */
+    fun removeWaterGlass() {
+        viewModelScope.launch { waterRepository.removeGlass() }
+    }
+
     fun onMediaPrevious() = mediaSessionRepository.skipToPrevious()
 
     fun onMediaPlayPause() = mediaSessionRepository.togglePlayPause()

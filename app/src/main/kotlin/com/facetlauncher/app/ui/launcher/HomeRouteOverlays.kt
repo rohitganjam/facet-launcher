@@ -83,6 +83,10 @@ internal fun BoxScope.HomePanelOverlays(
                     onRequestCalendarAccess = widgetAccess.requestCalendar,
                     onRequestLocationAccess = widgetAccess.requestLocation,
                     onRequestNotificationAccess = widgetAccess.requestNotificationAccess,
+                    onRequestActivityAccess = widgetAccess.requestActivity,
+                    onRequestUsageAccess = widgetAccess.requestUsageAccess,
+                    onAddWater = screenActions.clock.onWaterClick,
+                    onRemoveWater = screenActions.clock.onWaterRemove,
                 ),
             ),
         )

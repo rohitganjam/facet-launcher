@@ -24,6 +24,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
+import com.facetlauncher.app.data.StepsRepository
+import com.facetlauncher.app.data.WaterRepository
+import com.facetlauncher.app.ui.components.GoalStepperRow
+import java.util.Locale
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.data.model.WidgetWeatherLocation
@@ -90,6 +94,8 @@ fun ClockAccessoriesScreen(
                 if (enabled && !uiState.usageAccessGranted) openUsageAccess()
             },
             onShowWater = viewModel::setShowWater,
+            onStepsGoal = viewModel::setStepsGoal,
+            onWaterGoal = viewModel::setWaterGoal,
             onAllowActivity = { requestActivity.launch(Manifest.permission.ACTIVITY_RECOGNITION) },
             onAllowUsage = openUsageAccess,
             onIconStyle = viewModel::setWeatherIconStyle,
@@ -111,6 +117,8 @@ data class ClockAccessoriesActions(
     val onShowScreenTime: (Boolean) -> Unit = {},
     val onShowUnlocks: (Boolean) -> Unit = {},
     val onShowWater: (Boolean) -> Unit = {},
+    val onStepsGoal: (Int) -> Unit = {},
+    val onWaterGoal: (Int) -> Unit = {},
     val onAllowActivity: () -> Unit = {},
     val onAllowUsage: () -> Unit = {},
     val onIconStyle: (WeatherIconStyle) -> Unit = {},
@@ -171,6 +179,7 @@ private fun ActivityCard(uiState: ClockAccessoriesUiState, actions: ClockAccesso
         CardDivider()
         SettingsToggleRow(stringResource(R.string.clock_accessories_show_water), uiState.showWater, actions.onShowWater, "accessory_water_toggle")
     }
+    ActivityGoalsCard(uiState, actions)
     val needsActivity = uiState.showSteps && uiState.stepCounterAvailable && !uiState.activityPermissionGranted
     val needsUsage = (uiState.showScreenTime || uiState.showUnlocks) && !uiState.usageAccessGranted
     if (needsActivity || needsUsage) {
@@ -186,8 +195,41 @@ private fun ActivityCard(uiState: ClockAccessoriesUiState, actions: ClockAccesso
     }
 }
 
+/** The daily goals of the items that have one, shown while their switch is on. */
+@Composable
+private fun ActivityGoalsCard(uiState: ClockAccessoriesUiState, actions: ClockAccessoriesActions) {
+    val stepsGoalShown = uiState.showSteps && uiState.stepCounterAvailable
+    if (stepsGoalShown || uiState.showWater) {
+        SettingsCard {
+            if (stepsGoalShown) {
+                GoalStepperRow(
+                    title = stringResource(R.string.native_widget_steps_goal),
+                    value = String.format(Locale.getDefault(), "%,d", uiState.stepsGoal),
+                    onDecrease = { actions.onStepsGoal(uiState.stepsGoal - StepsRepository.GOAL_STEP) },
+                    onIncrease = { actions.onStepsGoal(uiState.stepsGoal + StepsRepository.GOAL_STEP) },
+                    canDecrease = uiState.stepsGoal > StepsRepository.MIN_GOAL,
+                    canIncrease = uiState.stepsGoal < StepsRepository.MAX_GOAL,
+                    testTag = "accessory_steps_goal",
+                )
+            }
+            if (stepsGoalShown && uiState.showWater) CardDivider()
+            if (uiState.showWater) {
+                GoalStepperRow(
+                    title = stringResource(R.string.native_widget_water_goal),
+                    value = uiState.waterGoal.toString(),
+                    onDecrease = { actions.onWaterGoal(uiState.waterGoal - 1) },
+                    onIncrease = { actions.onWaterGoal(uiState.waterGoal + 1) },
+                    canDecrease = uiState.waterGoal > WaterRepository.MIN_GOAL,
+                    canIncrease = uiState.waterGoal < WaterRepository.MAX_GOAL,
+                    testTag = "accessory_water_goal",
+                )
+            }
+        }
+    }
+}
+
 /** Opens this app's Usage access page, or the list of apps when the phone has no page per app. */
-private fun android.content.Context.openUsageAccessSettings() {
+internal fun android.content.Context.openUsageAccessSettings() {
     val perApp = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.fromParts("package", packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { startActivity(perApp) }.onFailure {
         runCatching { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

@@ -123,4 +123,42 @@ class NativeWidgetConfigSheetTest {
         composeRule.onNodeWithTag("hub_widget_config_calendar_color_1", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithTag("hub_widget_config_calendar_color_work:1", useUnmergedTree = true).assertExists()
     }
+
+    @Test
+    fun stepsOffersADailyGoalThatRaisesInSteps() {
+        // Given a Steps widget's sheet
+        var goal = 0
+        composeRule.setContent {
+            FacetLauncherTheme {
+                NativeWidgetConfigContent(
+                    type = NativeWidgetType.STEPS, config = NativeWidgetConfig(), state = state, onDismiss = {}, onConfigChange = {}, onStepsGoalChange = { goal = it },
+                )
+            }
+        }
+
+        // When raising the goal
+        composeRule.onNodeWithTag("hub_widget_config_steps_goal_plus").performClick()
+
+        // Then it moves up by one step of the stepper
+        assertEquals(8_500, goal)
+        composeRule.onNodeWithTag("hub_widget_config_water_goal").assertDoesNotExist()
+    }
+
+    @Test
+    fun pulseOffersBothGoalsAndScreenTimeNone() {
+        // Given a Pulse widget's sheet
+        composeRule.setContent { FacetLauncherTheme { NativeWidgetConfigContent(type = NativeWidgetType.PULSE, config = NativeWidgetConfig(), state = state, onDismiss = {}, onConfigChange = {}) } }
+
+        // Then it lists both goals
+        composeRule.onNodeWithTag("hub_widget_config_steps_goal").assertExists()
+        composeRule.onNodeWithTag("hub_widget_config_water_goal").assertExists()
+    }
+
+    @Test
+    fun screenTimeHasNoGoalToSet() {
+        composeRule.setContent { FacetLauncherTheme { NativeWidgetConfigContent(type = NativeWidgetType.SCREEN_TIME, config = NativeWidgetConfig(), state = state, onDismiss = {}, onConfigChange = {}) } }
+
+        composeRule.onNodeWithTag("hub_widget_config_steps_goal").assertDoesNotExist()
+        composeRule.onNodeWithTag("hub_widget_config_water_goal").assertDoesNotExist()
+    }
 }

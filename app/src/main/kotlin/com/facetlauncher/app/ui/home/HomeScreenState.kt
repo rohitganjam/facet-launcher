@@ -212,12 +212,16 @@ data class HomeClockActions(
     val onWeatherClick: () -> Unit = {},
     /** A tap on the water item adds a glass. */
     val onWaterClick: () -> Unit = {},
+    /** A double tap on a Water widget takes a glass back. */
+    val onWaterRemove: () -> Unit = {},
     /** A tap on a Weather widget page, and the request to open a widget's settings; both say which widget. */
     val onOpenNativeWeather: (NativeWidgetRef?) -> Unit = {},
     val onConfigureNativeWidget: (NativeWidgetRef) -> Unit = {},
     val onRequestCalendarAccess: () -> Unit = {},
     val onRequestLocationAccess: () -> Unit = {},
     val onRequestNotificationAccess: () -> Unit = {},
+    val onRequestActivityAccess: () -> Unit = {},
+    val onRequestUsageAccess: () -> Unit = {},
     val onBatteryClick: () -> Unit = {},
     /** The clock's own sheet: the full-screen clock style options, and the calendar settings. */
     val onClockStylesClick: () -> Unit = {},

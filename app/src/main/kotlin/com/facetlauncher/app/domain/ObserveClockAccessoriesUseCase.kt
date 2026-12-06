@@ -4,7 +4,7 @@ import com.facetlauncher.app.data.BatteryRepository
 import com.facetlauncher.app.data.NextAlarmRepository
 import com.facetlauncher.app.data.StepsRepository
 import com.facetlauncher.app.data.UsageRepository
-import com.facetlauncher.app.data.UsageSummary
+import com.facetlauncher.app.data.UsageDetail
 import com.facetlauncher.app.data.WaterRepository
 import com.facetlauncher.app.data.WaterState
 import com.facetlauncher.app.data.model.BatteryStatus
@@ -25,13 +25,19 @@ data class ClockAccessoryState(
     val isCharging: Boolean,
     /** Each is `null` while no clock shows that item or the access it needs is missing, so it shows nothing rather than a 0. */
     val steps: Int? = null,
+    val stepsGoal: Int = StepsRepository.DEFAULT_GOAL,
     val screenTimeMinutes: Int? = null,
     val unlocks: Int? = null,
     val water: WaterState? = null,
+    /** Today's per-hour steps and usage for the detail sheets; `null` while not read. */
+    val stepsByHour: List<Int>? = null,
+    val usageDetail: UsageDetail? = null,
 )
 
 /** Which activity items some clock shows, so the sensor and the usage events are read only while they are wanted. */
 data class ExtraAccessoryDemand(val steps: Boolean = false, val usage: Boolean = false, val water: Boolean = false)
+
+private data class ExtraValues(val steps: Int?, val usage: UsageDetail?, val water: WaterState?, val stepsGoal: Int, val stepsByHour: List<Int>?)
 
 /**
  * Combines [BatteryRepository] and [NextAlarmRepository] into the clock's accessory row state —
@@ -57,12 +63,14 @@ class ObserveClockAccessoriesUseCase @Inject constructor(
         }
         val extras = demand.flatMapLatest { wanted ->
             val steps = if (wanted.steps) stepsRepository.observeToday().map<Int, Int?> { it }.onStart { emit(null) } else flowOf(null)
-            val usage = if (wanted.usage && usageRepository.isGranted()) usageRepository.observeToday().map<UsageSummary, UsageSummary?> { it }.onStart { emit(null) } else flowOf(null)
+            val stepsGoal = if (wanted.steps) stepsRepository.observeGoal() else flowOf(StepsRepository.DEFAULT_GOAL)
+            val usage = if (wanted.usage && usageRepository.isGranted()) usageRepository.observeDetail().map<UsageDetail, UsageDetail?> { it }.onStart { emit(null) } else flowOf(null)
             val water = if (wanted.water) waterRepository.observe().map<WaterState, WaterState?> { it }.onStart { emit(null) } else flowOf(null)
-            combine(steps, usage, water) { s, u, w -> Triple(s, u, w) }
+            val hours = if (wanted.steps) stepsRepository.observeHours().map<List<Int>, List<Int>?> { it }.onStart { emit(null) } else flowOf(null)
+            combine(steps, usage, water, stepsGoal, hours) { s, u, w, g, h -> ExtraValues(s, u, w, g, h) }
         }
-        return combine(core, extras) { state, (steps, usage, water) ->
-            state.copy(steps = steps, screenTimeMinutes = usage?.screenOnMinutes, unlocks = usage?.unlocks, water = water)
+        return combine(core, extras) { state, extra ->
+            state.copy(steps = extra.steps, stepsGoal = extra.stepsGoal, screenTimeMinutes = extra.usage?.summary?.screenOnMinutes, unlocks = extra.usage?.summary?.unlocks, water = extra.water, stepsByHour = extra.stepsByHour, usageDetail = extra.usage)
         }
     }
 }

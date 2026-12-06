@@ -14,7 +14,7 @@ internal fun NativeWidgetPreviewBox(type: NativeWidgetType, widthDp: Int, height
     NativeWidget(
         type = type,
         size = DpSize(widthDp.dp, heightDp.dp),
-        state = NativeWidgetState(weather = previewWeatherState(), calendar = previewCalendarState(), media = previewMediaState(stringResource(R.string.preview_media_title), stringResource(R.string.preview_media_artist))),
+        state = NativeWidgetState(weather = previewWeatherState(), calendar = previewCalendarState(), activity = previewActivityState(), media = previewMediaState(stringResource(R.string.preview_media_title), stringResource(R.string.preview_media_artist))),
         actions = NativeWidgetActions(),
         modifier = Modifier,
     )

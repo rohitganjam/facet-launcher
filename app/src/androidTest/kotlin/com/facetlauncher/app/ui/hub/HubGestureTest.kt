@@ -140,6 +140,31 @@ class HubGestureTest {
     }
 
     @Test
+    fun aWidgetMovedBeforeStillDropsRelativeToWhereItIsNow() {
+        // Given a widget that was already dragged one cell right, so it now sits at column 1
+        setContent(listOf(placement(id = 1, row = 0, col = 0)))
+        val cellWidth = cellWidthPxOf(1)
+        longPress("hub_widget_tile_1")
+        composeRule.onNodeWithTag("hub_widget_tile_1").performTouchInput {
+            stepMoveBy(Offset(cellWidth, 0f))
+            up()
+        }
+        awaitPlacement(1) { it?.col == 1 && it.row == 0 }
+        composeRule.waitForIdle()
+
+        // When it is dragged one more cell right from there
+        longPress("hub_widget_tile_1")
+        composeRule.onNodeWithTag("hub_widget_tile_1").performTouchInput {
+            stepMoveBy(Offset(cellWidth, 0f))
+        }
+
+        // Then the preview is at column 2, and so is the drop (a stale origin of column 0 gave column 1)
+        composeRule.onNodeWithTag("hub_drop_target_preview").assertExists()
+        composeRule.onNodeWithTag("hub_widget_tile_1").performTouchInput { up() }
+        awaitPlacement(1) { it?.col == 2 && it.row == 0 }
+    }
+
+    @Test
     fun draggingOntoAnOccupiedCellDisplacesTheOccupantRight() {
         setContent(listOf(placement(id = 1, row = 0, col = 0), placement(id = 2, row = 0, col = 1)))
         val cellWidth = cellWidthPxOf(1)

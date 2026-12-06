@@ -13,9 +13,11 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.facetlauncher.app.data.di.ActivityDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
+import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
@@ -52,9 +54,10 @@ class StepsRepository internal constructor(
     private val context: Context,
     private val store: DataStore<Preferences>,
     private val today: () -> LocalDate,
+    private val hour: () -> Int = { LocalTime.now().hour },
 ) {
     @Inject constructor(@ApplicationContext context: Context, @ActivityDataStore store: DataStore<Preferences>) :
-        this(context, store, { LocalDate.now() })
+        this(context, store, { LocalDate.now() }, { LocalTime.now().hour })
 
     fun isGranted(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
@@ -72,9 +75,36 @@ class StepsRepository internal constructor(
         }.distinctUntilChanged()
     }
 
-    private suspend fun record(total: Long) {
+    /** The daily step goal the steps widget measures against. */
+    fun observeGoal(): Flow<Int> = store.data.map { it[GOAL] ?: DEFAULT_GOAL }.distinctUntilChanged()
+
+    suspend fun setGoal(goal: Int) {
+        store.edit { it[GOAL] = goal.coerceIn(MIN_GOAL, MAX_GOAL) }
+    }
+
+    /** Today's steps per hour (24 values, index 0 is midnight to 1am), counted only while a steps widget is placed; empty before any. */
+    fun observeHours(): Flow<List<Int>> = combine(store.data, minuteTicker()) { prefs, _ ->
+        if (prefs[HOURS_DAY] == today().toEpochDay()) parseHours(prefs[HOURS]) else List(HOURS_PER_DAY) { 0 }
+    }.distinctUntilChanged()
+
+    internal suspend fun record(total: Long) {
         val day = today().toEpochDay()
-        store.edit { prefs -> prefs.toDay().let { (it?.advance(day, total) ?: StepsDay(day, total, 0, total)).writeTo(prefs) } }
+        val hourNow = hour().coerceIn(0, HOURS_PER_DAY - 1)
+        store.edit { prefs ->
+            val before = prefs.toDay()
+            val after = before?.advance(day, total) ?: StepsDay(day, total, 0, total)
+            after.writeTo(prefs)
+            val gained = if (before != null && before.day == day) (after.steps - before.steps).coerceAtLeast(0) else 0
+            val hours = (if (prefs[HOURS_DAY] == day) parseHours(prefs[HOURS]) else List(HOURS_PER_DAY) { 0 }).toMutableList()
+            hours[hourNow] += gained
+            prefs[HOURS_DAY] = day
+            prefs[HOURS] = hours.joinToString(",")
+        }
+    }
+
+    private fun parseHours(text: String?): List<Int> {
+        val parsed = text?.split(',')?.mapNotNull { it.toIntOrNull() }.orEmpty()
+        return if (parsed.size == HOURS_PER_DAY) parsed else List(HOURS_PER_DAY) { 0 }
     }
 
     private fun sensorReadings(): Flow<Long> = callbackFlow {
@@ -111,10 +141,18 @@ class StepsRepository internal constructor(
         prefs[LAST] = last
     }
 
-    private companion object {
-        val DAY = longPreferencesKey("steps_day")
-        val BASELINE = longPreferencesKey("steps_baseline")
-        val CARRY = intPreferencesKey("steps_carry")
-        val LAST = longPreferencesKey("steps_last")
+    companion object {
+        const val DEFAULT_GOAL = 8_000
+        const val MIN_GOAL = 1_000
+        const val MAX_GOAL = 50_000
+        const val GOAL_STEP = 500
+        private val GOAL = intPreferencesKey("steps_goal")
+        private val DAY = longPreferencesKey("steps_day")
+        private val BASELINE = longPreferencesKey("steps_baseline")
+        private val CARRY = intPreferencesKey("steps_carry")
+        private val LAST = longPreferencesKey("steps_last")
+        private val HOURS_DAY = longPreferencesKey("steps_hours_day")
+        private val HOURS = stringPreferencesKey("steps_hours")
+        private const val HOURS_PER_DAY = 24
     }
 }
