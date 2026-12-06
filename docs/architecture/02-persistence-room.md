@@ -281,7 +281,7 @@ erDiagram
   repositories never have to clean up children manually.
 - **Launch history stands alone.** `app_launches`, `app_launch_days` and `search_picks` have no foreign keys; they are keyed by
   component and `userId` like the placements, and `CleanUpUninstalledAppsUseCase` clears them on uninstall or profile removal. They
-  are left out of the backup file. Private Space apps and Facet itself are never recorded (`LaunchHistoryRepository.isRecorded`).
+  are left out of the backup file. Private Space apps and Facet itself are never recorded (`LaunchHistoryRepository.isRecorded`). With Usage access on, Recents, Most used, last-used times and search open counts read Android's usage statistics for the owner profile's apps instead (`AppUsageStatsRepository`, nothing stored); a Work Profile app has no statistics there and keeps using this table, and without the access or without statistics nothing changes. Vaulted apps stay out because the lists only draw from `AppRepository.getInstalledApps()`.
 - **Custom icons stand alone too.** `icon_overrides` is keyed the same way, one row per app, launcher-wide. A restored row
   whose profile isn't on the device keeps `userId = -1` and matches by `profile` ([22](22-flow-custom-icons.md)).
 

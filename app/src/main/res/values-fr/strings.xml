@@ -599,6 +599,8 @@
     <string name="permission_bluetooth_subtitle">Permet aux règles d\'automatisation des facettes de réagir à un appareil Bluetooth associé, comme la voiture, et liste les appareils associés lors de la création d\'une règle.</string>
     <string name="permission_location_title">Localisation</string>
     <string name="permission_location_subtitle">Android l\'exige pour lire le nom du réseau Wi-Fi dans les règles liées à un réseau précis, et pour trouver la météo là où vous êtes quand vous choisissez Utiliser la position actuelle. Facet ne l\'utilise pour rien d\'autre.</string>
+    <string name="permission_usage_access_title">Accès à l\'usage</string>
+    <string name="permission_usage_access_subtitle">Permet à Facet de classer Récents, Les plus utilisées et la recherche selon ce que vous ouvrez, et d\'afficher le temps d\'écran et les déverrouillages. Android garde ces données sur votre téléphone.</string>
 
     <!-- FacetAutomationScreen (Settings → Facets → Facet automation) -->
     <string name="settings_facet_automation_title">Automatisation des facettes</string>
@@ -1473,7 +1475,7 @@
     <string name="clock_accessories_allow_usage">Autoriser l’accès à l’utilisation</string>
     <string name="clock_accessories_no_step_counter">Ce téléphone n’a pas de compteur de pas</string>
     <string name="clock_accessories_allow_activity_subtitle">Nécessaire pour compter vos pas</string>
-    <string name="clock_accessories_allow_usage_subtitle">Nécessaire pour le temps d’écran et les déverrouillages. Reste sur ce téléphone.</string>
+    <string name="clock_accessories_allow_usage_subtitle">Utilisé pour le temps d’écran, les déverrouillages, et Récents et Les plus utilisées. Reste sur ce téléphone.</string>
     <string name="native_widget_hour_midnight">0h</string>
     <string name="native_widget_hour_six">6h</string>
     <string name="native_widget_hour_noon">12h</string>

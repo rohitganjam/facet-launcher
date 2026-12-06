@@ -11,6 +11,7 @@ import com.facetlauncher.app.data.DeviceStateRepository
 import com.facetlauncher.app.data.AccessibilityAccessRepository
 import com.facetlauncher.app.data.NotificationAccessRepository
 import com.facetlauncher.app.data.SettingsRepository
+import com.facetlauncher.app.data.UsageRepository
 import com.facetlauncher.app.data.model.AutomationPermission
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -37,6 +38,7 @@ class PermissionsViewModel @Inject constructor(
     private val accessibilityAccessRepository: AccessibilityAccessRepository,
     private val automationPermissionRepository: AutomationPermissionRepository,
     private val deviceStateRepository: DeviceStateRepository,
+    private val usageRepository: UsageRepository,
 ) : ViewModel() {
 
     private val refreshTick = MutableStateFlow(0)
@@ -87,6 +89,12 @@ class PermissionsViewModel @Inject constructor(
                     subtitle = context.getString(R.string.permission_location_subtitle),
                     isGranted = automationPermissionRepository.isGranted(AutomationPermission.LOCATION),
                     hasRequestedBefore = settings.locationPermissionRequested,
+                ),
+                PermissionRowState(
+                    kind = PermissionKind.USAGE_ACCESS,
+                    title = context.getString(R.string.permission_usage_access_title),
+                    subtitle = context.getString(R.string.permission_usage_access_subtitle),
+                    isGranted = usageRepository.isGranted(),
                 ),
             ),
         )

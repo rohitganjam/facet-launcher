@@ -588,6 +588,8 @@
     <string name="permission_bluetooth_subtitle">Laat facetautomatiseringsregels reageren op een gekoppeld Bluetooth-apparaat, zoals je auto, en toont gekoppelde apparaten wanneer je er een instelt.</string>
     <string name="permission_location_title">Locatie</string>
     <string name="permission_location_subtitle">Android vereist dit om de naam van het wifinetwerk te lezen voor regels over een bepaald netwerk, en om het weer te vinden waar je bent als je Huidige locatie gebruiken kiest. Facet gebruikt het nergens anders voor.</string>
+    <string name="permission_usage_access_title">Gebruikstoegang</string>
+    <string name="permission_usage_access_subtitle">Laat Facet Recent, Meest gebruikt en zoeken ordenen op wat je opent, en schermtijd en ontgrendelingen tonen. Android houdt dit op je telefoon.</string>
 
     <string name="settings_facet_automation_title">Facetautomatisering</string>
     <string name="settings_facet_automation_none">Geen regels</string>
@@ -1398,7 +1400,7 @@
     <string name="clock_accessories_allow_usage">Toegang tot gebruik toestaan</string>
     <string name="clock_accessories_no_step_counter">Deze telefoon heeft geen stappenteller</string>
     <string name="clock_accessories_allow_activity_subtitle">Nodig om je stappen te tellen</string>
-    <string name="clock_accessories_allow_usage_subtitle">Nodig voor schermtijd en ontgrendelingen. Blijft op deze telefoon.</string>
+    <string name="clock_accessories_allow_usage_subtitle">Gebruikt voor schermtijd, ontgrendelingen en Recent en Meest gebruikt. Blijft op deze telefoon.</string>
     <string name="native_widget_hour_midnight">0u</string>
     <string name="native_widget_hour_six">6u</string>
     <string name="native_widget_hour_noon">12u</string>

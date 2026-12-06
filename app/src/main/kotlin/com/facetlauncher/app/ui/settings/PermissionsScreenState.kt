@@ -11,6 +11,7 @@ enum class PermissionKind {
     ACCESSIBILITY_ACCESS,
     BLUETOOTH,
     LOCATION,
+    USAGE_ACCESS,
 }
 
 data class PermissionRowState(
