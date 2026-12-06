@@ -30,3 +30,6 @@ __pycache__/
 
 # Promo screenshots and collages (generated, not shipped)
 /promo-screenshots/
+
+# Screenshots prepared for the Unsplash review email
+/unsplash-screenshots/
