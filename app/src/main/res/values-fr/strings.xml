@@ -1002,7 +1002,6 @@
     <string name="action_add">Ajouter</string>
 
     <!-- HubGrid -->
-    <string name="hub_grid_resize_widget">Redimensionner le widget</string>
     <string name="hub_grid_remove_widget">Retirer le widget</string>
 
     <!-- HubEmptyState -->

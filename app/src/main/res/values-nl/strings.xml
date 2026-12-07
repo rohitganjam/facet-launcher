@@ -997,7 +997,6 @@
     <string name="hub_header_add">Toevoegen</string>
     <string name="action_add">Toevoegen</string>
 
-    <string name="hub_grid_resize_widget">Widget vergroten of verkleinen</string>
     <string name="hub_grid_remove_widget">Widget verwijderen</string>
 
     <string name="hub_empty_state_title">Nog geen widgets</string>

@@ -199,12 +199,16 @@ class HubLandscapeTest {
     }
 
     @Test
-    fun resizingFromTheMenuGrowsTheWidgetAndSavesTheSharedSize() {
+    fun releasingInPlaceThenDraggingTheHandleGrowsTheWidgetAndClosesTheMenu() {
+        // Given a widget released in place: its menu and its handle are both up
         setContent(listOf(placement(id = 1, row = 0)))
         val pitch = pitchPx()
         longPress("hub_widget_tile_1")
         composeRule.onNodeWithTag("hub_widget_tile_1").performTouchInput { up() }
-        composeRule.onNodeWithText("Resize widget").performClick()
+        composeRule.onNodeWithText("Remove widget").assertExists()
+        composeRule.onNodeWithText("Resize widget").assertDoesNotExist()
+
+        // When the handle is dragged one cell right
 
         composeRule.onNodeWithTag("hub_resize_handle_bottom_end").performTouchInput {
             down(center)
@@ -212,7 +216,9 @@ class HubLandscapeTest {
             up()
         }
 
+        // Then it grew and the menu closed
         awaitPlacement(1) { it?.colSpan == 2 && it.rowSpan == 1 }
+        composeRule.onNodeWithText("Remove widget").assertDoesNotExist()
     }
 
     @Test
@@ -220,7 +226,6 @@ class HubLandscapeTest {
         setContent(listOf(placement(id = 1, row = 0)))
         longPress("hub_widget_tile_1")
         composeRule.onNodeWithTag("hub_widget_tile_1").performTouchInput { up() }
-        composeRule.onNodeWithText("Resize widget").performClick()
 
         composeRule.onNodeWithTag("hub_resize_handle_bottom_end").assertExists()
         composeRule.onNodeWithTag("hub_resize_handle_bottom_start").assertDoesNotExist()

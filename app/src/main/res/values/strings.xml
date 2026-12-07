@@ -1110,7 +1110,6 @@
     <string name="action_add">Add</string>
 
     <!-- HubGrid -->
-    <string name="hub_grid_resize_widget">Resize widget</string>
     <string name="hub_grid_remove_widget">Remove widget</string>
 
     <!-- HubEmptyState ("+" reuses facet_carousel_add_glyph; "Add widget" reuses hub_widget_picker_title) -->
