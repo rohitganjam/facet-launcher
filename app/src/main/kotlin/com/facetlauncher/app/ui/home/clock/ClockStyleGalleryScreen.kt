@@ -1,6 +1,21 @@
 package com.facetlauncher.app.ui.home.clock
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import com.facetlauncher.app.ui.theme.LightContent
+import com.facetlauncher.app.ui.theme.homeTextShadow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -81,7 +96,6 @@ import com.facetlauncher.app.ui.theme.Hairline
 import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import com.facetlauncher.app.ui.theme.Muted
-import com.facetlauncher.app.ui.theme.Surface
 import com.facetlauncher.app.ui.theme.SurfaceContainer
 import com.facetlauncher.app.ui.theme.resolve
 import java.time.Clock
@@ -133,7 +147,7 @@ internal class ClockStyleGalleryActions(
 
 /**
  * Stateless clock-style picker. Order: every [ClockTemplateId] as its own selectable card in a horizontally scrolling row under its hints
- * (tapping one selects it and gives it an [Accent] border), then the clock's font, color, time and date controls.
+ * (tapping one selects it and gives it an [Accent] border), then the clock's background, font, color, time and date controls.
  */
 @Composable
 private fun ClockStyleGalleryScreen(
@@ -144,21 +158,29 @@ private fun ClockStyleGalleryScreen(
 ) {
     val controlsEnabled = true
     val sample = rememberClockPreviewSample(uiState.showWeather, uiState.weatherIconStyle)
+    val holes = remember { CardHoles() }
+    val listState = rememberLazyListState()
+    val rowScroll = rememberScrollState()
+    val cardShape = MaterialTheme.shapes.medium
 
     StickyHeaderLayout(
         modifier = modifier,
         header = { SettingsScreenHeader(title = stringResource(R.string.settings_clock_calendar_title), onBack = onBack) },
         content = { headerHeight ->
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(SurfaceContainer)
+                    .fillAroundCards(holes, SurfaceContainer, cardShape) {
+                        listState.firstVisibleItemIndex + listState.firstVisibleItemScrollOffset + rowScroll.value
+                    }
                     .windowInsetsPadding(WindowInsets.systemBars)
+                    .onPlaced { holes.viewport = it }
                     .testTag("clock_style_gallery_list"),
                 contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = headerHeight + 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                item { TemplateCarousel(uiState, controlsEnabled, sample, actions.onTemplateSelect) }
+                item { TemplateCarousel(uiState, controlsEnabled, sample, rowScroll, holes, actions.onTemplateSelect) }
                 item { SectionLabel(R.string.clock_style_clock_section) }
                 item { ClockStyleCard(uiState, controlsEnabled, actions) }
                 item { SectionLabel(R.string.clock_style_position_section) }
@@ -171,6 +193,37 @@ private fun ClockStyleGalleryScreen(
         },
     )
 }
+
+/** Where the template cards are, so the screen's fill can leave the wallpaper showing through each one. */
+private class CardHoles {
+    var outer: LayoutCoordinates? = null
+    var viewport: LayoutCoordinates? = null
+    val cards = mutableMapOf<ClockTemplateId, LayoutCoordinates>()
+    var version by mutableIntStateOf(0)
+}
+
+/**
+ * Fills with [color] everywhere but the template cards. Card positions are read at draw time, and [scroll] reads the scroll
+ * offsets so the holes are redrawn in the same frame the cards move.
+ */
+private fun Modifier.fillAroundCards(holes: CardHoles, color: Color, shape: Shape, scroll: () -> Int): Modifier =
+    onPlaced { holes.outer = it }.drawBehind {
+        scroll()
+        holes.version
+        val outer = holes.outer?.takeIf { it.isAttached }
+        val viewport = holes.viewport?.takeIf { it.isAttached }
+        if (outer == null || viewport == null) {
+            drawRect(color)
+            return@drawBehind
+        }
+        val cards = Path()
+        holes.cards.values.filter { it.isAttached }.forEach { card ->
+            val bounds = outer.localBoundingBoxOf(card, clipBounds = false)
+            cards.addPath(Path().apply { addOutline(shape.createOutline(bounds.size, layoutDirection, this@drawBehind)) }, bounds.topLeft)
+        }
+        val visible = Path().apply { op(cards, Path().apply { addRect(outer.localBoundingBoxOf(viewport, clipBounds = false)) }, PathOperation.Intersect) }
+        clipPath(visible, ClipOp.Difference) { drawRect(color) }
+    }
 
 @Composable
 private fun SectionLabel(@StringRes textRes: Int) {
@@ -185,10 +238,19 @@ private fun TemplateHints() {
     }
 }
 
-/** The clock's font, colors, time format, date style and alignment, all dimmed and inert while a facet inherits. */
+/** The clock's background, then its font, colors, time format and date style. */
 @Composable
 private fun ClockStyleCard(uiState: ClockStyleGalleryUiState, controlsEnabled: Boolean, actions: ClockStyleGalleryActions) {
     SettingsCard {
+        GlassBackgroundRow(
+            title = stringResource(R.string.clock_background),
+            selected = uiState.glass,
+            onSelect = actions.onGlassChange,
+            enabled = controlsEnabled,
+            testTag = "clock_glass_row",
+            includeSolid = true,
+        )
+        CardDivider()
         LabeledDropdownRow(
             title = stringResource(R.string.clock_style_font_label),
             options = ClockFontOption.entries,
@@ -232,15 +294,6 @@ private fun ClockStyleCard(uiState: ClockStyleGalleryUiState, controlsEnabled: B
             onSelect = actions.onDateStyleChange,
             enabled = controlsEnabled,
             testTag = "clock_date_style_row",
-        )
-        CardDivider()
-        GlassBackgroundRow(
-            title = stringResource(R.string.clock_background),
-            selected = uiState.glass,
-            onSelect = actions.onGlassChange,
-            enabled = controlsEnabled,
-            testTag = "clock_glass_row",
-            includeSolid = true,
         )
     }
 }
@@ -312,6 +365,8 @@ private fun TemplateCarousel(
     uiState: ClockStyleGalleryUiState,
     controlsEnabled: Boolean,
     sample: ClockPreviewSample,
+    rowScroll: ScrollState,
+    holes: CardHoles,
     onTemplateSelect: (ClockTemplateId) -> Unit,
 ) {
     val cardMaxWidth = LocalConfiguration.current.screenWidthDp.dp * TEMPLATE_CARD_MAX_WIDTH_FRACTION
@@ -319,12 +374,13 @@ private fun TemplateCarousel(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TemplateHints()
         // The list pads its sides; the row steps out of that padding so the cards scroll edge to edge.
-        Box(modifier = Modifier.fullBleed(LIST_SIDE_PADDING).horizontalScroll(rememberScrollState()).testTag("clock_template_row")) {
+        Box(modifier = Modifier.fullBleed(LIST_SIDE_PADDING).horizontalScroll(rowScroll).testTag("clock_template_row")) {
             EqualSizeRow(spacing = 12.dp, modifier = Modifier.padding(horizontal = LIST_SIDE_PADDING)) { measuring ->
                 ClockTemplateId.entries.forEach { id ->
+                    val placed = if (measuring) Modifier else Modifier.cardHole(holes, id)
                     ClockTemplateCard(
                         id, uiState, controlsEnabled, sample, cardMaxWidth, onTemplateSelect,
-                        modifier = if (id == uiState.templateId) appliedCard else Modifier,
+                        modifier = placed.then(if (id == uiState.templateId) appliedCard else Modifier),
                         tagged = !measuring,
                     )
                 }
@@ -334,6 +390,10 @@ private fun TemplateCarousel(
 }
 
 private val LIST_SIDE_PADDING = 24.dp
+
+/** Registers this card with [holes]; a card that has left the screen is skipped once its coordinates detach. */
+private fun Modifier.cardHole(holes: CardHoles, id: ClockTemplateId): Modifier =
+    onPlaced { holes.cards[id] = it }.onSizeChanged { holes.version++ }
 
 /**
  * A modifier for the applied card that, once, when the gallery opens, scrolls the row so that card sits in the middle of the screen.
@@ -404,7 +464,7 @@ private fun ScaleDownToFit(maxWidth: Dp, modifier: Modifier = Modifier, content:
     }
 }
 
-/** One selectable template: its name, a check while applied, and a live preview in the current style. */
+/** One selectable template, see-through to the wallpaper: its name, a check while applied, and a live preview in the current style. */
 @Composable
 private fun ClockTemplateCard(
     id: ClockTemplateId,
@@ -426,7 +486,6 @@ private fun ClockTemplateCard(
             .widthIn(min = TemplateCardMinWidth, max = cardMaxWidth)
             .fillMaxHeight()
             .clip(shape)
-            .background(Surface, shape)
             .border(width = if (selected) 2.dp else 1.dp, color = if (selected) Accent else Hairline, shape = shape)
             .clickable(enabled = controlsEnabled, onClick = { onTemplateSelect(id) })
             .alpha(if (controlsEnabled) 1f else 0.4f)
@@ -438,7 +497,12 @@ private fun ClockTemplateCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = stringResource(id.displayNameRes), style = MaterialTheme.typography.titleSmall, color = Ink)
+            // On the wallpaper, so styled like Home's own text rather than the screen's.
+            Text(
+                text = stringResource(id.displayNameRes),
+                style = MaterialTheme.typography.titleSmall.copy(shadow = homeTextShadow()),
+                color = LightContent,
+            )
             if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.clock_style_applied), tint = Accent)
         }
         ScaleDownToFit(maxWidth = cardMaxWidth - TemplateCardPadding * 2) { ClockDisplay(
