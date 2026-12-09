@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.PopupProperties
 import com.facetlauncher.app.ui.theme.ErrorColor
 import com.facetlauncher.app.ui.theme.Faint
 import com.facetlauncher.app.ui.theme.Ink
@@ -39,6 +40,7 @@ fun ThemedDropdownMenu(
     offset: DpOffset = DpOffset.Zero,
     shape: Shape = MaterialTheme.shapes.small,
     containerColor: Color = SurfaceContainer,
+    properties: PopupProperties = PopupProperties(focusable = true),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     DropdownMenu(
@@ -48,6 +50,7 @@ fun ThemedDropdownMenu(
         offset = offset,
         shape = shape,
         containerColor = containerColor,
+        properties = properties,
         content = content,
     )
 }

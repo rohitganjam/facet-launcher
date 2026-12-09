@@ -22,6 +22,10 @@ import kotlinx.coroutines.withContext
 /**
  * Facet's own record of which apps are opened from it, the source of Recents, Most used, the pickers' Last used sort and search
  * ranking. It never leaves the device and needs no permission. Private Space launches are not recorded.
+ *
+ * While Usage access is on the reads below use Android's usage statistics instead ([AppUsageStatsRepository]), which also see
+ * apps opened any other way, for the apps of the profile the launcher runs in. A Work Profile app has no statistics, so it
+ * stays on Facet's own record. Without the access, or with no statistics yet, everything is as it was.
  */
 @Singleton
 class LaunchHistoryRepository @Inject constructor(
@@ -31,6 +35,7 @@ class LaunchHistoryRepository @Inject constructor(
     @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
     // Defaulted so tests that don't cover the vault needn't build one; Hilt always supplies it.
     private val appVaultRepository: AppVaultRepository? = null,
+    private val appUsageStats: AppUsageStatsRepository? = null,
 ) {
     suspend fun recordLaunch(app: AppInfo) {
         if (!isRecorded(app) || isVaulted(app)) return
@@ -54,28 +59,57 @@ class LaunchHistoryRepository @Inject constructor(
     /** [excluded] `vaultKey`s are left out before [limit] is applied, so the next apps fill their places. */
     suspend fun getRecentApps(limit: Int, excluded: Set<String> = emptySet()): List<AppInfo> = withContext(defaultDispatcher) {
         val installed = installedByKey().filterValues { it.vaultKey !in excluded }
-        dao.lastLaunches().mapNotNull { installed[key(it.packageName, it.activityName, it.userId)] }.take(limit)
-    }
-
-    /** Most launches in the last [MOST_USED_WINDOW_DAYS] days first; ties go to the most recently opened. */
-    suspend fun getMostUsedApps(limit: Int, excluded: Set<String> = emptySet()): List<AppInfo> = withContext(defaultDispatcher) {
-        val installed = installedByKey().filterValues { it.vaultKey !in excluded }
-        val lastLaunched = dao.lastLaunches().associate { key(it.packageName, it.activityName, it.userId) to it.lastLaunchedAt }
-        dao.launchCountsSince(windowStart())
-            .map { it.key() to it.total }
-            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenByDescending { lastLaunched[it.first] ?: 0L })
-            .mapNotNull { (key, _) -> installed[key] }
+        val launches = dao.lastLaunches()
+        val ownRecents = launches.mapNotNull { installed[key(it.packageName, it.activityName, it.userId)] }
+        val usage = appUsageStats?.snapshot() ?: return@withContext ownRecents.take(limit)
+        // Statistics give a time for the owner profile's apps, Facet's record for the others, so one sort covers both.
+        val ownTimes = launches.associate { key(it.packageName, it.activityName, it.userId) to it.lastLaunchedAt }
+        installed.values
+            .map { app -> app to (if (app.isOwnedBy(usage)) usage.lastUsed[app.packageName] else ownTimes[app.listKey]) }
+            .filter { (_, time) -> (time ?: 0L) > 0L }
+            .sortedByDescending { (_, time) -> time }
+            .map { (app, _) -> app }
+            .distinctBy { it.packageName to it.userHandle.hashCode() }
+            .ifEmpty { ownRecents }
             .take(limit)
     }
 
-    /** When each package was last opened from Facet, across its activities and profiles; a package never opened is absent. */
-    suspend fun getLastUsedTimestamps(): Map<String, Long> =
-        dao.lastLaunches().groupBy { it.packageName }.mapValues { (_, launches) -> launches.maxOf { it.lastLaunchedAt } }
+    /**
+     * Most launches in the last [MOST_USED_WINDOW_DAYS] days first; ties go to the most recently opened. With Usage access on, the
+     * apps with statistics come first by time in the foreground over the same days, then the others in that order.
+     */
+    suspend fun getMostUsedApps(limit: Int, excluded: Set<String> = emptySet()): List<AppInfo> = withContext(defaultDispatcher) {
+        val installed = installedByKey().filterValues { it.vaultKey !in excluded }
+        val lastLaunched = dao.lastLaunches().associate { key(it.packageName, it.activityName, it.userId) to it.lastLaunchedAt }
+        val ownRanking = dao.launchCountsSince(windowStart())
+            .map { it.key() to it.total }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenByDescending { lastLaunched[it.first] ?: 0L })
+            .mapNotNull { (key, _) -> installed[key] }
+        val usage = appUsageStats?.snapshot() ?: return@withContext ownRanking.take(limit)
+        val byUsage = installed.values
+            .filter { it.isOwnedBy(usage) && (usage.foregroundMs[it.packageName] ?: 0L) > 0L }
+            .sortedWith(compareByDescending<AppInfo> { usage.foregroundMs[it.packageName] }.thenByDescending { usage.lastUsed[it.packageName] ?: 0L })
+            .distinctBy { it.packageName to it.userHandle.hashCode() }
+        if (byUsage.isEmpty()) ownRanking.take(limit) else (byUsage + ownRanking.filterNot { it.isOwnedBy(usage) }).take(limit)
+    }
 
+    /** When each package was last opened, across its activities and profiles; a package never opened is absent. With Usage access on, Android's time counts too, so an app opened some other way shows its real time. */
+    suspend fun getLastUsedTimestamps(): Map<String, Long> {
+        val own = dao.lastLaunches().groupBy { it.packageName }.mapValues { (_, launches) -> launches.maxOf { it.lastLaunchedAt } }
+        val usage = appUsageStats?.snapshot() ?: return own
+        return (own.keys + usage.lastUsed.keys).associateWith { maxOf(own[it] ?: 0L, usage.lastUsed[it] ?: 0L) }
+    }
+
+    /** With Usage access on, the open counts of the owner profile's apps come from Android's usage events in place of Facet's own. */
     fun observeSearchSignals(): Flow<SearchSignals> = combine(dao.observeSearchPicks(), dao.observeLaunchCountsSince(windowStart())) { picks, counts ->
+        val ownCounts = counts.associate { it.key() to it.total }
+        val usage = appUsageStats?.snapshot()
+        val usageCounts = usage?.let { snapshot ->
+            installedByKey().values.filter { it.isOwnedBy(snapshot) }.mapNotNull { app -> snapshot.opens[app.packageName]?.let { app.listKey to it } }.toMap()
+        }.orEmpty()
         SearchSignals(
             picks = picks.groupBy { it.query }.mapValues { (_, rows) -> rows.associate { key(it.packageName, it.activityName, it.userId) to it.count } },
-            launchCounts = counts.associate { it.key() to it.total },
+            launchCounts = ownCounts + usageCounts,
         )
     }
 
@@ -85,6 +119,8 @@ class LaunchHistoryRepository @Inject constructor(
 
     /** Opening an app from the App Vault leaves no trace in Recents, Most used or search ranking. */
     private suspend fun isVaulted(app: AppInfo) = appVaultRepository?.vaultedKeys?.first()?.contains(app.vaultKey) == true
+
+    private fun AppInfo.isOwnedBy(usage: AppUsageSnapshot) = userHandle.hashCode() == usage.ownerUserId
 
     private fun isRecorded(app: AppInfo) = app.profile != AppProfile.PRIVATE && app.packageName != FACET_LAUNCHER_PACKAGE_NAME
 

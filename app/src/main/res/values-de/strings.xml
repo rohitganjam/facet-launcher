@@ -589,6 +589,8 @@
     <string name="permission_bluetooth_subtitle">Lässt Automatisierungsregeln für Facetten auf ein gekoppeltes Bluetooth-Gerät reagieren, etwa das Auto, und listet gekoppelte Geräte beim Einrichten einer Regel auf.</string>
     <string name="permission_location_title">Standort</string>
     <string name="permission_location_subtitle">Android verlangt ihn, um den WLAN-Namen für Regeln zu einem bestimmten Netzwerk zu lesen und um das Wetter an deinem Standort zu finden, wenn du „Aktuellen Standort verwenden“ wählst. Facet nutzt ihn für nichts anderes.</string>
+    <string name="permission_usage_access_title">Nutzungszugriff</string>
+    <string name="permission_usage_access_subtitle">Damit Facet „Zuletzt“, „Meistgenutzt“ und die Suche danach ordnet, was du öffnest, und Bildschirmzeit und Entsperrungen zeigt. Android behält die Daten auf deinem Telefon.</string>
 
     <!-- FacetAutomationScreen (Settings → Facets → Facet automation) -->
     <string name="settings_facet_automation_title">Facetten-Automatisierung</string>
@@ -934,6 +936,10 @@
     <string name="widget_sheet_weather_settings_subtitle">Für welchen Ort die Vorhersage gilt</string>
     <string name="widget_sheet_agenda_settings_subtitle">Welche Kalender und Termine angezeigt werden</string>
     <string name="widget_sheet_now_playing_settings_subtitle">Wie es aussieht</string>
+    <string name="widget_sheet_steps_settings_subtitle">Wie es aussieht und das Tagesziel</string>
+    <string name="widget_sheet_water_settings_subtitle">Wie es aussieht und das Tagesziel</string>
+    <string name="widget_sheet_pulse_settings_subtitle">Wie es aussieht und die Tagesziele</string>
+    <string name="widget_sheet_activity_settings_subtitle">Wie es aussieht</string>
     <string name="native_widget_background">Hintergrund</string>
     <string name="native_widget_text">Text</string>
     <string name="widget_text_auto">Wie das Design</string>
@@ -979,7 +985,6 @@
     <string name="action_add">Hinzufügen</string>
 
     <!-- HubGrid -->
-    <string name="hub_grid_resize_widget">Widget-Größe ändern</string>
     <string name="hub_grid_remove_widget">Widget entfernen</string>
 
     <!-- HubEmptyState -->
@@ -1131,7 +1136,8 @@
     <string name="weather_direction_w">W</string>
     <string name="weather_direction_nw">NW</string>
     <string name="clock_accessories_title">Uhr-Zubehör</string>
-    <string name="clock_accessories_summary">Wecker, Akku und Wetter</string>
+    <string name="clock_accessories_summary">Wecker, Akku, Wetter und Aktivität</string>
+    <string name="clock_accessories_common_weather_settings">Allgemeine Wettereinstellungen</string>
     <string name="clock_accessories_show_alarm">Nächsten Wecker anzeigen</string>
     <string name="clock_accessories_show_battery">Akkustand in Prozent anzeigen</string>
     <string name="clock_accessories_show_weather">Wetter anzeigen</string>
@@ -1215,8 +1221,29 @@
     <string name="native_widget_weather">Wetter</string>
     <string name="native_widget_agenda">Termine</string>
     <string name="native_widget_now_playing">Wiedergabe</string>
+    <string name="native_widget_steps">Schritte</string>
+    <string name="native_widget_screen_time">Bildschirmzeit</string>
+    <string name="native_widget_unlocks">Entsperrungen</string>
+    <string name="native_widget_water">Wasser</string>
+    <string name="native_widget_pulse">Puls</string>
+    <string name="native_widget_steps_off">Schrittzählung ist aus</string>
+    <string name="native_widget_usage_off">Nutzungszugriff ist aus</string>
+    <string name="native_widget_steps_goal_line">von %1$s Schritten</string>
+    <string name="native_widget_water_line">Gläser heute</string>
+    <string name="native_widget_steps_goal">Tägliches Schrittziel</string>
+    <string name="native_widget_water_goal">Tägliches Wasserziel (Gläser)</string>
+    <string name="native_widget_water_add">Glas hinzufügen</string>
+    <string name="native_widget_water_remove">Glas entfernen</string>
+    <string name="native_widget_water_hint">Tippe auf das Widget, um ein Glas hinzuzufügen. Doppeltippen entfernt eins.</string>
+    <string name="native_widget_pulse_water_hint">Tippe auf das Widget, um „Heute“ zu öffnen. Dort fügen + und − ein Glas hinzu oder entfernen es.</string>
+    <string name="native_widget_goal_decrease">Ziel senken</string>
+    <string name="native_widget_goal_increase">Ziel erhöhen</string>
     <string name="native_widget_agenda_empty">Keine anstehenden Termine</string>
     <string name="native_widget_media_empty">Keine Wiedergabe</string>
+    <string name="native_widget_media_open_app">Tippen, um %1$s zu öffnen</string>
+    <string name="native_widget_default_player">Standard-Player</string>
+    <string name="native_widget_default_player_hint">Wird geöffnet, wenn du das Widget antippst und nichts abgespielt wird</string>
+    <string name="native_widget_default_player_none">Keiner</string>
     <string name="native_widget_media_access_off">Benachrichtigungszugriff nötig</string>
     <string name="native_widget_picker_section">Facet-Widgets</string>
     <string name="hub_widget_configure">Konfigurieren</string>
@@ -1253,7 +1280,7 @@
     </plurals>
     <string name="dock_background">Dock-Hintergrund</string>
     <string name="list_item_background">Hintergrund der Listeneinträge</string>
-    <string name="clock_background">Hintergrund</string>
+    <string name="clock_background">Uhrhintergrund</string>
     <string name="media_player_background">Hintergrund des Medienplayers</string>
     <string name="glass_style_off">Aus</string>
     <string name="glass_style_frost">Helles Milchglas</string>
@@ -1427,5 +1454,21 @@
     <string name="clock_accessories_allow_usage">Nutzungszugriff erlauben</string>
     <string name="clock_accessories_no_step_counter">Dieses Telefon hat keinen Schrittzähler</string>
     <string name="clock_accessories_allow_activity_subtitle">Nötig, um Ihre Schritte zu zählen</string>
-    <string name="clock_accessories_allow_usage_subtitle">Nötig für Bildschirmzeit und Entsperrungen. Bleibt auf diesem Telefon.</string>
+    <string name="clock_accessories_allow_usage_subtitle">Genutzt für Bildschirmzeit, Entsperrungen sowie Zuletzt und Meistgenutzt. Bleibt auf diesem Telefon.</string>
+    <string name="native_widget_hour_midnight">0</string>
+    <string name="native_widget_hour_six">6</string>
+    <string name="native_widget_hour_noon">12</string>
+    <string name="native_widget_hour_eighteen">18</string>
+    <string name="native_widget_steps_progress">%1$d%% des Ziels · %2$s</string>
+    <string name="native_widget_stat_goal">Ziel</string>
+    <string name="native_widget_stat_most_active">Aktivste Stunde</string>
+    <string name="native_widget_stat_first_unlock">Erstes Entsperren</string>
+    <string name="native_widget_stat_last_unlock">Letztes Entsperren</string>
+    <string name="native_widget_open_wellbeing">Digital Wellbeing öffnen</string>
+    <string name="native_widget_pulse_sheet_title">Heute</string>
+    <string name="native_widget_legend_of">%1$s von %2$s</string>
+    <string name="native_widget_steps_chart_description">Schritte pro Stunde heute, mit der laufenden Summe gegenüber dem Ziel</string>
+    <string name="native_widget_unlocks_chart_description">Entsperrungen pro Stunde heute</string>
+    <string name="native_widget_screen_time_chart_description">Bildschirmzeit pro Stunde heute</string>
+    <string name="native_widget_minutes_axis">%1$dm</string>
 </resources>

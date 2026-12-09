@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,12 +26,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.facetlauncher.app.R
+import com.facetlauncher.app.data.StepsRepository
+import com.facetlauncher.app.data.WaterRepository
+import com.facetlauncher.app.data.model.MediaPlayerChoice
 import com.facetlauncher.app.data.model.NativeWidgetConfig
 import com.facetlauncher.app.data.model.WidgetTextTheme
 import com.facetlauncher.app.data.model.NativeWidgetRef
@@ -38,6 +43,7 @@ import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.data.model.WeatherCity
 import com.facetlauncher.app.data.model.selectsCalendar
 import com.facetlauncher.app.ui.components.GlassBackgroundRow
+import com.facetlauncher.app.ui.components.GoalStepperRow
 import com.facetlauncher.app.ui.components.LabeledDropdownRow
 import com.facetlauncher.app.ui.components.ThemedModalBottomSheet
 import com.facetlauncher.app.ui.components.WeatherLocationPicker
@@ -71,6 +77,8 @@ fun NativeWidgetConfigSheet(
             state = state,
             onDismiss = onDismiss,
             onConfigChange = { config -> viewModel.save(ref, config) },
+            onStepsGoalChange = viewModel::setStepsGoal,
+            onWaterGoalChange = viewModel::setWaterGoal,
         )
     }
 }
@@ -82,6 +90,8 @@ internal fun NativeWidgetConfigContent(
     state: NativeWidgetConfigUiState,
     onDismiss: () -> Unit,
     onConfigChange: (NativeWidgetConfig) -> Unit,
+    onStepsGoalChange: (Int) -> Unit = {},
+    onWaterGoalChange: (Int) -> Unit = {},
 ) {
     ThemedModalBottomSheet(onDismissRequest = onDismiss, skipPartiallyExpanded = true, containerColor = SurfaceContainer) {
         Column(
@@ -93,6 +103,12 @@ internal fun NativeWidgetConfigContent(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(text = stringResource(type.labelRes()), style = MaterialTheme.typography.titleMedium, color = Ink)
+            when (type) {
+                NativeWidgetType.WATER -> WaterHint(R.string.native_widget_water_hint)
+                NativeWidgetType.PULSE -> WaterHint(R.string.native_widget_pulse_water_hint)
+                NativeWidgetType.NOW_PLAYING -> DefaultPlayerRow(config, state.musicApps, onConfigChange)
+                else -> Unit
+            }
             GlassBackgroundRow(
                 title = stringResource(R.string.native_widget_background),
                 selected = config.glass ?: NativeWidgetConfig.DEFAULT_GLASS,
@@ -111,10 +127,34 @@ internal fun NativeWidgetConfigContent(
             when (type) {
                 NativeWidgetType.AGENDA -> AgendaConfig(config, state, onConfigChange)
                 NativeWidgetType.WEATHER -> WeatherConfig(config, state.savedCities, onConfigChange)
-                NativeWidgetType.NOW_PLAYING -> Unit
+                NativeWidgetType.NOW_PLAYING, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS -> Unit
+                NativeWidgetType.STEPS -> StepsGoalRow(state.stepsGoal, onStepsGoalChange)
+                NativeWidgetType.WATER -> WaterGoalRow(state.waterGoal, onWaterGoalChange)
+                NativeWidgetType.PULSE -> {
+                    StepsGoalRow(state.stepsGoal, onStepsGoalChange)
+                    WaterGoalRow(state.waterGoal, onWaterGoalChange)
+                }
             }
         }
     }
+}
+
+/** Now playing: the music app a tap opens while nothing is playing. */
+@Composable
+private fun DefaultPlayerRow(config: NativeWidgetConfig, apps: ImmutableList<MediaPlayerChoice>, onConfigChange: (NativeWidgetConfig) -> Unit) {
+    val chosen = config.mediaPlayer
+    // An app that was chosen and is gone still shows, so the row does not claim "None".
+    val options = listOf<MediaPlayerChoice?>(null) + (apps + listOfNotNull(chosen)).distinctBy { it.packageName }
+    val none = stringResource(R.string.native_widget_default_player_none)
+    LabeledDropdownRow(
+        title = stringResource(R.string.native_widget_default_player),
+        subtitle = stringResource(R.string.native_widget_default_player_hint),
+        options = options,
+        selected = options.firstOrNull { it?.packageName == chosen?.packageName },
+        label = { it?.label ?: none },
+        onSelect = { onConfigChange(config.copy(mediaPlayer = it)) },
+        testTag = "hub_widget_config_default_player",
+    )
 }
 
 /** An Agenda's own calendar settings: all-day events on or off, and which calendars. A new Agenda shows every calendar, calendars added later included. */
@@ -138,7 +178,27 @@ private fun AgendaConfig(config: NativeWidgetConfig, state: NativeWidgetConfigUi
                 modifier = Modifier.testTag("hub_widget_config_all_day"),
             )
         }
-        SectionLabel(stringResource(R.string.hub_widget_config_calendars))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = stringResource(R.string.hub_widget_config_calendars), style = MaterialTheme.typography.labelLarge, color = Muted)
+            // Selects or deselects every calendar at once; indeterminate while only some are chosen.
+            if (state.calendars.isNotEmpty()) {
+                val allState = when (chosen.size) {
+                    state.calendars.size -> ToggleableState.On
+                    0 -> ToggleableState.Off
+                    else -> ToggleableState.Indeterminate
+                }
+                TriStateCheckbox(
+                    state = allState,
+                    onClick = { change(ids = if (allState == ToggleableState.On) emptySet() else state.calendars.map { it.id }.toSet()) },
+                    colors = CheckboxDefaults.colors(checkedColor = Accent),
+                    modifier = Modifier.testTag("hub_widget_config_select_all_calendars"),
+                )
+            }
+        }
         if (state.calendars.isEmpty()) Text(text = stringResource(R.string.hub_widget_config_no_calendars), style = MaterialTheme.typography.bodyMedium, color = Muted)
         state.calendars.forEach { calendar ->
             val selected = calendar.id in chosen
@@ -183,3 +243,31 @@ private fun WeatherConfig(config: NativeWidgetConfig, savedCities: ImmutableList
 private fun SectionLabel(text: String) {
     Text(text = text, style = MaterialTheme.typography.labelLarge, color = Muted, modifier = Modifier.padding(top = 12.dp))
 }
+
+@Composable
+private fun StepsGoalRow(goal: Int, onChange: (Int) -> Unit) = GoalStepperRow(
+    title = stringResource(R.string.native_widget_steps_goal),
+    value = String.format(java.util.Locale.getDefault(), "%,d", goal),
+    onDecrease = { onChange(goal - StepsRepository.GOAL_STEP) },
+    onIncrease = { onChange(goal + StepsRepository.GOAL_STEP) },
+    canDecrease = goal > StepsRepository.MIN_GOAL,
+    canIncrease = goal < StepsRepository.MAX_GOAL,
+    testTag = "hub_widget_config_steps_goal",
+)
+
+/** How to log a glass, which the goal row alone doesn't say. */
+@Composable
+private fun WaterHint(textRes: Int) {
+    Text(text = stringResource(textRes), style = MaterialTheme.typography.bodySmall, color = Muted, modifier = Modifier.padding(bottom = 8.dp).testTag("hub_widget_config_water_hint"))
+}
+
+@Composable
+private fun WaterGoalRow(goal: Int, onChange: (Int) -> Unit) = GoalStepperRow(
+    title = stringResource(R.string.native_widget_water_goal),
+    value = goal.toString(),
+    onDecrease = { onChange(goal - 1) },
+    onIncrease = { onChange(goal + 1) },
+    canDecrease = goal > WaterRepository.MIN_GOAL,
+    canIncrease = goal < WaterRepository.MAX_GOAL,
+    testTag = "hub_widget_config_water_goal",
+)

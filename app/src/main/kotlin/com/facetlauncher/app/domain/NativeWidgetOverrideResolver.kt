@@ -6,6 +6,7 @@ import com.facetlauncher.app.data.LocationRepository
 import com.facetlauncher.app.data.model.CalendarEvent
 import com.facetlauncher.app.data.model.GlassStyle
 import com.facetlauncher.app.data.model.LauncherSettings
+import com.facetlauncher.app.data.model.MediaPlayerChoice
 import com.facetlauncher.app.data.model.NativeWidgetConfig
 import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.data.model.WeatherLocationMode
@@ -32,6 +33,8 @@ data class NativeWidgetOverride(
     val glass: GlassStyle? = null,
     /** The widget's own text colours; `null` follows the launcher's theme. */
     val textTheme: WidgetTextTheme? = null,
+    /** Now playing: the app a tap opens while nothing is playing. */
+    val mediaPlayer: MediaPlayerChoice? = null,
 )
 
 /** One native widget's own setting, as stored: [key] says which widget, [encodedConfig] is what `NativeWidgetConfig` encodes. */
@@ -53,8 +56,9 @@ class NativeWidgetOverrideResolver @Inject constructor(
     suspend fun <K> resolve(widgets: List<NativeWidgetSetting<K>>, settings: LauncherSettings): Map<K, NativeWidgetOverride> =
         widgets.mapNotNull { setting ->
             val config = decodeNativeWidgetConfig(setting.encodedConfig)
-            val override = overrideFor(setting.type, config, settings)?.copy(glass = config.glass, textTheme = config.textTheme)
-                ?: NativeWidgetOverride(glass = config.glass, textTheme = config.textTheme).takeIf { config.glass != null || config.textTheme != null }
+            val override = overrideFor(setting.type, config, settings)?.copy(glass = config.glass, textTheme = config.textTheme, mediaPlayer = config.mediaPlayer)
+                ?: NativeWidgetOverride(glass = config.glass, textTheme = config.textTheme, mediaPlayer = config.mediaPlayer)
+                    .takeIf { config.glass != null || config.textTheme != null || config.mediaPlayer != null }
             override?.let { setting.key to it }
         }.toMap()
 

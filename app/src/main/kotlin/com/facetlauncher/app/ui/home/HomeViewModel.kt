@@ -143,6 +143,11 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { waterRepository.addGlass() }
     }
 
+    /** A double tap on a Water widget: one glass back. */
+    fun removeWaterGlass() {
+        viewModelScope.launch { waterRepository.removeGlass() }
+    }
+
     fun onMediaPrevious() = mediaSessionRepository.skipToPrevious()
 
     fun onMediaPlayPause() = mediaSessionRepository.togglePlayPause()
@@ -150,6 +155,8 @@ class HomeViewModel @Inject constructor(
     fun onMediaNext() = mediaSessionRepository.skipToNext()
 
     fun onMediaOpen() = mediaSessionRepository.openPlayer()
+
+    fun onMediaOpenApp(packageName: String) = mediaSessionRepository.openApp(packageName)
 
     /** Double-tap on empty Home: locks the screen if "Double-tap to lock" is on and its accessibility service is running. */
     fun onEmptySpaceDoubleTap() {

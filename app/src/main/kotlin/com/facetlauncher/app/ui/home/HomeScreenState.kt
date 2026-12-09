@@ -1,6 +1,7 @@
 package com.facetlauncher.app.ui.home
 
 import com.facetlauncher.app.data.model.GlassStyle
+import com.facetlauncher.app.data.model.MediaPlayerChoice
 import com.facetlauncher.app.data.model.WeatherIconStyle
 import com.facetlauncher.app.domain.SavedGridCells
 import com.facetlauncher.app.domain.ListAlignment
@@ -190,6 +191,8 @@ data class HomeMediaState(
     val player: MediaPlayerState? = null,
     val showSkipButtons: Boolean = true,
     val glass: GlassStyle = GlassStyle.OFF,
+    /** A Now playing widget's chosen app, opened by a tap while nothing is playing. */
+    val defaultPlayer: MediaPlayerChoice? = null,
 )
 
 /** Everything `HomeScreen` shows. */
@@ -212,12 +215,16 @@ data class HomeClockActions(
     val onWeatherClick: () -> Unit = {},
     /** A tap on the water item adds a glass. */
     val onWaterClick: () -> Unit = {},
+    /** A double tap on a Water widget takes a glass back. */
+    val onWaterRemove: () -> Unit = {},
     /** A tap on a Weather widget page, and the request to open a widget's settings; both say which widget. */
     val onOpenNativeWeather: (NativeWidgetRef?) -> Unit = {},
     val onConfigureNativeWidget: (NativeWidgetRef) -> Unit = {},
     val onRequestCalendarAccess: () -> Unit = {},
     val onRequestLocationAccess: () -> Unit = {},
     val onRequestNotificationAccess: () -> Unit = {},
+    val onRequestActivityAccess: () -> Unit = {},
+    val onRequestUsageAccess: () -> Unit = {},
     val onBatteryClick: () -> Unit = {},
     /** The clock's own sheet: the full-screen clock style options, and the calendar settings. */
     val onClockStylesClick: () -> Unit = {},
@@ -269,6 +276,8 @@ data class HomeMediaActions(
     val onPlayPause: () -> Unit = {},
     val onNext: () -> Unit = {},
     val onOpen: () -> Unit = {},
+    /** Opens the app with this package name. */
+    val onOpenApp: (String) -> Unit = {},
 )
 
 /** Everything `HomeScreen` can do. */

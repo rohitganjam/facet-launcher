@@ -1,6 +1,14 @@
 package com.facetlauncher.app.ui.home.clock
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
+import org.junit.Assert.assertNotEquals
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -68,11 +76,29 @@ class ClockStyleGalleryScreenTest {
                 ClockStyleGalleryViewModel(SavedStateHandle(mapOf("facetId" to 1L)), settingsRepository, facetRepository, updateClockConfig)
             }
             FacetLauncherTheme {
-                ClockStyleGalleryRoute(onBack = onBack, viewModel = viewModel)
+                Box(modifier = Modifier.fillMaxSize().background(Backdrop)) {
+                    ClockStyleGalleryRoute(onBack = onBack, viewModel = viewModel)
+                }
             }
         }
         composeRule.waitForIdle()
         return settingsRepository to facetRepository
+    }
+
+    @Test
+    fun templateCardsShowWhatIsBehindTheScreenWhileTheGapBesideThemStaysFilled() {
+        // Given the gallery over a backdrop standing in for the wallpaper
+        setContent()
+        val card = composeRule.onNodeWithTag("clock_template_card_${ClockTemplateId.entries.first().name}").getUnclippedBoundsInRoot()
+        val density = composeRule.density.density
+
+        // When the screen is drawn
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+        val y = ((card.top + 10.dp).value * density).toInt()
+
+        // Then the backdrop shows inside the card, below its border, and not in the side margin left of it
+        assertEquals(Backdrop, pixels[((card.left + card.width / 2).value * density).toInt(), y])
+        assertNotEquals(Backdrop, pixels[((card.left - 12.dp).value * density).toInt(), y])
     }
 
     /** The clock's settings in force for the one facet. */
@@ -109,7 +135,7 @@ class ClockStyleGalleryScreenTest {
 
         // Then the template row comes before the clock controls, and every card it holds fits within 60% of the screen
         val rowBottom = composeRule.onNodeWithTag("clock_template_row").getUnclippedBoundsInRoot().bottom
-        val controlsTop = composeRule.onNodeWithTag("clock_font_row").getUnclippedBoundsInRoot().top
+        val controlsTop = composeRule.onNodeWithTag("clock_glass_row").getUnclippedBoundsInRoot().top
         assertTrue("templates above the controls: $rowBottom vs $controlsTop", rowBottom <= controlsTop)
         ClockTemplateId.entries.forEach { id ->
             composeRule.onNodeWithTag("clock_template_card_${id.name}").performScrollTo()
@@ -219,7 +245,8 @@ class ClockStyleGalleryScreenTest {
         // Given the gallery, meridiem off by default
         val (settingsRepository, facetRepository) = setContent()
 
-        // When turning it on
+        // When scrolling to it and turning it on
+        composeRule.onNodeWithTag("clock_style_gallery_list").performScrollToNode(hasTestTag("clock_show_meridiem_toggle"))
         composeRule.onNodeWithTag("clock_show_meridiem_toggle").performClick()
 
         // Then it persists
@@ -278,5 +305,9 @@ class ClockStyleGalleryScreenTest {
         val facet = runBlocking { facetRepository.observeFacets().first().single() }
         assertEquals(com.facetlauncher.app.data.model.ClockAlignment.LEFT, facet.clockAlignment)
         assertEquals(null, facet.clockZoneHeightDp)
+    }
+
+    private companion object {
+        val Backdrop = Color(0xFFFF00FF)
     }
 }

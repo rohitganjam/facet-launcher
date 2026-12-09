@@ -23,6 +23,7 @@ import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.ListContentMode
 import com.facetlauncher.app.data.model.MediaPlayerState
 import com.facetlauncher.app.data.model.PlacedItem
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -64,8 +65,11 @@ class ObserveHomeScreenStateUseCaseTest {
             .also { `when`(it.badgeCounts).thenReturn(MutableStateFlow(emptyMap())) }
         val notificationAccessRepository = mock(NotificationAccessRepository::class.java)
             .also { `when`(it.isGranted()).thenReturn(false) }
-        // Answers whichever demand it is asked with.
-        val observeClockAccessories = mock(ObserveClockAccessoriesUseCase::class.java) {
+        // Answers whichever demand it is asked with, keeping the demand to read back.
+        var askedDemand: Flow<ExtraAccessoryDemand>? = null
+        val observeClockAccessories = mock(ObserveClockAccessoriesUseCase::class.java) { invocation ->
+            @Suppress("UNCHECKED_CAST")
+            askedDemand = invocation.arguments[0] as Flow<ExtraAccessoryDemand>
             flowOf(ClockAccessoryState(nextAlarmMillis = null, batteryPercent = 0, isCharging = false))
         }
 
@@ -343,5 +347,50 @@ class ObserveHomeScreenStateUseCaseTest {
 
         // Then the session is exposed for the widget
         assertEquals(playingTrack, result.mediaPlayer)
+    }
+
+    private fun hubWidget(id: Int, type: NativeWidgetType) = WidgetPlacementEntity(
+        appWidgetId = id, providerPackageName = "", providerClassName = "", row = 0, col = 0, colSpan = 1, rowSpan = 1, nativeWidgetType = type,
+    )
+
+    private suspend fun Fixture.demand(): ExtraAccessoryDemand {
+        useCase().first()
+        return askedDemand!!.first()
+    }
+
+    @Test
+    fun `no clock item and no widget means no activity data is read`() = runTest {
+        // Given a facet whose clock shows none of the activity items and no widget on the Hub
+        val fixture = Fixture()
+        fixture.facetsFlow.value = listOf(Facet(id = 1L, name = "P1", position = 0))
+
+        // Then nothing is asked for
+        assertEquals(ExtraAccessoryDemand(), fixture.demand())
+    }
+
+    @Test
+    fun `a placed Steps widget asks for steps only`() = runTest {
+        // Given a Steps widget on the Hub
+        val fixture = Fixture()
+        fixture.facetsFlow.value = listOf(Facet(id = 1L, name = "P1", position = 0))
+        fixture.hubWidgetsFlow.value = listOf(hubWidget(1, NativeWidgetType.STEPS))
+
+        // Then only the step counter is wanted
+        assertEquals(ExtraAccessoryDemand(steps = true), fixture.demand())
+    }
+
+    @Test
+    fun `a placed Pulse widget asks for everything and Unlocks asks for usage`() = runTest {
+        // Given a Pulse widget on the Hub
+        val fixture = Fixture()
+        fixture.facetsFlow.value = listOf(Facet(id = 1L, name = "P1", position = 0))
+        fixture.hubWidgetsFlow.value = listOf(hubWidget(1, NativeWidgetType.PULSE))
+        assertEquals(ExtraAccessoryDemand(steps = true, usage = true, water = true), fixture.demand())
+
+        // When it is replaced by an Unlocks widget
+        fixture.hubWidgetsFlow.value = listOf(hubWidget(2, NativeWidgetType.UNLOCKS))
+
+        // Then only usage is wanted
+        assertEquals(ExtraAccessoryDemand(usage = true), fixture.demand())
     }
 }

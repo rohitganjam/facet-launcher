@@ -599,6 +599,8 @@
     <string name="permission_bluetooth_subtitle">Permite que as regras de automação de facetas reajam a um dispositivo Bluetooth pareado, como o carro, e lista os dispositivos pareados ao configurar uma regra.</string>
     <string name="permission_location_title">Localização</string>
     <string name="permission_location_subtitle">O Android exige essa permissão para ler o nome da rede Wi-Fi em regras de uma rede específica e para buscar o tempo de onde você está quando escolhe Usar a localização atual. O Facet não a usa para mais nada.</string>
+    <string name="permission_usage_access_title">Acesso ao uso</string>
+    <string name="permission_usage_access_subtitle">Permite que o Facet ordene Recentes, Mais usados e a busca pelo que você abre, e mostre o tempo de tela e os desbloqueios. O Android mantém isso no seu telefone.</string>
 
     <!-- FacetAutomationScreen (Settings → Facets → Facet automation) -->
     <string name="settings_facet_automation_title">Automação de facetas</string>
@@ -950,6 +952,10 @@
     <string name="widget_sheet_weather_settings_subtitle">De onde é a previsão</string>
     <string name="widget_sheet_agenda_settings_subtitle">Que calendários e eventos aparecem</string>
     <string name="widget_sheet_now_playing_settings_subtitle">O aspeto</string>
+    <string name="widget_sheet_steps_settings_subtitle">Aparência e meta diária</string>
+    <string name="widget_sheet_water_settings_subtitle">Aparência e meta diária</string>
+    <string name="widget_sheet_pulse_settings_subtitle">Aparência e metas diárias</string>
+    <string name="widget_sheet_activity_settings_subtitle">Aparência</string>
     <string name="native_widget_background">Fundo</string>
     <string name="native_widget_text">Texto</string>
     <string name="widget_text_auto">Seguir o tema</string>
@@ -996,7 +1002,6 @@
     <string name="action_add">Adicionar</string>
 
     <!-- HubGrid -->
-    <string name="hub_grid_resize_widget">Redimensionar widget</string>
     <string name="hub_grid_remove_widget">Remover widget</string>
 
     <!-- HubEmptyState -->
@@ -1149,7 +1154,8 @@
     <string name="weather_direction_w">O</string>
     <string name="weather_direction_nw">NO</string>
     <string name="clock_accessories_title">Acessórios do relógio</string>
-    <string name="clock_accessories_summary">Alarme, bateria e clima</string>
+    <string name="clock_accessories_summary">Alarme, bateria, clima e atividade</string>
+    <string name="clock_accessories_common_weather_settings">Configurações de clima comuns</string>
     <string name="clock_accessories_show_alarm">Mostrar o próximo alarme</string>
     <string name="clock_accessories_show_battery">Mostrar a porcentagem da bateria</string>
     <string name="clock_accessories_show_weather">Mostrar o clima</string>
@@ -1233,8 +1239,29 @@
     <string name="native_widget_weather">Clima</string>
     <string name="native_widget_agenda">Agenda</string>
     <string name="native_widget_now_playing">Tocando agora</string>
+    <string name="native_widget_steps">Passos</string>
+    <string name="native_widget_screen_time">Tempo de ecrã</string>
+    <string name="native_widget_unlocks">Desbloqueios</string>
+    <string name="native_widget_water">Água</string>
+    <string name="native_widget_pulse">Pulso</string>
+    <string name="native_widget_steps_off">A contagem de passos está desativada</string>
+    <string name="native_widget_usage_off">O acesso ao uso está desativado</string>
+    <string name="native_widget_steps_goal_line">de %1$s passos</string>
+    <string name="native_widget_water_line">copos hoje</string>
+    <string name="native_widget_steps_goal">Meta diária de passos</string>
+    <string name="native_widget_water_goal">Meta diária de água (copos)</string>
+    <string name="native_widget_water_add">Adicionar um copo</string>
+    <string name="native_widget_water_remove">Remover um copo</string>
+    <string name="native_widget_water_hint">Toque no widget para adicionar um copo. Toque duas vezes para remover um.</string>
+    <string name="native_widget_pulse_water_hint">Toque no widget para abrir Hoje, onde + e − adicionam ou removem um copo.</string>
+    <string name="native_widget_goal_decrease">Baixar a meta</string>
+    <string name="native_widget_goal_increase">Aumentar a meta</string>
     <string name="native_widget_agenda_empty">Nenhum evento próximo</string>
     <string name="native_widget_media_empty">Nada tocando</string>
+    <string name="native_widget_media_open_app">Toque para abrir %1$s</string>
+    <string name="native_widget_default_player">Player padrão</string>
+    <string name="native_widget_default_player_hint">Abre ao tocar no widget quando nada está tocando</string>
+    <string name="native_widget_default_player_none">Nenhum</string>
     <string name="native_widget_media_access_off">Acesso às notificações necessário</string>
     <string name="native_widget_picker_section">Widgets do Facet</string>
     <string name="hub_widget_configure">Configurar</string>
@@ -1272,7 +1299,7 @@
     </plurals>
     <string name="dock_background">Fundo do dock</string>
     <string name="list_item_background">Fundo dos itens da lista</string>
-    <string name="clock_background">Fundo</string>
+    <string name="clock_background">Fundo do relógio</string>
     <string name="media_player_background">Fundo do reprodutor</string>
     <string name="glass_style_off">Desativado</string>
     <string name="glass_style_frost">Geada clara</string>
@@ -1447,5 +1474,21 @@
     <string name="clock_accessories_allow_usage">Permitir acesso de utilização</string>
     <string name="clock_accessories_no_step_counter">Este telemóvel não tem contador de passos</string>
     <string name="clock_accessories_allow_activity_subtitle">Necessário para contar os seus passos</string>
-    <string name="clock_accessories_allow_usage_subtitle">Necessário para o tempo de ecrã e os desbloqueios. Fica neste telemóvel.</string>
+    <string name="clock_accessories_allow_usage_subtitle">Usado para o tempo de ecrã, os desbloqueios e Recentes e Mais usadas. Fica neste telemóvel.</string>
+    <string name="native_widget_hour_midnight">0h</string>
+    <string name="native_widget_hour_six">6h</string>
+    <string name="native_widget_hour_noon">12h</string>
+    <string name="native_widget_hour_eighteen">18h</string>
+    <string name="native_widget_steps_progress">%1$d%% da meta · %2$s</string>
+    <string name="native_widget_stat_goal">Meta</string>
+    <string name="native_widget_stat_most_active">Hora mais ativa</string>
+    <string name="native_widget_stat_first_unlock">Primeiro desbloqueio</string>
+    <string name="native_widget_stat_last_unlock">Último desbloqueio</string>
+    <string name="native_widget_open_wellbeing">Abrir Bem-estar digital</string>
+    <string name="native_widget_pulse_sheet_title">Hoje</string>
+    <string name="native_widget_legend_of">%1$s de %2$s</string>
+    <string name="native_widget_steps_chart_description">Passos por hora hoje, com o total acumulado em relação à meta</string>
+    <string name="native_widget_unlocks_chart_description">Desbloqueios por hora hoje</string>
+    <string name="native_widget_screen_time_chart_description">Tempo de ecrã por hora hoje</string>
+    <string name="native_widget_minutes_axis">%1$dm</string>
 </resources>

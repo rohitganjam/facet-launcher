@@ -127,6 +127,10 @@ fun WidgetSheetContent(
                                 NativeWidgetType.WEATHER -> R.string.widget_sheet_weather_settings_subtitle
                                 NativeWidgetType.AGENDA -> R.string.widget_sheet_agenda_settings_subtitle
                                 NativeWidgetType.NOW_PLAYING -> R.string.widget_sheet_now_playing_settings_subtitle
+                                NativeWidgetType.STEPS -> R.string.widget_sheet_steps_settings_subtitle
+                                NativeWidgetType.WATER -> R.string.widget_sheet_water_settings_subtitle
+                                NativeWidgetType.PULSE -> R.string.widget_sheet_pulse_settings_subtitle
+                                NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS -> R.string.widget_sheet_activity_settings_subtitle
                             },
                         ),
                         onClick = onWidgetSettingsClick,

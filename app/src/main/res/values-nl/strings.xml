@@ -588,6 +588,8 @@
     <string name="permission_bluetooth_subtitle">Laat facetautomatiseringsregels reageren op een gekoppeld Bluetooth-apparaat, zoals je auto, en toont gekoppelde apparaten wanneer je er een instelt.</string>
     <string name="permission_location_title">Locatie</string>
     <string name="permission_location_subtitle">Android vereist dit om de naam van het wifinetwerk te lezen voor regels over een bepaald netwerk, en om het weer te vinden waar je bent als je Huidige locatie gebruiken kiest. Facet gebruikt het nergens anders voor.</string>
+    <string name="permission_usage_access_title">Gebruikstoegang</string>
+    <string name="permission_usage_access_subtitle">Laat Facet Recent, Meest gebruikt en zoeken ordenen op wat je opent, en schermtijd en ontgrendelingen tonen. Android houdt dit op je telefoon.</string>
 
     <string name="settings_facet_automation_title">Facetautomatisering</string>
     <string name="settings_facet_automation_none">Geen regels</string>
@@ -919,6 +921,10 @@
     <string name="widget_sheet_weather_settings_subtitle">Waar het weerbericht voor geldt</string>
     <string name="widget_sheet_agenda_settings_subtitle">Welke agenda\'s en afspraken worden getoond</string>
     <string name="widget_sheet_now_playing_settings_subtitle">Hoe het eruitziet</string>
+    <string name="widget_sheet_steps_settings_subtitle">Uiterlijk en dagelijks doel</string>
+    <string name="widget_sheet_water_settings_subtitle">Uiterlijk en dagelijks doel</string>
+    <string name="widget_sheet_pulse_settings_subtitle">Uiterlijk en dagelijkse doelen</string>
+    <string name="widget_sheet_activity_settings_subtitle">Uiterlijk</string>
     <string name="native_widget_background">Achtergrond</string>
     <string name="native_widget_text">Tekst</string>
     <string name="widget_text_auto">Thema volgen</string>
@@ -991,7 +997,6 @@
     <string name="hub_header_add">Toevoegen</string>
     <string name="action_add">Toevoegen</string>
 
-    <string name="hub_grid_resize_widget">Widget vergroten of verkleinen</string>
     <string name="hub_grid_remove_widget">Widget verwijderen</string>
 
     <string name="hub_empty_state_title">Nog geen widgets</string>
@@ -1071,7 +1076,8 @@
     <string name="weather_direction_nw">NW</string>
 
     <string name="clock_accessories_title">Klokaccessoires</string>
-    <string name="clock_accessories_summary">Wekker, batterij en weer</string>
+    <string name="clock_accessories_summary">Wekker, batterij, weer en activiteit</string>
+    <string name="clock_accessories_common_weather_settings">Algemene weerinstellingen</string>
     <string name="clock_accessories_show_alarm">Volgende wekker tonen</string>
     <string name="clock_accessories_show_battery">Batterijpercentage tonen</string>
     <string name="clock_accessories_show_weather">Weer tonen</string>
@@ -1160,8 +1166,29 @@
     <string name="native_widget_weather">Weer</string>
     <string name="native_widget_agenda">Agenda</string>
     <string name="native_widget_now_playing">Nu aan het spelen</string>
+    <string name="native_widget_steps">Stappen</string>
+    <string name="native_widget_screen_time">Schermtijd</string>
+    <string name="native_widget_unlocks">Ontgrendelingen</string>
+    <string name="native_widget_water">Water</string>
+    <string name="native_widget_pulse">Pols</string>
+    <string name="native_widget_steps_off">Stappen tellen staat uit</string>
+    <string name="native_widget_usage_off">Gebruikstoegang staat uit</string>
+    <string name="native_widget_steps_goal_line">van %1$s stappen</string>
+    <string name="native_widget_water_line">glazen vandaag</string>
+    <string name="native_widget_steps_goal">Dagelijks stappendoel</string>
+    <string name="native_widget_water_goal">Dagelijks waterdoel (glazen)</string>
+    <string name="native_widget_water_add">Glas toevoegen</string>
+    <string name="native_widget_water_remove">Glas verwijderen</string>
+    <string name="native_widget_water_hint">Tik op de widget om een glas toe te voegen. Dubbeltik om er een te verwijderen.</string>
+    <string name="native_widget_pulse_water_hint">Tik op de widget om Vandaag te openen, waar + en − een glas toevoegen of verwijderen.</string>
+    <string name="native_widget_goal_decrease">Doel verlagen</string>
+    <string name="native_widget_goal_increase">Doel verhogen</string>
     <string name="native_widget_agenda_empty">Geen aankomende afspraken</string>
     <string name="native_widget_media_empty">Er wordt niets afgespeeld</string>
+    <string name="native_widget_media_open_app">Tik om %1$s te openen</string>
+    <string name="native_widget_default_player">Standaardspeler</string>
+    <string name="native_widget_default_player_hint">Wordt geopend als je op de widget tikt terwijl er niets speelt</string>
+    <string name="native_widget_default_player_none">Geen</string>
     <string name="native_widget_media_access_off">Toegang tot meldingen nodig</string>
     <string name="native_widget_picker_section">Facet-widgets</string>
     <string name="hub_widget_configure">Configureren</string>
@@ -1198,7 +1225,7 @@
     </plurals>
     <string name="dock_background">Dock-achtergrond</string>
     <string name="list_item_background">Achtergrond van lijstitems</string>
-    <string name="clock_background">Achtergrond</string>
+    <string name="clock_background">Klokachtergrond</string>
     <string name="media_player_background">Achtergrond van mediaspeler</string>
     <string name="glass_style_off">Uit</string>
     <string name="glass_style_frost">Lichte vorst</string>
@@ -1372,5 +1399,21 @@
     <string name="clock_accessories_allow_usage">Toegang tot gebruik toestaan</string>
     <string name="clock_accessories_no_step_counter">Deze telefoon heeft geen stappenteller</string>
     <string name="clock_accessories_allow_activity_subtitle">Nodig om je stappen te tellen</string>
-    <string name="clock_accessories_allow_usage_subtitle">Nodig voor schermtijd en ontgrendelingen. Blijft op deze telefoon.</string>
+    <string name="clock_accessories_allow_usage_subtitle">Gebruikt voor schermtijd, ontgrendelingen en Recent en Meest gebruikt. Blijft op deze telefoon.</string>
+    <string name="native_widget_hour_midnight">0u</string>
+    <string name="native_widget_hour_six">6u</string>
+    <string name="native_widget_hour_noon">12u</string>
+    <string name="native_widget_hour_eighteen">18u</string>
+    <string name="native_widget_steps_progress">%1$d%% van het doel · %2$s</string>
+    <string name="native_widget_stat_goal">Doel</string>
+    <string name="native_widget_stat_most_active">Actiefste uur</string>
+    <string name="native_widget_stat_first_unlock">Eerste keer ontgrendeld</string>
+    <string name="native_widget_stat_last_unlock">Laatste keer ontgrendeld</string>
+    <string name="native_widget_open_wellbeing">Digital Wellbeing openen</string>
+    <string name="native_widget_pulse_sheet_title">Vandaag</string>
+    <string name="native_widget_legend_of">%1$s van %2$s</string>
+    <string name="native_widget_steps_chart_description">Stappen per uur vandaag, met het lopende totaal tegenover het doel</string>
+    <string name="native_widget_unlocks_chart_description">Ontgrendelingen per uur vandaag</string>
+    <string name="native_widget_screen_time_chart_description">Schermtijd per uur vandaag</string>
+    <string name="native_widget_minutes_axis">%1$dm</string>
 </resources>

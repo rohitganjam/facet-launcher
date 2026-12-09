@@ -56,4 +56,13 @@ class WaterRepositoryTest {
         repository.setGoal(500)
         assertEquals(WaterRepository.MAX_GOAL, repository.observe().first().goal)
     }
+
+    @Test
+    fun `the goal can be observed on its own`() = runTest {
+        // Given a changed goal
+        repository.setGoal(12)
+
+        // Then it is what the goal flow reports
+        assertEquals(12, repository.observeGoal().first())
+    }
 }

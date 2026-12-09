@@ -69,6 +69,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -224,6 +225,7 @@ internal fun WallpaperContent(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     item { WallpaperPreview(uiState) }
+                    uiState.wallpaperCredit?.let { credit -> item { WallpaperCredit(credit) } }
                     if (uiState.offerCopy) item { CopyOffer(onAcceptOffer, onDeclineOffer) }
                     item { WallpaperStatus(uiState) }
                     if (uiState.otherScreenPrompt.kind != OtherScreenPromptKind.None) item { OtherScreenCard(uiState.otherScreenPrompt, onTakeScreenshot, onDismissOtherScreen) }
@@ -269,6 +271,17 @@ private fun WallpaperPreview(uiState: WallpaperUiState, modifier: Modifier = Mod
             WallpaperBackground(wallpaper = uiState.systemWallpaper, modifier = previewModifier)
         }
     }
+}
+
+/** Who took the photo the wallpaper was made from, with Unsplash's links, under the preview. */
+@Composable
+private fun WallpaperCredit(credit: UnsplashCredit) {
+    Text(
+        text = unsplashCreditText(credit),
+        style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center),
+        color = Muted,
+        modifier = Modifier.fillMaxWidth().testTag("wallpaper_credit"),
+    )
 }
 
 /** Shown after Android's picker changed the wallpaper: Facet can't read it, so glass needs the same image chosen here. */

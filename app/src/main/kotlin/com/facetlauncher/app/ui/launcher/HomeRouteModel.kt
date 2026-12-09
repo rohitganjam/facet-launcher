@@ -145,6 +145,8 @@ internal fun homeRouteScreenActions(
             onRequestCalendarAccess = widgetAccess.requestCalendar,
             onRequestLocationAccess = widgetAccess.requestLocation,
             onRequestNotificationAccess = widgetAccess.requestNotificationAccess,
+            onRequestActivityAccess = widgetAccess.requestActivity,
+            onRequestUsageAccess = widgetAccess.requestUsageAccess,
         ),
     )
 }

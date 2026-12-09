@@ -8,6 +8,7 @@ import com.facetlauncher.app.data.ContactPermissionRepository
 import com.facetlauncher.app.data.DeviceStateRepository
 import com.facetlauncher.app.data.NotificationAccessRepository
 import com.facetlauncher.app.data.SettingsRepository
+import com.facetlauncher.app.data.UsageRepository
 import com.facetlauncher.app.data.model.AutomationPermission
 import com.facetlauncher.app.data.model.LauncherSettings
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +57,7 @@ class PermissionsViewModelTest {
         accessibilityAccessRepository: AccessibilityAccessRepository = mock(AccessibilityAccessRepository::class.java),
         automationPermissionRepository: AutomationPermissionRepository = mock(AutomationPermissionRepository::class.java),
         deviceStateRepository: DeviceStateRepository = mock(DeviceStateRepository::class.java),
+        usageRepository: UsageRepository = mock(UsageRepository::class.java),
     ): PermissionsViewModel {
         `when`(settingsRepository.settings).thenReturn(flowOf(settings))
         // A mocked Context's getString(Int) otherwise returns null — fine for Java callers, but
@@ -72,6 +74,7 @@ class PermissionsViewModelTest {
             accessibilityAccessRepository,
             automationPermissionRepository,
             deviceStateRepository,
+            usageRepository,
         )
     }
 
@@ -105,7 +108,7 @@ class PermissionsViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         val permissions = viewModel.uiState.value.permissions
-        assertEquals(5, permissions.size)
+        assertEquals(6, permissions.size)
 
         val calendar = permissions.single { it.kind == PermissionKind.CALENDAR }
         assertTrue(calendar.isGranted)
@@ -142,6 +145,7 @@ class PermissionsViewModelTest {
                 PermissionKind.NOTIFICATION_ACCESS,
                 PermissionKind.BLUETOOTH,
                 PermissionKind.LOCATION,
+                PermissionKind.USAGE_ACCESS,
             ),
             viewModel.uiState.value.permissions.map { it.kind },
         )

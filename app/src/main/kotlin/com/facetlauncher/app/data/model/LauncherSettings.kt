@@ -261,6 +261,8 @@ data class LauncherSettings(
     val mediaPlayerGlass: GlassStyle = GlassStyle.OFF,
     /** The system wallpaper's id when the glass copy was stored; a different current id means the copy is stale. -1 is none. Not in backups. */
     val wallpaperCopySystemId: Int = -1,
+    /** The Unsplash credit of the photo set as the wallpaper with the copy, shown on the wallpaper screen; `null` for any other wallpaper. Not in backups. */
+    val wallpaperUnsplashCredit: UnsplashCredit? = null,
     /** The user chose "Not now" on the wallpaper-copy prompt, so it is not offered again unprompted. Not in backups. */
     val wallpaperPromptDismissed: Boolean = false,
     /** Lists an app's notifications in its long-press menu. Also needs notification access. */

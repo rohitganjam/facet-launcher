@@ -59,6 +59,8 @@ data class WallpaperUiState(
     val credit: String? = null,
     /** Set while the photo being framed is from Unsplash: it is credited with links instead of [credit]. */
     val unsplash: UnsplashCredit? = null,
+    /** The Unsplash credit of the photo set as the wallpaper, while its copy is current; `null` otherwise. */
+    val wallpaperCredit: UnsplashCredit? = null,
     /** `true` while the picked daily photo is only being looked at, whole, before the fit step. */
     val previewing: Boolean = false,
     /** `true` while the photo being framed is a screenshot of the current wallpaper: it is stored as the copy only, not set as the wallpaper. */
@@ -128,6 +130,7 @@ class WallpaperViewModel @Inject constructor(
             offerCopy = state.offerCopy && (copy == null || stale),
             credit = state.credit,
             unsplash = state.unsplash,
+            wallpaperCredit = settings.wallpaperUnsplashCredit.takeIf { copy != null && !stale },
             previewing = state.previewing,
             copyOnly = state.copyOnly,
             turnsOffDailyWallpaper = daily.enabled && state.picked != null && !state.copyOnly && !state.fromDailyPhoto,
@@ -205,7 +208,7 @@ class WallpaperViewModel @Inject constructor(
             val copyOnly = local.value.copyOnly
             // The image is kept as it is (a daily photo's download too); a screenshot of the wallpaper is not.
             val original = if (copyOnly) null else local.value.pickedBytes?.let { KeptOriginal.Bytes(it) } ?: local.value.pickedUri?.let { KeptOriginal.Picked(it) }
-            val result = if (copyOnly) SetWallpaperResult(useScreenshotAsCopy(photo, visible)) else setWallpaperFromPhoto(photo, visible, includeLock, original)
+            val result = if (copyOnly) SetWallpaperResult(useScreenshotAsCopy(photo, visible)) else setWallpaperFromPhoto(photo, visible, includeLock, original, credit = local.value.unsplash)
             val done = result.set
             if (done && !copyOnly) noteManualWallpaper(fromDailyPhoto = local.value.fromDailyPhoto)
             local.update { (if (done) it.withoutPicked() else it).copy(working = false, failed = !done, originalNotKept = done && !result.originalKept) }

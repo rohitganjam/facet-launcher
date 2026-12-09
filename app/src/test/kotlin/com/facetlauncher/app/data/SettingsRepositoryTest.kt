@@ -1,5 +1,6 @@
 package com.facetlauncher.app.data
 
+import com.facetlauncher.app.data.model.UnsplashCredit
 import com.facetlauncher.app.data.model.SwipeDirection
 import com.facetlauncher.app.data.model.SwipeActions
 import com.facetlauncher.app.data.model.SwipeAction
@@ -689,5 +690,23 @@ class SettingsRepositoryTest {
         // And clearing the id returns it to none
         repository.setWallpaperCopySystemId(-1)
         assertEquals(-1, repository.settings.first().wallpaperCopySystemId)
+    }
+
+    @Test
+    fun `the wallpaper credit persists with the copy id and any later id without one clears it`() = runTest {
+        // Given a repository with no credit
+        val repository = createRepository()
+        assertEquals(null, repository.settings.first().wallpaperUnsplashCredit)
+
+        // When an Unsplash wallpaper is recorded
+        val credit = UnsplashCredit("Alex Doe", "https://unsplash.com/@alex", "photo-1", "https://unsplash.com/photos/p1")
+        repository.setWallpaperCopySystemId(7, credit)
+
+        // Then the credit reads back
+        assertEquals(credit, repository.settings.first().wallpaperUnsplashCredit)
+
+        // And recording a wallpaper without one clears it
+        repository.setWallpaperCopySystemId(8)
+        assertEquals(null, repository.settings.first().wallpaperUnsplashCredit)
     }
 }

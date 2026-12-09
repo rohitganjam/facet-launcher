@@ -57,9 +57,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
+import androidx.compose.ui.window.PopupProperties
+import androidx.activity.compose.BackHandler
 import com.facetlauncher.app.R
 import com.facetlauncher.app.domain.HUB_MAX_ROWS
 import com.facetlauncher.app.ui.components.ThemedDropdownMenu
@@ -89,6 +93,31 @@ internal const val GRAB_SCALE = 1.08f
 internal val AUTO_SCROLL_EDGE_ZONE = 48.dp
 internal const val AUTO_SCROLL_SPEED_PX_PER_FRAME = 14f
 
+/** The widget menu opens alongside resize mode; not focusable, so a touch on a handle reaches it instead of only closing the menu. */
+internal val HUB_WIDGET_MENU_PROPERTIES = PopupProperties(focusable = false)
+
+/** How far the widget menu sits from the widget, above or below, to clear the resize outline's corner arcs. */
+private val HUB_WIDGET_MENU_GAP = 8.dp
+
+/**
+ * Anchors the widget menu to the tile grown by [HUB_WIDGET_MENU_GAP] above and below, so the gap holds whichever
+ * side the menu opens on (a `DropdownMenu` offset only pushes one way). It has no pointer input, so touches pass through.
+ */
+@Composable
+internal fun HubWidgetMenuAnchor(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .layout { measurable, constraints ->
+                val gap = HUB_WIDGET_MENU_GAP.roundToPx()
+                val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, constraints.maxHeight + gap * 2))
+                layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, -gap) }
+            },
+    ) {
+        content()
+    }
+}
+
 /** A resize released on [to] while the widget was saved on [from]; shown until the saved cells change. */
 private data class CommittedResize(val appWidgetId: Int, val from: HubSpan, val to: HubSpan)
 
@@ -104,8 +133,8 @@ private data class CommittedResize(val appWidgetId: Int, val from: HubSpan, val 
  * Long-pressing a tile has two outcomes (see [detectGrabOrResizeGesture]): dragging afterward
  * grabs it (move to a new cell) — see [GRAB_SCALE]/[GRAB_ELEVATION]/[GRAB_LIFT] for the "picked up"
  * feedback, and the drop-target preview rendered below the widgets for where it'll land;
- * releasing without moving instead opens a context menu with options to resize or remove.
- * Resize mode shows one [WidgetResizeHandle] per corner. A drag changes width and height together:
+ * releasing without moving instead turns on resize mode and opens a context menu (configure, remove)
+ * beside it; dragging a handle closes the menu. Resize mode shows one [WidgetResizeHandle] per corner. A drag changes width and height together:
  * a right or bottom edge only changes span, while a left or top edge **also** shifts that edge's
  * col/row, so the opposite corner stays fixed —
  * both resolved by the same [com.facetlauncher.app.domain.ResolveWidgetResizeUseCase], which
@@ -239,6 +268,22 @@ fun HubGrid(
                 delay(RESIZE_SAVE_GRACE_MS)
                 committedResize = null
             }
+        }
+        val startResize: (HubWidgetUi) -> Unit = { widget ->
+            resizingAppWidgetId = widget.appWidgetId
+            resizeDeltaPx = Offset.Zero
+            horizontalResizeEdge = null
+            verticalResizeEdge = null
+            val start = resizeGrid.rectOf(widget.span)
+            resizeScope.launch {
+                resizeRectPx.snapTo(start)
+                resizeVisualId = widget.appWidgetId
+            }
+        }
+        // The menu isn't focusable (see HUB_WIDGET_MENU_PROPERTIES), so Back is handled here: it closes the menu and resize mode.
+        BackHandler(enabled = showContextMenuForAppWidgetId != null) {
+            showContextMenuForAppWidgetId = null
+            resizingAppWidgetId = null
         }
         // Ends a handle drag: saves the snapped cells, and the box glides there from where the finger left it.
         val endResizeDrag: () -> Unit = {
@@ -401,8 +446,11 @@ fun HubGrid(
                                 // below closes over them, and without a key change on resize, this
                                 // coroutine wouldn't restart — so a move commit right after a resize
                                 // would silently re-commit the widget's OLD (pre-resize) span,
-                                // reverting it (see chat history).
-                                .pointerInput(widget.appWidgetId, columns, cellWidthPx, rowHeightPx, baseColSpan, baseRowSpan) {
+                                // reverting it (see chat history). widget.row/col are keys for the
+                                // same reason: the drop cell and the drag's origin are computed from
+                                // them, so a stale pair (after an earlier move) put the preview and
+                                // the drop away from the tile under the finger.
+                                .pointerInput(widget.appWidgetId, widget.row, widget.col, columns, cellWidthPx, rowHeightPx, baseColSpan, baseRowSpan) {
                                     detectGrabOrResizeGesture(
                                         onLongPressHold = {
                                             // A long-press on any tile — including the one
@@ -477,6 +525,7 @@ fun HubGrid(
                                         onReleaseInPlace = {
                                             grabbedAppWidgetId = null
                                             showContextMenuForAppWidgetId = widget.appWidgetId
+                                            if (!widget.isOrphaned) startResize(widget)
                                         },
                                         onTap = { resizingAppWidgetId = null }
                                     )
@@ -538,44 +587,31 @@ fun HubGrid(
                             // instead of near the widget that was actually long-pressed (confirmed
                             // on-device: menu rendered bottom-left regardless of which widget was
                             // pressed — see chat history).
-                            ThemedDropdownMenu(
-                                expanded = showContextMenuForAppWidgetId == widget.appWidgetId,
-                                onDismissRequest = { showContextMenuForAppWidgetId = null },
-                                shape = MaterialTheme.shapes.medium,
-                            ) {
-                                if (widget.nativeWidgetType != null) {
+                            HubWidgetMenuAnchor {
+                                ThemedDropdownMenu(
+                                    expanded = showContextMenuForAppWidgetId == widget.appWidgetId,
+                                    onDismissRequest = { showContextMenuForAppWidgetId = null },
+                                    shape = MaterialTheme.shapes.medium,
+                                    properties = HUB_WIDGET_MENU_PROPERTIES,
+                                ) {
+                                    if (widget.nativeWidgetType != null) {
+                                        ThemedDropdownMenuItem(
+                                            label = stringResource(R.string.hub_grid_configure_widget),
+                                            onClick = {
+                                                showContextMenuForAppWidgetId = null
+                                                nativeWidgets.actions.onConfigure(NativeWidgetRef.Hub(widget.appWidgetId))
+                                            },
+                                        )
+                                    }
                                     ThemedDropdownMenuItem(
-                                        label = stringResource(R.string.hub_grid_configure_widget),
+                                        label = stringResource(R.string.hub_grid_remove_widget),
                                         onClick = {
                                             showContextMenuForAppWidgetId = null
-                                            nativeWidgets.actions.onConfigure(NativeWidgetRef.Hub(widget.appWidgetId))
+                                            onWidgetDroppedOnTrash(widget.appWidgetId)
                                         },
+                                        destructive = true,
                                     )
                                 }
-                                ThemedDropdownMenuItem(
-                                    label = stringResource(R.string.hub_grid_resize_widget),
-                                    onClick = {
-                                        showContextMenuForAppWidgetId = null
-                                        resizingAppWidgetId = widget.appWidgetId
-                                        resizeDeltaPx = Offset.Zero
-                                        horizontalResizeEdge = null
-                                        verticalResizeEdge = null
-                                        val start = resizeGrid.rectOf(widget.span)
-                                        resizeScope.launch {
-                                            resizeRectPx.snapTo(start)
-                                            resizeVisualId = widget.appWidgetId
-                                        }
-                                    },
-                                    enabled = !widget.isOrphaned,
-                                )
-                                ThemedDropdownMenuItem(
-                                    label = stringResource(R.string.hub_grid_remove_widget),
-                                    onClick = {
-                                        showContextMenuForAppWidgetId = null
-                                        onWidgetDroppedOnTrash(widget.appWidgetId)
-                                    },
-                                    destructive = true,
-                                )
                             }
                         }
                     }
@@ -626,6 +662,7 @@ fun HubGrid(
                             WidgetResizeHandle(
                                 corner = corner,
                                 onDrag = { delta ->
+                                    showContextMenuForAppWidgetId = null
                                     horizontalResizeEdge = corner.horizontal
                                     verticalResizeEdge = corner.vertical
                                     resizeDeltaPx += delta

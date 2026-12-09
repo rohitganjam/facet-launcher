@@ -49,11 +49,12 @@ class NativeWidgetStateTest {
     }
 
     @Test
-    fun `small widgets and Now Playing offer no configure entry`() {
-        // A small weather tile and a small agenda strip do not, and Now Playing never does
+    fun `small weather and agenda offer no configure entry but Now Playing always does`() {
+        // A small weather tile and a small agenda strip do not, and Now Playing has its default player at any size
         assertFalse(NativeWidgetType.WEATHER.isConfigurable(80, 80))
         assertFalse(NativeWidgetType.AGENDA.isConfigurable(300, 80))
-        assertFalse(NativeWidgetType.NOW_PLAYING.isConfigurable(300, 300))
+        assertTrue(NativeWidgetType.NOW_PLAYING.isConfigurable(72, 72))
+        assertTrue(NativeWidgetType.NOW_PLAYING.isConfigurable(300, 300))
     }
 
     @Test

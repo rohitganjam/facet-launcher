@@ -19,6 +19,8 @@ fun NativeWidgetType.minSpan(): WidgetSpan = when (this) {
     NativeWidgetType.WEATHER -> WidgetSpan(1, 1)
     NativeWidgetType.AGENDA -> WidgetSpan(2, 1)
     NativeWidgetType.NOW_PLAYING -> WidgetSpan(1, 1)
+    NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER -> WidgetSpan(1, 1)
+    NativeWidgetType.PULSE -> WidgetSpan(2, 2)
 }
 
 /** The span the Hub gives [type] when it is added. */
@@ -26,6 +28,8 @@ fun NativeWidgetType.defaultSpan(): WidgetSpan = when (this) {
     NativeWidgetType.WEATHER -> WidgetSpan(2, 2)
     NativeWidgetType.AGENDA -> WidgetSpan(3, 2)
     NativeWidgetType.NOW_PLAYING -> WidgetSpan(4, 1)
+    NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER -> WidgetSpan(2, 2)
+    NativeWidgetType.PULSE -> WidgetSpan(4, 2)
 }
 
 /** The smallest Home size in dp: the minimum span's size on a nominal Hub grid. */
@@ -34,15 +38,19 @@ fun NativeWidgetType.minSizeDp(): Pair<Int, Int> = minSpan().let { spanDp(it.col
 /** The Home size in dp before the user resizes: the default span's size on a nominal Hub grid. */
 fun NativeWidgetType.defaultSizeDp(): Pair<Int, Int> = defaultSpan().let { spanDp(it.cols) to spanDp(it.rows) }
 
-/** Whether [this] has settings of its own to offer at this size: Weather and Agenda from [WidgetTier.MEDIUM] up, since the small layouts show too little for a choice to matter. */
-fun NativeWidgetType.isConfigurable(widthDp: Int, heightDp: Int): Boolean =
-    this != NativeWidgetType.NOW_PLAYING && tierFor(widthDp, heightDp) != WidgetTier.SMALL
+/** Whether [this] has settings of its own to offer at this size: Weather and Agenda from [WidgetTier.MEDIUM] up, since the small layouts show too little for a choice to matter; the widgets with a goal, and Now playing (its default player), always. */
+fun NativeWidgetType.isConfigurable(widthDp: Int, heightDp: Int): Boolean = when (this) {
+    NativeWidgetType.NOW_PLAYING, NativeWidgetType.STEPS, NativeWidgetType.WATER, NativeWidgetType.PULSE -> true
+    else -> tierFor(widthDp, heightDp) != WidgetTier.SMALL
+}
 
 /** The layout [this] draws in a box of [widthDp] by [heightDp]; Hub tiles and Home pages both ask this, so a size gives the same layout on either. */
 fun NativeWidgetType.tierFor(widthDp: Int, heightDp: Int): WidgetTier = when (this) {
     NativeWidgetType.WEATHER -> weatherTier(widthDp, heightDp)
     NativeWidgetType.AGENDA -> agendaTier(widthDp, heightDp)
     NativeWidgetType.NOW_PLAYING -> nowPlayingTier(widthDp, heightDp)
+    NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER -> activityTier(widthDp, heightDp)
+    NativeWidgetType.PULSE -> if (widthDp >= 220) WidgetTier.LARGE else WidgetTier.SMALL
 }
 
 private fun weatherTier(w: Int, h: Int) = when {
@@ -54,6 +62,13 @@ private fun weatherTier(w: Int, h: Int) = when {
 private fun agendaTier(w: Int, h: Int) = when {
     w >= 220 && h >= 220 -> WidgetTier.LARGE
     h >= 140 -> WidgetTier.MEDIUM
+    else -> WidgetTier.SMALL
+}
+
+/** The activity widgets: a number alone while small, a ring or bar from a 2×2, and a wider card with the goal line beside it. */
+private fun activityTier(w: Int, h: Int) = when {
+    w >= 220 && h >= 140 -> WidgetTier.LARGE
+    w >= 140 && h >= 140 -> WidgetTier.MEDIUM
     else -> WidgetTier.SMALL
 }
 

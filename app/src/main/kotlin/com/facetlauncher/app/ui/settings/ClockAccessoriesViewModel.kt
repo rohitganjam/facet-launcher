@@ -8,6 +8,7 @@ import com.facetlauncher.app.data.LocationRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.StepsRepository
 import com.facetlauncher.app.data.UsageRepository
+import com.facetlauncher.app.data.WaterRepository
 import com.facetlauncher.app.data.model.ClockWidgetConfig
 import com.facetlauncher.app.data.model.Facet
 import com.facetlauncher.app.data.model.LauncherSettings
@@ -37,6 +38,8 @@ data class ClockAccessoriesUiState(
     val activityPermissionGranted: Boolean = false,
     val usageAccessGranted: Boolean = false,
     val stepCounterAvailable: Boolean = true,
+    val stepsGoal: Int = StepsRepository.DEFAULT_GOAL,
+    val waterGoal: Int = WaterRepository.DEFAULT_GOAL,
 ) {
     val clockStyle: ClockWidgetConfig get() = effectiveClockConfig(facet, settings)
     val showAlarm: Boolean get() = clockStyle.showAlarm
@@ -74,6 +77,7 @@ class ClockAccessoriesViewModel @Inject constructor(
     private val updateClockConfig: UpdateClockConfigUseCase,
     private val stepsRepository: StepsRepository,
     private val usageRepository: UsageRepository,
+    private val waterRepository: WaterRepository,
 ) : ViewModel() {
 
     private val facetId: Long = savedStateHandle.get<Long>("facetId") ?: NO_ACTIVE_FACET_ID
@@ -83,8 +87,10 @@ class ClockAccessoriesViewModel @Inject constructor(
         settingsRepository.settings,
         facetRepository.observeFacets(),
         permissionGranted,
-    ) { settings, facets, grants ->
+        combine(stepsRepository.observeGoal(), waterRepository.observeGoal()) { steps, water -> steps to water },
+    ) { settings, facets, grants, goals ->
         ClockAccessoriesUiState(
+            stepsGoal = goals.first, waterGoal = goals.second,
             facet = facets.find { it.id == facetId }, settings = settings, locationPermissionGranted = grants.location,
             activityPermissionGranted = grants.activity, usageAccessGranted = grants.usage, stepCounterAvailable = grants.stepCounter,
         )
@@ -115,6 +121,14 @@ class ClockAccessoriesViewModel @Inject constructor(
     fun setShowUnlocks(enabled: Boolean) = change { it.copy(showUnlocks = enabled) }
 
     fun setShowWater(enabled: Boolean) = change { it.copy(showWater = enabled) }
+
+    fun setStepsGoal(goal: Int) {
+        viewModelScope.launch { stepsRepository.setGoal(goal) }
+    }
+
+    fun setWaterGoal(goal: Int) {
+        viewModelScope.launch { waterRepository.setGoal(goal) }
+    }
 
     fun setWeatherIconStyle(style: WeatherIconStyle) = change { it.copy(weatherIconStyle = style) }
 

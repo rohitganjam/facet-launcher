@@ -12,6 +12,10 @@
         <intent>
             <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
         </intent>
+        <!-- Now playing's default player: the music apps, which declare a media browser service. -->
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
         <!-- Icon packs (IconPackRepository.ICON_PACK_ACTIONS) — one entry per launcher-theme action they answer to. -->
         <intent>
             <action android:name="org.adw.launcher.THEMES" />

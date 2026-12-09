@@ -12,10 +12,12 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.facetlauncher.app.data.AccessibilityAccessRepository
 import com.facetlauncher.app.data.ContactPermissionRepository
 import com.facetlauncher.app.data.NotificationAccessRepository
+import com.facetlauncher.app.data.UsageRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.ui.testDeviceStateRepository
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import java.io.File
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -47,6 +49,7 @@ class PermissionsScreenTest {
                     AccessibilityAccessRepository(context),
                     FakeAutomationPermissionRepository(context, granted = false),
                     testDeviceStateRepository(context),
+                    UsageRepository(context, Dispatchers.IO),
                 )
             }
             FacetLauncherTheme {
@@ -172,6 +175,7 @@ class PermissionsScreenGrantedTest {
                     AccessibilityAccessRepository(context),
                     FakeAutomationPermissionRepository(context, granted = true),
                     testDeviceStateRepository(context),
+                    UsageRepository(context, Dispatchers.IO),
                 )
             }
             FacetLauncherTheme {

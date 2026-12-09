@@ -76,4 +76,33 @@ class ActivityTrackingTest {
     fun `no events is no screen time`() {
         assertEquals(UsageSummary(0, 0), summarizeUsage(emptyList(), start = 0, now = 30 * minute))
     }
+
+    private val hour = 60 * minute
+
+    @Test
+    fun `usage detail splits unlocks and screen time by hour and finds the first and last unlock`() {
+        // Given a screen on from 00:50 to 01:20 (crossing an hour) and unlocks at 00:50 and 05:10
+        val events = listOf(on(50 * minute), unlock(50 * minute), off(80 * minute), unlock(5 * hour + 10 * minute))
+
+        // When summarised in detail
+        val detail = summarizeUsageDetail(events, start = 0, now = 6 * hour)
+
+        // Then unlocks land in their hours and the 30 minutes split 10 and 20
+        assertEquals(1, detail.unlocksByHour[0])
+        assertEquals(1, detail.unlocksByHour[5])
+        assertEquals(10, detail.screenMinutesByHour[0])
+        assertEquals(20, detail.screenMinutesByHour[1])
+        assertEquals(50 * minute, detail.firstUnlock)
+        assertEquals(5 * hour + 10 * minute, detail.lastUnlock)
+        assertEquals(summarizeUsage(events, 0, 6 * hour), detail.summary)
+    }
+
+    @Test
+    fun `usage detail with no events is empty for all 24 hours`() {
+        val detail = summarizeUsageDetail(emptyList(), start = 0, now = hour)
+
+        assertEquals(List(24) { 0 }, detail.unlocksByHour)
+        assertEquals(List(24) { 0 }, detail.screenMinutesByHour)
+        assertEquals(null, detail.firstUnlock)
+    }
 }

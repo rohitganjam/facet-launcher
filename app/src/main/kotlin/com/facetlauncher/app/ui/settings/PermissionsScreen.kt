@@ -123,6 +123,7 @@ fun PermissionsScreen(
         when (permission.kind) {
             PermissionKind.NOTIFICATION_ACCESS -> onNavigateToNotificationAccessExplanation()
             PermissionKind.ACCESSIBILITY_ACCESS -> onNavigateToAccessibilityAccessExplanation()
+            PermissionKind.USAGE_ACCESS -> context.openUsageAccessSettings()
             else -> runtimePermissions[permission.kind]?.let { request ->
                 val canAskAgain = !permission.hasRequestedBefore ||
                     activity == null ||

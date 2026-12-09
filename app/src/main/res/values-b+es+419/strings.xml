@@ -106,7 +106,8 @@
     <string name="weather_no_location">Activa la ubicación para ver el clima aquí.</string>
     <string name="weather_no_city">Elige una ciudad para ver su clima.</string>
     <string name="weather_empty">Aún no hay datos del clima</string>
-    <string name="clock_accessories_summary">Alarma, batería y clima</string>
+    <string name="clock_accessories_summary">Alarma, batería, clima y actividad</string>
+    <string name="clock_accessories_common_weather_settings">Ajustes de clima comunes</string>
     <string name="clock_accessories_show_weather">Mostrar el clima</string>
     <string name="weather_location_showing_for">Mostrando el clima de</string>
     <string name="weather_permission_location_subtitle">Necesario para mostrar el clima de donde estás. Facet solo lee una posición aproximada, y solo mientras Home está abierto.</string>
@@ -126,6 +127,10 @@
     <string name="native_widget_now_playing">Reproduciendo</string>
     <string name="native_widget_agenda_empty">No hay eventos próximos</string>
     <string name="native_widget_media_empty">Nada en reproducción</string>
+    <string name="native_widget_media_open_app">Toca para abrir %1$s</string>
+    <string name="native_widget_default_player">Reproductor predeterminado</string>
+    <string name="native_widget_default_player_hint">Se abre al tocar el widget cuando no se reproduce nada</string>
+    <string name="native_widget_default_player_none">Ninguno</string>
     <string name="native_widget_picker_section">Widgets de Facet</string>
 
     <string name="reset_dock_subtitle">Reemplaza este dock por las apps predeterminadas del dispositivo</string>

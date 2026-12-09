@@ -143,7 +143,7 @@ flowchart TB
     RT["refreshTrigger\nMutableSharedFlow(replay=1)"] --> ALI
     ALI{{"flatMapLatest → observeAppListItems(facet)"}}
     ALI -- "FAVORITES" --> FAV["ObservePlacedItemsUseCase.items(facet.placementTarget(FAVORITES))\n(the facet's own list)"]
-    ALI -- "RECENTS / MOST_USED\n(one-shot flow { emit(...) })" --> US["LaunchHistoryRepository\ngetRecentApps / getMostUsedApps\n(Facet's own launches, Room)"]
+    ALI -- "RECENTS / MOST_USED\n(one-shot flow { emit(...) })" --> US["LaunchHistoryRepository\ngetRecentApps / getMostUsedApps\n(Facet's own launches, Room, or Android's usage statistics while Usage access is on)"]
 
     HID["HiddenAppRepository.observe(activeFacet)"] -- "dropped from the list, dock and Favorites on screen" --> ALI
     HID --> DK
@@ -261,7 +261,7 @@ sequenceDiagram
 | Media session | `MediaSessionRepository.observe()` — `callbackFlow` over `MediaSessionManager.OnActiveSessionsChangedListener` plus a `MediaController.Callback` per session (main-thread handler), gated on `NotificationBadgeRepository.mediaNotificationPackages` (a session only counts while its app has a media notification posted), cold: only subscribed while Home collects and the setting is on and access is granted | `ObserveHomeScreenStateUseCase` (`mediaPlayer`), transport calls via `HomeViewModel` |
 | Calendars | `CalendarRepository.observeCalendarChanges()` — `callbackFlow` over a `ContentObserver` on the calendar provider (and, best effort, the Work Profile's), started once from `FacetApplication`, and only while `READ_CALENDAR` is granted: on revoke (found at start or on an activity resume) the observer is unregistered and the stored calendar colours are cleared | `EnsureCalendarColorsUseCase.keepAssigned()`: a calendar added on the phone gets its colour at once |
 | Battery | `callbackFlow` over `ACTION_BATTERY_CHANGED` sticky broadcast | `ObserveClockAccessoriesUseCase` |
-| Search signals | `LaunchHistoryRepository.observeSearchSignals()` — Room flows over `search_picks` and `app_launch_days` (launch counts since 30 days ago, the window fixed at subscription), combined into `SearchSignals` | `DrawerViewModel.searchSignals` (`stateIn`, `WhileSubscribed`) → drawer app ranking ([12 §2](12-flow-drawer-search-and-app-actions.md)) |
+| Search signals | `LaunchHistoryRepository.observeSearchSignals()` — Room flows over `search_picks` and `app_launch_days` (launch counts since 30 days ago, the window fixed at subscription), combined into `SearchSignals`; while Usage access is on the owner profile's open counts come from `AppUsageStatsRepository` (resume events) instead of `app_launch_days` | `DrawerViewModel.searchSignals` (`stateIn`, `WhileSubscribed`) → drawer app ranking ([12 §2](12-flow-drawer-search-and-app-actions.md)) |
 | Wallpaper colours | `WallpaperPaletteRepository.systemColorChanges` — `callbackFlow` over `WallpaperManager.OnColorsChangedListener` (Home wallpaper only) | `WallpaperBackdropViewModel.palette` |
 | Headphones | `HeadphonesRepository.observeHeadphonesPluggedIn()` — `callbackFlow` over `AudioDeviceCallback` | `DeviceStateRepository` |
 | Wi-Fi | `WifiRepository.observeWifiState(includeSsid)` — synchronous read of current networks, then `ConnectivityManager` network callbacks; the location-info flag is only set when `includeSsid` (a named-network rule) | `DeviceStateRepository` |

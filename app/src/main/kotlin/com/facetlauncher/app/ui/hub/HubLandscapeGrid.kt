@@ -11,6 +11,7 @@ import com.facetlauncher.app.ui.nativewidget.NativeWidget
 import com.facetlauncher.app.domain.minSpan
 import android.appwidget.AppWidgetHostView
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
@@ -67,6 +68,7 @@ import com.facetlauncher.app.ui.components.ThemedDropdownMenu
 import com.facetlauncher.app.ui.components.ThemedDropdownMenuItem
 import com.facetlauncher.app.ui.theme.Accent
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -213,7 +215,6 @@ private class LandscapeGridState(val scrollState: ScrollState) {
 
     /** Starts resize mode once the drawn box holds the widget's rect, so it never shows a stale one. */
     suspend fun startResize(widget: HubLandscapeWidgetUi, geometry: LandscapeGeometry) {
-        menuForId = null
         resizingId = widget.appWidgetId
         resizeDeltaPx = Offset.Zero
         resizeRectPx.snapTo(geometry.resizeGrid.rectOf(widget.span))
@@ -226,6 +227,7 @@ private class LandscapeGridState(val scrollState: ScrollState) {
 
     /** One resize drag step; a growing right edge near the viewport edge scrolls the grid. */
     fun resizeBy(delta: Offset, widget: HubLandscapeWidgetUi, geometry: LandscapeGeometry) {
+        menuForId = null
         resizeDragging = true
         resizeDeltaPx += delta
         if (delta.x == 0f) return
@@ -265,7 +267,7 @@ private class LandscapeGridState(val scrollState: ScrollState) {
  *
  * The gestures match [HubGrid]'s: a long press then drag lifts a widget and drops it into the flow
  * at the cell it lands on ([onWidgetDrop], which reorders, since landscape positions follow the
- * order); a long press released in place opens a menu to resize or remove. A resize here has one
+ * order); a long press released in place turns on resize mode and opens a menu beside it. A resize here has one
  * handle, on the bottom-right corner (the top-left corner is where the flow put it), and
  * its new size is shared with portrait. Dragging near the left or right edge scrolls the grid.
  */
@@ -295,6 +297,11 @@ fun HubLandscapeGrid(
         )
     }
     AutoScrollEffect(gridState)
+    // The menu isn't focusable (see HUB_WIDGET_MENU_PROPERTIES), so Back is handled here: it closes the menu and resize mode.
+    BackHandler(enabled = gridState.menuForId != null) {
+        gridState.menuForId = null
+        gridState.cancelResize()
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val rows = hubLandscapeRows(maxHeight - HUB_LANDSCAPE_VERTICAL_PADDING * 2, gap = HUB_GRID_GAP)
@@ -458,9 +465,10 @@ private fun LandscapeTile(
                 onDrop = onDrop,
                 // Start the glide from where the widget visibly is, not its old cell.
                 onSettleAt = { visibleAt -> scope.launch { animatedOrigin.snapTo(visibleAt) } },
+                scope = scope,
             ),
     ) {
-        LandscapeTileContent(widget, tileWidth, tileHeight, DpSize(boxWidth, boxHeight), geometry, state, callbacks)
+        LandscapeTileContent(widget, tileWidth, tileHeight, DpSize(boxWidth, boxHeight), state, callbacks)
     }
 }
 
@@ -472,7 +480,7 @@ private fun Modifier.liftedLook(): Modifier = graphicsLayer {
     translationY = -GRAB_LIFT.toPx()
 }
 
-/** Long press then drag grabs the widget; a long press released in place opens its menu. The keys include position and size because the gesture closes over them. */
+/** Long press then drag grabs the widget; a long press released in place opens its menu and resize mode. The keys include position and size because the gesture closes over them. */
 private fun Modifier.landscapeTileGesture(
     widget: HubLandscapeWidgetUi,
     geometry: LandscapeGeometry,
@@ -480,6 +488,7 @@ private fun Modifier.landscapeTileGesture(
     haptics: HapticFeedback,
     onDrop: State<(appWidgetId: Int, dropRow: Int, dropCol: Int) -> Unit>,
     onSettleAt: (Offset) -> Unit,
+    scope: CoroutineScope,
 ): Modifier = pointerInput(widget.appWidgetId, widget.row, widget.col, widget.colSpan, widget.rowSpan, geometry.rows, geometry.pitchPx) {
     val origin = Offset(geometry.pitchPx * widget.col, geometry.pitchPx * widget.row)
     detectGrabOrResizeGesture(
@@ -499,7 +508,10 @@ private fun Modifier.landscapeTileGesture(
             onSettleAt(origin + state.dragOffsetPx)
             state.endDrag()
         },
-        onReleaseInPlace = { state.openMenu(widget.appWidgetId) },
+        onReleaseInPlace = {
+            state.openMenu(widget.appWidgetId)
+            if (!widget.isOrphaned) scope.launch { state.startResize(widget, geometry) }
+        },
         onTap = { state.cancelResize() },
     )
 }
@@ -510,7 +522,6 @@ private fun LandscapeTileContent(
     tileWidth: Dp,
     tileHeight: Dp,
     boxSize: DpSize,
-    geometry: LandscapeGeometry,
     state: LandscapeGridState,
     callbacks: LandscapeCallbacks,
 ) {
@@ -549,22 +560,21 @@ private fun LandscapeTileContent(
         )
     }
 
-    LandscapeWidgetMenu(widget, geometry, state, callbacks)
+    LandscapeWidgetMenu(widget, state, callbacks)
 }
 
 /** The long-press menu of one landscape tile. */
 @Composable
 private fun LandscapeWidgetMenu(
     widget: HubLandscapeWidgetUi,
-    geometry: LandscapeGeometry,
     state: LandscapeGridState,
     callbacks: LandscapeCallbacks,
-) {
-    val scope = rememberCoroutineScope()
+) = HubWidgetMenuAnchor {
     ThemedDropdownMenu(
         expanded = widget.appWidgetId == state.menuForId,
         onDismissRequest = { state.menuForId = null },
         shape = MaterialTheme.shapes.medium,
+        properties = HUB_WIDGET_MENU_PROPERTIES,
     ) {
         if (widget.nativeWidgetType != null) {
             ThemedDropdownMenuItem(
@@ -575,11 +585,6 @@ private fun LandscapeWidgetMenu(
                 },
             )
         }
-        ThemedDropdownMenuItem(
-            label = stringResource(R.string.hub_grid_resize_widget),
-            onClick = { scope.launch { state.startResize(widget, geometry) } },
-            enabled = !widget.isOrphaned,
-        )
         ThemedDropdownMenuItem(
             label = stringResource(R.string.hub_grid_remove_widget),
             onClick = {

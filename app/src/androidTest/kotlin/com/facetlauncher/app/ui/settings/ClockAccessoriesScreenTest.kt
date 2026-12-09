@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollTo
 import com.facetlauncher.app.data.model.ClockStackItem
 import com.facetlauncher.app.data.model.ClockStackItemKind
 import com.facetlauncher.app.data.model.ClockWidgetConfig
@@ -272,5 +273,42 @@ class ClockAccessoriesScreenTest {
         composeRule.onNodeWithTag("clock_accessories_preview").assertExists()
         composeRule.onNodeWithContentDescription("5 of 8 glasses of water today", substring = true).assertExists()
         composeRule.onNodeWithContentDescription("41 unlocks").assertExists()
+    }
+
+    @Test
+    fun theGoalRowsAppearOnlyWhileTheirItemIsOn() {
+        // Given a clock showing steps and water
+        setContent(stateFor(ClockWidgetConfig(showSteps = true, showWater = true)))
+
+        // Then both goals can be set
+        composeRule.onNodeWithTag("accessory_steps_goal").assertExists()
+        composeRule.onNodeWithTag("accessory_water_goal").assertExists()
+    }
+
+    @Test
+    fun noGoalRowsWhileStepsAndWaterAreOff() {
+        setContent(stateFor(ClockWidgetConfig(showSteps = false, showWater = false)))
+
+        composeRule.onNodeWithTag("accessory_steps_goal").assertDoesNotExist()
+        composeRule.onNodeWithTag("accessory_water_goal").assertDoesNotExist()
+    }
+
+    @Test
+    fun theGoalButtonsReportTheNewGoal() {
+        // Given goals of 8000 steps and 8 glasses
+        var steps = 0
+        var water = 0
+        setContent(
+            stateFor(ClockWidgetConfig(showSteps = true, showWater = true)),
+            actions = ClockAccessoriesActions(onStepsGoal = { steps = it }, onWaterGoal = { water = it }),
+        )
+
+        // When raising the step goal and lowering the water goal
+        composeRule.onNodeWithTag("accessory_steps_goal_plus").performScrollTo().performClick()
+        composeRule.onNodeWithTag("accessory_water_goal_minus").performScrollTo().performClick()
+
+        // Then each reports its goal one step on
+        assertEquals(8_500, steps)
+        assertEquals(7, water)
     }
 }

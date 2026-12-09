@@ -9,7 +9,7 @@
 | `DataStore<Preferences>` | `facet_entitlement` (`datastore/facet_entitlement.preferences_pb`) | The cached Pro state (`pro_purchased`; excluded from Android backups and device transfer by `res/xml/data_extraction_rules.xml`), so Pro works offline and at cold start; debug builds also keep `debug_entitlement_mode` here | `PlayEntitlementRepository`, only from an explicit Google Play answer | Same as `facet_settings`; **not** in the backup file, so a restore can never grant Pro |
 | `DataStore<Preferences>` | `facet_automation` (`datastore/facet_automation.preferences_pb`) | Facet-automation bookkeeping: the baseline facet, the ordered active rule ids, the suppressed rule ids (§5.7) | `AutomationStateRepository` (via `ActivateFacetByIdUseCase`) | Same as `facet_settings`; **not** in the backup file |
 | `DataStore<Preferences>` | `facet_vault` (`datastore/facet_vault.preferences_pb`) | The App Vault: the vaulted apps' `vaultKey`s, the salted Keystore-keyed PIN hash, and the failed-attempt and lockout counters (see [23](23-flow-app-vault.md)) | `AppVaultRepository` only | Same as `facet_settings`; **not** in the backup file, and excluded from Android auto backup and device transfer (`data_extraction_rules.xml`, `backup_rules.xml`) |
-| `DataStore<Preferences>` | `facet_activity` (`datastore/facet_activity.preferences_pb`) | The clock's activity items: today's water count (`water_day`, `water_glasses`) and goal (`water_goal`), and the step counter's day baseline (`steps_day`, `steps_baseline`, `steps_carry`, `steps_last`). Never in a backup | `WaterRepository`, `StepsRepository` (`@ActivityDataStore`) |
+| `DataStore<Preferences>` | `facet_activity` (`datastore/facet_activity.preferences_pb`) | The clock's activity items: today's water count (`water_day`, `water_glasses`) and goal (`water_goal`), the step goal (`steps_goal`), and the step counter's day baseline (`steps_day`, `steps_baseline`, `steps_carry`, `steps_last`), and today's steps per hour (`steps_hours_day`, `steps_hours`, 24 comma-separated counts). Never in a backup | `WaterRepository`, `StepsRepository` (`@ActivityDataStore`) |
 | `DataStore<Preferences>` | `facet_daily_wallpaper` (`datastore/facet_daily_wallpaper.preferences_pb`) | The daily wallpaper's settings and progress: on/off, source, Wi-Fi only, Home or Home and lock, the day's check and attempts, the prepared and current photo, the recorded wallpaper ids, the last 30 photos set (§5.8) | `DailyWallpaperRepository` (through `DailyWallpaperCoordinator` and the daily wallpaper use cases) | Same as `facet_settings`; **not** in the backup file |
 | Cache file | `cacheDir/daily_photos/pending.jpg` | The one daily photo prepared and waiting for screen-off, already cut to the screen's shape | `DailyWallpaperRepository` | Until it is set; the system may clear it, which only means it is prepared again |
 | System `AppWidgetService` | Android framework, keyed by `HUB_APP_WIDGET_HOST_ID = 1024` | Which `appWidgetId`s are bound to which providers for this host | `LauncherAppWidgetHost` via `AppWidgetRepository` (allocate/bind/delete) | App data clear **does not** clear it → orphan detection in `ObserveHubStateUseCase` |
@@ -281,7 +281,7 @@ erDiagram
   repositories never have to clean up children manually.
 - **Launch history stands alone.** `app_launches`, `app_launch_days` and `search_picks` have no foreign keys; they are keyed by
   component and `userId` like the placements, and `CleanUpUninstalledAppsUseCase` clears them on uninstall or profile removal. They
-  are left out of the backup file. Private Space apps and Facet itself are never recorded (`LaunchHistoryRepository.isRecorded`).
+  are left out of the backup file. Private Space apps and Facet itself are never recorded (`LaunchHistoryRepository.isRecorded`). With Usage access on, Recents, Most used, last-used times and search open counts read Android's usage statistics for the owner profile's apps instead (`AppUsageStatsRepository`, nothing stored); a Work Profile app has no statistics there and keeps using this table, and without the access or without statistics nothing changes. Vaulted apps stay out because the lists only draw from `AppRepository.getInstalledApps()`.
 - **Custom icons stand alone too.** `icon_overrides` is keyed the same way, one row per app, launcher-wide. A restored row
   whose profile isn't on the device keeps `userId = -1` and matches by `profile` ([22](22-flow-custom-icons.md)).
 
@@ -574,6 +574,7 @@ erDiagram
         boolean show_media_skip_buttons "default true"
         string media_player_glass_style "GlassStyle, default OFF"
         int wallpaper_copy_system_id "default -1, not in backups"
+        string wallpaper_unsplash_credit "UnsplashCredit joined by U+001F, absent = none, not in backups"
         boolean wallpaper_prompt_dismissed "default false, not in backups"
         boolean show_notifications_in_app_menu "default true"
         boolean calendar_permission_requested "default false"
@@ -703,7 +704,7 @@ DataStore serialises writes and is main-safe; callers `viewModelScope.launch { }
 | `setShowMediaPlayerOnHome(Boolean)` | `show_media_player_on_home` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setShowMediaSkipButtons(Boolean)` | `show_media_skip_buttons` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setMediaPlayerGlass(GlassStyle)` | `media_player_glass_style` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
-| `setWallpaperCopySystemId(Int)` | `wallpaper_copy_system_id` | set (-1 clears it) | `SetWallpaperFromPhotoUseCase`, `RemoveWallpaperCopyUseCase` |
+| `setWallpaperCopySystemId(Int, UnsplashCredit?)` | `wallpaper_copy_system_id`, `wallpaper_unsplash_credit` | set (-1 clears the id; no credit removes the credit key) | `SetWallpaperFromPhotoUseCase` (passes the Unsplash credit), `UseScreenshotAsWallpaperCopyUseCase`, `RemoveWallpaperCopyUseCase` |
 | `setWallpaperPromptDismissed(Boolean)` | `wallpaper_prompt_dismissed` | set | none yet (the "Not now" choice of the first-use prompt, not built) |
 | `setShowNotificationsInAppMenu(Boolean)` | `show_notifications_in_app_menu` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setCalendarPermissionRequested(Boolean)` | `calendar_permission_requested` | set | `PermissionsViewModel` |
@@ -858,6 +859,7 @@ accessibility grant, and the pair is small enough to set again after a restore.
 | Key | Type | Field | Default | Notes |
 |---|---|---|---|---|
 | `wallpaper_copy_system_id` | Int | `wallpaperCopySystemId` | `-1` | The system wallpaper's `getWallpaperId()` when the glass copy was stored; a different current id means the copy is stale. -1 is none |
+| `wallpaper_unsplash_credit` | String | `wallpaperUnsplashCredit` | none | The Unsplash credit (photographer, profile URL, photo id, photo page URL, joined by U+001F) of the photo set as the wallpaper; shown under the Wallpaper screen's preview while the copy is current, and cleared by any wallpaper set without one |
 | `wallpaper_prompt_dismissed` | Boolean | `wallpaperPromptDismissed` | `false` | The user chose "Not now" on the wallpaper-copy prompt, so it is not offered again unprompted |
 
 #### Permission-prompt bookkeeping

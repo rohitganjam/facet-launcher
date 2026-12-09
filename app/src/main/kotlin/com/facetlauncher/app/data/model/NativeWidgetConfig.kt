@@ -11,6 +11,9 @@ sealed interface WidgetWeatherLocation {
     data class City(val city: WeatherCity) : WidgetWeatherLocation
 }
 
+/** The music app a Now playing widget opens while nothing is playing; [label] is the name it had when chosen. */
+data class MediaPlayerChoice(val packageName: String, val label: String)
+
 /**
  * What one widget Facet draws itself is set to, overriding the launcher-wide setting. A `null` field follows the
  * launcher: [calendarIds] and [showAllDayEvents] for Agenda (an empty set is "no calendars", not "follow"), [weatherLocation] for Weather.
@@ -26,8 +29,10 @@ data class NativeWidgetConfig(
     val glass: GlassStyle? = null,
     /** Which text colours the widget uses; `null` follows the launcher's theme, like [WidgetTextTheme.AUTO]. */
     val textTheme: WidgetTextTheme? = null,
+    /** Now playing: the app a tap opens while nothing is playing; `null` is none. */
+    val mediaPlayer: MediaPlayerChoice? = null,
 ) {
-    val followsLauncher: Boolean get() = calendarIds == null && showAllDayEvents == null && weatherLocation == null && clock == null && glass == null && textTheme == null
+    val followsLauncher: Boolean get() = calendarIds == null && showAllDayEvents == null && weatherLocation == null && clock == null && glass == null && textTheme == null && mediaPlayer == null
 
     companion object {
         val DEFAULT_GLASS = GlassStyle.FROST
@@ -43,6 +48,8 @@ private data class StoredConfig(
     val clock: StoredClock? = null,
     val glass: String? = null,
     val textTheme: String? = null,
+    val playerPackage: String? = null,
+    val playerLabel: String? = null,
 )
 
 /** A clock's settings, every enum by name; a name this version does not know reads as that field's default. */
@@ -87,7 +94,7 @@ private val configJson = Json { ignoreUnknownKeys = true }
 /** The stored form: JSON, or `null` when the widget follows the launcher. */
 fun NativeWidgetConfig.encode(): String? {
     if (followsLauncher) return null
-    return configJson.encodeToString(StoredConfig(calendarIds?.sorted(), showAllDayEvents, weatherLocation?.toStored(), clock?.toStored(), glass?.name, textTheme?.name))
+    return configJson.encodeToString(StoredConfig(calendarIds?.sorted(), showAllDayEvents, weatherLocation?.toStored(), clock?.toStored(), glass?.name, textTheme?.name, mediaPlayer?.packageName, mediaPlayer?.label))
 }
 
 private fun WidgetWeatherLocation.toStored(): StoredWeather = when (this) {
@@ -130,6 +137,7 @@ fun decodeNativeWidgetConfig(encoded: String?): NativeWidgetConfig {
         clock = stored.clock?.toConfig(),
         glass = stored.glass?.let { name -> GlassStyle.entries.firstOrNull { it.name == name } },
         textTheme = stored.textTheme?.let { name -> WidgetTextTheme.entries.firstOrNull { it.name == name } },
+        mediaPlayer = stored.playerPackage?.let { MediaPlayerChoice(it, stored.playerLabel ?: it) },
     )
 }
 

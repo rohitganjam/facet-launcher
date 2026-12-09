@@ -13,6 +13,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -29,8 +30,11 @@ import com.facetlauncher.app.data.CalendarPermissionRepository
 import com.facetlauncher.app.data.LocationRepository
 import com.facetlauncher.app.data.NotificationAccessRepository
 import com.facetlauncher.app.data.SettingsRepository
+import com.facetlauncher.app.data.StepsRepository
+import com.facetlauncher.app.data.UsageRepository
 import com.facetlauncher.app.data.model.WeatherLocationMode
 import com.facetlauncher.app.ui.components.TextActionButton
+import com.facetlauncher.app.ui.settings.openUsageAccessSettings
 import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.data.model.NativeWidgetRef
 import com.facetlauncher.app.domain.NativeWidgetOverride
@@ -55,6 +59,10 @@ data class NativeWidgetAccess(
     val locationMissing: Boolean = false,
     /** Notification access is off, so Now playing can't see what is playing. */
     val notificationsMissing: Boolean = false,
+    /** The step counter is there but the activity recognition permission is off. */
+    val stepsMissing: Boolean = false,
+    /** Usage access is off, so screen time and unlocks can't be read. */
+    val usageMissing: Boolean = false,
 )
 
 /** Whether calendar, location and notification access are on, re-read on [refresh] because none has a grant-change callback. */
@@ -64,6 +72,8 @@ class NativeWidgetAccessViewModel @Inject constructor(
     private val calendarPermissionRepository: CalendarPermissionRepository,
     private val locationRepository: LocationRepository,
     private val notificationAccessRepository: NotificationAccessRepository,
+    private val stepsRepository: StepsRepository,
+    private val usageRepository: UsageRepository,
     observeOverrides: NativeWidgetOverrides,
 ) : ViewModel() {
 
@@ -74,6 +84,8 @@ class NativeWidgetAccessViewModel @Inject constructor(
             calendarMissing = !calendarPermissionRepository.isGranted(),
             locationMissing = settings.weatherLocationMode == WeatherLocationMode.CURRENT && !locationRepository.isPermissionGranted(),
             notificationsMissing = !notificationAccessRepository.isGranted(),
+            stepsMissing = stepsRepository.isAvailable() && !stepsRepository.isGranted(),
+            usageMissing = !usageRepository.isGranted(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NativeWidgetAccess())
 
@@ -96,6 +108,8 @@ data class NativeWidgetAccessControls(
     val overrides: ImmutableMap<NativeWidgetRef, NativeWidgetOverride> = persistentMapOf(),
     /** Not a runtime permission: the route supplies it, since it opens the notification access explanation screen. */
     val requestNotificationAccess: () -> Unit = {},
+    val requestActivity: () -> Unit = {},
+    val requestUsageAccess: () -> Unit = {},
 )
 
 @Composable
@@ -110,11 +124,15 @@ fun rememberNativeWidgetAccess(viewModel: NativeWidgetAccessViewModel = hiltView
     }
     val calendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh() }
     val location = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh() }
+    val activity = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh() }
+    val context = LocalContext.current
     return NativeWidgetAccessControls(
         access = access,
         requestCalendar = { calendar.launch(Manifest.permission.READ_CALENDAR) },
         requestLocation = { location.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
         overrides = overrides,
+        requestActivity = { activity.launch(Manifest.permission.ACTIVITY_RECOGNITION) },
+        requestUsageAccess = { context.openUsageAccessSettings() },
     )
 }
 

@@ -5112,3 +5112,18 @@ A third Daily photos tab, picked by hand.
 - [ ] Try a Play-installed build against the deployed proxy with the Google Cloud project, service account and `play.cloudProjectNumber`.
 - [ ] Before release: Unsplash's reply and production approval, a rate limit on the proxy, privacy policy and Play data safety.
 - [ ] If approved: Unsplash in the daily wallpaper, with its credit on the daily card.
+
+## Health Connect as an optional source for steps and water (future, not approved)
+
+Today steps come from the phone's step counter sensor and water is logged by hand, both kept on the phone; that stays the default. Design, the Health Connect limits and the work list are in [`docs/proposals/health-connect-source.md`](docs/proposals/health-connect-source.md).
+
+- [ ] Build the optional Health Connect source: a Source row per item (Steps read-only; Water with sync and a glass size), a `HealthConnectRepository` behind `StepsRepository` / `WaterRepository`, tests, architecture docs and test registry. Play Console health declarations and the privacy-policy section come first.
+
+## Recents and Most used from usage statistics (direct request)
+
+While Usage access is on, Recents, Most used, the pickers' Last used sort and search open counts read Android's usage statistics (`AppUsageStatsRepository`) in place of Facet's own record; without the access, or without statistics, nothing changes. Most used ranks by time in the foreground over 30 days.
+
+- [x] `AppUsageStatsRepository` and `LaunchHistoryRepository` switching on the access; Work Profile apps stay on Facet's record; vaulted and Private Space apps stay out.
+- [x] Unit tests (`AppUsageStatsRepositoryTest`, `LaunchHistoryRepositoryUsageStatsTest`), architecture docs and test registry.
+- [ ] Privacy policy: Usage access also ranks Recents, Most used and search locally (site repo `build.py`), and the Play usage-access declaration to say so.
+- [ ] Try it on a phone: grant Usage access and check Recents and Most used against real use, and that lists refresh after the access is granted (they are read when the list is built).

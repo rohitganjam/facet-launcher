@@ -120,6 +120,11 @@ flowchart TB
     TILE["HubWidgetTile onSizeChanged"] -- "updateWidgetSize(id, wDp, hDp)" --> OPT["AppWidgetManager.updateAppWidgetOptions\nOPTION_APPWIDGET_MIN/MAX_WIDTH/HEIGHT"]
 ```
 
+- **Long-press then drag** moves a widget; **long-press released in place** turns on resize mode and opens
+  the widget's menu (Configure widget for a widget with settings, Remove widget) together, in portrait and
+  landscape. An orphaned widget gets only the menu. The menu is not focusable (`HUB_WIDGET_MENU_PROPERTIES`),
+  so a touch on a handle reaches it: the drag closes the menu and resizes. Back closes the menu and resize mode;
+  a tap anywhere else in the grid closes both.
 - **While a resize handle is dragged** the widget's box and its handles follow the finger exactly
   (`HubResizeGrid.freeRect` in `HubResizeGeometry.kt`: never below the widget's smallest size or past the
   grid), and an outline (`hub_resize_target_preview`) shows the cells it will take (`snappedSpan`, each
