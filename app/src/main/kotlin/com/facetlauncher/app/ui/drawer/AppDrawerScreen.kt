@@ -272,7 +272,7 @@ Column(
                     tabs = categories.tabs,
                     selected = categories.selected,
                     onSelect = categories.onSelect,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 20.dp),
                 )
             }
 
