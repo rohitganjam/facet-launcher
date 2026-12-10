@@ -139,7 +139,7 @@ private val DATE_CHANGE_ACTIONS = IntentFilter().apply {
 class AppRepository @Inject constructor(
     private val launcherApps: LauncherApps,
     private val userManager: UserManager,
-    @ApplicationContext private val context: Context,
+    @ApplicationContext appContext: Context,
     // Defaulted (rather than required) so the ~90 call sites across the test suite that
     // construct AppRepository directly, without going through Hilt, don't all need updating —
     // Hilt itself always supplies the real @ApplicationScope binding from AppModule regardless of
@@ -155,6 +155,9 @@ class AppRepository @Inject constructor(
     // Defaulted like the ones above; null hides nothing.
     private val appVaultRepository: AppVaultRepository? = null,
 ) {
+    // Receivers register on the application context: one registered on an Activity's is dropped when it is destroyed, and
+    // unregistering it later throws. Hilt already passes the application context, so this only matters to direct callers.
+    private val context: Context = appContext.applicationContext
 
     /**
      * The primary user's own handle is always [AppProfile.PERSONAL]. Any other handle is
@@ -304,6 +307,7 @@ class AppRepository @Inject constructor(
                                 context.packageManager.getPackageInfo(info.applicationInfo.packageName, 0).lastUpdateTime
                             }.getOrDefault(info.firstInstallTime),
                             iconFromPack = fromPack,
+                            systemCategory = info.applicationInfo.category,
                         )
                     }.getOrNull()
                 }

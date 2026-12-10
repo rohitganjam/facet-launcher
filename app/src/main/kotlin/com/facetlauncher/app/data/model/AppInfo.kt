@@ -28,6 +28,8 @@ data class AppInfo(
     val lastUpdateTime: Long = 0L,
     /** [icon] came from the applied icon pack, which gives it its own shape, so it is drawn unclipped. */
     val iconFromPack: Boolean = false,
+    /** `ApplicationInfo.category` as the developer declared it; -1 (`CATEGORY_UNDEFINED`) when the app declares none. */
+    val systemCategory: Int = -1,
 ) {
     /** Unique per installed activity per user — a stable list/reorder key. The same app in a Work Profile shares its package and activity, so those two alone collide. */
     val listKey: String get() = "$packageName/$activityName/${userHandle.hashCode()}"

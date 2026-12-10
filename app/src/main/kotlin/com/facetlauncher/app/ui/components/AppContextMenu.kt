@@ -40,6 +40,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -62,6 +63,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
+import com.facetlauncher.app.data.model.AppCategory
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppProfile
 import com.facetlauncher.app.data.model.DrawerPresentation
@@ -162,6 +164,8 @@ fun AppContextMenu(
     /** Non-null only when this menu was opened on an app row *inside* [FolderContentsSheet] — shows "Remove from folder" instead of "Add to folder" (the two never both apply to the same app). */
     removeFromFolderId: Long? = null,
     onRemoveFromFolder: (AppInfo, Long) -> Unit = { _, _ -> },
+    /** Set on the tabs dock's apps: a Category row to move the app to another tab. */
+    categoryChoice: CategoryChoice? = null,
 ) {
     val menu = rememberAppMenuState(app, expanded, onDismissRequest, onRequestQuickAddState)
 
@@ -193,6 +197,7 @@ fun AppContextMenu(
             onDismissRequest = onDismissRequest,
             onOpenApp = onOpenApp,
             onAppInfo = onAppInfo,
+            categoryChoice = categoryChoice,
         )
     }
 
@@ -210,6 +215,7 @@ private fun AppMenuPages(
     onDismissRequest: () -> Unit,
     onOpenApp: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
+    categoryChoice: CategoryChoice? = null,
 ) {
     val notificationsFlow = remember(app.packageName, app.userHandle, appMenuNotifications) { appMenuNotifications.observe(app) }
     val notificationsState by notificationsFlow.collectAsStateWithLifecycle(initialValue = AppNotificationsState(enabled = false))
@@ -244,6 +250,7 @@ private fun AppMenuPages(
                 onDismissRequest = onDismissRequest,
                 onOpenApp = onOpenApp,
                 onAppInfo = onAppInfo,
+                categoryChoice = categoryChoice,
                 onChangeIcon = if (iconEditor != null) {
                     {
                         menu.iconEditing = true
@@ -269,6 +276,7 @@ private fun AppMenuMainRoute(
     onOpenApp: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
     onChangeIcon: (() -> Unit)?,
+    categoryChoice: CategoryChoice? = null,
 ) {
     val context = LocalContext.current
     AppMenuMainPage(
@@ -297,6 +305,7 @@ private fun AppMenuMainRoute(
             appMenuNotifications.onEnableAccess()
         },
         onChangeIcon = onChangeIcon,
+        categoryChoice = categoryChoice,
     )
 }
 
@@ -514,7 +523,6 @@ private fun placementActionsFor(
     onRemoveFromFolder: (AppInfo, Long) -> Unit,
     onAddToFolder: () -> Unit,
 ): ImmutableList<PlacementActionUi> {
-    val favoritesName = stringResource(R.string.quick_placement_favorites)
     val dockName = stringResource(R.string.quick_placement_dock)
     val addToFolderLabel = stringResource(R.string.folder_add_to_folder)
     val removeFromFolderLabel = stringResource(R.string.folder_remove_from_folder)
@@ -523,7 +531,7 @@ private fun placementActionsFor(
     return buildList {
         quickAddState.favoritesAction?.let { action ->
             add(
-                quickPlacementTile("app_context_menu_add_to_favorites", Icons.Outlined.StarBorder, quickPlacementLabel(action, favoritesName), action) {
+                quickPlacementTile("app_context_menu_add_to_favorites", Icons.Outlined.StarBorder, quickFavoritesLabel(action), action) {
                     onDismissRequest()
                     onFavoritesAction(app, action)
                 },
@@ -700,6 +708,9 @@ private fun AppMenuHeaderName(app: AppInfo, modifier: Modifier = Modifier) {
     )
 }
 
+/** An app's category for the tabs dock: the one shown now and what picking another does. */
+data class CategoryChoice(val current: AppCategory, val onChange: (AppCategory) -> Unit)
+
 /** The sheet's main page: header, then the notifications zone and the placement actions, each behind a hairline and each left out when empty. */
 @Composable
 internal fun AppMenuMainPage(
@@ -715,6 +726,7 @@ internal fun AppMenuMainPage(
     modifier: Modifier = Modifier,
     /** Opens the Change icon page from the header's icon; null keeps the icon opening the app. */
     onChangeIcon: (() -> Unit)? = null,
+    categoryChoice: CategoryChoice? = null,
 ) {
     // Scrolls when the zones don't fit, as at the largest text sizes on a small screen.
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -735,6 +747,21 @@ internal fun AppMenuMainPage(
                 actions = placementActions,
                 modifier = Modifier.padding(horizontal = MENU_SIDE_PADDING, vertical = 16.dp),
             )
+        }
+        if (categoryChoice != null) {
+            CardDivider()
+            // The row insets itself by this local, which is 0 outside a settings card.
+            CompositionLocalProvider(LocalSettingsRowInset provides MENU_SIDE_PADDING) {
+                LabeledDropdownRow(
+                    title = stringResource(R.string.app_menu_category),
+                    options = AppCategory.entries,
+                    selected = categoryChoice.current,
+                    label = { stringResource(it.displayNameRes) },
+                    onSelect = categoryChoice.onChange,
+                    optionLeading = { Icon(it.icon(), contentDescription = null, tint = Muted) },
+                    testTag = "app_context_menu_category_row",
+                )
+            }
         }
     }
 }
@@ -802,6 +829,15 @@ internal fun quickPlacementLabel(action: QuickPlacementAction, listName: String)
     }
     return stringResource(templateRes, listName)
 }
+
+/** [quickPlacementLabel] for Favorites, whose Remove is worded shorter so the tile row keeps fitting. */
+@Composable
+internal fun quickFavoritesLabel(action: QuickPlacementAction): String =
+    if (action is QuickPlacementAction.Remove) {
+        stringResource(R.string.quick_placement_remove_favorite)
+    } else {
+        quickPlacementLabel(action, stringResource(R.string.quick_placement_favorites))
+    }
 
 @Composable
 internal fun AppContextMenuItem(

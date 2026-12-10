@@ -272,10 +272,9 @@
     <string name="onboarding_facets_headline">Mais do que um ecrã inicial</string>
     <string name="onboarding_facets_body">\nAs facetas são esquemas de ecrã inicial separados, cada um com o seu próprio estilo de relógio, calendários, lista de apps, favoritos e dock, se necessário. \n\nDeslize para a esquerda no ecrã inicial para mudar de faceta.\n\nCrie várias facetas para ocasiões diferentes, como trabalho, concentração, pessoal, etc.</string>
     <string name="set_default_launcher_headline">Faça do Facet o seu ecrã inicial</string>
-    <string name="set_default_launcher_body">O Android vai pedir a sua confirmação. Pode voltar ao seu launcher antigo em qualquer altura nas definições.</string>
-    <string name="set_default_launcher_home_app_badge">App de início</string>
+    <string name="set_default_launcher_body">O Android vai pedir a sua confirmação. Pode voltar atrás em qualquer altura nas definições.</string>
     <string name="set_default_launcher_cta">Definir como predefinido</string>
-    <string name="set_default_launcher_permissions_note">As permissões vêm depois, uma de cada vez, apenas quando uma funcionalidade precisar delas.</string>
+    <string name="set_default_launcher_permissions_note">As permissões são pedidas mais tarde, apenas quando uma funcionalidade precisar delas.</string>
 
     <string name="drawer_search_launcher_settings">Definições do launcher</string>
     <string name="drawer_search_system_settings">Definições do sistema</string>

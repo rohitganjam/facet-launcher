@@ -66,6 +66,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -121,6 +122,9 @@ import com.facetlauncher.app.domain.RecentlyChangedAppsUseCase
 import com.facetlauncher.app.domain.RecentlyInstalledAppsUseCase
 import com.facetlauncher.app.domain.GroupedItems
 import com.facetlauncher.app.ui.components.AppContextMenu
+import com.facetlauncher.app.ui.components.CategoryChoice
+import com.facetlauncher.app.data.model.AppCategory
+import com.facetlauncher.app.domain.categoryTabs
 import com.facetlauncher.app.ui.components.AppIcon
 import com.facetlauncher.app.ui.components.AppIconSize
 import com.facetlauncher.app.ui.components.AppMenuNotifications
@@ -185,7 +189,7 @@ private const val EDGE_ZONE_WIDTH_DP = 48
  * sequence indexes the same way regardless of how those items are laid out visually.
  */
 /** How opaque the drawer's theme tint is while there is no wallpaper copy to frost (with one it is frosted glass instead). */
-private const val DRAWER_TINT_OPACITY = 0.7f
+private const val DRAWER_TINT_OPACITY = 0.75f
 
 @Composable
 fun AppDrawerScreen(
@@ -215,8 +219,9 @@ fun AppDrawerScreen(
     /** Injected into `DrawerViewModel`; the default serves previews and tests, which have none. */
     listUseCases: DrawerListUseCases = DrawerListUseCases(RankBySearchRelevanceUseCase(), GroupAppsByLetterUseCase(), RecentlyInstalledAppsUseCase(), RecentlyChangedAppsUseCase()),
 ) {
+    val categories = rememberDrawerCategories(apps, appearance.appCategories, query)
     val browse = rememberDrawerBrowseModel(
-        apps = apps,
+        apps = categories.browseApps,
         workProfiles = workProfiles,
         query = query,
         folderCandidates = folderCandidates,
@@ -262,6 +267,15 @@ Column(
                 modifier = Modifier.weight(1f).then(if (search.isOpen) Modifier.clearAndSetSemantics {} else Modifier),
             )
 
+            if (categories.tabs.isNotEmpty()) {
+                DrawerCategoryTabBar(
+                    tabs = categories.tabs,
+                    selected = categories.selected,
+                    onSelect = categories.onSelect,
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 20.dp),
+                )
+            }
+
             if (searchBar.position == SearchBarPosition.BOTTOM) DrawerSearchBar(searchBar, search.show)
         }
 }
@@ -288,6 +302,25 @@ Column(
 
         ContactConnectionsOverlay(connectionsSheet.contact, connectionsSheet.connections, connectionsSheet.dismiss, connectionsSheet.closedOffScreen)
     }
+}
+
+/** The Categories layout's tabs and the apps of the selected one; with any other layout the tabs are empty and [browseApps] is every app. */
+@Stable
+private class DrawerCategories(val tabs: ImmutableList<AppCategory>, val selected: AppCategory?, val onSelect: (AppCategory) -> Unit, val browseApps: ImmutableList<AppInfo>)
+
+@Composable
+private fun rememberDrawerCategories(apps: ImmutableList<AppInfo>, categories: ImmutableMap<String, AppCategory>?, query: String): DrawerCategories {
+    var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
+    val tabs = remember(apps, categories) {
+        categories?.let { map -> categoryTabs(apps.mapTo(mutableSetOf()) { map[it.packageName] ?: AppCategory.OTHER }).toImmutableList() } ?: persistentListOf()
+    }
+    // The tab last picked while it still has apps, else the first one.
+    val selected = AppCategory.fromName(selectedName)?.takeIf { it in tabs } ?: tabs.firstOrNull()
+    // Searching looks through every app, so only browsing is scoped to the tab.
+    val browseApps = remember(apps, categories, selected, query) {
+        if (categories == null || selected == null || query.isNotBlank()) apps else apps.filter { (categories[it.packageName] ?: AppCategory.OTHER) == selected }.toImmutableList()
+    }
+    return DrawerCategories(tabs, selected, { selectedName = it.name }, browseApps)
 }
 
 /** Whether the search sheet is open and how to open or close it; closing also clears the query. */
@@ -1379,6 +1412,7 @@ private fun DrawerAppRow(
             onCreateFolder = actions.onCreateFolder,
             onAddToFolder = actions.onAddToFolder,
             drawerPresentation = DrawerPresentation.LIST,
+            categoryChoice = categoryChoiceFor(app, appearance, actions),
         )
     }
 }
@@ -1560,6 +1594,7 @@ private fun DrawerGridTile(
             onCreateFolder = actions.onCreateFolder,
             onAddToFolder = actions.onAddToFolder,
             drawerPresentation = DrawerPresentation.GRID,
+            categoryChoice = categoryChoiceFor(app, appearance, actions),
         )
     }
 }
@@ -1675,3 +1710,7 @@ private fun DrawerSearchEmptyStatePreview() {
         DrawerSearchEmptyState(query = "duolingo", appStore = AppStore.PLAY_STORE, onAppStoreSearch = {}, onClearSearch = {})
     }
 }
+
+/** The menu's Category row, only in the Categories layout. */
+private fun categoryChoiceFor(app: AppInfo, appearance: DrawerAppearance, actions: DrawerItemActions): CategoryChoice? =
+    appearance.appCategories?.let { categories -> CategoryChoice(categories[app.packageName] ?: AppCategory.OTHER) { actions.onSetAppCategory(app, it) } }

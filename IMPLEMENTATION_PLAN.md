@@ -5127,3 +5127,24 @@ While Usage access is on, Recents, Most used, the pickers' Last used sort and se
 - [x] Unit tests (`AppUsageStatsRepositoryTest`, `LaunchHistoryRepositoryUsageStatsTest`), architecture docs and test registry.
 - [ ] Privacy policy: Usage access also ranks Recents, Most used and search locally (site repo `build.py`), and the Play usage-access declaration to say so.
 - [ ] Try it on a phone: grant Usage access and check Recents and Most used against real use, and that lists refresh after the access is granted (they are read when the list is built).
+
+## Categories layout for the app drawer (direct request)
+
+A new drawer layout, "Categories": a pill of category icons along the bottom of the app drawer, the selected category's apps as a grid above it. The tabs are automatic categories; folders play no part. No network. (First built on Home's dock by mistake; moved to the drawer and the Home dock work removed.)
+
+Decisions:
+- An app's category comes from, in order: the user's choice, Android's `ApplicationInfo.category` (declared by the developer, so patchy), a few package-name rules, then Other.
+- Only categories that have apps get a tab; searching looks through every app; the selected tab is kept while the screen lives, not stored.
+- Open: whether tab order and hiding tabs are wanted.
+
+Step 1, done:
+- [x] `AppCategory`, `categoryOf` / `groupByCategory` / `categoryTabs`, with unit tests for the order above.
+- [x] Per-app choice: `category_overrides` table (58→59 migration test), repository test, "Category" row in the app menu in the Categories layout, backup field, docs `02`, `12`.
+- [x] `DrawerPresentation.TABS`, the tab bar and the scoped grid in `AppDrawerScreen`; Settings → App Drawer lists it; instrumented tests `AppDrawerCategoriesTest`, `AppMenuCategoryRowTest`.
+- [ ] A DAO test for `CategoryOverrideDao`, and an App Drawer settings preview of the layout.
+
+Step 2, coverage:
+- [ ] A bundled package-to-category list for the popular apps (source and licence to settle first), applied between Android's category and the name rules; app-size and test impact checked.
+- [ ] Try it on a phone and measure how many apps land in Other.
+
+Related, not part of this plan: a one-tap "Suggest folders" from the same categories.

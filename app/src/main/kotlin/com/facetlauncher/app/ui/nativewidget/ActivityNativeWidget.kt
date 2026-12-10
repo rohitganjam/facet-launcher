@@ -391,7 +391,8 @@ private fun PulseWidget(metrics: ImmutableList<Metric>, activity: ActivityWidget
         Modifier.fillMaxSize().semantics(mergeDescendants = true) { contentDescription = description; role = Role.Button }.clickable(onClick = onOpen),
         contentAlignment = Alignment.Center,
     ) {
-        if (tier == WidgetTier.LARGE) {
+        // The legend's longest line ("12,345 of 10,000") needs this much beside the rings; narrower than that, the counts go below them.
+        if (tier == WidgetTier.LARGE && size.width >= PULSE_LEGEND_MIN_WIDTH) {
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 DualRings(outer, inner, StepsColor, WaterColor, (size.height - 24.dp).coerceIn(56.dp, 110.dp))
                 PulseLegend(metrics, activity)
@@ -404,6 +405,8 @@ private fun PulseWidget(metrics: ImmutableList<Metric>, activity: ActivityWidget
         }
     }
 }
+
+private val PULSE_LEGEND_MIN_WIDTH = 280.dp
 
 /** Icon and count pairs, two by two. */
 @Composable

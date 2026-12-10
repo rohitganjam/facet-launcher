@@ -56,6 +56,7 @@ import com.facetlauncher.app.ui.components.ConfirmDialog
 import com.facetlauncher.app.ui.components.FacetScopeBadge
 import com.facetlauncher.app.ui.components.ThemedDropdownMenu
 import com.facetlauncher.app.ui.components.ThemedDropdownMenuItem
+import com.facetlauncher.app.ui.components.quickFavoritesLabel
 import com.facetlauncher.app.ui.components.quickPlacementLabel
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.Folder
@@ -363,7 +364,7 @@ private fun FolderDetailMenu(
         )
         placement.quickAdd.favoritesAction?.let { action ->
             PlacementMenuItem(
-                label = quickPlacementLabel(action, stringResource(R.string.quick_placement_favorites)),
+                label = quickFavoritesLabel(action),
                 icon = Icons.Outlined.StarBorder,
                 facetName = placement.facetName.takeIf { placement.showFacetBadge },
                 tag = "folder_detail_favorites",

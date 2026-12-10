@@ -287,7 +287,7 @@ class AppContextMenuTest {
         )
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Remove from Favorites").assertExists()
+        composeRule.onNodeWithText("Remove Favorite").assertExists()
         composeRule.onNodeWithText("Global").assertDoesNotExist()
         composeRule.onNodeWithTag("app_context_menu_add_to_favorites").performClick()
 
@@ -301,7 +301,7 @@ class AppContextMenuTest {
         setContent(onRequestQuickAddState = { QuickAddState(favoritesAction = QuickPlacementAction.Remove(facetName = "Work")) })
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Remove from Favorites").assertExists()
+        composeRule.onNodeWithText("Remove Favorite").assertExists()
         composeRule.onNodeWithText("Work").assertDoesNotExist()
     }
 

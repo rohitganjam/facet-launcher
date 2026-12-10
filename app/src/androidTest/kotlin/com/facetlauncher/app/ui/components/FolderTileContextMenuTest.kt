@@ -142,7 +142,7 @@ class FolderTileContextMenuTest {
         )
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Remove from Favorites").assertExists()
+        composeRule.onNodeWithText("Remove Favorite").assertExists()
         composeRule.onNodeWithTag("folder_tile_context_menu_add_to_favorites").performClick()
 
         assert(actedFolder == folder)
@@ -235,7 +235,7 @@ class FolderTileContextMenuTest {
         )
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription("Remove from Favorites").assertExists()
+        composeRule.onNodeWithContentDescription("Remove Favorite").assertExists()
         composeRule.onNodeWithContentDescription("Remove from Dock").assertExists()
     }
 }

@@ -75,6 +75,8 @@ data class BackupBundle(
     val automationRules: List<BackupAutomationRule>? = null,
     /** Per-app custom icons. Additive: a backup without it restores none. */
     val iconOverrides: List<BackupIconOverride> = emptyList(),
+    /** The category the user put single apps in, by package name. Additive: a backup without it restores none. */
+    val categoryOverrides: Map<String, String> = emptyMap(),
 )
 
 @Serializable

@@ -127,6 +127,16 @@ class ActivityNativeWidgetTest {
     }
 
     @Test
+    fun pulseKeepsTheCountsBelowTheRingsWhenTooNarrowForALegend() {
+        // Given a Pulse widget tall enough for the large layout but only 227dp wide
+        show(NativeWidgetType.PULSE, size = DpSize(227.dp, 168.dp))
+
+        // Then the counts sit below the rings and there is no legend to overflow
+        composeRule.onNodeWithTag("pulse_legend", useUnmergedTree = true).assertDoesNotExist()
+        listOf("STEPS", "SCREEN_TIME", "UNLOCKS", "WATER").forEach { kind -> composeRule.onNodeWithTag("pulse_$kind", useUnmergedTree = true).assertExists() }
+    }
+
+    @Test
     fun aDoubleTapOnWaterTakesAGlassBack() {
         // Given a Water widget showing 5 of 8
         var added = 0

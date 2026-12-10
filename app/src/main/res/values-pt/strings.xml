@@ -154,6 +154,7 @@
     <string name="folder_no_apps_yet">Ainda não há apps nesta pasta</string>
     <string name="quick_placement_add_to">Adicionar a %1$s</string>
     <string name="quick_placement_remove_from">Remover de %1$s</string>
+    <string name="quick_placement_remove_favorite">Remover favorito</string>
     <string name="quick_placement_full">%1$s: limite atingido</string>
     <string name="quick_placement_favorites">Favoritos</string>
     <string name="quick_placement_dock">Dock</string>
@@ -851,10 +852,9 @@
     <!-- SetDefaultLauncherSheet -->
     <string name="onboarding_later">Mais tarde</string>
     <string name="set_default_launcher_headline">Torne o Facet sua tela inicial</string>
-    <string name="set_default_launcher_body">O Android vai pedir sua confirmação. Você pode voltar ao seu launcher antigo a qualquer momento pelas configurações.</string>
-    <string name="set_default_launcher_home_app_badge">App padrão</string>
+    <string name="set_default_launcher_body">O Android vai pedir sua confirmação. Você pode voltar atrás a qualquer momento pelas configurações.</string>
     <string name="set_default_launcher_cta">Definir como padrão</string>
-    <string name="set_default_launcher_permissions_note">As permissões vêm depois, uma de cada vez, só quando um recurso precisar delas.</string>
+    <string name="set_default_launcher_permissions_note">As permissões são pedidas depois, só quando um recurso precisar delas.</string>
 
     <!-- OnboardingChrome -->
     <string name="onboarding_progress_content_description">Etapa %1$d de %2$d</string>
@@ -1491,4 +1491,13 @@
     <string name="native_widget_unlocks_chart_description">Desbloqueios por hora hoje</string>
     <string name="native_widget_screen_time_chart_description">Tempo de ecrã por hora hoje</string>
     <string name="native_widget_minutes_axis">%1$dm</string>
+
+    <string name="app_category_social">Social</string>
+    <string name="app_category_productivity">Produtividade</string>
+    <string name="app_category_shopping">Compras</string>
+    <string name="app_category_entertainment">Entretenimento</string>
+    <string name="app_category_utilities">Utilitários</string>
+    <string name="app_category_other">Outros</string>
+    <string name="app_menu_category">Categoria</string>
+    <string name="drawer_presentation_tabs">Grupos inteligentes</string>
 </resources>

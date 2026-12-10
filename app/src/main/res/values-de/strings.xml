@@ -154,6 +154,7 @@
     <string name="folder_no_apps_yet">Noch keine Apps in diesem Ordner</string>
     <string name="quick_placement_add_to">Zu %1$s hinzufügen</string>
     <string name="quick_placement_remove_from">Aus %1$s entfernen</string>
+    <string name="quick_placement_remove_favorite">Favorit entfernen</string>
     <string name="quick_placement_full">%1$s: Limit erreicht</string>
     <string name="quick_placement_favorites">Favoriten</string>
     <string name="quick_placement_dock">Dock</string>
@@ -837,10 +838,9 @@
     <!-- SetDefaultLauncherSheet -->
     <string name="onboarding_later">Später</string>
     <string name="set_default_launcher_headline">Mach Facet zu deinem Startbildschirm</string>
-    <string name="set_default_launcher_body">Android bittet dich um Bestätigung. Du kannst jederzeit in den Einstellungen zu deinem alten Launcher zurückwechseln.</string>
-    <string name="set_default_launcher_home_app_badge">Standard-App</string>
+    <string name="set_default_launcher_body">Android bittet dich um Bestätigung. Du kannst jederzeit in den Einstellungen zurückwechseln.</string>
     <string name="set_default_launcher_cta">Als Standard festlegen</string>
-    <string name="set_default_launcher_permissions_note">Berechtigungen kommen später, eine nach der anderen, nur wenn eine Funktion sie benötigt.</string>
+    <string name="set_default_launcher_permissions_note">Berechtigungen werden später abgefragt, nur wenn eine Funktion sie benötigt.</string>
 
     <!-- OnboardingChrome -->
     <string name="onboarding_progress_content_description">Schritt %1$d von %2$d</string>
@@ -1471,4 +1471,13 @@
     <string name="native_widget_unlocks_chart_description">Entsperrungen pro Stunde heute</string>
     <string name="native_widget_screen_time_chart_description">Bildschirmzeit pro Stunde heute</string>
     <string name="native_widget_minutes_axis">%1$dm</string>
+
+    <string name="app_category_social">Soziales</string>
+    <string name="app_category_productivity">Produktivität</string>
+    <string name="app_category_shopping">Einkaufen</string>
+    <string name="app_category_entertainment">Unterhaltung</string>
+    <string name="app_category_utilities">Dienstprogramme</string>
+    <string name="app_category_other">Sonstige</string>
+    <string name="app_menu_category">Kategorie</string>
+    <string name="drawer_presentation_tabs">Intelligente Gruppen</string>
 </resources>

@@ -64,7 +64,7 @@
     <string name="notification_access_explanation_body">Esto necesita acceso a notificaciones, un permiso especial que se concede desde la configuración del sistema; Facet no puede solicitarlo directamente. Solo lee qué apps tienen notificaciones activas y si son silenciosas, además del título, el artista y la carátula de lo que suena; nada sale de tu dispositivo.</string>
     <string name="onboarding_clear_dock_message">Quita todas las apps del dock predeterminado. Puedes volver a agregarlas en cualquier momento.</string>
     <string name="onboarding_clear_favorites_message">Quita todas las apps de tus favoritos predeterminados. Puedes volver a agregarlas en cualquier momento.</string>
-    <string name="set_default_launcher_body">Android te pedirá que confirmes. Puedes volver a tu launcher anterior en cualquier momento desde Configuración.</string>
+    <string name="set_default_launcher_body">Android te pedirá que confirmes. Puedes volver atrás en cualquier momento desde Configuración.</string>
 
     <string name="drawer_search_launcher_settings">Configuración del launcher</string>
     <string name="drawer_search_system_settings">Configuración del sistema</string>

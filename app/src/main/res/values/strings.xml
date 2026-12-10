@@ -187,6 +187,8 @@
     <!-- Shared by AppContextMenu/FolderTileContextMenu's quickPlacementLabel() — %1$s is quick_placement_favorites/quick_placement_dock below. -->
     <string name="quick_placement_add_to">Add to %1$s</string>
     <string name="quick_placement_remove_from">Remove from %1$s</string>
+    <!-- Its own wording, because "Remove from Favorites" needs a third line in the tile row and flips the whole sheet to rows. -->
+    <string name="quick_placement_remove_favorite">Remove Favorite</string>
     <string name="quick_placement_full">%1$s: limit reached</string>
     <string name="quick_placement_favorites">Favorites</string>
     <string name="quick_placement_dock">Dock</string>
@@ -908,10 +910,9 @@
     <!-- SetDefaultLauncherSheet (app row label reuses app_name) -->
     <string name="onboarding_later">Later</string>
     <string name="set_default_launcher_headline">Make Facet your home screen</string>
-    <string name="set_default_launcher_body">Android will ask you to confirm. You can switch back to your old launcher any time from Settings.</string>
-    <string name="set_default_launcher_home_app_badge">Home app</string>
+    <string name="set_default_launcher_body">Android will ask you to confirm. You can switch back any time in Settings.</string>
     <string name="set_default_launcher_cta">Set as default</string>
-    <string name="set_default_launcher_permissions_note">Permissions come later, one at a time, only when a feature needs them.</string>
+    <string name="set_default_launcher_permissions_note">Permissions are asked later, only when a feature needs them.</string>
 
     <!-- OnboardingChrome -->
     <string name="onboarding_progress_content_description">Step %1$d of %2$d</string>
@@ -1560,4 +1561,14 @@
     <string name="native_widget_unlocks_chart_description">Unlocks per hour today</string>
     <string name="native_widget_screen_time_chart_description">Screen time per hour today</string>
     <string name="native_widget_minutes_axis">%1$dm</string>
+
+    <!-- App categories: the bottom-tabs dock's tabs. -->
+    <string name="app_category_social">Social</string>
+    <string name="app_category_productivity">Productivity</string>
+    <string name="app_category_shopping">Shopping</string>
+    <string name="app_category_entertainment">Entertainment</string>
+    <string name="app_category_utilities">Utilities</string>
+    <string name="app_category_other">Other</string>
+    <string name="app_menu_category">Category</string>
+    <string name="drawer_presentation_tabs">Smart groups</string>
 </resources>

@@ -438,7 +438,7 @@ class HubWidgetPickerViewModelTest {
     }
 
     @Test
-    fun `selecting Now Playing places it without asking for settings`() = runTest {
+    fun `selecting Now Playing places it and opens its settings`() = runTest {
         // Given an empty Hub with room for it
         val appWidgetRepository = mock(AppWidgetRepository::class.java)
         val widgetPlacementRepository = mock(WidgetPlacementRepository::class.java)
@@ -456,8 +456,8 @@ class HubWidgetPickerViewModelTest {
         viewModel.onNativeWidgetSelect(NativeWidgetType.NOW_PLAYING)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        // Then it has no settings, so the picker just closes
-        assertEquals(listOf(HubAddWidgetEvent.WidgetAdded), events)
+        // Then its settings open first, for the default player
+        assertEquals(listOf(HubAddWidgetEvent.NativeWidgetAdded(NativeWidgetRef.Hub(-1))), events)
         job.cancel()
     }
 }

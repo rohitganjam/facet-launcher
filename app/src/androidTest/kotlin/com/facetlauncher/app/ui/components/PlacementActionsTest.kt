@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Dock
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
@@ -14,10 +15,12 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.platform.app.InstrumentationRegistry
+import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.FontScaleOption
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
@@ -46,10 +49,11 @@ class PlacementActionsTest {
         actions: List<PlacementActionUi> = actions(),
         systemFontScale: Float = 1f,
         appTextSize: FontScaleOption = FontScaleOption.DEFAULT,
+        zoneWidth: Dp = 360.dp,
     ) {
         composeRule.setContent {
             WithTextScale(systemFontScale, appTextSize) {
-                Box(Modifier.width(360.dp).padding(24.dp)) { PlacementActions(actions.toImmutableList()) }
+                Box(Modifier.width(zoneWidth).padding(24.dp)) { PlacementActions(actions.toImmutableList()) }
             }
         }
         composeRule.waitForIdle()
@@ -79,6 +83,24 @@ class PlacementActionsTest {
         assertTiles()
         assertEquals(bounds("fav").width.value, bounds("dock").width.value, 0.5f)
         assertEquals(bounds("dock").width.value, bounds("folder").width.value, 0.5f)
+    }
+
+    @Test
+    fun removingAFavoriteKeepsTheFourActionsAsTilesWithItsRealLabel() {
+        // Given an app already in Favorites, with the real Remove Favorite wording and the other three actions of the sheet
+        val removeFavorite = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.quick_placement_remove_favorite)
+        val sheet = listOf(
+            PlacementActionUi("fav", Icons.Outlined.StarBorder, removeFavorite, PlacementScope(null), isRemove = true, onClick = {}),
+            PlacementActionUi("dock", Icons.Outlined.Dock, "Add to Dock", PlacementScope(null), isRemove = false, onClick = {}),
+            PlacementActionUi("folder", Icons.Outlined.CreateNewFolder, "Add to folder", scope = null, isRemove = false, onClick = {}),
+            PlacementActionUi("hide", Icons.Outlined.VisibilityOff, "Hide", scope = null, isRemove = false, onClick = {}),
+        )
+
+        // When shown at the default text size in a phone-width sheet
+        setContent(actions = sheet, zoneWidth = 380.dp)
+
+        // Then they are tiles side by side, not rows
+        assertTiles()
     }
 
     @Test

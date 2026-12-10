@@ -18,9 +18,12 @@ enum class DrawerPresentation(@param:StringRes val displayNameRes: Int) {
 
     /** The grid split into horizontally swipeable pages, one screenful each, with a page indicator. */
     PAGES(R.string.drawer_presentation_pages),
+
+    /** The grid of one category at a time, with a bar of category tabs along the bottom. */
+    TABS(R.string.drawer_presentation_tabs),
     ;
 
-    /** Tiles rather than rows: true for [GRID] and [PAGES]. */
+    /** Tiles rather than rows: true for every presentation but [LIST]. */
     val isGrid: Boolean get() = this != LIST
 }
 
