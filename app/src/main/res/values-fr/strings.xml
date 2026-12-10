@@ -154,6 +154,7 @@
     <string name="folder_no_apps_yet">Aucune app dans ce dossier pour l\'instant</string>
     <string name="quick_placement_add_to">Ajouter à %1$s</string>
     <string name="quick_placement_remove_from">Retirer de %1$s</string>
+    <string name="quick_placement_remove_favorite">Retirer le favori</string>
     <string name="quick_placement_full">%1$s : limite atteinte</string>
     <string name="quick_placement_favorites">Favoris</string>
     <string name="quick_placement_dock">Dock</string>
@@ -1491,4 +1492,13 @@
     <string name="native_widget_unlocks_chart_description">Déverrouillages par heure aujourd’hui</string>
     <string name="native_widget_screen_time_chart_description">Temps d’écran par heure aujourd’hui</string>
     <string name="native_widget_minutes_axis">%1$dm</string>
+
+    <string name="app_category_social">Social</string>
+    <string name="app_category_productivity">Productivité</string>
+    <string name="app_category_shopping">Shopping</string>
+    <string name="app_category_entertainment">Divertissement</string>
+    <string name="app_category_utilities">Utilitaires</string>
+    <string name="app_category_other">Autres</string>
+    <string name="app_menu_category">Catégorie</string>
+    <string name="drawer_presentation_tabs">Groupes intelligents</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.facetlauncher.app.domain
 
+import com.facetlauncher.app.data.model.AppCategory
 import com.facetlauncher.app.data.model.GlassStyle
 import com.facetlauncher.app.data.model.isLauncherDark
 import com.facetlauncher.app.data.model.newFacetUuid
@@ -10,6 +11,7 @@ import com.facetlauncher.app.data.ClockStackRepository
 import android.net.Uri
 import com.facetlauncher.app.data.model.PlacementList
 import com.facetlauncher.app.data.BackupRepository
+import com.facetlauncher.app.data.CategoryOverrideRepository
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.FolderRepository
 import com.facetlauncher.app.data.SettingsRepository
@@ -105,6 +107,7 @@ class ImportBackupUseCase @Inject constructor(
     // Decides what an older file's "Theme inverted" becomes; defaulted like the two above, Hilt always supplies it.
     private val systemTheme: SystemThemeRepository? = null,
     private val hiddenAppsBackup: HiddenAppsBackupUseCase? = null,
+    private val categoryOverrideRepository: CategoryOverrideRepository? = null,
 ) {
     suspend operator fun invoke(uri: Uri): ImportBackupResult {
         val read = backupRepository.readBackup(uri) ?: return ImportBackupResult.InvalidFile
@@ -137,6 +140,7 @@ class ImportBackupUseCase @Inject constructor(
 
         val hostedPlacements = restoreNativeHubWidgets(bundle.widgetPlacements)
         iconOverrideBackup?.restore(bundle.iconOverrides)
+        categoryOverrideRepository?.replaceAll(bundle.categoryOverrides.mapNotNull { (pkg, name) -> AppCategory.fromName(name)?.let { pkg to it } }.toMap())
 
         // BackupAppEntry has no portable userId (see BackupBundle's own doc comment), so every
         // restored row lands at the -1 orphaned sentinel and won't hydrate against installed apps

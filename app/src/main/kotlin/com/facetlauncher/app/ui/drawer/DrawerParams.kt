@@ -3,6 +3,7 @@ package com.facetlauncher.app.ui.drawer
 import android.content.Intent
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.font.FontWeight
+import com.facetlauncher.app.data.model.AppCategory
 import com.facetlauncher.app.data.model.AppStore
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.ContactConnection
@@ -39,6 +40,8 @@ data class DrawerItemActions(
     val onRequestFolderQuickAddState: suspend (Folder) -> QuickAddState = { QuickAddState() },
     val onFolderFavoritesAction: (Folder, QuickPlacementAction) -> Unit = { _, _ -> },
     val onFolderDockAction: (Folder, QuickPlacementAction) -> Unit = { _, _ -> },
+    /** Moves an app to another category tab. */
+    val onSetAppCategory: (AppInfo, AppCategory) -> Unit = { _, _ -> },
 )
 
 /** How the drawer looks: the layout, the item styling and where folders and recently installed apps sit. */
@@ -56,6 +59,8 @@ data class DrawerAppearance(
     val folderDisplayMode: DrawerFolderDisplayMode = DrawerFolderDisplayMode.DO_NOT_SHOW,
     /** Settings → App Drawer → "Recently installed" — `SHOW_FIRST`/`SHOW_LAST` place the category above/below everything (including a same-side pinned folder section); `DO_NOT_SHOW` hides it. Browse-mode only, same as [folderDisplayMode]. */
     val recentlyInstalledPosition: RecentlyInstalledPosition = RecentlyInstalledPosition.SHOW_FIRST,
+    /** Each app's category, for the Categories layout's tabs and the menu's Category row; null in every other layout. */
+    val appCategories: ImmutableMap<String, AppCategory>? = null,
 )
 
 /** The search bar and what hangs off it: its position, the settings link, and the Secure Folder and Private Space rows. */

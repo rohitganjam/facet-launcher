@@ -78,7 +78,6 @@ fun FolderTileContextMenu(
 
     if (!expanded) return
 
-    val favoritesName = stringResource(R.string.quick_placement_favorites)
     val dockName = stringResource(R.string.quick_placement_dock)
     val placementActions = buildList {
         quickAddState.favoritesAction?.let { action ->
@@ -86,7 +85,7 @@ fun FolderTileContextMenu(
                 PlacementActionUi(
                     tag = "folder_tile_context_menu_add_to_favorites",
                     icon = Icons.Outlined.StarBorder,
-                    label = quickPlacementLabel(action, favoritesName),
+                    label = quickFavoritesLabel(action),
                     scope = null,
                     isRemove = action is QuickPlacementAction.Remove,
                     onClick = {

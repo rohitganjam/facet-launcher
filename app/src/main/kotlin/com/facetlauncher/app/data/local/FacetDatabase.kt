@@ -13,7 +13,7 @@ import androidx.room.TypeConverters
         FolderEntity::class, FolderAppEntity::class, FolderPlacementEntity::class,
         AutomationRuleEntity::class, WeatherHourEntity::class, WeatherMetaEntity::class,
         ClockStackItemEntity::class, AppLaunchEntity::class, AppLaunchDayEntity::class, SearchPickEntity::class,
-        IconOverrideEntity::class, HiddenAppEntity::class,
+        IconOverrideEntity::class, HiddenAppEntity::class, CategoryOverrideEntity::class,
     ],
     version = FacetDatabase.VERSION,
     exportSchema = true,
@@ -33,6 +33,8 @@ import androidx.room.TypeConverters
         AutoMigration(from = 55, to = 56),
         // 57→58: the apps each facet hides, a new `hidden_apps` table.
         AutoMigration(from = 57, to = 58),
+        // 58→59: the `category_overrides` table (the user's own category per app).
+        AutoMigration(from = 58, to = 59),
     ],
 )
 @TypeConverters(Converters::class)
@@ -49,11 +51,12 @@ abstract class FacetDatabase : RoomDatabase() {
     abstract fun launchHistoryDao(): LaunchHistoryDao
     abstract fun iconOverrideDao(): IconOverrideDao
     abstract fun hiddenAppDao(): HiddenAppDao
+    abstract fun categoryOverrideDao(): CategoryOverrideDao
 
     companion object {
         // A named constant, not a magic number scattered across DatabaseModule/Migrations/tests —
         // see Migrations.kt for what bumping this requires from here on.
-        const val VERSION = 58
+        const val VERSION = 59
     }
 }
 

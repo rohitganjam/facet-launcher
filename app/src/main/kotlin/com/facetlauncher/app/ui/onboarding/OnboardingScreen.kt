@@ -88,7 +88,7 @@ private val SWIPE_COMMIT_DISTANCE = 80.dp
 private val ONBOARDING_BACKDROP_BLUR = 40.dp
 
 /** Opacity of the [Wallpaper] scrim laid over the blurred backdrop. */
-private const val ONBOARDING_BACKDROP_SCRIM_ALPHA = 0.7f
+private const val ONBOARDING_BACKDROP_SCRIM_ALPHA = 0.75f
 
 /**
  * First-run flow host (`ONBOARDING_FLOW.md`) — a top-level branch in [com.facetlauncher.app.LauncherActivity],

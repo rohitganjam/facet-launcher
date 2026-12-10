@@ -39,7 +39,11 @@ import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.ContactConnection
 import com.facetlauncher.app.data.model.ContactInfo
 import com.facetlauncher.app.data.model.DrawerListItemSize
+import com.facetlauncher.app.data.model.AppCategory
 import com.facetlauncher.app.data.model.DrawerPresentation
+import com.facetlauncher.app.domain.categoryOf
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableMap
 import com.facetlauncher.app.data.model.Folder
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.RecentlyInstalledPosition
@@ -85,6 +89,7 @@ internal data class HomeDrawerState(
     val appMenuNotifications: AppMenuNotifications,
     val listUseCases: DrawerListUseCases,
     val searchSignals: SearchSignals = SearchSignals.EMPTY,
+    val categoryOverrides: ImmutableMap<String, AppCategory> = persistentMapOf(),
 )
 
 /** What the drawer asks of its view model, beyond the item actions it shares with Home. */
@@ -99,6 +104,7 @@ internal data class HomeDrawerActions(
     val appStoreSearchIntent: (AppStore, String) -> Intent,
     /** An app was opened from the search results for this query. */
     val onSearchPick: (AppInfo, String) -> Unit = { _, _ -> },
+    val onSetAppCategory: (AppInfo, AppCategory) -> Unit = { _, _ -> },
 )
 
 /** The drawer's own state from its view model. The lists Home already holds (apps, work profiles, folders) are added by the caller with `copy`. */
@@ -119,6 +125,7 @@ internal fun rememberHomeDrawerState(viewModel: DrawerViewModel, appMenuNotifica
     appMenuNotifications = appMenuNotifications,
     listUseCases = viewModel.listUseCases,
     searchSignals = viewModel.searchSignals.collectAsStateWithLifecycle().value,
+    categoryOverrides = viewModel.categoryOverrides.collectAsStateWithLifecycle().value.toImmutableMap(),
 )
 
 internal fun homeDrawerActions(viewModel: DrawerViewModel) = HomeDrawerActions(
@@ -130,6 +137,7 @@ internal fun homeDrawerActions(viewModel: DrawerViewModel) = HomeDrawerActions(
     onRequestUsageSuggestions = viewModel::loadUsageSuggestions,
     appStoreSearchIntent = viewModel::appStoreSearchIntent,
     onSearchPick = viewModel::onSearchPick,
+    onSetAppCategory = viewModel::setAppCategory,
 )
 
 /**
@@ -246,8 +254,8 @@ private fun HomeDrawerScreen(
         listState = scroll.list,
         gridState = scroll.grid,
         searchListState = scroll.search,
-        actions = itemActions.toDrawerItemActions(),
-        appearance = settings.toDrawerAppearance(state.badgeCounts),
+        actions = itemActions.toDrawerItemActions().copy(onSetAppCategory = actions.onSetAppCategory),
+        appearance = settings.toDrawerAppearance(state.badgeCounts).withCategories(state.apps, state.categoryOverrides),
         query = query,
         onQueryChange = onQueryChange,
         searchBar = DrawerSearchBarConfig(
@@ -410,4 +418,12 @@ internal fun drawerNestedScroll(
         if (drawer.dragActive) drawer.settle(velocity = -available.y)
         return super.onPreFling(available)
     }
+}
+
+/** The Categories layout needs every app's category; every other layout carries none. */
+@Composable
+private fun DrawerAppearance.withCategories(apps: ImmutableList<AppInfo>, overrides: ImmutableMap<String, AppCategory>): DrawerAppearance {
+    if (presentation != DrawerPresentation.TABS) return this
+    val categories = remember(apps, overrides) { apps.associate { it.packageName to categoryOf(it, overrides) }.toImmutableMap() }
+    return copy(appCategories = categories)
 }

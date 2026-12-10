@@ -76,7 +76,7 @@ class PermissionsScreenTest {
     }
 
     @Test
-    fun rendersAllFivePermissionsWithTheirExplanationAndUngrantedTurnOnAction() {
+    fun rendersEveryPermissionWithTheirExplanationAndUngrantedTurnOnAction() {
         // Given none of the five permissions are granted (fake Calendar repository, real
         // ungranted defaults for the other three — a fresh test/emulator instance never has
         // notification listener access granted either)
@@ -95,8 +95,9 @@ class PermissionsScreenTest {
         composeRule.onNodeWithTag("permission_row_CONTACTS").assertHasClickAction()
         composeRule.onNodeWithTag("permission_turn_on_CONTACTS", useUnmergedTree = true).assertExists()
 
-        // Usage access is gone: Recents and Most used come from Facet's own launch history
-        composeRule.onNodeWithText("Usage access").assertDoesNotExist()
+        composeRule.onNodeWithText("Usage access").assertExists()
+        composeRule.onNodeWithTag("permission_row_USAGE_ACCESS").assertHasClickAction()
+        composeRule.onNodeWithTag("permission_turn_on_USAGE_ACCESS", useUnmergedTree = true).assertExists()
 
         composeRule.onNodeWithText("Notification access").assertExists()
         composeRule.onNodeWithText("Shows a dot or count badge on apps with active notifications.").assertExists()

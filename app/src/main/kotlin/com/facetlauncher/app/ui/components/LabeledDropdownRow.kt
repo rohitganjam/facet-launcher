@@ -59,6 +59,8 @@ fun <T> LabeledDropdownRow(
     optionEnabled: (T) -> Boolean = { true },
     /** Optional content after an option's label in the menu, such as a Pro pill. */
     optionTrailing: (@Composable (T) -> Unit)? = null,
+    /** Optional content before an option's label in the menu, such as an icon. */
+    optionLeading: (@Composable (T) -> Unit)? = null,
     testTag: String? = null,
     /** Optional content before the title, such as a radio button; [titleModifier] makes that title area clickable or selectable. */
     leading: (@Composable () -> Unit)? = null,
@@ -78,7 +80,7 @@ fun <T> LabeledDropdownRow(
                 leading?.invoke()
                 Text(text = title, style = MaterialTheme.typography.bodyLarge, color = Ink)
             }
-            DropdownValue(options, selected, label, onSelect, enabled, optionEnabled, optionTrailing, testTag)
+            DropdownValue(options, selected, label, onSelect, enabled, optionEnabled, optionTrailing, optionLeading, testTag)
         }
         if (subtitle != null) Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = Muted)
     }
@@ -97,6 +99,7 @@ private fun <T> DropdownValue(
     enabled: Boolean,
     optionEnabled: (T) -> Boolean,
     optionTrailing: (@Composable (T) -> Unit)?,
+    optionLeading: (@Composable (T) -> Unit)?,
     testTag: String?,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -126,6 +129,7 @@ private fun <T> DropdownValue(
                 ThemedDropdownMenuItem(
                     label = label(option),
                     enabled = optionEnabled(option),
+                    leadingIcon = optionLeading?.let { leading -> { leading(option) } },
                     trailingIcon = optionTrailing?.let { trailing -> { trailing(option) } },
                     onClick = {
                         expanded = false

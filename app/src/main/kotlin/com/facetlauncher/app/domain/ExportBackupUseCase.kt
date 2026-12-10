@@ -3,6 +3,7 @@ package com.facetlauncher.app.domain
 import android.net.Uri
 import com.facetlauncher.app.data.AutomationRuleRepository
 import com.facetlauncher.app.data.BackupRepository
+import com.facetlauncher.app.data.CategoryOverrideRepository
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.FolderRepository
 import com.facetlauncher.app.data.SettingsRepository
@@ -34,6 +35,7 @@ class ExportBackupUseCase @Inject constructor(
     // Defaulted so tests that don't cover custom icons needn't build one; Hilt always supplies it.
     private val iconOverrideBackup: IconOverrideBackupUseCase? = null,
     private val hiddenAppsBackup: HiddenAppsBackupUseCase? = null,
+    private val categoryOverrideRepository: CategoryOverrideRepository? = null,
 ) {
     /** Returns the bundle it wrote — mainly so callers (and tests) can inspect exactly what got exported without re-deriving it. */
     suspend operator fun invoke(uri: Uri): BackupBundle {
@@ -69,6 +71,7 @@ class ExportBackupUseCase @Inject constructor(
             folders = backupFolders,
             automationRules = automationRuleRepository.getRules().mapNotNull { it.toBackupRule(uuidByFacetId) },
             iconOverrides = iconOverrideBackup?.export().orEmpty(),
+            categoryOverrides = categoryOverrideRepository?.getAll().orEmpty().mapValues { it.value.name }.toSortedMap(),
         )
         backupRepository.writeBackup(uri, bundle)
         return bundle

@@ -42,8 +42,10 @@ sealed class PrivateSpaceState {
 class PrivateSpaceRepository @Inject constructor(
     private val userManager: UserManager,
     private val appRepository: AppRepository,
-    @ApplicationContext private val context: Context,
+    @ApplicationContext appContext: Context,
 ) {
+    // Receivers register on the application context: one registered on an Activity's is dropped when it is destroyed.
+    private val context: Context = appContext.applicationContext
 
     /** Delegates to [AppRepository.resolveUserHandle] — see its own doc for why this is a positive check, not "any non-primary handle". */
     private fun findPrivateSpaceHandle() = appRepository.resolveUserHandle(AppProfile.PRIVATE)

@@ -12,6 +12,7 @@ import com.facetlauncher.app.data.ContactRepository
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.model.activeNotifications
 import com.facetlauncher.app.data.model.withNotifications
+import com.facetlauncher.app.data.CategoryOverrideRepository
 import com.facetlauncher.app.data.FolderRepository
 import com.facetlauncher.app.data.HiddenAppRepository
 import com.facetlauncher.app.data.model.NO_ACTIVE_FACET_ID
@@ -28,6 +29,7 @@ import com.facetlauncher.app.data.PrivateSpaceRepository
 import com.facetlauncher.app.data.PrivateSpaceState
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.SystemSettingsRepository
+import com.facetlauncher.app.data.model.AppCategory
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppStore
 import com.facetlauncher.app.data.model.ContactConnection
@@ -107,7 +109,17 @@ class DrawerViewModel @Inject constructor(
     facetRepository: FacetRepository,
     // Defaulted so tests that don't cover hidden apps needn't build one; Hilt always supplies it.
     private val hiddenAppRepository: HiddenAppRepository? = null,
+    private val categoryOverrideRepository: CategoryOverrideRepository? = null,
 ) : ViewModel() {
+
+    /** The category the user put apps in, by package name, for the Categories layout. */
+    val categoryOverrides: StateFlow<Map<String, AppCategory>> = (categoryOverrideRepository?.overrides ?: flowOf(emptyMap()))
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** The long-press menu's Category row: [app] moves to [category], in every facet. */
+    fun setAppCategory(app: AppInfo, category: AppCategory) {
+        viewModelScope.launch { categoryOverrideRepository?.set(app.packageName, category) }
+    }
 
     /** What the active facet hides; the drawer, its search and Home's folders leave these out. */
     val hiddenKeys: StateFlow<Set<String>> = combine(settingsRepository.settings, hiddenAppRepository?.observeAll() ?: flowOf(emptyMap())) { settings, byFacet ->

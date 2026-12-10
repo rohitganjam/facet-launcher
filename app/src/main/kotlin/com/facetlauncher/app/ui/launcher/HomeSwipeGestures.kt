@@ -53,6 +53,12 @@ internal fun homeLayerFade(drawerProgress: Float, hubProgress: Float, facetProgr
     return HomeLayerFade(alpha = 1f - panelProgress, scale = 1f - panelProgress * HOME_FADE_SCALE_RANGE)
 }
 
+/** A panel is fully opaque once this fraction open, ahead of Home's own fade, so the two never leave the wallpaper showing through mid-swipe. */
+private const val PANEL_OPAQUE_AT = 0.7f
+
+/** How opaque a panel is at [progress] (0 closed, 1 open): it fades in on the way open and out on the way closed. */
+internal fun panelAlpha(progress: Float): Float = (progress / PANEL_OPAQUE_AT).coerceIn(0f, 1f)
+
 /** A downward swipe from a fully closed drawer that travels this fraction of the container height, or clears [VELOCITY_THRESHOLD_PX], expands the notification shade. */
 internal const val SWIPE_DOWN_SHADE_FRACTION = 0.20f
 
@@ -245,13 +251,15 @@ internal fun panelOffset(direction: SwipeDirection, progress: Float, widthPx: Fl
 
 /**
  * Moves a panel to where [panelOffset] says at [progress] with a layer translation, taken from the size the layer is drawn at, so the
- * first frame and a rotation are right (a remembered size drew the parked panel on screen for a frame). A translation moves the panel's
+ * first frame and a rotation are right (a remembered size drew the parked panel on screen for a frame), and fades it by [panelAlpha]. A translation moves the panel's
  * cached layer on the render thread: nothing in it is measured or redrawn while it slides, which a layout placement did every frame.
  */
 internal fun Modifier.panelPlacement(direction: SwipeDirection, progress: () -> Float): Modifier = graphicsLayer {
-    val offset = panelOffset(direction, progress(), size.width, size.height)
+    val open = progress()
+    val offset = panelOffset(direction, open, size.width, size.height)
     translationX = offset.x.toFloat()
     translationY = offset.y.toFloat()
+    alpha = panelAlpha(open)
 }
 
 /** A drag on an open panel's own surface along [direction]'s axis: back the way it came closes it, the other way reopens it. */

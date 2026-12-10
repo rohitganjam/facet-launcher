@@ -286,18 +286,18 @@ class ClockWidgetPickerViewModelTest {
     }
 
     @Test
-    fun `Now Playing added to the stack just closes the picker`() = runTest {
+    fun `Now Playing added to the stack opens its settings`() = runTest {
         // Given room in the stack
         `when`(addClockStackItem.addNativeWidget(9L, NativeWidgetType.NOW_PLAYING)).thenReturn(AddedPage(AddClockStackItemResult.ADDED, 13L))
         val viewModel = viewModel()
         val events = collect(viewModel)
 
-        // When Now Playing is added, which has no settings
+        // When Now Playing is added, which has a default player to choose
         viewModel.onNativeWidgetSelect(NativeWidgetType.NOW_PLAYING, ClockWidgetPickerTarget.Add(9L))
         testDispatcher.scheduler.advanceUntilIdle()
 
-        // Then there is nothing to open
-        assertEquals(listOf(HubAddWidgetEvent.WidgetAdded), events)
+        // Then its settings open first
+        assertEquals(listOf(HubAddWidgetEvent.NativeWidgetAdded(NativeWidgetRef.Home(13L))), events)
     }
 
     @Test

@@ -1691,4 +1691,19 @@ class FacetDatabaseMigrationTest {
             assertEquals(0, it.getInt(0))
         }
     }
+
+    @Test
+    fun migration58To59AddsAnEmptyCategoryOverridesTable() {
+        // Given a v58 database
+        helper.createDatabase(TEST_DB, 58).close()
+
+        // When migrating to v59 (Room validates the result against the exported v59 schema)
+        val db59 = helper.runMigrationsAndValidate(TEST_DB, 59, true)
+
+        // Then the overrides table is there and empty
+        db59.query("SELECT COUNT(*) FROM category_overrides").use {
+            assertTrue(it.moveToFirst())
+            assertEquals(0, it.getInt(0))
+        }
+    }
 }

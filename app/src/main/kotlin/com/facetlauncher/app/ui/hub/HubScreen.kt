@@ -35,7 +35,7 @@ fun HubScreen(
     onAddClick: () -> Unit,
     onManageClick: () -> Unit,
     modifier: Modifier = Modifier,
-    opacity: Float = 0.6f,
+    opacity: Float = 0.75f,
     viewModel: HubViewModel = hiltViewModel(),
     nativeWidgets: NativeWidgetEnvironment = NativeWidgetEnvironment(),
 ) {

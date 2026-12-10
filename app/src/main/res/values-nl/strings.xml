@@ -167,6 +167,7 @@
     <string name="folder_no_apps_yet">Nog geen apps in deze map</string>
     <string name="quick_placement_add_to">Toevoegen aan %1$s</string>
     <string name="quick_placement_remove_from">Verwijderen uit %1$s</string>
+    <string name="quick_placement_remove_favorite">Favoriet verwijderen</string>
     <string name="quick_placement_full">%1$s: limiet bereikt</string>
     <string name="quick_placement_favorites">Favorieten</string>
     <string name="quick_placement_dock">Dock</string>
@@ -1416,4 +1417,13 @@
     <string name="native_widget_unlocks_chart_description">Ontgrendelingen per uur vandaag</string>
     <string name="native_widget_screen_time_chart_description">Schermtijd per uur vandaag</string>
     <string name="native_widget_minutes_axis">%1$dm</string>
+
+    <string name="app_category_social">Sociaal</string>
+    <string name="app_category_productivity">Productiviteit</string>
+    <string name="app_category_shopping">Winkelen</string>
+    <string name="app_category_entertainment">Entertainment</string>
+    <string name="app_category_utilities">Hulpprogramma\'s</string>
+    <string name="app_category_other">Overig</string>
+    <string name="app_menu_category">Categorie</string>
+    <string name="drawer_presentation_tabs">Slimme groepen</string>
 </resources>
