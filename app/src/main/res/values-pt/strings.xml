@@ -852,10 +852,9 @@
     <!-- SetDefaultLauncherSheet -->
     <string name="onboarding_later">Mais tarde</string>
     <string name="set_default_launcher_headline">Torne o Facet sua tela inicial</string>
-    <string name="set_default_launcher_body">O Android vai pedir sua confirmação. Você pode voltar ao seu launcher antigo a qualquer momento pelas configurações.</string>
-    <string name="set_default_launcher_home_app_badge">App padrão</string>
+    <string name="set_default_launcher_body">O Android vai pedir sua confirmação. Você pode voltar atrás a qualquer momento pelas configurações.</string>
     <string name="set_default_launcher_cta">Definir como padrão</string>
-    <string name="set_default_launcher_permissions_note">As permissões vêm depois, uma de cada vez, só quando um recurso precisar delas.</string>
+    <string name="set_default_launcher_permissions_note">As permissões são pedidas depois, só quando um recurso precisar delas.</string>
 
     <!-- OnboardingChrome -->
     <string name="onboarding_progress_content_description">Etapa %1$d de %2$d</string>

@@ -910,10 +910,9 @@
     <!-- SetDefaultLauncherSheet (app row label reuses app_name) -->
     <string name="onboarding_later">Later</string>
     <string name="set_default_launcher_headline">Make Facet your home screen</string>
-    <string name="set_default_launcher_body">Android will ask you to confirm. You can switch back to your old launcher any time from Settings.</string>
-    <string name="set_default_launcher_home_app_badge">Home app</string>
+    <string name="set_default_launcher_body">Android will ask you to confirm. You can switch back any time in Settings.</string>
     <string name="set_default_launcher_cta">Set as default</string>
-    <string name="set_default_launcher_permissions_note">Permissions come later, one at a time, only when a feature needs them.</string>
+    <string name="set_default_launcher_permissions_note">Permissions are asked later, only when a feature needs them.</string>
 
     <!-- OnboardingChrome -->
     <string name="onboarding_progress_content_description">Step %1$d of %2$d</string>

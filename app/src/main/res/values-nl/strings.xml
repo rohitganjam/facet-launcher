@@ -823,10 +823,9 @@
 
     <string name="onboarding_later">Later</string>
     <string name="set_default_launcher_headline">Maak Facet je startscherm</string>
-    <string name="set_default_launcher_body">Android vraagt om bevestiging. Je kunt altijd via Instellingen terugschakelen naar je oude launcher.</string>
-    <string name="set_default_launcher_home_app_badge">Startapp</string>
+    <string name="set_default_launcher_body">Android vraagt om bevestiging. Je kunt altijd via Instellingen terugschakelen.</string>
     <string name="set_default_launcher_cta">Als standaard instellen</string>
-    <string name="set_default_launcher_permissions_note">Machtigingen komen later, één voor één, alleen als een functie ze nodig heeft.</string>
+    <string name="set_default_launcher_permissions_note">Machtigingen worden later gevraagd, alleen als een functie ze nodig heeft.</string>
 
     <string name="onboarding_progress_content_description">Stap %1$d van %2$d</string>
 

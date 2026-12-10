@@ -838,10 +838,9 @@
     <!-- SetDefaultLauncherSheet -->
     <string name="onboarding_later">Später</string>
     <string name="set_default_launcher_headline">Mach Facet zu deinem Startbildschirm</string>
-    <string name="set_default_launcher_body">Android bittet dich um Bestätigung. Du kannst jederzeit in den Einstellungen zu deinem alten Launcher zurückwechseln.</string>
-    <string name="set_default_launcher_home_app_badge">Standard-App</string>
+    <string name="set_default_launcher_body">Android bittet dich um Bestätigung. Du kannst jederzeit in den Einstellungen zurückwechseln.</string>
     <string name="set_default_launcher_cta">Als Standard festlegen</string>
-    <string name="set_default_launcher_permissions_note">Berechtigungen kommen später, eine nach der anderen, nur wenn eine Funktion sie benötigt.</string>
+    <string name="set_default_launcher_permissions_note">Berechtigungen werden später abgefragt, nur wenn eine Funktion sie benötigt.</string>
 
     <!-- OnboardingChrome -->
     <string name="onboarding_progress_content_description">Schritt %1$d von %2$d</string>
