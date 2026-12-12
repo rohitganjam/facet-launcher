@@ -1554,4 +1554,6 @@
     <string name="app_category_other">Otras</string>
     <string name="app_menu_category">Categoría</string>
     <string name="drawer_presentation_tabs">Grupos inteligentes</string>
+    <string name="drawer_group_move_left">Mover a la izquierda</string>
+    <string name="drawer_group_move_right">Mover a la derecha</string>
 </resources>

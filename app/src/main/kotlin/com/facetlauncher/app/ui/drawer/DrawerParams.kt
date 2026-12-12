@@ -42,6 +42,8 @@ data class DrawerItemActions(
     val onFolderDockAction: (Folder, QuickPlacementAction) -> Unit = { _, _ -> },
     /** Moves an app to another group. */
     val onSetAppGroup: (AppInfo, Long) -> Unit = { _, _ -> },
+    /** The Smart groups bar's new order, as the ids of the groups it shows. */
+    val onReorderGroups: (List<Long>) -> Unit = {},
 )
 
 /** How the drawer looks: the layout, the item styling and where folders and recently installed apps sit. */

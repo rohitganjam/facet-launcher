@@ -271,6 +271,11 @@ Column(
                     tabs = categories.tabs,
                     selected = categories.selected,
                     onSelect = categories.onSelect,
+                    onReorder = { ids ->
+                        // Pinned, or an untouched selection (the first tab) would pass to whichever group is moved there.
+                        categories.selected?.let(categories.onSelect)
+                        actions.onReorderGroups(ids)
+                    },
                     modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 20.dp),
                 )
             }

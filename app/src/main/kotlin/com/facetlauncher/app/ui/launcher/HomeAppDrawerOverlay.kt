@@ -111,6 +111,7 @@ internal data class HomeDrawerActions(
     /** An app was opened from the search results for this query. */
     val onSearchPick: (AppInfo, String) -> Unit = { _, _ -> },
     val onSetAppGroup: (AppInfo, Long) -> Unit = { _, _ -> },
+    val onReorderGroups: (List<Long>) -> Unit = {},
     /** Opens the Edit groups screen, from the drawer menu. */
     val onEditGroups: () -> Unit = {},
 )
@@ -147,6 +148,7 @@ internal fun homeDrawerActions(viewModel: DrawerViewModel) = HomeDrawerActions(
     appStoreSearchIntent = viewModel::appStoreSearchIntent,
     onSearchPick = viewModel::onSearchPick,
     onSetAppGroup = viewModel::setAppGroup,
+    onReorderGroups = viewModel::reorderGroups,
 )
 
 /**
@@ -263,7 +265,7 @@ private fun HomeDrawerScreen(
         listState = scroll.list,
         gridState = scroll.grid,
         searchListState = scroll.search,
-        actions = itemActions.toDrawerItemActions().copy(onSetAppGroup = actions.onSetAppGroup),
+        actions = itemActions.toDrawerItemActions().copy(onSetAppGroup = actions.onSetAppGroup, onReorderGroups = actions.onReorderGroups),
         appearance = settings.toDrawerAppearance(state.badgeCounts).withGroups(state.apps, state.groups, state.groupAssignments),
         query = query,
         onQueryChange = onQueryChange,

@@ -26,6 +26,8 @@ import com.facetlauncher.app.data.WallpaperRepository
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import java.io.File
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getBoundsInRoot
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -222,6 +224,11 @@ class AppDrawerSettingsScreenTest {
         composeRule.onNodeWithTag("app_drawer_settings_screen").performScrollToNode(hasTestTag("drawer_groups_row"))
         composeRule.onNodeWithTag("drawer_groups_row").assertIsDisplayed()
         composeRule.onNodeWithText("Add, edit and reorder your groups").assertIsDisplayed()
+
+        // And it sits in the layout card, between the layout choice and its density
+        fun top(tag: String) = composeRule.onNodeWithTag(tag).getBoundsInRoot().top
+        assertTrue(top("drawer_presentation_row") < top("drawer_groups_row"))
+        assertTrue(top("drawer_groups_row") < top("drawer_grid_size_row"))
     }
 
     @Test

@@ -126,6 +126,11 @@ class DrawerViewModel @Inject constructor(
         viewModelScope.launch { drawerGroupRepository?.assign(app.packageName, groupId) }
     }
 
+    /** Saves the order the Smart groups bar was dragged into. */
+    fun reorderGroups(shownIds: List<Long>) {
+        viewModelScope.launch { drawerGroupRepository?.reorderShown(shownIds) }
+    }
+
     /** What the active facet hides; the drawer, its search and Home's folders leave these out. */
     val hiddenKeys: StateFlow<Set<String>> = combine(settingsRepository.settings, hiddenAppRepository?.observeAll() ?: flowOf(emptyMap())) { settings, byFacet ->
         byFacet[settings.activeFacetId].orEmpty()

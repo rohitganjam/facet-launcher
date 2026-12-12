@@ -69,6 +69,19 @@ class DrawerGroupRepositoryTest {
     }
 
     @Test
+    fun `reordering the groups on the bar leaves the others in place`() = runTest {
+        // Given the starter groups, with only the first, third and fourth on the bar
+        repository.ensureSeeded()
+        val all = repository.groups.first().map { it.id }
+
+        // When the fourth is moved to the front of those three
+        repository.reorderShown(listOf(all[3], all[0], all[2]))
+
+        // Then they swap among their own places and the rest stay put
+        assertEquals(listOf(all[3], all[1], all[0], all[2]) + all.drop(4), repository.groups.first().map { it.id })
+    }
+
+    @Test
     fun `groups stop at the limit`() = runTest {
         repository.ensureSeeded()
 

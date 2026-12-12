@@ -1625,4 +1625,6 @@
     <string name="app_category_other">Other</string>
     <string name="app_menu_category">Category</string>
     <string name="drawer_presentation_tabs">Smart groups</string>
+    <string name="drawer_group_move_left">Move left</string>
+    <string name="drawer_group_move_right">Move right</string>
 </resources>

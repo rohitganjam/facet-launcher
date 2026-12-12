@@ -1,7 +1,12 @@
 package com.facetlauncher.app.ui.drawer
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertCountEquals
@@ -17,6 +22,7 @@ import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import androidx.compose.ui.test.getBoundsInRoot
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -37,15 +43,25 @@ class AppDrawerCategoriesTest {
     private val ENTERTAINMENT_ID = groups.first { it.starter == StarterGroup.ENTERTAINMENT }.id
     private val UTILITIES_ID = groups.first { it.starter == StarterGroup.UTILITIES }.id
 
+    private val reorders = mutableListOf<List<Long>>()
+
+    private fun tab(id: Long) = composeRule.onNodeWithTag("drawer_category_tab_$id")
+
     private fun setDrawer(presentation: DrawerPresentation = DrawerPresentation.TABS) = composeRule.setContent {
+        // Saving a new order hands the groups back in it, as the app does.
+        var saved by remember { mutableStateOf(groups) }
         FacetLauncherTheme {
             AppDrawerScreen(
                 apps = listOf(chat, chess, maps).toImmutableList(),
-                actions = DrawerItemActions(onAppClick = {}),
+                actions = DrawerItemActions(onAppClick = {}, onReorderGroups = { ids ->
+                    reorders += ids
+                    val moved = ids.map { id -> saved.first { it.id == id } }.iterator()
+                    saved = saved.map { if (it.id in ids) moved.next() else it }.toImmutableList()
+                }),
                 appearance = DrawerAppearance(
                     presentation = presentation,
                     groups = DrawerGroups(
-                        groups,
+                        saved,
                         persistentMapOf(chess.packageName to ENTERTAINMENT_ID, chat.packageName to SOCIAL_ID, maps.packageName to UTILITIES_ID),
                     ).takeIf { presentation == DrawerPresentation.TABS },
                 ),
@@ -134,5 +150,57 @@ class AppDrawerCategoriesTest {
             val tab = composeRule.onNodeWithTag("drawer_category_tab_${group.id}").getBoundsInRoot()
             assertTrue("tab ${group.id} overflows the pill", tab.left >= pill.left && tab.right <= pill.right)
         }
+    }
+
+    @Test
+    fun `long pressing a tab and dragging it moves it to where it is dropped`() {
+        // Given Social as the first of three tabs
+        setDrawer()
+        val distance = composeRule.onNodeWithTag("drawer_category_tabs").fetchSemanticsNode().size.width.toFloat()
+
+        // When Social is held and then dragged past the last tab
+        tab(SOCIAL_ID).performTouchInput { down(center) }
+        composeRule.mainClock.advanceTimeBy(1_000)
+        tab(SOCIAL_ID).performTouchInput {
+            moveBy(Offset(distance / 2, 0f))
+            moveBy(Offset(distance / 2, 0f))
+            up()
+        }
+        composeRule.waitForIdle()
+
+        // Then the new order is saved and shown at once, without picking the tab
+        assertEquals(listOf(listOf(ENTERTAINMENT_ID, UTILITIES_ID, SOCIAL_ID)), reorders)
+        assertTrue(tab(SOCIAL_ID).getBoundsInRoot().left > tab(UTILITIES_ID).getBoundsInRoot().left)
+        tab(SOCIAL_ID).assertIsSelected()
+    }
+
+    @Test
+    fun `holding a tab names it and releasing in place changes nothing`() {
+        // Given Social selected
+        setDrawer()
+
+        // When Entertainment is held
+        tab(ENTERTAINMENT_ID).performTouchInput { down(center) }
+        composeRule.mainClock.advanceTimeBy(1_000)
+
+        // Then its name floats above the bar
+        composeRule.onNodeWithTag("drawer_category_held_name").assertIsDisplayed()
+
+        // And letting go leaves the order and the selection alone
+        tab(ENTERTAINMENT_ID).performTouchInput { up() }
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithTag("drawer_category_held_name").assertCountEquals(0)
+        assertTrue(reorders.isEmpty())
+        tab(SOCIAL_ID).assertIsSelected()
+    }
+
+    @Test
+    fun `a screen reader can move a tab without dragging`() {
+        setDrawer()
+
+        val actions = tab(SOCIAL_ID).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        composeRule.runOnIdle { actions.single().action() }
+
+        assertEquals(listOf(listOf(ENTERTAINMENT_ID, SOCIAL_ID, UTILITIES_ID)), reorders)
     }
 }

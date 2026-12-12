@@ -5193,3 +5193,5 @@ Phase 7, housekeeping:
 - [x] "Hidden apps" shows in the drawer menu only once the active facet hides an app; the long-press tile reads "Hide in <facet>". Tests: `HomeDrawerRouteTest`, `AppContextMenuTest`.
 - [x] Settings → App Drawer: subtitle on the Groups row. Test: `AppDrawerSettingsScreenTest`.
 - [x] Edit groups: the 8-group limit note sits above the list, and a disabled text button is drawn in `Faint` by default.
+- [x] Smart groups bar: long-press a group to drag it to another place. Tests: `AppDrawerCategoriesTest`, `DrawerGroupRepositoryTest`.
+- [x] Settings → App Drawer: the Groups row sits under "Show apps as" in the same card. Test: `AppDrawerSettingsScreenTest`.

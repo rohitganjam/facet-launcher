@@ -73,6 +73,13 @@ open class DrawerGroupRepository @Inject constructor(private val database: Facet
         (ids + rest).forEachIndexed { position, id -> dao.setPosition(id, position) }
     }
 
+    /** Reorders the groups in [ids] among the places they hold; a group not named (one with no apps, off the bar) stays where it is. */
+    open suspend fun reorderShown(ids: List<Long>) = database.withTransaction {
+        val all = dao.getGroups().map { it.id }
+        val next = ids.filter { it in all }.iterator()
+        all.map { if (it in ids) next.next() else it }.forEachIndexed { position, id -> dao.setPosition(id, position) }
+    }
+
     /** Deletes a group, which sends its apps to the fallback group; the last group is kept. Returns whether it was deleted. */
     open suspend fun delete(id: Long): Boolean = database.withTransaction {
         val groups = dao.getGroups()
