@@ -526,8 +526,8 @@ private fun placementActionsFor(
     val dockName = stringResource(R.string.quick_placement_dock)
     val addToFolderLabel = stringResource(R.string.folder_add_to_folder)
     val removeFromFolderLabel = stringResource(R.string.folder_remove_from_folder)
-    val hideLabel = stringResource(R.string.app_menu_hide)
-    val hideApp = LocalAppHider.current
+    val hider = LocalAppHider.current
+    val hideLabel = hider?.facetName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.app_menu_hide_in, it) } ?: stringResource(R.string.app_menu_hide)
     return buildList {
         quickAddState.favoritesAction?.let { action ->
             add(
@@ -572,7 +572,7 @@ private fun placementActionsFor(
                 ),
             )
         }
-        if (hideApp != null) {
+        if (hider != null) {
             add(
                 PlacementActionUi(
                     tag = "app_context_menu_hide",
@@ -582,7 +582,7 @@ private fun placementActionsFor(
                     isRemove = false,
                     onClick = {
                         onDismissRequest()
-                        hideApp(app)
+                        hider.hide(app)
                     },
                     showBadge = false,
                 ),

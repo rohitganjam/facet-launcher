@@ -1,22 +1,19 @@
 package com.facetlauncher.app.ui.navigation
 
-import com.facetlauncher.app.ui.settings.WallpaperCaptureScreen
-import com.facetlauncher.app.ui.settings.GlassBackgroundPromptViewModel
-import com.facetlauncher.app.ui.components.LocalGlassBackgroundPrompt
-import com.facetlauncher.app.ui.components.GlassBackgroundPrompt
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
@@ -29,53 +26,57 @@ import androidx.navigation.navArgument
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.NO_ACTIVE_FACET_ID
 import com.facetlauncher.app.data.model.ProReason
-import com.facetlauncher.app.ui.dock.DockAppPickerScreen
-import com.facetlauncher.app.ui.facets.FacetSettingsScreen
-import com.facetlauncher.app.ui.facets.FavoritesPickerScreen
-import com.facetlauncher.app.ui.facets.ManageFacetsScreen
-import com.facetlauncher.app.ui.home.clock.ClockStyleGalleryRoute
-import com.facetlauncher.app.ui.home.stack.ClockStackScreen
-import com.facetlauncher.app.ui.launcher.HomeDrawerRoute
-import com.facetlauncher.app.ui.components.LocalAppHider
-import com.facetlauncher.app.ui.drawer.DrawerViewModel
-import com.facetlauncher.app.ui.hidden.HiddenAppsRoute
-import com.facetlauncher.app.ui.launcher.LauncherViewModel
-import com.facetlauncher.app.ui.pro.FacetProScreen
-import com.facetlauncher.app.ui.settings.AccessibilityAccessExplanationScreen
-import com.facetlauncher.app.ui.settings.GesturesScreen
-import com.facetlauncher.app.ui.settings.LicenseTextScreen
-import com.facetlauncher.app.ui.settings.LicensesScreen
-import com.facetlauncher.app.ui.settings.AppDrawerSettingsScreen
-import com.facetlauncher.app.ui.settings.AppearanceSettingsScreen
-import com.facetlauncher.app.ui.settings.DockSettingsScreen
-import com.facetlauncher.app.ui.settings.FontsScreen
-import androidx.compose.ui.platform.LocalContext
 import com.facetlauncher.app.ui.appicon.AppIconEditorViewModel
 import com.facetlauncher.app.ui.appicon.CustomIconsScreen
 import com.facetlauncher.app.ui.appicon.LocalAppIconEditor
-import com.facetlauncher.app.ui.settings.openIconPackSearch
-import com.facetlauncher.app.ui.settings.IconsScreen
-import com.facetlauncher.app.ui.settings.ThemesAndColorsScreen
-import com.facetlauncher.app.ui.settings.EditGroupsScreen
-import com.facetlauncher.app.ui.settings.FolderAppPickerScreen
-import com.facetlauncher.app.ui.settings.GroupAppPickerScreen
-import com.facetlauncher.app.ui.settings.FolderDetailScreen
-import com.facetlauncher.app.ui.settings.FoldersSettingsScreen
-import com.facetlauncher.app.ui.settings.HomeAppsListSettingsScreen
-import com.facetlauncher.app.ui.settings.NotificationAccessExplanationScreen
+import com.facetlauncher.app.ui.components.AppHider
+import com.facetlauncher.app.ui.components.GlassBackgroundPrompt
+import com.facetlauncher.app.ui.components.LocalAppHider
+import com.facetlauncher.app.ui.components.LocalGlassBackgroundPrompt
+import com.facetlauncher.app.ui.dock.DockAppPickerScreen
+import com.facetlauncher.app.ui.drawer.DrawerViewModel
+import com.facetlauncher.app.ui.facets.FacetSettingsScreen
+import com.facetlauncher.app.ui.facets.FavoritesPickerScreen
+import com.facetlauncher.app.ui.facets.ManageFacetsScreen
+import com.facetlauncher.app.ui.hidden.HiddenAppsRoute
+import com.facetlauncher.app.ui.home.clock.ClockStyleGalleryRoute
+import com.facetlauncher.app.ui.home.stack.ClockStackScreen
+import com.facetlauncher.app.ui.launcher.HomeDrawerRoute
+import com.facetlauncher.app.ui.launcher.LauncherViewModel
+import com.facetlauncher.app.ui.pro.FacetProScreen
+import com.facetlauncher.app.ui.settings.AccessibilityAccessExplanationScreen
+import com.facetlauncher.app.ui.settings.AppDrawerSettingsScreen
+import com.facetlauncher.app.ui.settings.AppearanceSettingsScreen
 import com.facetlauncher.app.ui.settings.ClockAccessoriesNavigation
 import com.facetlauncher.app.ui.settings.ClockAccessoriesScreen
+import com.facetlauncher.app.ui.settings.DockSettingsScreen
+import com.facetlauncher.app.ui.settings.EditGroupsScreen
+import com.facetlauncher.app.ui.settings.FolderAppPickerScreen
+import com.facetlauncher.app.ui.settings.FolderDetailScreen
+import com.facetlauncher.app.ui.settings.FoldersSettingsScreen
+import com.facetlauncher.app.ui.settings.FontsScreen
+import com.facetlauncher.app.ui.settings.GesturesScreen
+import com.facetlauncher.app.ui.settings.GlassBackgroundPromptViewModel
+import com.facetlauncher.app.ui.settings.GroupAppPickerScreen
+import com.facetlauncher.app.ui.settings.HomeAppsListSettingsScreen
+import com.facetlauncher.app.ui.settings.IconsScreen
+import com.facetlauncher.app.ui.settings.LicenseTextScreen
+import com.facetlauncher.app.ui.settings.LicensesScreen
+import com.facetlauncher.app.ui.settings.NotificationAccessExplanationScreen
 import com.facetlauncher.app.ui.settings.NotificationSettingsScreen
 import com.facetlauncher.app.ui.settings.OrientationAlignmentScreen
-import com.facetlauncher.app.ui.settings.UnitsAndLocationNavigation
-import com.facetlauncher.app.ui.settings.UnitsAndLocationScreen
-import com.facetlauncher.app.ui.settings.WeatherLocationScreen
 import com.facetlauncher.app.ui.settings.PermissionsScreen
 import com.facetlauncher.app.ui.settings.SettingsScreen
+import com.facetlauncher.app.ui.settings.ThemesAndColorsScreen
+import com.facetlauncher.app.ui.settings.UnitsAndLocationNavigation
+import com.facetlauncher.app.ui.settings.UnitsAndLocationScreen
+import com.facetlauncher.app.ui.settings.WallpaperCaptureScreen
 import com.facetlauncher.app.ui.settings.WallpaperScreen
+import com.facetlauncher.app.ui.settings.WeatherLocationScreen
 import com.facetlauncher.app.ui.settings.WhatsNewScreen
 import com.facetlauncher.app.ui.settings.automation.FacetAutomationScreen
 import com.facetlauncher.app.ui.settings.backup.BackupRestoreScreen
+import com.facetlauncher.app.ui.settings.openIconPackSearch
 import com.facetlauncher.app.ui.theme.FACET_TRANSITION_DURATION_MS
 import com.facetlauncher.app.ui.theme.FacetTransitionEasing
 import com.facetlauncher.app.ui.theme.UnscaledTypography
@@ -158,7 +159,8 @@ fun FacetNavHost(
                 val appIconEditorViewModel: AppIconEditorViewModel = hiltViewModel()
                 val appIconEditor = remember(appIconEditorViewModel) { appIconEditorViewModel.editor(onFindPacks = { openIconPackSearch(context) }) }
                 val drawerViewModel: DrawerViewModel = hiltViewModel()
-                val hideApp: (AppInfo) -> Unit = remember(drawerViewModel) { drawerViewModel::hideApp }
+                val facetName by drawerViewModel.activeFacetName.collectAsStateWithLifecycle()
+                val hideApp = remember(drawerViewModel, facetName) { AppHider(facetName, drawerViewModel::hideApp) }
                 CompositionLocalProvider(LocalAppIconEditor provides appIconEditor, LocalAppHider provides hideApp) {
                     HomeDrawerRoute(
                         apps = apps,

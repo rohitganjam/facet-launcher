@@ -1376,6 +1376,7 @@
     <string name="app_hiding_picker_chosen">Verborgen</string>
     <string name="app_hiding_list_note">Deze apps zijn alleen verborgen in %1$s: in de app-lade, de zoekfunctie en het startscherm. Andere facets tonen ze nog.</string>
     <string name="app_menu_hide">Verbergen</string>
+    <string name="app_menu_hide_in">Verbergen in %1$s</string>
     <string name="facet_settings_hidden_apps_none">Geen</string>
     <plurals name="accessory_steps_description">
         <item quantity="one">%1$d stap</item>
@@ -1424,6 +1425,7 @@
     <string name="drawer_search_edit_groups">Groepen bewerken</string>
     <string name="edit_groups_title">Groepen bewerken</string>
     <string name="app_drawer_groups_row">Groepen</string>
+    <string name="app_drawer_groups_row_subtitle">Je groepen toevoegen, bewerken en ordenen</string>
     <string name="edit_groups_add">Groep toevoegen</string>
     <string name="edit_groups_limit">Je kunt maximaal %1$d groepen hebben.</string>
     <string name="edit_groups_kind_smart">Slimme groep</string>

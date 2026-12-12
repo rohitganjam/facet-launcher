@@ -94,6 +94,8 @@ internal data class HomeDrawerState(
     val searchSignals: SearchSignals = SearchSignals.EMPTY,
     val groups: ImmutableList<DrawerGroup> = persistentListOf(),
     val groupAssignments: ImmutableMap<String, GroupAssignment> = persistentMapOf(),
+    /** Whether the active facet hides an installed app, which is when the menu offers "Hidden apps". */
+    val hasHiddenApps: Boolean = false,
 )
 
 /** What the drawer asks of its view model, beyond the item actions it shares with Home. */
@@ -272,7 +274,7 @@ private fun HomeDrawerScreen(
             onOpenSecureFolder = { intent -> runCatching { context.startActivity(intent) } },
             showPrivateSpaceRow = state.privateSpaceState !is PrivateSpaceState.NotConfigured,
             onPrivateSpaceRowClick = { state.privateSpaceState.onRowClick(onOpenPrivateSpace, actions.onRequestUnlockPrivateSpace) },
-            onOpenHiddenApps = onOpenHiddenApps,
+            onOpenHiddenApps = onOpenHiddenApps.takeIf { state.hasHiddenApps },
             onOpenAppVault = onOpenAppVault,
             onEditGroups = if (settings.drawerPresentation == DrawerPresentation.TABS) actions.onEditGroups else null,
             focusRequest = searchFocusRequest,

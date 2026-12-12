@@ -221,6 +221,7 @@ class AppDrawerSettingsScreenTest {
         // Then the Groups row appears (it is below the fold, so scroll to it)
         composeRule.onNodeWithTag("app_drawer_settings_screen").performScrollToNode(hasTestTag("drawer_groups_row"))
         composeRule.onNodeWithTag("drawer_groups_row").assertIsDisplayed()
+        composeRule.onNodeWithText("Add, edit and reorder your groups").assertIsDisplayed()
     }
 
     @Test

@@ -67,6 +67,9 @@ import com.facetlauncher.app.data.ClockStackRepository
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.FacetShortcutRepository
 import com.facetlauncher.app.data.FolderRepository
+import com.facetlauncher.app.data.model.NO_ACTIVE_FACET_ID
+import com.facetlauncher.app.data.model.vaultKey
+import com.facetlauncher.app.data.HiddenAppRepository
 import com.facetlauncher.app.data.NextAlarmRepository
 import com.facetlauncher.app.data.NotificationActionController
 import com.facetlauncher.app.data.MediaSessionRepository
@@ -217,6 +220,8 @@ class HomeDrawerRouteTest {
         /** Puts a Now playing widget in the Hub, with notification access reported as off. */
         seedHubWithNowPlayingWithoutAccess: Boolean = false,
         onNavigateToNotificationAccessExplanation: () -> Unit = {},
+        /** Packages of [apps] every facet hides. */
+        hiddenPackages: Set<String> = emptySet(),
     ) {
         composeRule.setContent {
             val context = LocalContext.current
@@ -405,6 +410,12 @@ class HomeDrawerRouteTest {
                     testLaunchHistoryRepository(context, appRepository),
                     DrawerListUseCases(RankBySearchRelevanceUseCase(), GroupAppsByLetterUseCase(), RecentlyInstalledAppsUseCase(), RecentlyChangedAppsUseCase()),
                     facetRepository,
+                    hiddenAppRepository = object : HiddenAppRepository(database.hiddenAppDao()) {
+                        // This view model has its own settings, so its active facet may be "none" (0) or any test facet.
+                        override fun observeAll() = flowOf(
+                            (NO_ACTIVE_FACET_ID..10L).associateWith { apps.filter { it.packageName in hiddenPackages }.map { it.vaultKey }.toSet() },
+                        )
+                    },
                 )
             }
             val privateSpaceViewModel = remember {
@@ -1069,6 +1080,35 @@ class HomeDrawerRouteTest {
         // Then it closes back to Home
         composeRule.onNodeWithTag("home_app_list_scroll_region").assertExists()
         composeRule.onNodeWithTag("alphabet_rail").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun theDrawerMenuOffersHiddenAppsOnlyOnceAnAppIsHidden() {
+        // Given a facet that hides nothing
+        setContent()
+        composeRule.onRoot().performTouchInput { swipeUp() }
+        settleAnimation()
+
+        // When opening the drawer menu
+        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
+
+        // Then there is no Hidden apps row
+        composeRule.onNodeWithTag("drawer_search_overflow_settings").assertExists()
+        composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").assertDoesNotExist()
+    }
+
+    @Test
+    fun theDrawerMenuOffersHiddenAppsWhenTheFacetHidesOne() {
+        // Given a facet that hides an app
+        setContent(hiddenPackages = setOf("com.example.B"))
+        composeRule.onRoot().performTouchInput { swipeUp() }
+        settleAnimation()
+
+        // When opening the drawer menu
+        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
+
+        // Then the Hidden apps row is there
+        composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").assertExists()
     }
 
     @Test

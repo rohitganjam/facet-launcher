@@ -1451,6 +1451,7 @@
     <string name="app_hiding_picker_chosen">Ocultos</string>
     <string name="app_hiding_list_note">Estes apps estão ocultos só em %1$s: na gaveta, na busca e na tela inicial. Os outros facets continuam a mostrá-los.</string>
     <string name="app_menu_hide">Ocultar</string>
+    <string name="app_menu_hide_in">Ocultar em %1$s</string>
     <string name="facet_settings_hidden_apps_none">Nenhum</string>
     <plurals name="accessory_steps_description">
         <item quantity="one">%1$d passo</item>
@@ -1499,6 +1500,7 @@
     <string name="drawer_search_edit_groups">Editar grupos</string>
     <string name="edit_groups_title">Editar grupos</string>
     <string name="app_drawer_groups_row">Grupos</string>
+    <string name="app_drawer_groups_row_subtitle">Adicionar, editar e ordenar os seus grupos</string>
     <string name="edit_groups_add">Adicionar grupo</string>
     <string name="edit_groups_limit">Você pode ter até %1$d grupos.</string>
     <string name="edit_groups_kind_smart">Grupo inteligente</string>

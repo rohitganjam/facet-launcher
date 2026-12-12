@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.R
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
+import com.facetlauncher.app.ui.theme.Faint
 import com.facetlauncher.app.ui.theme.Muted
 
 /**
@@ -35,8 +36,11 @@ fun TextActionButton(
     color: Color = Accent,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
     enabled: Boolean = true,
-    /** Colour while [enabled] is false — [Muted] normally; [Accent] for a status that reads as a button (an "Active" mark). */
-    disabledColor: Color = Muted,
+    /**
+     * Colour while [enabled] is false. [Faint] normally, as the colour is the only cue a text button has; [Accent] for a status that
+     * reads as a button (an "Active" mark).
+     */
+    disabledColor: Color = Faint,
     leadingIcon: ImageVector? = null,
 ) {
     TextButton(

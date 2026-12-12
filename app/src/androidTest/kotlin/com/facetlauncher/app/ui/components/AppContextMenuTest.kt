@@ -95,10 +95,12 @@ class AppContextMenuTest {
         onOpenApp: (AppInfo) -> Unit = {},
         iconEditor: AppIconEditor? = null,
         hider: ((AppInfo) -> Unit)? = null,
+        hiderFacetName: String? = null,
     ) {
         composeRule.setContent {
             FacetLauncherTheme {
-                CompositionLocalProvider(LocalHomePressedEvent provides homePressedEvent, LocalAppIconEditor provides iconEditor, LocalAppHider provides hider) {
+                val appHider = hider?.let { AppHider(hiderFacetName, it) }
+                CompositionLocalProvider(LocalHomePressedEvent provides homePressedEvent, LocalAppIconEditor provides iconEditor, LocalAppHider provides appHider) {
                     AppContextMenu(
                         app = app,
                         expanded = true,
@@ -133,6 +135,13 @@ class AppContextMenuTest {
         // Then the app is hidden and the sheet closes
         assertEquals(app, hidden)
         assertEquals(true, dismissed)
+    }
+
+    @Test
+    fun theHideTileNamesTheFacet() {
+        setContent(hider = {}, hiderFacetName = "Work")
+
+        composeRule.onNodeWithText("Hide in Work").assertExists()
     }
 
     @Test

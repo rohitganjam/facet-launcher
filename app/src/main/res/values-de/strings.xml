@@ -1431,6 +1431,7 @@
     <string name="app_hiding_picker_chosen">Ausgeblendet</string>
     <string name="app_hiding_list_note">Diese Apps sind nur in %1$s ausgeblendet: in der App-Übersicht, in der Suche und auf dem Startbildschirm. Andere Facets zeigen sie weiterhin.</string>
     <string name="app_menu_hide">Ausblenden</string>
+    <string name="app_menu_hide_in">In %1$s ausblenden</string>
     <string name="facet_settings_hidden_apps_none">Keine</string>
     <plurals name="accessory_steps_description">
         <item quantity="one">%1$d Schritt</item>
@@ -1479,6 +1480,7 @@
     <string name="drawer_search_edit_groups">Gruppen bearbeiten</string>
     <string name="edit_groups_title">Gruppen bearbeiten</string>
     <string name="app_drawer_groups_row">Gruppen</string>
+    <string name="app_drawer_groups_row_subtitle">Gruppen hinzufügen, bearbeiten und sortieren</string>
     <string name="edit_groups_add">Gruppe hinzufügen</string>
     <string name="edit_groups_limit">Es sind bis zu %1$d Gruppen möglich.</string>
     <string name="edit_groups_kind_smart">Smarte Gruppe</string>

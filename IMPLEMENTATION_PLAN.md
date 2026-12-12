@@ -5188,3 +5188,8 @@ Phase 8, finer categories and a bundled list:
 - [ ] Japan is missing from the list's sources (both research runs failed).
 Phase 7, housekeeping:
 - [ ] Docs `02`, `07`, `12`; `TEST_REGISTRY.md`; Detekt; full instrumented run on the emulator.
+
+## Groups and hidden apps follow-ups (direct requests)
+- [x] "Hidden apps" shows in the drawer menu only once the active facet hides an app; the long-press tile reads "Hide in <facet>". Tests: `HomeDrawerRouteTest`, `AppContextMenuTest`.
+- [x] Settings → App Drawer: subtitle on the Groups row. Test: `AppDrawerSettingsScreenTest`.
+- [x] Edit groups: the 8-group limit note sits above the list, and a disabled text button is drawn in `Faint` by default.

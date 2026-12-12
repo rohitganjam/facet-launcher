@@ -1451,6 +1451,7 @@
     <string name="app_hiding_picker_chosen">Masquées</string>
     <string name="app_hiding_list_note">Ces applis sont masquées uniquement dans %1$s : son tiroir, sa recherche et son écran d\'accueil. Les autres facets les affichent toujours.</string>
     <string name="app_menu_hide">Masquer</string>
+    <string name="app_menu_hide_in">Masquer dans %1$s</string>
     <string name="facet_settings_hidden_apps_none">Aucune</string>
     <plurals name="accessory_steps_description">
         <item quantity="one">%1$d pas</item>
@@ -1499,6 +1500,7 @@
     <string name="drawer_search_edit_groups">Modifier les groupes</string>
     <string name="edit_groups_title">Modifier les groupes</string>
     <string name="app_drawer_groups_row">Groupes</string>
+    <string name="app_drawer_groups_row_subtitle">Ajouter, modifier et réorganiser vos groupes</string>
     <string name="edit_groups_add">Ajouter un groupe</string>
     <string name="edit_groups_limit">Vous pouvez avoir jusqu\'à %1$d groupes.</string>
     <string name="edit_groups_kind_smart">Groupe intelligent</string>

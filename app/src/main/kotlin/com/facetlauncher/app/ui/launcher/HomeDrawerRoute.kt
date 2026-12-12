@@ -178,7 +178,7 @@ fun HomeDrawerRoute(
     val appListNestedScroll = remember(swipe, homeSwipeBlocked) { swipe.appListNestedScroll(homeSwipeBlocked) }
     val drawerApps = remember(apps, hiddenKeys) { apps.withoutHidden(hiddenKeys).toImmutableList() }
     val drawerState = rememberHomeDrawerState(drawerViewModel, appMenuNotifications)
-        .copy(apps = drawerApps, workProfiles = launcherUiState.workProfiles, folders = folders)
+        .copy(apps = drawerApps, workProfiles = launcherUiState.workProfiles, folders = folders, hasHiddenApps = drawerApps.size < apps.size)
     val drawerActions = remember(drawerViewModel, onNavigateToEditGroups) { homeDrawerActions(drawerViewModel).copy(onEditGroups = onNavigateToEditGroups) }
     val activity = LocalActivity.current
 

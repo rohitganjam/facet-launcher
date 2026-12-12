@@ -131,6 +131,11 @@ class DrawerViewModel @Inject constructor(
         byFacet[settings.activeFacetId].orEmpty()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
+    /** The active facet's name, for the long-press menu's "Hide in …". */
+    val activeFacetName: StateFlow<String?> = combine(settingsRepository.settings, facetRepository.observeFacets()) { settings, facets ->
+        facets.firstOrNull { it.id == settings.activeFacetId }?.name
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /** The long-press menu's "Hide": [app] leaves the active facet's drawer and Home, keeping its placements. */
     fun hideApp(app: AppInfo) {
         viewModelScope.launch {

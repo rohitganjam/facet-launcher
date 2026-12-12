@@ -148,6 +148,14 @@ internal fun EditGroupsContent(
             )
         },
     ) {
+        if (!uiState.canAdd) {
+            Text(
+                text = stringResource(R.string.edit_groups_limit, uiState.rows.size),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Muted,
+                modifier = Modifier.padding(bottom = 8.dp).testTag("edit_groups_limit_note"),
+            )
+        }
         GroupsReorderList(
             rows = uiState.rows,
             onEdit = { sheet = GroupSheet.Edit(it.group.id) },
@@ -155,14 +163,6 @@ internal fun EditGroupsContent(
             canDelete = uiState.rows.size > 1,
             onReorder = actions.reorder,
         )
-        if (!uiState.canAdd) {
-            Text(
-                text = stringResource(R.string.edit_groups_limit, uiState.rows.size),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Muted,
-                modifier = Modifier.padding(top = 8.dp).testTag("edit_groups_limit_note"),
-            )
-        }
         if (uiState.rows.any { it.group.isSmart }) {
             TonalButton(
                 text = stringResource(R.string.edit_groups_populate_all),

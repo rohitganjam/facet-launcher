@@ -139,7 +139,7 @@ private fun AppDrawerSettingsContent(
                         SettingsCard(fullBleedRows = true, modifier = Modifier.padding(top = 16.dp)) {
                             ClickableRow(
                                 title = stringResource(R.string.app_drawer_groups_row),
-                                subtitle = null,
+                                subtitle = stringResource(R.string.app_drawer_groups_row_subtitle),
                                 onClick = onOpenEditGroups,
                                 testTag = "drawer_groups_row",
                             )

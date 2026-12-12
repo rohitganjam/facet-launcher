@@ -1521,6 +1521,7 @@
     <string name="app_hiding_picker_chosen">Hidden</string>
     <string name="app_hiding_list_note">These apps are hidden from %1$s only: its app drawer, search and home screen. Other facets still show them.</string>
     <string name="app_menu_hide">Hide</string>
+    <string name="app_menu_hide_in">Hide in %1$s</string>
     <string name="facet_settings_hidden_apps_none">None</string>
     <plurals name="accessory_steps_description">
         <item quantity="one">%1$d step</item>
@@ -1570,6 +1571,7 @@
     <string name="drawer_search_edit_groups">Edit groups</string>
     <string name="edit_groups_title">Edit groups</string>
     <string name="app_drawer_groups_row">Groups</string>
+    <string name="app_drawer_groups_row_subtitle">Add, edit and reorder your groups</string>
     <string name="edit_groups_add">Add group</string>
     <string name="edit_groups_limit">You can have up to %1$d groups.</string>
     <string name="edit_groups_kind_smart">Smart group</string>
