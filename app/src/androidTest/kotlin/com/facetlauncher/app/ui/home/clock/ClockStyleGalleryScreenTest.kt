@@ -21,6 +21,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,7 @@ import com.facetlauncher.app.data.ClockStackRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.local.FacetDatabase
 import com.facetlauncher.app.data.model.ClockTemplateId
+import com.facetlauncher.app.data.model.GlassStyle
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -57,6 +59,7 @@ class ClockStyleGalleryScreenTest {
     private fun setContent(
         onBack: () -> Unit = {},
         initialTemplate: ClockTemplateId? = null,
+        initialGlass: GlassStyle? = null,
     ): Pair<SettingsRepository, FacetRepository> {
         lateinit var settingsRepository: SettingsRepository
         lateinit var facetRepository: FacetRepository
@@ -73,6 +76,7 @@ class ClockStyleGalleryScreenTest {
                 runBlocking { facetRepository.addFacet() } // seeds id 1L with its clock page
                 val updateClockConfig = UpdateClockConfigUseCase(settingsRepository, facetRepository, ClockStackRepository(database, database.clockStackItemDao()))
                 initialTemplate?.let { template -> runBlocking { updateClockConfig(1L) { it.copy(templateId = template) } } }
+                initialGlass?.let { glass -> runBlocking { updateClockConfig(1L) { it.copy(glass = glass) } } }
                 ClockStyleGalleryViewModel(SavedStateHandle(mapOf("facetId" to 1L)), settingsRepository, facetRepository, updateClockConfig)
             }
             FacetLauncherTheme {
@@ -99,6 +103,53 @@ class ClockStyleGalleryScreenTest {
         // Then the backdrop shows inside the card, below its border, and not in the side margin left of it
         assertEquals(Backdrop, pixels[((card.left + card.width / 2).value * density).toInt(), y])
         assertNotEquals(Backdrop, pixels[((card.left - 12.dp).value * density).toInt(), y])
+    }
+
+    @Test
+    fun templatePreviewsSitOnTheClocksBackgroundPanelWhenItIsOn() {
+        // Given a clock with a background
+        setContent(initialGlass = GlassStyle.SOLID_DARK)
+
+        // Then every card draws the panel, inset in the card by the card's own padding
+        composeRule.onAllNodesWithTag("clock_glass_panel", useUnmergedTree = true).assertCountEquals(ClockTemplateId.entries.size)
+        val first = ClockTemplateId.entries.first().name
+        val card = composeRule.onNodeWithTag("clock_template_card_$first").getUnclippedBoundsInRoot()
+        val panel = composeRule.onNode(
+            hasTestTag("clock_glass_panel") and hasAnyAncestor(hasTestTag("clock_template_card_$first")),
+            useUnmergedTree = true,
+        ).getUnclippedBoundsInRoot()
+        assertEquals(16f, (panel.left - card.left).value, 1f)
+        assertTrue("panel $panel inside card $card", panel.right <= card.right && panel.bottom <= card.bottom)
+
+        // And it is painted over the wallpaper, in the padding around the clock
+        val density = composeRule.density.density
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+        assertNotEquals(Backdrop, pixels[((panel.left + 6.dp).value * density).toInt(), ((panel.top + 12.dp).value * density).toInt()])
+    }
+
+    @Test
+    fun templatePreviewsHaveNoPanelWhileTheClockBackgroundIsOff() {
+        // Given the default clock, with no background
+        setContent()
+
+        // Then no card draws a panel
+        composeRule.onAllNodesWithTag("clock_glass_panel", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun aCardWithABackgroundPanelStillSelectsItsTemplate() {
+        // Given a clock with a background
+        val (settingsRepository, facetRepository) = setContent(initialGlass = GlassStyle.FROST)
+        val card = composeRule.onNodeWithTag("clock_template_card_${ClockTemplateId.VERTICAL_STACK_BOLD_HOUR.name}")
+
+        // When tapping in the middle of a card, where the panel is
+        card.performScrollTo()
+        card.performClick()
+
+        // Then that template is stored
+        composeRule.waitUntil(timeoutMillis = 3_000) {
+            clockOf(settingsRepository, facetRepository).templateId == ClockTemplateId.VERTICAL_STACK_BOLD_HOUR
+        }
     }
 
     /** The clock's settings in force for the one facet. */
