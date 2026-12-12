@@ -37,6 +37,7 @@ import com.facetlauncher.app.data.model.SearchBarPosition
 import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.LabeledDropdownRow
+import com.facetlauncher.app.ui.components.LocalSettingsRowInset
 import com.facetlauncher.app.ui.components.SettingsCard
 import com.facetlauncher.app.ui.components.SettingsToggleRow
 import com.facetlauncher.app.ui.components.StickyHeaderLayout
@@ -132,19 +133,8 @@ private fun AppDrawerSettingsContent(
                         onSearchBarPositionChange = onSearchBarPositionChange,
                         onDrawerFolderDisplayModeChange = onDrawerFolderDisplayModeChange,
                         onRecentlyInstalledPositionChange = onRecentlyInstalledPositionChange,
+                        onOpenEditGroups = onOpenEditGroups,
                     )
-                }
-                if (settings.drawerPresentation == DrawerPresentation.TABS) {
-                    item {
-                        SettingsCard(fullBleedRows = true, modifier = Modifier.padding(top = 16.dp)) {
-                            ClickableRow(
-                                title = stringResource(R.string.app_drawer_groups_row),
-                                subtitle = stringResource(R.string.app_drawer_groups_row_subtitle),
-                                onClick = onOpenEditGroups,
-                                testTag = "drawer_groups_row",
-                            )
-                        }
-                    }
                 }
             }
         },
@@ -164,11 +154,13 @@ private fun AppDrawerSettingsCard(
     onSearchBarPositionChange: (SearchBarPosition) -> Unit,
     onDrawerFolderDisplayModeChange: (DrawerFolderDisplayMode) -> Unit,
     onRecentlyInstalledPositionChange: (RecentlyInstalledPosition) -> Unit,
+    onOpenEditGroups: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val presentation = settings.drawerPresentation
 
-    SettingsCard(modifier = modifier) {
+    // Full bleed for the Groups row, so its press highlight spans the card; the other rows pad themselves.
+    SettingsCard(modifier = modifier, fullBleedRows = true) {
         LabeledDropdownRow(
             title = stringResource(R.string.app_drawer_show_apps_as),
             options = DrawerPresentation.entries,
@@ -177,6 +169,15 @@ private fun AppDrawerSettingsCard(
             onSelect = onDrawerPresentationChange,
             testTag = "drawer_presentation_row",
         )
+        if (presentation == DrawerPresentation.TABS) {
+            CardDivider()
+            ClickableRow(
+                title = stringResource(R.string.app_drawer_groups_row),
+                subtitle = stringResource(R.string.app_drawer_groups_row_subtitle),
+                onClick = onOpenEditGroups,
+                testTag = "drawer_groups_row",
+            )
+        }
         DrawerPresentationDetailRows(
             settings = settings,
             onDrawerGridDensityChange = onDrawerGridDensityChange,
@@ -215,6 +216,7 @@ private fun ColumnScope.DrawerSearchAndOrderRows(
     )
     CardDivider()
     SettingsToggleRow(
+        modifier = Modifier.padding(horizontal = LocalSettingsRowInset.current),
         title = stringResource(R.string.app_drawer_search_contacts_title),
         subtitle = stringResource(R.string.app_drawer_search_contacts_subtitle),
         checked = settings.searchContactsEnabled,
@@ -223,6 +225,7 @@ private fun ColumnScope.DrawerSearchAndOrderRows(
     )
     CardDivider()
     SettingsToggleRow(
+        modifier = Modifier.padding(horizontal = LocalSettingsRowInset.current),
         title = stringResource(R.string.app_drawer_search_settings_title),
         subtitle = stringResource(R.string.app_drawer_search_settings_subtitle),
         checked = settings.searchSettingsEnabled,
@@ -281,6 +284,7 @@ private fun ColumnScope.DrawerPresentationDetailRows(
         )
         CardDivider()
         SettingsToggleRow(
+            modifier = Modifier.padding(horizontal = LocalSettingsRowInset.current),
             title = stringResource(R.string.app_drawer_show_icons_title),
             subtitle = stringResource(R.string.app_drawer_show_icons_subtitle),
             checked = settings.showDrawerIcons,
@@ -291,6 +295,7 @@ private fun ColumnScope.DrawerPresentationDetailRows(
     if (presentation.isGrid) {
         CardDivider()
         SettingsToggleRow(
+            modifier = Modifier.padding(horizontal = LocalSettingsRowInset.current),
             title = stringResource(R.string.app_drawer_show_labels_title),
             subtitle = stringResource(R.string.app_drawer_show_labels_subtitle),
             checked = settings.showDrawerLabels,

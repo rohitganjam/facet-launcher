@@ -1534,4 +1534,6 @@
     <string name="app_category_other">Sonstige</string>
     <string name="app_menu_category">Kategorie</string>
     <string name="drawer_presentation_tabs">Intelligente Gruppen</string>
+    <string name="drawer_group_move_left">Nach links verschieben</string>
+    <string name="drawer_group_move_right">Nach rechts verschieben</string>
 </resources>
