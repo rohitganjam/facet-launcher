@@ -35,7 +35,8 @@ import com.facetlauncher.app.data.model.BackupFolderPlacement
 import com.facetlauncher.app.data.model.BackupWidgetPlacement
 import com.facetlauncher.app.data.model.AppListVerticalAlignment
 import com.facetlauncher.app.data.model.ClockAlignment
-import com.facetlauncher.app.data.model.AppCategory
+import com.facetlauncher.app.data.model.DrawerGroup
+import com.facetlauncher.app.data.model.BackupGroup
 import com.facetlauncher.app.data.model.DockDisplayMode
 import com.facetlauncher.app.data.model.ListContentMode
 
@@ -202,3 +203,5 @@ inline fun <reified T : Enum<T>> String.toEnumOrDefault(default: T): T =
 /** [toEnumOrDefault] for an optional field: an unrecognized name is just "not set". */
 inline fun <reified T : Enum<T>> String.toEnumOrNull(): T? =
     runCatching { enumValueOf<T>(this) }.getOrNull()
+
+internal fun DrawerGroup.toBackupGroup() = BackupGroup(name = name, starter = starter?.name, iconKey = iconKey, categories = categories.map { it.name }.sorted())

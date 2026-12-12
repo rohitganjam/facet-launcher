@@ -38,6 +38,8 @@ object FacetDestinations {
     const val HOME_APPS_LIST_SETTINGS = "homeAppsListSettings?facetId={facetId}"
     const val ORIENTATION_ALIGNMENT = "orientationAlignment?facetId={facetId}"
     const val APP_DRAWER_SETTINGS = "appDrawerSettings"
+    const val EDIT_GROUPS = "editGroups"
+    const val GROUP_APP_PICKER = "groupAppPicker/{groupId}"
     const val WHATS_NEW = "whats_new"
     const val LICENSES = "licenses"
     const val LICENSE_TEXT = "licenseText/{licenseId}"
@@ -52,6 +54,8 @@ object FacetDestinations {
     fun licenseText(licenseId: String) = "licenseText/$licenseId"
 
     fun folderAppPicker(folderId: Long) = "folderAppPicker/$folderId"
+
+    fun groupAppPicker(groupId: Long) = "groupAppPicker/$groupId"
 
     /** One facet's own Favorites picker. */
     fun favoritesPicker(facetId: Long) = "favoritesPicker?facetId=$facetId"

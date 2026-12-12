@@ -12,7 +12,7 @@ import com.facetlauncher.app.data.ContactRepository
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.model.activeNotifications
 import com.facetlauncher.app.data.model.withNotifications
-import com.facetlauncher.app.data.CategoryOverrideRepository
+import com.facetlauncher.app.data.DrawerGroupRepository
 import com.facetlauncher.app.data.FolderRepository
 import com.facetlauncher.app.data.HiddenAppRepository
 import com.facetlauncher.app.data.model.NO_ACTIVE_FACET_ID
@@ -29,7 +29,8 @@ import com.facetlauncher.app.data.PrivateSpaceRepository
 import com.facetlauncher.app.data.PrivateSpaceState
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.SystemSettingsRepository
-import com.facetlauncher.app.data.model.AppCategory
+import com.facetlauncher.app.data.model.DrawerGroup
+import com.facetlauncher.app.domain.GroupAssignment
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppStore
 import com.facetlauncher.app.data.model.ContactConnection
@@ -109,22 +110,31 @@ class DrawerViewModel @Inject constructor(
     facetRepository: FacetRepository,
     // Defaulted so tests that don't cover hidden apps needn't build one; Hilt always supplies it.
     private val hiddenAppRepository: HiddenAppRepository? = null,
-    private val categoryOverrideRepository: CategoryOverrideRepository? = null,
+    private val drawerGroupRepository: DrawerGroupRepository? = null,
 ) : ViewModel() {
 
-    /** The category the user put apps in, by package name, for the Categories layout. */
-    val categoryOverrides: StateFlow<Map<String, AppCategory>> = (categoryOverrideRepository?.overrides ?: flowOf(emptyMap()))
+    /** The drawer's groups, in tab order, for the Smart groups layout. */
+    val groups: StateFlow<List<DrawerGroup>> = (drawerGroupRepository?.groups ?: flowOf(emptyList()))
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The group each app was placed in, by package name. */
+    val groupAssignments: StateFlow<Map<String, GroupAssignment>> = (drawerGroupRepository?.assignments ?: flowOf(emptyMap()))
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** The long-press menu's Category row: [app] moves to [category], in every facet. */
-    fun setAppCategory(app: AppInfo, category: AppCategory) {
-        viewModelScope.launch { categoryOverrideRepository?.set(app.packageName, category) }
+    /** The long-press menu's Category row: [app] moves to the group [groupId], in every facet. */
+    fun setAppGroup(app: AppInfo, groupId: Long) {
+        viewModelScope.launch { drawerGroupRepository?.assign(app.packageName, groupId) }
     }
 
     /** What the active facet hides; the drawer, its search and Home's folders leave these out. */
     val hiddenKeys: StateFlow<Set<String>> = combine(settingsRepository.settings, hiddenAppRepository?.observeAll() ?: flowOf(emptyMap())) { settings, byFacet ->
         byFacet[settings.activeFacetId].orEmpty()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    /** The active facet's name, for the long-press menu's "Hide in …". */
+    val activeFacetName: StateFlow<String?> = combine(settingsRepository.settings, facetRepository.observeFacets()) { settings, facets ->
+        facets.firstOrNull { it.id == settings.activeFacetId }?.name
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The long-press menu's "Hide": [app] leaves the active facet's drawer and Home, keeping its placements. */
     fun hideApp(app: AppInfo) {

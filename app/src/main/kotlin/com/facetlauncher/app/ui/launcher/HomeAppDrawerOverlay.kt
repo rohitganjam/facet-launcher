@@ -39,9 +39,10 @@ import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.ContactConnection
 import com.facetlauncher.app.data.model.ContactInfo
 import com.facetlauncher.app.data.model.DrawerListItemSize
-import com.facetlauncher.app.data.model.AppCategory
+import com.facetlauncher.app.data.model.DrawerGroup
 import com.facetlauncher.app.data.model.DrawerPresentation
-import com.facetlauncher.app.domain.categoryOf
+import com.facetlauncher.app.domain.GroupAssignment
+import com.facetlauncher.app.domain.groupIdsByPackage
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableMap
 import com.facetlauncher.app.data.model.Folder
@@ -69,6 +70,8 @@ import com.facetlauncher.app.ui.theme.resolve
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import com.facetlauncher.app.ui.drawer.DrawerGroups
 import kotlinx.coroutines.launch
 
 /** What the app drawer shows, collected from its view model so [HomeAppDrawerOverlay] stays stateless. */
@@ -89,7 +92,10 @@ internal data class HomeDrawerState(
     val appMenuNotifications: AppMenuNotifications,
     val listUseCases: DrawerListUseCases,
     val searchSignals: SearchSignals = SearchSignals.EMPTY,
-    val categoryOverrides: ImmutableMap<String, AppCategory> = persistentMapOf(),
+    val groups: ImmutableList<DrawerGroup> = persistentListOf(),
+    val groupAssignments: ImmutableMap<String, GroupAssignment> = persistentMapOf(),
+    /** Whether the active facet hides an installed app, which is when the menu offers "Hidden apps". */
+    val hasHiddenApps: Boolean = false,
 )
 
 /** What the drawer asks of its view model, beyond the item actions it shares with Home. */
@@ -104,7 +110,9 @@ internal data class HomeDrawerActions(
     val appStoreSearchIntent: (AppStore, String) -> Intent,
     /** An app was opened from the search results for this query. */
     val onSearchPick: (AppInfo, String) -> Unit = { _, _ -> },
-    val onSetAppCategory: (AppInfo, AppCategory) -> Unit = { _, _ -> },
+    val onSetAppGroup: (AppInfo, Long) -> Unit = { _, _ -> },
+    /** Opens the Edit groups screen, from the drawer menu. */
+    val onEditGroups: () -> Unit = {},
 )
 
 /** The drawer's own state from its view model. The lists Home already holds (apps, work profiles, folders) are added by the caller with `copy`. */
@@ -125,7 +133,8 @@ internal fun rememberHomeDrawerState(viewModel: DrawerViewModel, appMenuNotifica
     appMenuNotifications = appMenuNotifications,
     listUseCases = viewModel.listUseCases,
     searchSignals = viewModel.searchSignals.collectAsStateWithLifecycle().value,
-    categoryOverrides = viewModel.categoryOverrides.collectAsStateWithLifecycle().value.toImmutableMap(),
+    groups = viewModel.groups.collectAsStateWithLifecycle().value.toImmutableList(),
+    groupAssignments = viewModel.groupAssignments.collectAsStateWithLifecycle().value.toImmutableMap(),
 )
 
 internal fun homeDrawerActions(viewModel: DrawerViewModel) = HomeDrawerActions(
@@ -137,7 +146,7 @@ internal fun homeDrawerActions(viewModel: DrawerViewModel) = HomeDrawerActions(
     onRequestUsageSuggestions = viewModel::loadUsageSuggestions,
     appStoreSearchIntent = viewModel::appStoreSearchIntent,
     onSearchPick = viewModel::onSearchPick,
-    onSetAppCategory = viewModel::setAppCategory,
+    onSetAppGroup = viewModel::setAppGroup,
 )
 
 /**
@@ -254,8 +263,8 @@ private fun HomeDrawerScreen(
         listState = scroll.list,
         gridState = scroll.grid,
         searchListState = scroll.search,
-        actions = itemActions.toDrawerItemActions().copy(onSetAppCategory = actions.onSetAppCategory),
-        appearance = settings.toDrawerAppearance(state.badgeCounts).withCategories(state.apps, state.categoryOverrides),
+        actions = itemActions.toDrawerItemActions().copy(onSetAppGroup = actions.onSetAppGroup),
+        appearance = settings.toDrawerAppearance(state.badgeCounts).withGroups(state.apps, state.groups, state.groupAssignments),
         query = query,
         onQueryChange = onQueryChange,
         searchBar = DrawerSearchBarConfig(
@@ -265,8 +274,9 @@ private fun HomeDrawerScreen(
             onOpenSecureFolder = { intent -> runCatching { context.startActivity(intent) } },
             showPrivateSpaceRow = state.privateSpaceState !is PrivateSpaceState.NotConfigured,
             onPrivateSpaceRowClick = { state.privateSpaceState.onRowClick(onOpenPrivateSpace, actions.onRequestUnlockPrivateSpace) },
-            onOpenHiddenApps = onOpenHiddenApps,
+            onOpenHiddenApps = onOpenHiddenApps.takeIf { state.hasHiddenApps },
             onOpenAppVault = onOpenAppVault,
+            onEditGroups = if (settings.drawerPresentation == DrawerPresentation.TABS) actions.onEditGroups else null,
             focusRequest = searchFocusRequest,
         ),
         searchSources = DrawerSearchSources(
@@ -420,10 +430,10 @@ internal fun drawerNestedScroll(
     }
 }
 
-/** The Categories layout needs every app's category; every other layout carries none. */
+/** The Smart groups layout needs the groups and every app's group; every other layout carries none. */
 @Composable
-private fun DrawerAppearance.withCategories(apps: ImmutableList<AppInfo>, overrides: ImmutableMap<String, AppCategory>): DrawerAppearance {
+private fun DrawerAppearance.withGroups(apps: ImmutableList<AppInfo>, groups: ImmutableList<DrawerGroup>, assignments: ImmutableMap<String, GroupAssignment>): DrawerAppearance {
     if (presentation != DrawerPresentation.TABS) return this
-    val categories = remember(apps, overrides) { apps.associate { it.packageName to categoryOf(it, overrides) }.toImmutableMap() }
-    return copy(appCategories = categories)
+    val resolved = remember(apps, groups, assignments) { DrawerGroups(groups, groupIdsByPackage(apps, groups, assignments).toImmutableMap()) }
+    return copy(groups = resolved)
 }

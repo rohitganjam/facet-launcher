@@ -25,6 +25,7 @@ import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.WallpaperRepository
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import java.io.File
+import androidx.compose.ui.test.assertCountEquals
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +35,7 @@ class AppDrawerSettingsScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun setContent(onBack: () -> Unit = {}) {
+    private fun setContent(onBack: () -> Unit = {}, onOpenEditGroups: () -> Unit = {}) {
         composeRule.setContent {
             val context = LocalContext.current
             val viewModel = remember {
@@ -50,7 +51,7 @@ class AppDrawerSettingsScreenTest {
                 )
             }
             FacetLauncherTheme {
-                AppDrawerSettingsScreen(onBack = onBack, viewModel = viewModel)
+                AppDrawerSettingsScreen(onBack = onBack, onOpenEditGroups = onOpenEditGroups, viewModel = viewModel)
             }
         }
     }
@@ -202,5 +203,41 @@ class AppDrawerSettingsScreenTest {
         composeRule.waitUntil(timeoutMillis = 3_000) {
             composeRule.onAllNodesWithText("Do not show").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun groupsRowIsHiddenUntilTheSmartGroupsLayoutIsChosen() {
+        // Given the screen with the default layout
+        setContent()
+
+        // Then there is no Groups row
+        composeRule.onAllNodesWithTag("drawer_groups_row").assertCountEquals(0)
+
+        // When choosing Smart groups
+        composeRule.onNodeWithTag("drawer_presentation_row").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_presentation_row_option_TABS").performClick()
+
+        // Then the Groups row appears (it is below the fold, so scroll to it)
+        composeRule.onNodeWithTag("app_drawer_settings_screen").performScrollToNode(hasTestTag("drawer_groups_row"))
+        composeRule.onNodeWithTag("drawer_groups_row").assertIsDisplayed()
+        composeRule.onNodeWithText("Add, edit and reorder your groups").assertIsDisplayed()
+    }
+
+    @Test
+    fun tappingTheGroupsRowOpensEditGroups() {
+        // Given the Smart groups layout
+        var opened = false
+        setContent(onOpenEditGroups = { opened = true })
+        composeRule.onNodeWithTag("drawer_presentation_row").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_presentation_row_option_TABS").performClick()
+        composeRule.onNodeWithTag("app_drawer_settings_screen").performScrollToNode(hasTestTag("drawer_groups_row"))
+
+        // When tapping the Groups row
+        composeRule.onNodeWithTag("drawer_groups_row").performClick()
+
+        // Then Edit groups is requested
+        assertEquals(true, opened)
     }
 }

@@ -242,16 +242,15 @@ fun ClockBlock(
     if (panelOn) {
         // The outer column keeps the block's full width; the panel hugs the wider of the clock and its events.
         Column(modifier = modifier.fillMaxWidth()) {
-            GlassPanel(
+            ClockPanel(
                 style = glass,
-                shape = MaterialTheme.shapes.large,
                 modifier = Modifier
                     .align(clockAlignment.resolve())
                     .testTag("clock_glass_panel")
                     // After the children, so the time and events keep their own taps and long-presses.
                     .pointerInput(Unit) { detectTapGestures(onLongPress = { latestPanelLongPress.value() }) },
             ) {
-                HuggingColumn(alignment = clockAlignment, tailAlignment = calendarAlignment, spacing = CLOCK_PANEL_GAP, modifier = Modifier.padding(CLOCK_PANEL_PADDING)) {
+                HuggingColumn(alignment = clockAlignment, tailAlignment = calendarAlignment, spacing = CLOCK_PANEL_GAP) {
                     clockBox(Modifier)
                     eventsBlock(Modifier)
                 }
@@ -265,11 +264,19 @@ fun ClockBlock(
     }
 }
 
+/** The clock's background as Home draws it: one [style] panel hugging [content]. Also behind the clock style gallery's previews. */
+@Composable
+internal fun ClockPanel(style: GlassStyle, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    GlassPanel(style = style, shape = MaterialTheme.shapes.large, modifier = modifier) {
+        Box(modifier = Modifier.padding(CLOCK_PANEL_PADDING)) { content() }
+    }
+}
+
 /** The events' alignment: the clock's, except that inside a panel a centred clock keeps its events on the left, where a ragged list reads best. */
 internal fun calendarAlignmentFor(clockAlignment: ClockAlignment, panelOn: Boolean): ClockAlignment =
     if (panelOn && clockAlignment == ClockAlignment.CENTER) ClockAlignment.LEFT else clockAlignment
 
-private val CLOCK_PANEL_PADDING = 12.dp
+internal val CLOCK_PANEL_PADDING = 12.dp
 private val CLOCK_PANEL_GAP = 10.dp
 
 /**

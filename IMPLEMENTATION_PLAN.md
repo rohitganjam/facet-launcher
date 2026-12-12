@@ -4966,6 +4966,7 @@ The clock's size is a free width × height box instead of an aspect-locked one, 
 - [x] The whole sized box opens the clock's sheet on a long-press, drawn or not: the background panel's own long-press, and `clockBoxContains` for the free-space long-press when there is no panel. Tests: `ClockBlockTest`, `HomeScreenTest`. a centred clock with a background panel (`calendarAlignmentFor`, `HuggingColumn`'s `tailAlignment`). Tests: `CalendarAlignmentTest`, `ClockBlockTest`.
 - [x] Templates Echo, Day Line (midnight to midnight) and Liquid Hour: ids, renderers, accent flag, names in en, de, es, fr, nl, pt. Tests: `NewClockTemplatesTest`, `ClockBlockTest`, `ClockDisplayTest`, `ClockTemplateRenderersTest`.
 - [x] The clock style gallery opens with the applied card centred in its row, once, after the saved style loads (`ClockStyleGalleryUiState.loaded`). Tests: `ClockStyleGalleryScreenTest`.
+- [x] The gallery's template cards draw the clock's background panel when it is on, with Home's own `ClockPanel`. Tests: `ClockStyleGalleryScreenTest`.
 - [x] Clock accessories moved from a gallery row to the third row of the clock's settings card (Home's widget sheet and the Widget stack's Configure); widget sheet order is now Adjust, Widget stack, Replace, Remove. Tests: `HomeSheetsTest`, `ClockStackScreenAddFlowTest`, `HomeScreenWiringTest`, `ClockStyleGalleryScreenTest`.
 - [x] Docs: `13`, `17`, `CAPABILITIES.md`, test registry.
 - [x] Verified on the emulator (unit tests, `ClockBlockTest` 56/56, `HomeScreenTest` 65/65, `HomeScreenLandscapeTest` 33/33, `ClockDisplayTest`, `ClockStyleGalleryScreenTest` 13/13, `HomeSheetsTest` 8/8, `ClockStackScreenAddFlowTest`, `HomeScreenWiringTest` 21/21, detekt clean; the clock rendered sharp at a large size on the Pixel Fold emulator, and the three new templates were rendered to images and checked).
@@ -5148,3 +5149,47 @@ Step 2, coverage:
 - [ ] Try it on a phone and measure how many apps land in Other.
 
 Related, not part of this plan: a one-tap "Suggest folders" from the same categories.
+
+## Editable groups for the app drawer (direct request)
+
+The Categories layout's tabs become groups the user can add, rename, re-icon, reorder and delete. The six starting groups are ordinary rows. Mocks agreed in chat; nothing built yet.
+
+Model:
+- A group is either **smart** (linked to one or more Play Store-style categories, and can be filled by a one-off "Populate") or **custom** (filled by hand). Adding a group offers the categories found on the phone, with counts, or "Create your own".
+- An app's group is a stored choice (`app_group_assignments`, with a source of USER or SMART). Nothing is worked out when the drawer draws: smart grouping runs only on Populate, plus once on first use for the six starting groups. An app with no choice sits in the fallback group (the one that started as Other, else the last group).
+- Populate moves matching apps into the group. If some are apps the user placed (source USER) it says how many will move and asks first; apps never touched move without a prompt.
+- At least one group must remain, at most 8, names up to 20 characters, icons from a curated list of 25 (3 each for Social, Entertainment, Productivity, Utilities, Shopping, plus 10 general), stored by key.
+- Deleting a group sends its apps to the fallback group; asks first only when the group has apps.
+- The seven starting groups: Social {social}; Entertainment {games, media, photos, news}; Productivity {productivity}; Finance {finance}; Utilities {tools, maps and travel, health}; Shopping {shopping}; Other {}. Classifier rules are generic words only (no per-brand or per-phone-maker lists); a declared "productivity" yields to a clearer name. On the dev phone this cut Other from 74 to about 28 of 211 apps. A bundled package list or a lookup proxy is left for later if Other stays large. The classifier returns to the eleven finer categories internally.
+- Where: Edit groups from the drawer's three-dot menu (Groups layout only) and from a "Groups" row in Settings → App Drawer. A group row opens its edit sheet by tap; its three-dot menu has Edit and Delete; drag handle reorders. A group's apps are chosen with the shared `AppPickerScreen` (a thin `GroupAppPickerScreen` wrapper, like `FolderAppPickerScreen`). The app menu's Category row lists the groups.
+- No network. Backups carry the groups and choices.
+
+Decided:
+- New apps are placed once, at install, into the smart group whose category matches, else the fallback. Every app gets a stored choice the first time it is seen (source SMART), so the first-use population of the six is the same step.
+- Folded into schema 59 (not shipped); `category_overrides` is replaced. The dev phone and emulator need one data clear.
+- "Smart groups" stays the layout's name and the name of the linked kind of group.
+
+Phase 1, data and lookup:
+- [x] Tables `drawer_groups`, `group_categories`, `app_group_assignments`, replacing `category_overrides` (folded into 59); `DrawerGroupRepository` (add, rename, re-icon, reorder, delete, assign, replaceAll) with `DrawerGroupRepositoryTest`; migration test `migration58To59AddsEmptyDrawerGroupTables`. Starters are seeded at first launch. A DAO-level test is still open.
+- [x] Fine `AppCategory` back in the classifier (plus Health); lookup = stored group, else fallback; unit tests (deleted group, no choice, USER vs SMART). Seeding of the six when the table is empty (at least one group always exists).
+Phase 2, placement and Populate:
+- [x] Place every app with no stored choice (source SMART) as it is first seen, which covers first use and new installs; Populate per group and for all, with the count of USER placements it would move; unit tests.
+Phase 3, drawer and menu:
+- [x] Tabs, scoped grid and the Category row read the groups and their icons; tests.
+Phase 4, screens:
+- [x] Edit groups screen (list, drag reorder, row menu), add-group chooser, edit sheets (smart and custom), icon picker, `GroupAppPickerScreen`, delete and Populate confirmations; screen tests.
+Phase 5, entry points:
+- [x] Three-dot menu item and the settings row (the drawer menu row is not yet covered by an instrumented test).
+Phase 6, backups:
+- [x] Export and import the groups and choices (reshaping the unreleased `categoryOverrides`, no version bump); round-trip test.
+Phase 8, finer categories and a bundled list:
+- [x] Six more categories (Communication, Books, Education, Food, Security, Customization) with fallbacks; suggestions split a category out of a starter; name rules updated (browsers, `diner`, `basket`, books ahead of shopping); tests.
+- [x] `assets/app_categories.tsv`, used for apps that declare no category or only productivity; `BundledAppCategoriesTest`.
+- [ ] Japan is missing from the list's sources (both research runs failed).
+Phase 7, housekeeping:
+- [ ] Docs `02`, `07`, `12`; `TEST_REGISTRY.md`; Detekt; full instrumented run on the emulator.
+
+## Groups and hidden apps follow-ups (direct requests)
+- [x] "Hidden apps" shows in the drawer menu only once the active facet hides an app; the long-press tile reads "Hide in <facet>". Tests: `HomeDrawerRouteTest`, `AppContextMenuTest`.
+- [x] Settings → App Drawer: subtitle on the Groups row. Test: `AppDrawerSettingsScreenTest`.
+- [x] Edit groups: the 8-group limit note sits above the list, and a disabled text button is drawn in `Faint` by default.

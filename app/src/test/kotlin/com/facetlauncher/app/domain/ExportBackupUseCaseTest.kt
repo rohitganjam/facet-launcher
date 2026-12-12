@@ -256,4 +256,42 @@ class ExportBackupUseCaseTest {
             bundle.automationRules,
         )
     }
+
+    @Test
+    fun `exports the drawer groups in order and each choice by its group's index`() = runTest {
+        // Given two groups and choices, one of them pointing at a group that no longer exists
+        val social = com.facetlauncher.app.data.model.DrawerGroup(10L, "", com.facetlauncher.app.data.model.StarterGroup.SOCIAL, "people", setOf(com.facetlauncher.app.data.model.AppCategory.SOCIAL))
+        val kids = com.facetlauncher.app.data.model.DrawerGroup(20L, "Kids", null, "heart", emptySet())
+        val groups = mock(com.facetlauncher.app.data.DrawerGroupRepository::class.java)
+        `when`(groups.getGroups()).thenReturn(listOf(social, kids))
+        `when`(groups.getAssignments()).thenReturn(
+            mapOf(
+                "com.b" to GroupAssignment(20L, com.facetlauncher.app.data.model.GroupSource.USER),
+                "com.a" to GroupAssignment(10L, com.facetlauncher.app.data.model.GroupSource.SMART),
+                "com.gone" to GroupAssignment(99L, com.facetlauncher.app.data.model.GroupSource.USER),
+            ),
+        )
+        `when`(settingsRepository.settings).thenReturn(flowOf(LauncherSettings()))
+        `when`(facetRepository.observeFacets()).thenReturn(flowOf(emptyList()))
+        `when`(widgetPlacementRepository.observeAll()).thenReturn(flowOf(emptyList()))
+        val exporter = ExportBackupUseCase(
+            settingsRepository, facetRepository, placementRepository, widgetPlacementRepository,
+            folderRepository, backupRepository, automationRuleRepository, drawerGroupRepository = groups,
+        )
+
+        // When exporting
+        val bundle = exporter(mock(Uri::class.java))
+
+        // Then the groups keep their order, and choices are sorted by package with the index of their group
+        assertEquals(listOf("", "Kids"), bundle.drawerGroups.map { it.name })
+        assertEquals("SOCIAL", bundle.drawerGroups[0].starter)
+        assertEquals(listOf("SOCIAL"), bundle.drawerGroups[0].categories)
+        assertEquals(
+            listOf(
+                com.facetlauncher.app.data.model.BackupGroupAssignment("com.a", 0, "SMART"),
+                com.facetlauncher.app.data.model.BackupGroupAssignment("com.b", 1, "USER"),
+            ),
+            bundle.groupAssignments,
+        )
+    }
 }

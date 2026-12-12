@@ -10,7 +10,7 @@ import com.facetlauncher.app.data.local.FacetDatabase
 import com.facetlauncher.app.data.local.Migrations
 import com.facetlauncher.app.data.local.FacetDao
 import com.facetlauncher.app.data.local.FolderDao
-import com.facetlauncher.app.data.local.CategoryOverrideDao
+import com.facetlauncher.app.data.local.DrawerGroupDao
 import com.facetlauncher.app.data.local.HiddenAppDao
 import com.facetlauncher.app.data.local.IconOverrideDao
 import com.facetlauncher.app.data.local.LaunchHistoryDao
@@ -85,7 +85,7 @@ object DatabaseModule {
     fun provideHiddenAppDao(database: FacetDatabase): HiddenAppDao = database.hiddenAppDao()
 
     @Provides
-    fun provideCategoryOverrideDao(database: FacetDatabase): CategoryOverrideDao = database.categoryOverrideDao()
+    fun provideDrawerGroupDao(database: FacetDatabase): DrawerGroupDao = database.drawerGroupDao()
 
     @Provides
     fun provideLaunchHistoryDao(database: FacetDatabase): LaunchHistoryDao = database.launchHistoryDao()

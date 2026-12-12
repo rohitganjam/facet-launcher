@@ -477,4 +477,95 @@ class ImportBackupUseCaseTest {
         assertEquals(1L, facetIdByUuid["same"])
         assertEquals(2, facetIdByUuid.size)
     }
+
+    private fun groupsUseCase(recorded: MutableList<List<Any?>>): ImportBackupUseCase {
+        val groups = mock(com.facetlauncher.app.data.DrawerGroupRepository::class.java, org.mockito.stubbing.Answer { invocation ->
+            if (invocation.method.name == "replaceAll") recorded += invocation.arguments.toList()
+            Unit
+        })
+        return ImportBackupUseCase(
+            backupRepository, settingsRepository, facetRepository, placementRepository, folderRepository,
+            repairOrphanedProfileRows, clockStackRepository, widgetPlacementRepository, restoreAutomationRules,
+            drawerGroupRepository = groups,
+        )
+    }
+
+    private fun groupsBundle(
+        groups: List<com.facetlauncher.app.data.model.BackupGroup>,
+        assignments: List<com.facetlauncher.app.data.model.BackupGroupAssignment>,
+    ) = BackupBundle(
+        exportedAtEpochMillis = 0L, settings = minimalSettings(), facets = emptyList(), dockApps = emptyList(),
+        defaultFavoriteApps = emptyList(), widgetPlacements = emptyList(), drawerGroups = groups, groupAssignments = assignments,
+    )
+
+    @Test
+    fun `restoring replaces the drawer groups and maps each choice to its group by index`() = runTest {
+        // Given a backup with a starter group, a custom smart group and two choices
+        val uri = mock(Uri::class.java)
+        `when`(backupRepository.readBackup(uri)).thenReturn(
+            groupsBundle(
+                groups = listOf(
+                    com.facetlauncher.app.data.model.BackupGroup("", "SOCIAL", "people", listOf("SOCIAL")),
+                    com.facetlauncher.app.data.model.BackupGroup("Kids", null, "heart", listOf("GAMES", "FROM_THE_FUTURE")),
+                ),
+                assignments = listOf(
+                    com.facetlauncher.app.data.model.BackupGroupAssignment("com.a", 0, "SMART"),
+                    com.facetlauncher.app.data.model.BackupGroupAssignment("com.b", 1, "USER"),
+                ),
+            ),
+        )
+        val recorded = mutableListOf<List<Any?>>()
+
+        // When importing
+        groupsUseCase(recorded)(uri)
+
+        // Then the groups keep their name, starter, icon and known categories, and each choice points at its group
+        @Suppress("UNCHECKED_CAST")
+        val groups = recorded.single()[0] as List<com.facetlauncher.app.data.model.DrawerGroup>
+        @Suppress("UNCHECKED_CAST")
+        val assignments = recorded.single()[1] as Map<String, com.facetlauncher.app.domain.GroupAssignment>
+        assertEquals(listOf("", "Kids"), groups.map { it.name })
+        assertEquals(com.facetlauncher.app.data.model.StarterGroup.SOCIAL, groups[0].starter)
+        assertEquals(null, groups[1].starter)
+        assertEquals(setOf(com.facetlauncher.app.data.model.AppCategory.GAMES), groups[1].categories)
+        assertEquals(groups[0].id, assignments.getValue("com.a").groupId)
+        assertEquals(com.facetlauncher.app.data.model.GroupSource.USER, assignments.getValue("com.b").source)
+        assertEquals(groups[1].id, assignments.getValue("com.b").groupId)
+    }
+
+    @Test
+    fun `a choice pointing at a group the backup does not have is dropped`() = runTest {
+        // Given a choice with an out of range index
+        val uri = mock(Uri::class.java)
+        `when`(backupRepository.readBackup(uri)).thenReturn(
+            groupsBundle(
+                groups = listOf(com.facetlauncher.app.data.model.BackupGroup("A", null, "star")),
+                assignments = listOf(
+                    com.facetlauncher.app.data.model.BackupGroupAssignment("com.a", 0, "USER"),
+                    com.facetlauncher.app.data.model.BackupGroupAssignment("com.gone", 5, "USER"),
+                ),
+            ),
+        )
+        val recorded = mutableListOf<List<Any?>>()
+
+        // When importing
+        groupsUseCase(recorded)(uri)
+
+        // Then only the valid choice is restored
+        assertEquals(setOf("com.a"), (recorded.single()[1] as Map<*, *>).keys)
+    }
+
+    @Test
+    fun `a backup with no groups leaves the phone's groups alone`() = runTest {
+        // Given a backup from before groups existed
+        val uri = mock(Uri::class.java)
+        `when`(backupRepository.readBackup(uri)).thenReturn(groupsBundle(emptyList(), emptyList()))
+        val recorded = mutableListOf<List<Any?>>()
+
+        // When importing
+        groupsUseCase(recorded)(uri)
+
+        // Then nothing is replaced
+        assertTrue(recorded.isEmpty())
+    }
 }

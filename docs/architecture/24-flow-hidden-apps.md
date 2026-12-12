@@ -29,13 +29,13 @@ A hidden app keeps its placement but holds no slot. `ObservePlacedItemsUseCase.i
 
 ```mermaid
 flowchart LR
-    M["Long-press menu: Hide\n(LocalAppHider)"] --> R[HiddenAppRepository]
-    D["Drawer 3-dot menu: Hidden apps\n(active facet)"] --> S[HiddenAppsScreen]
+    M["Long-press menu: Hide in facet\n(LocalAppHider)"] --> R[HiddenAppRepository]
+    D["Drawer 3-dot menu: Hidden apps\n(active facet, once one is hidden)"] --> S[HiddenAppsScreen]
     F["Facet settings: Hidden apps\n(that facet)"] --> S
     S -- "Add apps, Unhide" --> R
 ```
 
-`LocalAppHider` is provided on the Home route only, so only there does an app's menu offer Hide. `HiddenAppsViewModel` takes the `facetId` navigation argument, or without one follows the active facet. In the list a tap opens the app and a long-press offers Unhide and App info; in the Add apps picker a tick hides at once. The drawer's overlay (`HomeHiddenAppsOverlay`, `HomeOverlayState.showHiddenApps`) closes with the drawer, so also on a Home press.
+`LocalAppHider` is provided on the Home route only, so only there does an app's menu offer "Hide in <facet>". The drawer menu's Hidden apps row appears once the facet hides an installed app; before that, facet settings is the way to the list. `HiddenAppsViewModel` takes the `facetId` navigation argument, or without one follows the active facet. In the list a tap opens the app and a long-press offers Unhide and App info; in the Add apps picker a tick hides at once. The drawer's overlay (`HomeHiddenAppsOverlay`, `HomeOverlayState.showHiddenApps`) closes with the drawer, so also on a Home press.
 
 ## 4. Backup
 

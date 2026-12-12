@@ -155,6 +155,9 @@ class AppRepository @Inject constructor(
     // Defaulted like the ones above; null hides nothing.
     private val appVaultRepository: AppVaultRepository? = null,
 ) {
+    /** Read once, on the first load. */
+    private val bundledCategories by lazy { loadBundledCategories(appContext) }
+
     // Receivers register on the application context: one registered on an Activity's is dropped when it is destroyed, and
     // unregistering it later throws. Hilt already passes the application context, so this only matters to direct callers.
     private val context: Context = appContext.applicationContext
@@ -308,6 +311,7 @@ class AppRepository @Inject constructor(
                             }.getOrDefault(info.firstInstallTime),
                             iconFromPack = fromPack,
                             systemCategory = info.applicationInfo.category,
+                            bundledCategory = bundledCategories[packageName],
                         )
                     }.getOrNull()
                 }

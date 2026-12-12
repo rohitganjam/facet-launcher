@@ -2,6 +2,7 @@ package com.facetlauncher.app.ui.launcher
 
 import com.facetlauncher.app.data.AppRepository
 import com.facetlauncher.app.data.LaunchHistoryRepository
+import com.facetlauncher.app.domain.PlaceAppsInGroupsUseCase
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.WorkProfileInfo
 import com.facetlauncher.app.data.WorkProfileRepository
@@ -88,6 +89,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
 
         // Then immediately after construction it's still loading (the fetch coroutine hasn't run yet)
@@ -128,6 +130,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
 
         // Then it's still loading well before the timeout
@@ -166,6 +169,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
 
         // Then before settings answer it is unknown, not false
@@ -205,6 +209,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -245,6 +250,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(listOf(workProfile)),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -279,6 +285,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -313,6 +320,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -345,6 +353,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
 
         // When a valid facet deep link arrives
@@ -380,6 +389,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
 
         // When an unrelated uri (e.g. Intent.ACTION_MAIN with no data) arrives
@@ -409,6 +419,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -434,6 +445,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             mock(LaunchHistoryRepository::class.java),
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -461,6 +473,7 @@ class LauncherViewModelTest {
             fakeWorkProfileRepository(),
             mock(DailyWallpaperCoordinator::class.java),
             launchHistoryRepository,
+            mock(PlaceAppsInGroupsUseCase::class.java),
         )
         val app = AppInfo("com.example.maps", ".Main", "Maps", null)
 

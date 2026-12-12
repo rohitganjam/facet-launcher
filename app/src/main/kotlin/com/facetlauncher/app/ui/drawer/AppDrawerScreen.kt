@@ -122,9 +122,8 @@ import com.facetlauncher.app.domain.RecentlyChangedAppsUseCase
 import com.facetlauncher.app.domain.RecentlyInstalledAppsUseCase
 import com.facetlauncher.app.domain.GroupedItems
 import com.facetlauncher.app.ui.components.AppContextMenu
-import com.facetlauncher.app.ui.components.CategoryChoice
-import com.facetlauncher.app.data.model.AppCategory
-import com.facetlauncher.app.domain.categoryTabs
+import com.facetlauncher.app.ui.components.GroupChoice
+import com.facetlauncher.app.data.model.DrawerGroup
 import com.facetlauncher.app.ui.components.AppIcon
 import com.facetlauncher.app.ui.components.AppIconSize
 import com.facetlauncher.app.ui.components.AppMenuNotifications
@@ -219,7 +218,7 @@ fun AppDrawerScreen(
     /** Injected into `DrawerViewModel`; the default serves previews and tests, which have none. */
     listUseCases: DrawerListUseCases = DrawerListUseCases(RankBySearchRelevanceUseCase(), GroupAppsByLetterUseCase(), RecentlyInstalledAppsUseCase(), RecentlyChangedAppsUseCase()),
 ) {
-    val categories = rememberDrawerCategories(apps, appearance.appCategories, query)
+    val categories = rememberDrawerCategories(apps, appearance.groups, query)
     val browse = rememberDrawerBrowseModel(
         apps = categories.browseApps,
         workProfiles = workProfiles,
@@ -306,21 +305,24 @@ Column(
 
 /** The Categories layout's tabs and the apps of the selected one; with any other layout the tabs are empty and [browseApps] is every app. */
 @Stable
-private class DrawerCategories(val tabs: ImmutableList<AppCategory>, val selected: AppCategory?, val onSelect: (AppCategory) -> Unit, val browseApps: ImmutableList<AppInfo>)
+private class DrawerCategories(val tabs: ImmutableList<DrawerGroup>, val selected: DrawerGroup?, val onSelect: (DrawerGroup) -> Unit, val browseApps: ImmutableList<AppInfo>)
 
 @Composable
-private fun rememberDrawerCategories(apps: ImmutableList<AppInfo>, categories: ImmutableMap<String, AppCategory>?, query: String): DrawerCategories {
-    var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
-    val tabs = remember(apps, categories) {
-        categories?.let { map -> categoryTabs(apps.mapTo(mutableSetOf()) { map[it.packageName] ?: AppCategory.OTHER }).toImmutableList() } ?: persistentListOf()
+private fun rememberDrawerCategories(apps: ImmutableList<AppInfo>, groups: DrawerGroups?, query: String): DrawerCategories {
+    var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val tabs = remember(apps, groups) {
+        groups?.let { g ->
+            val used = apps.mapNotNullTo(mutableSetOf()) { g.groupOfApp[it.packageName] }
+            g.groups.filter { it.id in used }.toImmutableList()
+        } ?: persistentListOf()
     }
     // The tab last picked while it still has apps, else the first one.
-    val selected = AppCategory.fromName(selectedName)?.takeIf { it in tabs } ?: tabs.firstOrNull()
+    val selected = tabs.firstOrNull { it.id == selectedId } ?: tabs.firstOrNull()
     // Searching looks through every app, so only browsing is scoped to the tab.
-    val browseApps = remember(apps, categories, selected, query) {
-        if (categories == null || selected == null || query.isNotBlank()) apps else apps.filter { (categories[it.packageName] ?: AppCategory.OTHER) == selected }.toImmutableList()
+    val browseApps = remember(apps, groups, selected, query) {
+        if (groups == null || selected == null || query.isNotBlank()) apps else apps.filter { groups.groupOfApp[it.packageName] == selected.id }.toImmutableList()
     }
-    return DrawerCategories(tabs, selected, { selectedName = it.name }, browseApps)
+    return DrawerCategories(tabs, selected, { selectedId = it.id }, browseApps)
 }
 
 /** Whether the search sheet is open and how to open or close it; closing also clears the query. */
@@ -697,6 +699,7 @@ private fun DrawerSearchBar(
                 onPrivateSpaceRowClick = config.onPrivateSpaceRowClick,
                 onOpenHiddenApps = config.onOpenHiddenApps,
                 onOpenAppVault = config.onOpenAppVault,
+                onEditGroups = config.onEditGroups,
             )
         }
     }
@@ -713,6 +716,7 @@ private fun DrawerSearchOverflowMenu(
     onPrivateSpaceRowClick: () -> Unit,
     onOpenHiddenApps: (() -> Unit)?,
     onOpenAppVault: (() -> Unit)?,
+    onEditGroups: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     ThemedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
@@ -721,6 +725,13 @@ private fun DrawerSearchOverflowMenu(
             onClick = { onDismiss(); onNavigateToSettings() },
             modifier = Modifier.testTag("drawer_search_overflow_settings"),
         )
+        if (onEditGroups != null) {
+            ThemedDropdownMenuItem(
+                label = stringResource(R.string.drawer_search_edit_groups),
+                onClick = { onDismiss(); onEditGroups() },
+                modifier = Modifier.testTag("drawer_search_overflow_edit_groups"),
+            )
+        }
         ThemedDropdownMenuItem(
             label = stringResource(R.string.drawer_search_system_settings),
             onClick = {
@@ -1412,7 +1423,7 @@ private fun DrawerAppRow(
             onCreateFolder = actions.onCreateFolder,
             onAddToFolder = actions.onAddToFolder,
             drawerPresentation = DrawerPresentation.LIST,
-            categoryChoice = categoryChoiceFor(app, appearance, actions),
+            groupChoice = groupChoiceFor(app, appearance, actions),
         )
     }
 }
@@ -1594,7 +1605,7 @@ private fun DrawerGridTile(
             onCreateFolder = actions.onCreateFolder,
             onAddToFolder = actions.onAddToFolder,
             drawerPresentation = DrawerPresentation.GRID,
-            categoryChoice = categoryChoiceFor(app, appearance, actions),
+            groupChoice = groupChoiceFor(app, appearance, actions),
         )
     }
 }
@@ -1711,6 +1722,8 @@ private fun DrawerSearchEmptyStatePreview() {
     }
 }
 
-/** The menu's Category row, only in the Categories layout. */
-private fun categoryChoiceFor(app: AppInfo, appearance: DrawerAppearance, actions: DrawerItemActions): CategoryChoice? =
-    appearance.appCategories?.let { categories -> CategoryChoice(categories[app.packageName] ?: AppCategory.OTHER) { actions.onSetAppCategory(app, it) } }
+/** The menu's Category row, only in the Smart groups layout. */
+private fun groupChoiceFor(app: AppInfo, appearance: DrawerAppearance, actions: DrawerItemActions): GroupChoice? =
+    appearance.groups?.takeIf { it.groups.isNotEmpty() }?.let { g ->
+        GroupChoice(g.groups, g.groupOfApp[app.packageName] ?: g.groups.first().id) { actions.onSetAppGroup(app, it) }
+    }

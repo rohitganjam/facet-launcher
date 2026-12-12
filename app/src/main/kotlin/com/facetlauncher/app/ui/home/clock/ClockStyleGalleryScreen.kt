@@ -90,6 +90,8 @@ import com.facetlauncher.app.ui.components.LabeledDropdownRow
 import com.facetlauncher.app.ui.components.LocalSettingsRowInset
 import com.facetlauncher.app.ui.components.SettingsCard
 import com.facetlauncher.app.ui.components.StickyHeaderLayout
+import com.facetlauncher.app.ui.home.CLOCK_PANEL_PADDING
+import com.facetlauncher.app.ui.home.ClockPanel
 import com.facetlauncher.app.ui.home.weather.WeatherIconKind
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.Hairline
@@ -447,6 +449,19 @@ private fun Modifier.fullBleed(padding: Dp): Modifier = layout { measurable, con
     layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
 }
 
+/** A card's clock, scaled to fit [maxWidth], on the same background panel as Home's when the clock has one. */
+@Composable
+private fun TemplatePreview(glass: GlassStyle, maxWidth: Dp, tagged: Boolean, clock: @Composable () -> Unit) {
+    if (glass == GlassStyle.OFF) {
+        ScaleDownToFit(maxWidth = maxWidth, content = clock)
+    } else {
+        // Around the scaled clock, not scaled with it, so the panel's padding and corners are Home's.
+        ClockPanel(style = glass, modifier = if (tagged) Modifier.testTag("clock_glass_panel") else Modifier) {
+            ScaleDownToFit(maxWidth = maxWidth - CLOCK_PANEL_PADDING * 2, content = clock)
+        }
+    }
+}
+
 /** Draws [content] at its natural size, or scaled down from the top-left to fit [maxWidth] when it is wider. */
 @Composable
 private fun ScaleDownToFit(maxWidth: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -505,7 +520,7 @@ private fun ClockTemplateCard(
             )
             if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.clock_style_applied), tint = Accent)
         }
-        ScaleDownToFit(maxWidth = cardMaxWidth - TemplateCardPadding * 2) { ClockDisplay(
+        TemplatePreview(uiState.glass, maxWidth = cardMaxWidth - TemplateCardPadding * 2, tagged = tagged) { ClockDisplay(
             templateId = id,
             fontOption = uiState.fontOption,
             now = sample.now,
@@ -515,10 +530,6 @@ private fun ClockTemplateCard(
             mutedTextColor = textColor,
             accentColor = uiState.accentColorOption.resolve(),
             dateStyle = uiState.dateStyle,
-            // Every template's own root lost its `fillMaxWidth()` (see HomeScreen.kt's own doc on the clock hit-box fix),
-            // so this Column's shared `horizontalAlignment` no longer moves each card's preview — an explicit per-child
-            // align is needed here, same as ClockBlock's own real Home usage.
-            modifier = Modifier.align(ClockAlignment.LEFT.resolve()),
             launcherFontOption = uiState.launcherFontOption,
             clockAlignment = ClockAlignment.LEFT,
             nextAlarmMillis = sample.nextAlarmMillis,

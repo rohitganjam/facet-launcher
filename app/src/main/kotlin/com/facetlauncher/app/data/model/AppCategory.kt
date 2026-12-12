@@ -1,29 +1,64 @@
 package com.facetlauncher.app.data.model
 
-import androidx.annotation.StringRes
-import com.facetlauncher.app.R
-
 /**
- * The groups the Categories drawer layout sorts apps into. Declaration order is the tabs' default order, with [OTHER] always last.
- * Stored by name (a facet's tab order, an app's category override), so a name is never renamed.
+ * What an app is, as far as the launcher can tell: the finer categories smart grouping works with. A group is linked to some of
+ * them (see [StarterGroup]). Stored by name, so a name is never renamed.
  */
-enum class AppCategory(@param:StringRes val displayNameRes: Int) {
-    SOCIAL(R.string.app_category_social),
-    ENTERTAINMENT(R.string.app_category_entertainment),
-    PRODUCTIVITY(R.string.app_category_productivity),
-    UTILITIES(R.string.app_category_utilities),
-    SHOPPING(R.string.app_category_shopping),
-    OTHER(R.string.app_category_other),
+enum class AppCategory {
+    SOCIAL,
+    COMMUNICATION,
+    GAMES,
+    MEDIA,
+    PHOTOS,
+    NEWS,
+    BOOKS,
+    PRODUCTIVITY,
+    EDUCATION,
+    FINANCE,
+    SHOPPING,
+    FOOD,
+    MAPS_TRAVEL,
+    TOOLS,
+    HEALTH,
+    SECURITY,
+    CUSTOMIZATION,
+    OTHER,
     ;
+
+    /** The icon a smart group made from this category starts with. */
+    val defaultIconKey: String
+        get() = when (this) {
+            SOCIAL -> "people"
+            COMMUNICATION -> "chat"
+            BOOKS -> "bookmark"
+            EDUCATION -> "school"
+            FOOD -> "bag"
+            SECURITY -> "lock"
+            CUSTOMIZATION -> "home"
+            GAMES -> "gamepad"
+            MEDIA -> "music"
+            PHOTOS -> "star"
+            NEWS -> "notes"
+            PRODUCTIVITY -> "work"
+            FINANCE -> "payments"
+            SHOPPING -> "cart"
+            MAPS_TRAVEL -> "flight"
+            TOOLS -> "build"
+            HEALTH -> "heart"
+            OTHER -> "grid"
+        }
+
+    /** Where an app of this category goes when no group takes the category itself, nearest first. The fallback group comes after. */
+    val fallbacks: List<AppCategory>
+        get() = when (this) {
+            COMMUNICATION, NEWS, BOOKS, FINANCE, SECURITY -> listOf(PRODUCTIVITY)
+            PHOTOS, PRODUCTIVITY -> listOf(TOOLS)
+            EDUCATION -> listOf(MEDIA)
+            else -> emptyList()
+        }
 
     companion object {
         /** Reads a stored name; null for one this version does not know (a newer build's backup), which callers drop. */
-        fun fromName(name: String?): AppCategory? = entries.firstOrNull { it.name == name } ?: LEGACY_NAMES[name]
-
-        /** Names from the eleven-category draft, which never shipped but may sit in a debug build's data or a backup made from one. */
-        private val LEGACY_NAMES = mapOf(
-            "GAMES" to ENTERTAINMENT, "MEDIA" to ENTERTAINMENT, "PHOTOS" to ENTERTAINMENT, "NEWS" to ENTERTAINMENT,
-            "FINANCE" to PRODUCTIVITY, "TOOLS" to UTILITIES, "MAPS_TRAVEL" to UTILITIES,
-        )
+        fun fromName(name: String?): AppCategory? = entries.firstOrNull { it.name == name }
     }
 }

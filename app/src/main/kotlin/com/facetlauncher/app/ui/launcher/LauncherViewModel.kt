@@ -23,6 +23,7 @@ import com.facetlauncher.app.domain.ActivateFacetByIdUseCase
 import com.facetlauncher.app.domain.CleanUpUninstalledAppsUseCase
 import com.facetlauncher.app.domain.DailyWallpaperCoordinator
 import com.facetlauncher.app.domain.EnsureActiveFacetUseCase
+import com.facetlauncher.app.domain.PlaceAppsInGroupsUseCase
 import com.facetlauncher.app.domain.GetInstalledAppsUseCase
 import com.facetlauncher.app.domain.RepairOrphanedProfileRowsUseCase
 import com.facetlauncher.app.domain.RunFacetAutomationUseCase
@@ -111,6 +112,7 @@ class LauncherViewModel @Inject constructor(
     private val workProfileRepository: WorkProfileRepository,
     private val dailyWallpaperCoordinator: DailyWallpaperCoordinator,
     private val launchHistoryRepository: LaunchHistoryRepository,
+    private val placeAppsInGroups: PlaceAppsInGroupsUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LauncherUiState())
@@ -197,6 +199,8 @@ class LauncherViewModel @Inject constructor(
         // A single one-time pass, not a live collector (unlike the launches above/below it) — see
         // RepairOrphanedProfileRowsUseCase's own doc.
         viewModelScope.launch { repairOrphanedProfileRows() }
+        // Live: a new app lands in its smart group (else the fallback) once, as it is first seen.
+        viewModelScope.launch { placeAppsInGroups.keepPlaced() }
         // Runs for the app's whole lifetime, republishing the full dynamic-shortcut set on every
         // facet add/rename/reorder/delete — see SyncFacetShortcutsUseCase.
         viewModelScope.launch { syncFacetShortcuts() }

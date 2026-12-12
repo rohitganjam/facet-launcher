@@ -246,6 +246,27 @@ erDiagram
         int userId PK
     }
 
+    drawer_groups {
+        long id PK
+        string name
+        string starterKey
+        string iconKey
+        int position
+    }
+
+    group_categories {
+        long groupId PK, FK
+        string category PK
+    }
+
+    app_group_assignments {
+        string packageName PK
+        long groupId FK
+        string source
+    }
+
+    drawer_groups ||--o{ group_categories : "categories smart grouping uses (CASCADE)"
+    drawer_groups ||--o{ app_group_assignments : "apps placed in the group (CASCADE)"
     facets ||--o{ hidden_apps : "apps the facet hides (CASCADE)"
     facets ||--o{ automation_rules : "rule target (CASCADE)"
     facets |o--o{ automation_rules : "switch-to end facet (SET NULL)"
@@ -492,7 +513,7 @@ Room.databaseBuilder(context, FacetDatabase::class.java, "facet.db")
 | 55→56 | **Auto** (`AutoMigration(55, 56)`): `facets` gains six nullable notification columns (`notificationBadgesEnabled`, `notificationBadgeStyle`, `showNotificationsInAppMenu`, `showMediaPlayer`, `showMediaSkipButtons`, `mediaPlayerGlass`), mapped together to `Facet.notifications`; an existing facet has none and keeps following the stored launcher values. `FacetDatabaseMigrationTest.migration55To56LeavesAnExistingFacetFollowingTheLaunchersNotificationSettings`. |
 | 56→57 | **Manual** (`Migrations.migration56To57`), no schema change: in `clock_stack_items` and `widget_placements`, a `nativeWidgetConfig` holding a removed "Theme inverted" choice is rewritten as the fixed one it was showing (text colour `LIGHT` or `DARK`, solid fill `SOLID_LIGHT` or `SOLID_DARK`). Whether the launcher is dark (`theme_mode`, else the phone) comes from a supplier in `DatabaseModule`, which 42→43 takes too. `FacetDatabaseMigrationTest.migration56To57RewritesInvertedTextAndFillInStoredWidgetConfigurations`. |
 | 57→58 | **Auto** (`AutoMigration(57, 58)`): adds the empty `hidden_apps` table (apps each facet hides, [24](24-flow-hidden-apps.md)). `FacetDatabaseMigrationTest.migration57To58StartsEveryFacetWithNothingHidden`. |
-| 58→59 | **Auto** (`AutoMigration(58, 59)`): adds the empty `category_overrides` table (the user's own app category, by package name; the Categories drawer layout, [12](12-flow-drawer-search-and-app-actions.md)). `FacetDatabaseMigrationTest.migration58To59AddsAnEmptyCategoryOverridesTable`. |
+| 58→59 | **Auto** (`AutoMigration(58, 59)`): adds the empty `drawer_groups`, `group_categories` and `app_group_assignments` tables (the Smart groups drawer layout, [12](12-flow-drawer-search-and-app-actions.md)); the six starter groups are made at first launch, not by the migration. `FacetDatabaseMigrationTest.migration58To59AddsEmptyDrawerGroupTables`. |
 
 The landscape twins are handled as one `LandscapeOverrides` group (clock alignment, divider, row position, vertical and column alignment; every field nullable). Settings hold it as `LauncherSettings.landscape`, read from the five `landscape_*` keys and written only through `updateLandscape`. A facet keeps the flat columns above (so the schema is unchanged) and exposes the group as `FacetEntity.landscape` / `withLandscape(...)`, written through `FacetRepository.updateLandscape`. `resolveLandscape` is the one resolution rule (see [17](17-flow-home-layout.md) §1.0).
 
