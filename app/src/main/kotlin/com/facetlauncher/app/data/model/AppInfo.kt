@@ -30,6 +30,8 @@ data class AppInfo(
     val iconFromPack: Boolean = false,
     /** `ApplicationInfo.category` as the developer declared it; -1 (`CATEGORY_UNDEFINED`) when the app declares none. */
     val systemCategory: Int = -1,
+    /** The category the bundled app list gives this package, or null when it is not on it. */
+    val bundledCategory: AppCategory? = null,
 ) {
     /** Unique per installed activity per user — a stable list/reorder key. The same app in a Work Profile shares its package and activity, so those two alone collide. */
     val listKey: String get() = "$packageName/$activityName/${userHandle.hashCode()}"

@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.launcher
 
+import com.facetlauncher.app.domain.PlaceAppsInGroupsUseCase
 import com.facetlauncher.app.ui.drawer.openSearchSheet
 import com.facetlauncher.app.data.AppVersion
 import com.facetlauncher.app.data.testLaunchHistoryRepository
@@ -365,6 +366,7 @@ class HomeDrawerRouteTest {
                     WorkProfileRepository(context.getSystemService(UserManager::class.java), appRepository, context),
                     mock(DailyWallpaperCoordinator::class.java),
                     testLaunchHistoryRepository(context, appRepository),
+                    mock(PlaceAppsInGroupsUseCase::class.java),
                 )
             }
             val privateSpaceRepository = remember {

@@ -1553,4 +1553,37 @@ class AppDrawerScreenTest {
         composeRule.onNodeWithText("Recent P App").assertExists()
         composeRule.onNodeWithText("Recent W App").assertDoesNotExist()
     }
+
+    @Test
+    fun overflowMenuOffersEditGroupsOnlyWhenItIsWired() {
+        // Given the drawer without an Edit groups action
+        composeRule.setContent {
+            FacetLauncherTheme { AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {})) }
+        }
+
+        // When opening the overflow menu
+        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
+
+        // Then there is no Edit groups row
+        composeRule.onNodeWithTag("drawer_search_overflow_edit_groups").assertDoesNotExist()
+    }
+
+    @Test
+    fun overflowMenuEditGroupsRowOpensEditGroups() {
+        // Given the drawer with Edit groups wired
+        var opened = false
+        composeRule.setContent {
+            FacetLauncherTheme {
+                AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {}), searchBar = DrawerSearchBarConfig(onEditGroups = { opened = true }))
+            }
+        }
+
+        // When opening the menu and tapping Edit groups
+        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
+        composeRule.onNodeWithTag("drawer_search_overflow_edit_groups").performClick()
+
+        // Then it opens, and the menu closed
+        assertEquals(true, opened)
+        composeRule.onNodeWithTag("drawer_search_overflow_edit_groups").assertDoesNotExist()
+    }
 }

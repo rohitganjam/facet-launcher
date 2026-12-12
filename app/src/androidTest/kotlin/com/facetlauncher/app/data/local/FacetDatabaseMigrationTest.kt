@@ -1693,17 +1693,19 @@ class FacetDatabaseMigrationTest {
     }
 
     @Test
-    fun migration58To59AddsAnEmptyCategoryOverridesTable() {
+    fun migration58To59AddsEmptyDrawerGroupTables() {
         // Given a v58 database
         helper.createDatabase(TEST_DB, 58).close()
 
         // When migrating to v59 (Room validates the result against the exported v59 schema)
         val db59 = helper.runMigrationsAndValidate(TEST_DB, 59, true)
 
-        // Then the overrides table is there and empty
-        db59.query("SELECT COUNT(*) FROM category_overrides").use {
-            assertTrue(it.moveToFirst())
-            assertEquals(0, it.getInt(0))
+        // Then the three group tables are there and empty (the starter groups are made at first launch)
+        listOf("drawer_groups", "group_categories", "app_group_assignments").forEach { table ->
+            db59.query("SELECT COUNT(*) FROM $table").use {
+                assertTrue(it.moveToFirst())
+                assertEquals(0, it.getInt(0))
+            }
         }
     }
 }

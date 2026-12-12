@@ -3,12 +3,13 @@ package com.facetlauncher.app.domain
 import android.net.Uri
 import com.facetlauncher.app.data.AutomationRuleRepository
 import com.facetlauncher.app.data.BackupRepository
-import com.facetlauncher.app.data.CategoryOverrideRepository
+import com.facetlauncher.app.data.DrawerGroupRepository
 import com.facetlauncher.app.data.FacetRepository
 import com.facetlauncher.app.data.FolderRepository
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.WidgetPlacementRepository
 import com.facetlauncher.app.data.model.BackupBundle
+import com.facetlauncher.app.data.model.BackupGroupAssignment
 import com.facetlauncher.app.data.model.BackupSettings
 import com.facetlauncher.app.data.model.BackupWeatherCity
 import com.facetlauncher.app.data.model.LauncherSettings
@@ -35,7 +36,7 @@ class ExportBackupUseCase @Inject constructor(
     // Defaulted so tests that don't cover custom icons needn't build one; Hilt always supplies it.
     private val iconOverrideBackup: IconOverrideBackupUseCase? = null,
     private val hiddenAppsBackup: HiddenAppsBackupUseCase? = null,
-    private val categoryOverrideRepository: CategoryOverrideRepository? = null,
+    private val drawerGroupRepository: DrawerGroupRepository? = null,
 ) {
     /** Returns the bundle it wrote — mainly so callers (and tests) can inspect exactly what got exported without re-deriving it. */
     suspend operator fun invoke(uri: Uri): BackupBundle {
@@ -63,6 +64,8 @@ class ExportBackupUseCase @Inject constructor(
                 .copy(hiddenApps = hiddenAppsBackup?.export(facet.id).orEmpty())
         }
 
+        val groups = drawerGroupRepository?.getGroups().orEmpty()
+        val assignments = drawerGroupRepository?.getAssignments().orEmpty()
         val bundle = BackupBundle(
             exportedAtEpochMillis = System.currentTimeMillis(),
             settings = settings.toBackupSettings(activeFacetIndex),
@@ -71,7 +74,8 @@ class ExportBackupUseCase @Inject constructor(
             folders = backupFolders,
             automationRules = automationRuleRepository.getRules().mapNotNull { it.toBackupRule(uuidByFacetId) },
             iconOverrides = iconOverrideBackup?.export().orEmpty(),
-            categoryOverrides = categoryOverrideRepository?.getAll().orEmpty().mapValues { it.value.name }.toSortedMap(),
+            drawerGroups = groups.map { it.toBackupGroup() },
+            groupAssignments = assignments.entries.sortedBy { it.key }.mapNotNull { (pkg, a) -> groups.indexOfFirst { it.id == a.groupId }.takeIf { it >= 0 }?.let { BackupGroupAssignment(pkg, it, a.source.name) } },
         )
         backupRepository.writeBackup(uri, bundle)
         return bundle

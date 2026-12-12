@@ -75,9 +75,19 @@ data class BackupBundle(
     val automationRules: List<BackupAutomationRule>? = null,
     /** Per-app custom icons. Additive: a backup without it restores none. */
     val iconOverrides: List<BackupIconOverride> = emptyList(),
-    /** The category the user put single apps in, by package name. Additive: a backup without it restores none. */
-    val categoryOverrides: Map<String, String> = emptyMap(),
+    /** The drawer's groups in tab order. Additive: a backup without any leaves the groups as they are. */
+    val drawerGroups: List<BackupGroup> = emptyList(),
+    /** The group each app was placed in, by package name. */
+    val groupAssignments: List<BackupGroupAssignment> = emptyList(),
 )
+
+/** A drawer group; [starter] names the starter group it began as, and [categories] are the `AppCategory` names smart grouping uses for it. */
+@Serializable
+data class BackupGroup(val name: String, val starter: String? = null, val iconKey: String, val categories: List<String> = emptyList())
+
+/** One app's group: an index into [BackupBundle.drawerGroups], not an id, which is not portable. [source] is a `GroupSource` name. */
+@Serializable
+data class BackupGroupAssignment(val packageName: String, val groupIndex: Int, val source: String)
 
 @Serializable
 data class BackupSettings(

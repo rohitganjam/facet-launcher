@@ -63,7 +63,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.R
-import com.facetlauncher.app.data.model.AppCategory
+import com.facetlauncher.app.data.model.DrawerGroup
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppProfile
 import com.facetlauncher.app.data.model.DrawerPresentation
@@ -164,8 +164,8 @@ fun AppContextMenu(
     /** Non-null only when this menu was opened on an app row *inside* [FolderContentsSheet] — shows "Remove from folder" instead of "Add to folder" (the two never both apply to the same app). */
     removeFromFolderId: Long? = null,
     onRemoveFromFolder: (AppInfo, Long) -> Unit = { _, _ -> },
-    /** Set on the tabs dock's apps: a Category row to move the app to another tab. */
-    categoryChoice: CategoryChoice? = null,
+    /** Set in the Smart groups layout: a Category row to move the app to another group. */
+    groupChoice: GroupChoice? = null,
 ) {
     val menu = rememberAppMenuState(app, expanded, onDismissRequest, onRequestQuickAddState)
 
@@ -197,7 +197,7 @@ fun AppContextMenu(
             onDismissRequest = onDismissRequest,
             onOpenApp = onOpenApp,
             onAppInfo = onAppInfo,
-            categoryChoice = categoryChoice,
+            groupChoice = groupChoice,
         )
     }
 
@@ -215,7 +215,7 @@ private fun AppMenuPages(
     onDismissRequest: () -> Unit,
     onOpenApp: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
-    categoryChoice: CategoryChoice? = null,
+    groupChoice: GroupChoice? = null,
 ) {
     val notificationsFlow = remember(app.packageName, app.userHandle, appMenuNotifications) { appMenuNotifications.observe(app) }
     val notificationsState by notificationsFlow.collectAsStateWithLifecycle(initialValue = AppNotificationsState(enabled = false))
@@ -250,7 +250,7 @@ private fun AppMenuPages(
                 onDismissRequest = onDismissRequest,
                 onOpenApp = onOpenApp,
                 onAppInfo = onAppInfo,
-                categoryChoice = categoryChoice,
+                groupChoice = groupChoice,
                 onChangeIcon = if (iconEditor != null) {
                     {
                         menu.iconEditing = true
@@ -276,7 +276,7 @@ private fun AppMenuMainRoute(
     onOpenApp: (AppInfo) -> Unit,
     onAppInfo: (AppInfo) -> Unit,
     onChangeIcon: (() -> Unit)?,
-    categoryChoice: CategoryChoice? = null,
+    groupChoice: GroupChoice? = null,
 ) {
     val context = LocalContext.current
     AppMenuMainPage(
@@ -305,7 +305,7 @@ private fun AppMenuMainRoute(
             appMenuNotifications.onEnableAccess()
         },
         onChangeIcon = onChangeIcon,
-        categoryChoice = categoryChoice,
+        groupChoice = groupChoice,
     )
 }
 
@@ -708,8 +708,8 @@ private fun AppMenuHeaderName(app: AppInfo, modifier: Modifier = Modifier) {
     )
 }
 
-/** An app's category for the tabs dock: the one shown now and what picking another does. */
-data class CategoryChoice(val current: AppCategory, val onChange: (AppCategory) -> Unit)
+/** An app's group in the Smart groups layout: the groups to pick from, the one it is in now and what picking another does. */
+data class GroupChoice(val groups: ImmutableList<DrawerGroup>, val currentId: Long, val onChange: (Long) -> Unit)
 
 /** The sheet's main page: header, then the notifications zone and the placement actions, each behind a hairline and each left out when empty. */
 @Composable
@@ -726,7 +726,7 @@ internal fun AppMenuMainPage(
     modifier: Modifier = Modifier,
     /** Opens the Change icon page from the header's icon; null keeps the icon opening the app. */
     onChangeIcon: (() -> Unit)? = null,
-    categoryChoice: CategoryChoice? = null,
+    groupChoice: GroupChoice? = null,
 ) {
     // Scrolls when the zones don't fit, as at the largest text sizes on a small screen.
     Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -748,16 +748,16 @@ internal fun AppMenuMainPage(
                 modifier = Modifier.padding(horizontal = MENU_SIDE_PADDING, vertical = 16.dp),
             )
         }
-        if (categoryChoice != null) {
+        if (groupChoice != null) {
             CardDivider()
             // The row insets itself by this local, which is 0 outside a settings card.
             CompositionLocalProvider(LocalSettingsRowInset provides MENU_SIDE_PADDING) {
                 LabeledDropdownRow(
                     title = stringResource(R.string.app_menu_category),
-                    options = AppCategory.entries,
-                    selected = categoryChoice.current,
-                    label = { stringResource(it.displayNameRes) },
-                    onSelect = categoryChoice.onChange,
+                    options = groupChoice.groups,
+                    selected = groupChoice.groups.firstOrNull { it.id == groupChoice.currentId } ?: groupChoice.groups.first(),
+                    label = { it.label() },
+                    onSelect = { groupChoice.onChange(it.id) },
                     optionLeading = { Icon(it.icon(), contentDescription = null, tint = Muted) },
                     testTag = "app_context_menu_category_row",
                 )

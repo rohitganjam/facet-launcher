@@ -56,7 +56,9 @@ import com.facetlauncher.app.ui.appicon.LocalAppIconEditor
 import com.facetlauncher.app.ui.settings.openIconPackSearch
 import com.facetlauncher.app.ui.settings.IconsScreen
 import com.facetlauncher.app.ui.settings.ThemesAndColorsScreen
+import com.facetlauncher.app.ui.settings.EditGroupsScreen
 import com.facetlauncher.app.ui.settings.FolderAppPickerScreen
+import com.facetlauncher.app.ui.settings.GroupAppPickerScreen
 import com.facetlauncher.app.ui.settings.FolderDetailScreen
 import com.facetlauncher.app.ui.settings.FoldersSettingsScreen
 import com.facetlauncher.app.ui.settings.HomeAppsListSettingsScreen
@@ -162,6 +164,7 @@ fun FacetNavHost(
                         apps = apps,
                         onAppClick = onAppClick,
                         onNavigateToSettings = { navController.navigate(FacetDestinations.SETTINGS) },
+                        onNavigateToEditGroups = { navController.navigate(FacetDestinations.EDIT_GROUPS) },
                         onNavigateToFacetSettings = { facetId -> navController.navigate(FacetDestinations.facetSettings(facetId)) },
                         onNavigateToManageFacets = { navController.navigate(FacetDestinations.FACET_MANAGE) },
                         onNavigateToFacetPro = { reason -> navController.navigate(FacetDestinations.facetPro(reason)) },
@@ -333,7 +336,10 @@ fun FacetNavHost(
                 )
             }
             settingsComposable(FacetDestinations.APP_DRAWER_SETTINGS) {
-                AppDrawerSettingsScreen(onBack = { navController.popBackStackSafely() })
+                AppDrawerSettingsScreen(
+                    onBack = { navController.popBackStackSafely() },
+                    onOpenEditGroups = { navController.navigate(FacetDestinations.EDIT_GROUPS) },
+                )
             }
             settingsComposable(
                 FacetDestinations.FACET_CLOCK_STYLE_GALLERY,
@@ -400,6 +406,18 @@ fun FacetNavHost(
                 FolderAppPickerScreen(
                     onDone = { navController.popBackStackSafely() },
                 )
+            }
+            settingsComposable(FacetDestinations.EDIT_GROUPS) {
+                EditGroupsScreen(
+                    onBack = { navController.popBackStackSafely() },
+                    onOpenGroupApps = { groupId -> navController.navigate(FacetDestinations.groupAppPicker(groupId)) },
+                )
+            }
+            settingsComposable(
+                FacetDestinations.GROUP_APP_PICKER,
+                arguments = listOf(navArgument("groupId") { type = NavType.LongType }),
+            ) {
+                GroupAppPickerScreen(onDone = { navController.popBackStackSafely() })
             }
             settingsComposable(
                 FacetDestinations.DOCK_PICKER,

@@ -48,6 +48,7 @@ import com.facetlauncher.app.ui.theme.SurfaceContainer
 fun AppDrawerSettingsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenEditGroups: () -> Unit = {},
     viewModel: AppDrawerSettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -63,6 +64,7 @@ fun AppDrawerSettingsScreen(
         homeWallpaper = homeWallpaper,
         installedApps = installedApps,
         onBack = onBack,
+        onOpenEditGroups = onOpenEditGroups,
         onDrawerPresentationChange = viewModel::setDrawerPresentation,
         onDrawerGridDensityChange = viewModel::setDrawerGridDensity,
         onDrawerListItemSizeChange = viewModel::setDrawerListItemSize,
@@ -88,6 +90,7 @@ private fun AppDrawerSettingsContent(
     homeWallpaper: HomeWallpaper,
     installedApps: ImmutableList<AppInfo>,
     onBack: () -> Unit,
+    onOpenEditGroups: () -> Unit,
     onDrawerPresentationChange: (DrawerPresentation) -> Unit,
     onDrawerGridDensityChange: (DrawerGridDensity) -> Unit,
     onDrawerListItemSizeChange: (DrawerListItemSize) -> Unit,
@@ -130,6 +133,18 @@ private fun AppDrawerSettingsContent(
                         onDrawerFolderDisplayModeChange = onDrawerFolderDisplayModeChange,
                         onRecentlyInstalledPositionChange = onRecentlyInstalledPositionChange,
                     )
+                }
+                if (settings.drawerPresentation == DrawerPresentation.TABS) {
+                    item {
+                        SettingsCard(fullBleedRows = true, modifier = Modifier.padding(top = 16.dp)) {
+                            ClickableRow(
+                                title = stringResource(R.string.app_drawer_groups_row),
+                                subtitle = null,
+                                onClick = onOpenEditGroups,
+                                testTag = "drawer_groups_row",
+                            )
+                        }
+                    }
                 }
             }
         },
@@ -295,6 +310,7 @@ private fun AppDrawerSettingsScreenPreview() {
             homeWallpaper = HomeWallpaper.Unavailable,
             installedApps = persistentListOf(),
             onBack = {},
+            onOpenEditGroups = {},
             onDrawerPresentationChange = {},
             onDrawerGridDensityChange = {},
             onDrawerListItemSizeChange = {},

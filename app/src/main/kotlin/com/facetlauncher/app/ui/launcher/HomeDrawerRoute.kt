@@ -73,6 +73,8 @@ fun HomeDrawerRoute(
     onNavigateToFacetPro: (ProReason) -> Unit,
     launcherViewModel: LauncherViewModel,
     modifier: Modifier = Modifier,
+    /** Opens Edit groups, from the drawer menu of the Smart groups layout. */
+    onNavigateToEditGroups: () -> Unit = {},
     /** Opens one facet's clock style options, and the calendar settings of its clock. */
     onNavigateToClockStyle: (facetId: Long) -> Unit = { _ -> },
     onNavigateToClockStack: () -> Unit = {},
@@ -177,7 +179,7 @@ fun HomeDrawerRoute(
     val drawerApps = remember(apps, hiddenKeys) { apps.withoutHidden(hiddenKeys).toImmutableList() }
     val drawerState = rememberHomeDrawerState(drawerViewModel, appMenuNotifications)
         .copy(apps = drawerApps, workProfiles = launcherUiState.workProfiles, folders = folders)
-    val drawerActions = remember(drawerViewModel) { homeDrawerActions(drawerViewModel) }
+    val drawerActions = remember(drawerViewModel, onNavigateToEditGroups) { homeDrawerActions(drawerViewModel).copy(onEditGroups = onNavigateToEditGroups) }
     val activity = LocalActivity.current
 
     Box(

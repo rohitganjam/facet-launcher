@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.data.model.AppCategory
 import com.facetlauncher.app.ui.components.icon
+import com.facetlauncher.app.ui.components.label
+import com.facetlauncher.app.data.model.DrawerGroup
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.Muted
@@ -66,6 +68,10 @@ private const val PILL_WASH_ALPHA = 0.15f
 private const val SELECTED_TAB_ALPHA = 0.5f
 private const val ICON_FADE_MS = 180
 private val PILL_SHADOW = Color.Black.copy(alpha = 0.55f)
+private val PILL_PADDING = 6.dp
+private val TAB_ICON_SIZE = 24.dp
+private val TAB_PADDING = 14.dp
+private val MIN_TAB_PADDING = 4.dp
 private val PILL_SHADOW_BLUR = 14.dp
 private val PILL_SHADOW_OFFSET = 6.dp
 private val PILL_SHADOW_INSET = 10.dp
@@ -77,22 +83,30 @@ private val TAB_SHADOW_INSET = 4.dp
 /** The Categories layout's tabs: a pill of category icons along the bottom, with the selected one's highlight sliding between them. */
 @Composable
 internal fun DrawerCategoryTabBar(
-    tabs: ImmutableList<AppCategory>,
-    selected: AppCategory?,
-    onSelect: (AppCategory) -> Unit,
+    tabs: ImmutableList<DrawerGroup>,
+    selected: DrawerGroup?,
+    onSelect: (DrawerGroup) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var widthPx by remember { mutableIntStateOf(0) }
     val currentTabs by rememberUpdatedState(tabs)
     val currentSelected by rememberUpdatedState(selected)
     val currentOnSelect by rememberUpdatedState(onSelect)
-    val bounds = remember { mutableStateMapOf<AppCategory, Rect>() }
+    val bounds = remember { mutableStateMapOf<Long, Rect>() }
     // The tabs share the pill's width evenly, so the one under the finger is found by position alone.
     fun scrubTo(x: Float) {
         val list = currentTabs
         if (list.isEmpty() || widthPx == 0) return
         val tab = list[(x / widthPx * list.size).toInt().coerceIn(0, list.lastIndex)]
-        if (tab != currentSelected) currentOnSelect(tab)
+        if (tab.id != currentSelected?.id) currentOnSelect(tab)
+    }
+    // Tabs keep their roomy padding until the row would overflow (8 groups on a narrow phone), then share what is left.
+    val density = LocalDensity.current
+    val tabPadding = if (widthPx == 0 || tabs.isEmpty()) {
+        TAB_PADDING
+    } else {
+        val availableDp = with(density) { widthPx.toDp() } - PILL_PADDING * 2
+        ((availableDp / tabs.size - TAB_ICON_SIZE) / 2).coerceIn(MIN_TAB_PADDING, TAB_PADDING)
     }
     val tint = Accent.copy(alpha = SELECTED_TAB_ALPHA)
     // The icon is judged against the tint as it looks over the surface, not against the full accent.
@@ -114,34 +128,34 @@ internal fun DrawerCategoryTabBar(
             .dropShadow(PILL_SHADOW, PILL_SHADOW_BLUR, PILL_SHADOW_OFFSET, PILL_SHADOW_INSET)
             .clip(CircleShape)
             .background(Ink.copy(alpha = PILL_WASH_ALPHA))
-            .padding(6.dp)
+            .padding(PILL_PADDING)
             .selectableGroup()
             .testTag("drawer_category_tabs"),
     ) {
         // Composed only once the selected tab has been placed, so it starts there instead of sliding in from the corner.
-        selected?.let { bounds[it] }?.let { SelectionHighlight(it, tint) }
+        selected?.let { bounds[it.id] }?.let { SelectionHighlight(it, tint) }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { category ->
-                val isSelected = category == selected
+                val isSelected = category.id == selected?.id
                 val iconTint by animateColorAsState(if (isSelected) onTint else Muted, tween(ICON_FADE_MS), label = "tabIcon")
                 Box(
                     modifier = Modifier
-                        .onPlaced { bounds[category] = Rect(it.positionInParent(), it.size.toSize()) }
+                        .onPlaced { bounds[category.id] = Rect(it.positionInParent(), it.size.toSize()) }
                         .clip(CircleShape)
                         .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(category) })
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                        .testTag("drawer_category_tab_${category.name}"),
+                        .padding(horizontal = tabPadding, vertical = 8.dp)
+                        .testTag("drawer_category_tab_${category.id}"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = category.icon(),
-                        contentDescription = stringResource(category.displayNameRes),
+                        contentDescription = category.label(),
                         tint = iconTint,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(TAB_ICON_SIZE),
                     )
                 }
             }
