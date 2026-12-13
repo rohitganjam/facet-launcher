@@ -1,14 +1,26 @@
 package com.facetlauncher.app.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetDefaults
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
 import com.facetlauncher.app.ui.theme.LocalLightStatusBarIcons
 import com.facetlauncher.app.ui.theme.MatchStatusBarVisibility
@@ -34,6 +46,10 @@ fun ThemedModalBottomSheet(
     skipPartiallyExpanded: Boolean = false,
     /** The sheet surface; [Surface] normally, the dimmer [com.facetlauncher.app.ui.theme.SurfaceContainer] for a sheet of [SettingsCard]s. */
     containerColor: Color = Surface,
+    /** Lighter than usual for a sheet whose changes are watched on the screen behind it. */
+    scrimColor: Color = Scrim,
+    /** Floats just above the sheet's surface and moves with it. */
+    above: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     DismissOnHomePress(onDismiss = onDismissRequest)
@@ -54,14 +70,32 @@ fun ThemedModalBottomSheet(
             ModalBottomSheetDefaults.properties
         },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded),
-        shape = SHEET_SHAPE,
-        containerColor = containerColor,
-        scrimColor = Scrim,
-        dragHandle = { AppContextMenuDragHandle() },
+        // With something floating above it, the sheet itself is see-through and the surface is drawn below that.
+        shape = if (above == null) SHEET_SHAPE else RectangleShape,
+        containerColor = if (above == null) containerColor else Color.Transparent,
+        scrimColor = scrimColor,
+        contentWindowInsets = { if (above == null) BottomSheetDefaults.windowInsets else WindowInsets(0, 0, 0, 0) },
+        dragHandle = { if (above == null) AppContextMenuDragHandle() else FloatingAboveHandle(containerColor, above) },
         content = {
             val columnScope = this
             MatchStatusBarVisibility()
-            UnscaledTypography { columnScope.content() }
+            UnscaledTypography {
+                if (above == null) {
+                    columnScope.content()
+                } else {
+                    Column(Modifier.fillMaxWidth().background(containerColor).navigationBarsPadding(), content = content)
+                }
+            }
         },
     )
+}
+
+@Composable
+private fun FloatingAboveHandle(containerColor: Color, above: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.padding(bottom = 8.dp)) { UnscaledTypography { above() } }
+        Box(Modifier.fillMaxWidth().clip(SHEET_SHAPE).background(containerColor), contentAlignment = Alignment.Center) {
+            AppContextMenuDragHandle()
+        }
+    }
 }

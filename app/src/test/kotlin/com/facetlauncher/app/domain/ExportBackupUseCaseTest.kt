@@ -190,6 +190,7 @@ class ExportBackupUseCaseTest {
                     clockAlignment = ClockAlignment.RIGHT, clockZoneHeightDp = 240f,
                     appListVerticalAlignment = AppListVerticalAlignment.TOP, recentlyInstalledPosition = RecentlyInstalledPosition.SHOW_LAST,
                     searchSettingsEnabled = true,
+                    searchHiddenAppsEnabled = true,
                     iconPackPackage = "com.example.pack", iconPackFallback = com.facetlauncher.app.data.model.IconPackFallback.KEEP_DEFAULT, forceIconShape = true,
                     landscape = LandscapeOverrides(clockAlignment = ClockAlignment.LEFT, clockZoneHeightDp = 280f, appListVerticalAlignment = AppListVerticalAlignment.TOP),
                 ),
@@ -210,6 +211,7 @@ class ExportBackupUseCaseTest {
         assertEquals("TOP", settings.appListVerticalAlignment)
         assertEquals("SHOW_LAST", settings.recentlyInstalledPosition)
         assertEquals(true, settings.searchSettingsEnabled)
+        assertEquals(true, settings.searchHiddenAppsEnabled)
         assertEquals("com.example.pack", settings.iconPackPackage)
         assertEquals("KEEP_DEFAULT", settings.iconPackFallback)
         assertEquals(true, settings.forceIconShape)

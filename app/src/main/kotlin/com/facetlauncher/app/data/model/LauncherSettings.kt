@@ -70,6 +70,7 @@ object IconScale {
 enum class SearchBarPosition(@param:StringRes val displayNameRes: Int) {
     TOP(R.string.search_bar_position_top),
     BOTTOM(R.string.search_bar_position_bottom),
+    FLOATING(R.string.search_bar_position_floating),
 }
 
 /**
@@ -292,6 +293,8 @@ data class LauncherSettings(
     val searchContactsEnabled: Boolean = false,
     /** Whether the App Drawer search includes a system Settings section (e.g. typing "wifi" surfaces a "Wi-Fi" result that deep-links into that Settings screen). No runtime permission needed, unlike [searchContactsEnabled]. */
     val searchSettingsEnabled: Boolean = false,
+    /** Search also finds the apps the active facet hides; never the App Vault's. */
+    val searchHiddenAppsEnabled: Boolean = false,
     /** F11 — Settings → Theme → "Select launcher theme". */
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Settings → Appearance → "Status bar icons" — see [SystemBarIconStyle]. Global, not facet-overridable. */

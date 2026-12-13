@@ -1,0 +1,66 @@
+package com.facetlauncher.app.ui.components
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** The brightness of the sharp wallpaper copy on a coarse grid, to judge what sits behind any part of the screen. */
+@Immutable
+class WallpaperLuma(private val width: Int, private val height: Int, private val values: FloatArray) {
+
+    /**
+     * Whether light content reads better over the given part of the screen, in fractions of its size. A part wholly off to one side (a page
+     * waiting to slide in) is judged across the full width; `null` when it is off the top or bottom.
+     */
+    fun isDark(left: Float, top: Float, right: Float, bottom: Float): Boolean? {
+        if (bottom <= 0f || top >= 1f) return null
+        val onScreen = right > 0f && left < 1f
+        val columns = cells(if (onScreen) left else 0f, if (onScreen) right else 1f, width)
+        val rows = cells(top, bottom, height)
+        var total = 0f
+        for (y in rows) for (x in columns) total += values[y * width + x]
+        return lightContentReadsBetter(total / (rows.count() * columns.count()))
+    }
+
+    private fun cells(from: Float, to: Float, count: Int): IntRange {
+        val first = floor(from * count).toInt().coerceIn(0, count - 1)
+        return first..(ceil(to * count).toInt() - 1).coerceIn(first, count - 1)
+    }
+
+    companion object {
+        fun of(pixels: IntArray, width: Int, height: Int) = WallpaperLuma(width, height, FloatArray(pixels.size) { Color(pixels[it]).luminance() })
+    }
+}
+
+/** `null` where there is no usable wallpaper copy. */
+val LocalWallpaperLuma = staticCompositionLocalOf<WallpaperLuma?> { null }
+
+/** The long side of the grid: fine enough to tell a clock's patch of sky from the ground, small enough to cost nothing. */
+private const val LUMA_LONG_SIDE = 80
+
+/** [copy]'s brightness grid, made off the main thread; `null` until ready. */
+@Composable
+internal fun rememberWallpaperLuma(copy: Bitmap?): WallpaperLuma? {
+    val luma by produceState<WallpaperLuma?>(initialValue = null, copy) {
+        value = copy?.let {
+            withContext(Dispatchers.Default) {
+                val soft = if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it
+                val scale = LUMA_LONG_SIDE.toFloat() / maxOf(soft.width, soft.height)
+                val width = (soft.width * scale).toInt().coerceAtLeast(1)
+                val height = (soft.height * scale).toInt().coerceAtLeast(1)
+                val small = Bitmap.createScaledBitmap(soft, width, height, true)
+                WallpaperLuma.of(IntArray(width * height).also { out -> small.getPixels(out, 0, width, 0, 0, width, height) }, width, height)
+            }
+        }
+    }
+    return luma
+}

@@ -76,7 +76,7 @@
     <string name="app_drawer_search_contacts_subtitle">Ligue, envie mensagem ou WhatsApp diretamente dos resultados</string>
     <string name="app_drawer_search_settings_title">Pesquisar definições</string>
     <string name="app_drawer_search_settings_subtitle">Vá diretamente às definições do sistema, como Wi-Fi ou Bluetooth</string>
-    <string name="app_drawer_search_bar_position">Posição da barra de pesquisa</string>
+    <string name="app_drawer_search_bar_position">Posição da pesquisa</string>
     <string-array name="drawer_preview_app_labels">
         <item>Agenda</item>
         <item>Câmara</item>
@@ -276,8 +276,7 @@
     <string name="set_default_launcher_cta">Definir como predefinido</string>
     <string name="set_default_launcher_permissions_note">As permissões são pedidas mais tarde, apenas quando uma funcionalidade precisar delas.</string>
 
-    <string name="drawer_search_launcher_settings">Definições do launcher</string>
-    <string name="drawer_search_system_settings">Definições do sistema</string>
+    <string name="drawer_all_settings">Todas as definições</string>
     <string name="drawer_search_section_contacts">CONTACTOS</string>
     <string name="drawer_search_section_settings">DEFINIÇÕES</string>
     <string name="drawer_search_section_recent_changes">INSTALADAS OU ATUALIZADAS RECENTEMENTE</string>
@@ -419,4 +418,14 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d itens</item>
     </plurals>
+    <string name="search_screen_title">Pesquisa</string>
+    <string name="search_settings_row">Definições de pesquisa</string>
+    <string name="search_hidden_apps_title">Pesquisar apps ocultas</string>
+    <string name="search_hidden_apps_subtitle">Mostrar as apps ocultas quando as pesquisar</string>
+    <string name="search_hidden_app_badge">App oculta</string>
+    <string name="drawer_search_options">Opções de pesquisa</string>
+    <string name="search_summary_contacts_and_settings">Contactos, definições do dispositivo</string>
+    <string name="search_summary_contacts">Contactos</string>
+    <string name="search_summary_settings">Definições do dispositivo</string>
+    <string name="search_summary_apps_only">Apenas aplicações</string>
 </resources>

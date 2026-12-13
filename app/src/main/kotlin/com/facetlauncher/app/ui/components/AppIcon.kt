@@ -1,5 +1,8 @@
 package com.facetlauncher.app.ui.components
 
+import com.facetlauncher.app.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -107,6 +110,7 @@ fun AppIcon(
         badgeStyle = badgeStyle,
         isWorkApp = app.profile == AppProfile.WORK,
         isOtherProfileApp = app.profile == AppProfile.OTHER,
+        isHiddenApp = app.isHiddenResult,
     )
 }
 
@@ -142,6 +146,8 @@ fun AppIcon(
      * Mutually exclusive with [isWorkApp] in practice (an app has exactly one [AppProfile]), so
      * both never render at once. */
     isOtherProfileApp: Boolean = false,
+    /** A hidden app in the search results. */
+    isHiddenApp: Boolean = false,
 ) {
     Box(modifier = modifier) {
         if (notificationCount != null && notificationCount > 0) {
@@ -158,6 +164,10 @@ fun AppIcon(
             WorkProfileBadge(iconSize = size, modifier = Modifier.align(Alignment.BottomStart))
         } else if (isOtherProfileApp) {
             OtherProfileBadge(modifier = Modifier.align(Alignment.BottomStart))
+        }
+        if (isHiddenApp) {
+            // The corner opposite the profile badges.
+            HiddenAppBadge(size = size * WORK_BADGE_SIZE_FRACTION, modifier = Modifier.align(Alignment.BottomEnd))
         }
     }
 }
@@ -191,6 +201,17 @@ private fun WorkProfileBadge(iconSize: Dp, modifier: Modifier = Modifier) {
         contentDescription = null,
         tint = Accent.copy(alpha = WORK_BADGE_ALPHA),
         modifier = modifier.size(iconSize * WORK_BADGE_SIZE_FRACTION).testTag("work_profile_badge"),
+    )
+}
+
+/** The crossed eye on a hidden app that search turned up, drawn like [WorkProfileBadge]; also beside the name where rows have no icons. */
+@Composable
+fun HiddenAppBadge(size: Dp, modifier: Modifier = Modifier) {
+    Icon(
+        imageVector = Icons.Filled.VisibilityOff,
+        contentDescription = stringResource(R.string.search_hidden_app_badge),
+        tint = Accent.copy(alpha = WORK_BADGE_ALPHA),
+        modifier = modifier.size(size).testTag("hidden_app_badge"),
     )
 }
 

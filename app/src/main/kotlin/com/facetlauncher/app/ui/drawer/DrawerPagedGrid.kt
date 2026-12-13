@@ -75,7 +75,7 @@ internal fun DrawerPagedGridContent(
 ) {
     val density = appearance.gridDensity
     val reportPageSize by rememberUpdatedState(onPageSizeChange)
-    BoxWithConstraints(modifier = modifier) {
+    BoxWithConstraints(modifier = modifier.padding(bottom = appearance.bottomClearance)) {
         val availableHeight = maxHeight - PAGE_INDICATOR_HEIGHT - GRID_CONTENT_TOP_PADDING
         val columns = drawerGridColumns(maxWidth - GRID_START_PADDING, density)
         val rows = drawerGridRows(availableHeight, density)

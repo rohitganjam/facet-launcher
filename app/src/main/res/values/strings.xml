@@ -31,7 +31,7 @@
     <string name="clock_font_launcher_default">Default launcher font</string>
 
     <!-- ClockColorOption -->
-    <string name="clock_color_theme">Follow theme</string>
+    <string name="clock_color_theme">Automatic</string>
     <string name="clock_color_light">Light</string>
     <string name="clock_color_dark">Dark</string>
     <string name="clock_color_accent_primary">Accent primary</string>
@@ -453,6 +453,7 @@
     <string name="drawer_list_item_size_spacious">Spacious</string>
     <string name="search_bar_position_top">Top</string>
     <string name="search_bar_position_bottom">Bottom</string>
+    <string name="search_bar_position_floating">Floating button</string>
     <string name="drawer_folder_display_mode_do_not_show">Do not show</string>
     <string name="drawer_folder_display_mode_inline">Show folders inline</string>
     <string name="drawer_folder_display_mode_show_first">Show folders first</string>
@@ -528,7 +529,7 @@
     <string name="app_drawer_search_contacts_subtitle">Show contacts in search results</string>
     <string name="app_drawer_search_settings_title">Search settings</string>
     <string name="app_drawer_search_settings_subtitle">Jump to system settings like Wi-Fi or Bluetooth</string>
-    <string name="app_drawer_search_bar_position">Search bar position</string>
+    <string name="app_drawer_search_bar_position">Search position</string>
     <string name="app_drawer_folders_in_drawer">Folders in drawer</string>
     <string name="app_drawer_recently_installed_position">Recently installed</string>
     <string name="app_drawer_preview_description">App drawer preview</string>
@@ -924,9 +925,10 @@
          pinned-section header) reuse app_picker_tab_folders) -->
     <string name="drawer_tab_personal">Personal</string>
     <string name="drawer_search_more_options">More options</string>
-    <string name="drawer_search_launcher_settings">Launcher settings</string>
+    <string name="drawer_heading_apps">Apps</string>
+    <string name="drawer_options_title">App drawer</string>
+    <string name="drawer_all_settings">All settings</string>
     <string name="drawer_search_open_secure_folder">Open Secure Folder</string>
-    <string name="drawer_search_system_settings">System settings</string>
     <string name="drawer_search_private_space">Private Space</string>
     <string name="drawer_search_section_apps">APPS</string>
     <string name="drawer_search_section_contacts">CONTACTS</string>
@@ -1627,4 +1629,14 @@
     <string name="drawer_presentation_tabs">Smart groups</string>
     <string name="drawer_group_move_left">Move left</string>
     <string name="drawer_group_move_right">Move right</string>
+    <string name="search_screen_title">Search</string>
+    <string name="search_settings_row">Search settings</string>
+    <string name="search_hidden_apps_title">Search hidden apps</string>
+    <string name="search_hidden_apps_subtitle">Show hidden apps when you search for them</string>
+    <string name="search_hidden_app_badge">Hidden app</string>
+    <string name="drawer_search_options">Search options</string>
+    <string name="search_summary_contacts_and_settings">Contacts, device settings</string>
+    <string name="search_summary_contacts">Contacts</string>
+    <string name="search_summary_settings">Device settings</string>
+    <string name="search_summary_apps_only">Apps only</string>
 </resources>

@@ -80,7 +80,7 @@ Concrete conventions the code actually follows:
   `SettingsUiState`, `BackupRestoreUiState`, ...), exposed as `StateFlow<XUiState>` from a private
   `MutableStateFlow`. `HomeViewModel` and `LauncherViewModel` build theirs with
   `combine(...).onEach { _uiState.value = it }.launchIn(viewModelScope)`, so their upstream flows stay
-  collected for the ViewModel's whole lifetime (see F7); most other ViewModels (37 files) expose
+  collected for the ViewModel's whole lifetime (see F7); most other ViewModels (38 files) expose
   `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`, which stops collecting
   when nothing observes the screen.
 - **Writes are fire-and-forget suspend calls** launched in `viewModelScope`; the UI never awaits
@@ -149,7 +149,7 @@ flowchart TB
 | `@ApplicationScope CoroutineScope` | `@Singleton` | `AppModule.provideApplicationScope` (`SupervisorJob` on `@DefaultDispatcher`) | Outlives any ViewModel: `AppRepository`'s shared app list (`shareIn`) and `EnsureCalendarColorsUseCase.keepAssigned()` run on it. |
 | Repositories (51; with `NotificationOpener`, `NotificationActionController`, `LockScreenController`, `MetWeatherApi`, `RoomWeatherStore`, `AndroidPlaceGeocoder`, `AppVersion` and `StyledIconCache`, 59 `@Singleton` classes in `data/`) | `@Singleton` | Constructor injection, no module | They hold `callbackFlow` registrations and in-memory state (`NotificationBadgeRepository.badgeCounts`); a single instance is required for that state to be shared. |
 | Use cases | unscoped | Constructor injection | Stateless by convention. `ObserveHomeScreenStateUseCase` and `ObserveHubStateUseCase` hold a `refreshTrigger` `MutableSharedFlow`, so they are `@ViewModelScoped`: the ViewModel that injects one gets a single instance, and `refresh()` reaches the flow it collects. `EnsureCalendarColorsUseCase` is the other: `@Singleton` (it holds a `Mutex`), and `FacetApplication.onCreate` injects it and collects `keepAssigned()` on the `@ApplicationScope` scope for the app's life, so calendar colours are assigned as calendars appear. |
-| ViewModels (53) | `ViewModelComponent` | `@HiltViewModel`, resolved by `hiltViewModel()` per `NavHost` destination or `by viewModels()` in the Activity | Nav-arg-driven screens (`FacetSettingsViewModel`, `FolderDetailViewModel`, ...) read ids from `SavedStateHandle`. |
+| ViewModels (54) | `ViewModelComponent` | `@HiltViewModel`, resolved by `hiltViewModel()` per `NavHost` destination or `by viewModels()` in the Activity | Nav-arg-driven screens (`FacetSettingsViewModel`, `FolderDetailViewModel`, ...) read ids from `SavedStateHandle`. |
 
 Apart from `EntitlementModule`, `WeatherModule` and `VaultModule` (`@Binds KeystorePinHasher` to `PinHasher`, the seam the App Vault's PIN hashing is tested through), there are **no interface-to-implementation `@Binds` modules**: every other repository is a concrete
 `@Singleton class`, and tests substitute them with hand-written DAO fakes (`FolderTestFakes.kt`)
@@ -178,3 +178,4 @@ fine) rather than via Hilt test modules — see [06-testing.md](06-testing.md).
 `FacetNavHost` owns 34 string-route destinations (`FacetDestinations`); `Home ⇄ Drawer` is *not* a
 nav transition — `HomeDrawerRoute` handles it as a follow-finger gesture inside the `HOME`
 destination, while `Hub`/`Facets`/settings screens are ordinary destinations.
+Screens slide sideways. The one exception is launcher and facet settings opened from Home (its menu, the drawer's sheet, Switch Facets), which rise from the bottom over a still Home and drop back the same way (`RisingSettingsTransitions`). Home is composed under the graph rather than in it (`KeptHome`), and stays composed, unplaced, under a screen that rose from it (and any opened on top of that one): rebuilding it on return took longer than the slide, which was then never drawn.

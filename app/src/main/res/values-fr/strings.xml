@@ -25,7 +25,7 @@
     <string name="clock_font_launcher_default">Police par défaut du launcher</string>
 
     <!-- ClockColorOption -->
-    <string name="clock_color_theme">Suivre le thème</string>
+    <string name="clock_color_theme">Automatique</string>
     <string name="clock_color_light">Clair</string>
     <string name="clock_color_dark">Sombre</string>
     <string name="clock_color_accent_primary">Accent principal</string>
@@ -407,6 +407,7 @@
     <string name="drawer_list_item_size_spacious">Spacieux</string>
     <string name="search_bar_position_top">Haut</string>
     <string name="search_bar_position_bottom">Bas</string>
+    <string name="search_bar_position_floating">Bouton flottant</string>
     <string name="drawer_folder_display_mode_do_not_show">Ne pas afficher</string>
     <string name="drawer_folder_display_mode_inline">Afficher les dossiers en ligne</string>
     <string name="drawer_folder_display_mode_show_first">Afficher les dossiers en premier</string>
@@ -478,7 +479,7 @@
     <string name="app_drawer_search_contacts_subtitle">Appelez, envoyez un message ou WhatsApp depuis les résultats</string>
     <string name="app_drawer_search_settings_title">Rechercher dans les réglages</string>
     <string name="app_drawer_search_settings_subtitle">Accédez aux réglages système comme le Wi-Fi ou le Bluetooth</string>
-    <string name="app_drawer_search_bar_position">Position de la barre de recherche</string>
+    <string name="app_drawer_search_bar_position">Position de la recherche</string>
     <string name="app_drawer_folders_in_drawer">Dossiers dans le tiroir</string>
     <string name="app_drawer_recently_installed_position">Installées récemment</string>
     <string name="app_drawer_preview_description">Aperçu du tiroir d\'apps</string>
@@ -862,9 +863,10 @@
     <!-- AppDrawerScreen -->
     <string name="drawer_tab_personal">Personnel</string>
     <string name="drawer_search_more_options">Plus d\'options</string>
-    <string name="drawer_search_launcher_settings">Réglages du launcher</string>
+    <string name="drawer_heading_apps">Applis</string>
+    <string name="drawer_options_title">Tiroir d’applis</string>
+    <string name="drawer_all_settings">Tous les réglages</string>
     <string name="drawer_search_open_secure_folder">Ouvrir le dossier sécurisé</string>
-    <string name="drawer_search_system_settings">Paramètres système</string>
     <string name="drawer_search_private_space">Espace privé</string>
     <string name="drawer_search_section_apps">APPS</string>
     <string name="drawer_search_section_contacts">CONTACTS</string>
@@ -1556,4 +1558,14 @@
     <string name="drawer_presentation_tabs">Groupes intelligents</string>
     <string name="drawer_group_move_left">Déplacer vers la gauche</string>
     <string name="drawer_group_move_right">Déplacer vers la droite</string>
+    <string name="search_screen_title">Recherche</string>
+    <string name="search_settings_row">Réglages de recherche</string>
+    <string name="search_hidden_apps_title">Chercher les applis masquées</string>
+    <string name="search_hidden_apps_subtitle">Afficher les applis masquées quand vous les cherchez</string>
+    <string name="search_hidden_app_badge">Appli masquée</string>
+    <string name="drawer_search_options">Options de recherche</string>
+    <string name="search_summary_contacts_and_settings">Contacts, paramètres de l\'appareil</string>
+    <string name="search_summary_contacts">Contacts</string>
+    <string name="search_summary_settings">Paramètres de l\'appareil</string>
+    <string name="search_summary_apps_only">Applications uniquement</string>
 </resources>

@@ -73,12 +73,12 @@ class FontsScreenTest {
 
     @Test
     fun appLabelColorRowChangesTheSetting() {
-        // Given the screen, "Font Color" row, Theme selected by default — scoped to this
+        // Given the screen, "Font Color" row, Automatic selected by default — scoped to this
         // row's own tag, consistent with the Font row above
         setContent()
         // See launcherFontRowChangesTheSetting's own comment — this row moved further down too.
         composeRule.onNodeWithTag("fonts_screen").performScrollToNode(hasTestTag("appearance_app_label_color_row"))
-        composeRule.onNodeWithTag("appearance_app_label_color_row").assertTextContains("Follow theme")
+        composeRule.onNodeWithTag("appearance_app_label_color_row").assertTextContains("Automatic")
 
         // When picking "Light"
         composeRule.onNodeWithTag("appearance_app_label_color_row").performClick()

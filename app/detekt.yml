@@ -46,6 +46,9 @@ Compose:
       - LocalGlassBackgroundPrompt
       - LocalBackdropTint
       - LocalWallpaperFrost
+      - LocalBackdropTones
+      - LocalWallpaperContentDark
+      - LocalWallpaperLuma
       - LocalCustomAccentSwatch
   CompositionLocalNaming: { active: true }
   ConditionHoist: { active: true }

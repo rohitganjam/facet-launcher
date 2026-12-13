@@ -8,6 +8,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
@@ -46,6 +49,8 @@ import com.facetlauncher.app.data.model.DrawerListItemSize
 import com.facetlauncher.app.data.model.DrawerPresentation
 import com.facetlauncher.app.data.model.Folder
 import com.facetlauncher.app.data.model.RecentlyInstalledPosition
+import com.facetlauncher.app.data.model.DrawerSettingChange
+import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.SearchBarPosition
 import com.facetlauncher.app.data.model.SettingsSearchEntry
 import com.facetlauncher.app.ui.launcher.LocalHomePressedEvent
@@ -258,7 +263,7 @@ class AppDrawerScreenTest {
                 AppDrawerScreen(
                     apps = listOf(updated, used).toImmutableList(),
                     actions = DrawerItemActions(onAppClick = {}),
-                    searchSources = DrawerSearchSources(onRequestUsageSuggestions = { UsageSuggestions(frequent = listOf(used), lastUsed = listOf(used)) }),
+                    searchSources = DrawerSearchSources(usageSuggestions = UsageSuggestions(frequent = listOf(used), lastUsed = listOf(used))),
                 )
             }
         }
@@ -332,6 +337,33 @@ class AppDrawerScreenTest {
             composeRule.onAllNodesWithTag("drawer_search_sheet").fetchSemanticsNodes().isEmpty()
         }
         composeRule.onNodeWithTag("drawer_list").assertExists()
+    }
+
+    @Test
+    fun aHiddenAppTurnsUpOnlyInSearchAndIsMarked() {
+        // Given a hidden app handed to search alone
+        val hidden = AppInfo(packageName = "com.example.secret", activityName = ".Main", label = "Secret Diary", icon = null, isHiddenResult = true)
+        var query by mutableStateOf("")
+        composeRule.setContent {
+            FacetLauncherTheme {
+                AppDrawerScreen(
+                    apps = apps.toImmutableList(),
+                    actions = DrawerItemActions(onAppClick = {}),
+                    query = query,
+                    onQueryChange = { query = it },
+                    searchSources = DrawerSearchSources(hiddenApps = persistentListOf(hidden)),
+                )
+            }
+        }
+        composeRule.onNodeWithTag("drawer_grid_tile_com.example.secret").assertDoesNotExist()
+
+        // When typing its name
+        composeRule.openSearchSheet()
+        composeRule.onNodeWithTag("drawer_search_field").performTextInput("Secret")
+
+        // Then it is a result, carrying the hidden mark
+        composeRule.onNodeWithTag("drawer_grid_tile_com.example.secret").assertExists()
+        composeRule.onNodeWithTag("hidden_app_badge", useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -570,21 +602,97 @@ class AppDrawerScreenTest {
     }
 
     @Test
-    fun overflowMenuShowsSystemSettingsRow() {
-        // Given the drawer rendered
+    fun theSheetChangesADrawerSetting() {
+        // Given the drawer with its settings wired into the sheet
+        var change: DrawerSettingChange? = null
         composeRule.setContent {
-            FacetLauncherTheme { AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {})) }
+            FacetLauncherTheme {
+                AppDrawerScreen(
+                    apps = apps.toImmutableList(),
+                    actions = DrawerItemActions(onAppClick = {}),
+                    searchBar = DrawerSearchBarConfig(settings = LauncherSettings(showDrawerIcons = false), onSettingChange = { change = it }),
+                )
+            }
         }
 
-        // When opening the overflow menu
+        // When opening the sheet and turning icons on
         composeRule.onNodeWithTag("drawer_search_overflow").performClick()
+        composeRule.onNodeWithTag("show_drawer_icons_toggle").performScrollTo().performClick()
 
-        // Then a System settings row is offered
-        composeRule.onNodeWithTag("drawer_search_overflow_system_settings").assertExists()
+        // Then the change is reported and the sheet stays open
+        assertEquals(DrawerSettingChange.ShowIcons(true), change)
+        composeRule.onNodeWithTag("drawer_options_sheet").assertExists()
     }
 
     @Test
-    fun overflowMenuOffersTheAppVaultAsItsLastRow() {
+    fun theSheetSearchRowClosesTheSheetAndOpensTheSearchScreen() {
+        // Given the drawer with its settings and the Search screen wired in
+        var opened = false
+        composeRule.setContent {
+            FacetLauncherTheme {
+                AppDrawerScreen(
+                    apps = apps.toImmutableList(),
+                    actions = DrawerItemActions(onAppClick = {}),
+                    searchBar = DrawerSearchBarConfig(settings = LauncherSettings(), onOpenSearchSettings = { opened = true }),
+                )
+            }
+        }
+
+        // When opening the sheet and tapping Search
+        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
+        composeRule.onNodeWithTag("drawer_search_row").performScrollTo().performClick()
+
+        // Then the screen is asked for and the sheet has gone
+        assertTrue(opened)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("drawer_options_sheet").assertDoesNotExist()
+    }
+
+    @Test
+    fun theIconInTheSearchFieldOpensTheSearchScreen() {
+        // Given the drawer with the Search screen wired in
+        var opened = false
+        composeRule.setContent {
+            FacetLauncherTheme {
+                AppDrawerScreen(
+                    apps = apps.toImmutableList(),
+                    actions = DrawerItemActions(onAppClick = {}),
+                    searchBar = DrawerSearchBarConfig(onOpenSearchSettings = { opened = true }),
+                )
+            }
+        }
+
+        // When opening search and tapping the sliders icon
+        composeRule.onNodeWithTag("drawer_search_open").performClick()
+        composeRule.onNodeWithTag("drawer_search_settings").performClick()
+
+        // Then the screen is asked for
+        assertTrue(opened)
+    }
+
+    @Test
+    fun onlyTheSpaceAfterTheHeadingOpensSearchInTheTopPosition() {
+        composeRule.setContent {
+            FacetLauncherTheme {
+                AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {}))
+            }
+        }
+
+        // When tapping the heading
+        composeRule.onNodeWithTag("drawer_heading", useUnmergedTree = true).performClick()
+
+        // Then nothing opens
+        composeRule.onNodeWithTag("drawer_search_field").assertDoesNotExist()
+
+        // When tapping the empty space just after it, well left of the icon
+        composeRule.onNodeWithTag("drawer_search_open").performTouchInput { click(Offset(8f, height / 2f)) }
+
+        // Then search opens
+        composeRule.onNodeWithTag("drawer_search_field").assertExists()
+    }
+
+    @Test
+    fun theSheetOffersTheAppVaultTile() {
         // Given the drawer with the App Vault available
         var opened = false
         composeRule.setContent {
@@ -593,20 +701,17 @@ class AppDrawerScreenTest {
             }
         }
 
-        // When opening the overflow menu
+        // When opening the sheet and tapping the vault
         composeRule.onNodeWithTag("drawer_search_overflow").performClick()
-
-        // Then the vault row sits below every other row, and tapping it opens the vault
-        val vaultTop = composeRule.onNodeWithTag("drawer_search_overflow_app_vault").getBoundsInRoot().top
-        val systemSettingsTop = composeRule.onNodeWithTag("drawer_search_overflow_system_settings").getBoundsInRoot().top
-        val settingsTop = composeRule.onNodeWithTag("drawer_search_overflow_settings").getBoundsInRoot().top
-        assertTrue(vaultTop > systemSettingsTop && vaultTop > settingsTop)
         composeRule.onNodeWithTag("drawer_search_overflow_app_vault").performClick()
+
+        // Then the vault opens and the sheet closes
         assertEquals(true, opened)
+        composeRule.onNodeWithTag("drawer_options_sheet").assertDoesNotExist()
     }
 
     @Test
-    fun overflowMenuOpensHiddenAppsAboveTheAppVault() {
+    fun theSheetOpensHiddenAppsFromATileBeforeTheAppVault() {
         // Given the drawer with both wired up
         var opened = false
         composeRule.setContent {
@@ -615,18 +720,18 @@ class AppDrawerScreenTest {
             }
         }
 
-        // When opening the overflow menu
+        // When opening the sheet
         composeRule.onNodeWithTag("drawer_search_overflow").performClick()
 
-        // Then Hidden apps sits above the vault and opens
-        val hiddenTop = composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").getBoundsInRoot().top
-        assertTrue(hiddenTop < composeRule.onNodeWithTag("drawer_search_overflow_app_vault").getBoundsInRoot().top)
+        // Then Hidden apps sits before the vault and opens
+        val hiddenLeft = composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").getBoundsInRoot().left
+        assertTrue(hiddenLeft < composeRule.onNodeWithTag("drawer_search_overflow_app_vault").getBoundsInRoot().left)
         composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").performClick()
         assertEquals(true, opened)
     }
 
     @Test
-    fun overflowMenuHasNoAppVaultRowWhenItIsNotWiredUp() {
+    fun theSheetHasNoAppVaultTileWhenItIsNotWiredUp() {
         composeRule.setContent {
             FacetLauncherTheme { AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {})) }
         }
@@ -637,7 +742,7 @@ class AppDrawerScreenTest {
     }
 
     @Test
-    fun overflowMenuHasNoSecureFolderRowWhenItIsNotInstalled() {
+    fun headerHasNoSecureFolderButtonWhenItIsNotInstalled() {
         // Given Secure Folder isn't installed (no launch intent available)
         composeRule.setContent {
             FacetLauncherTheme {
@@ -645,15 +750,11 @@ class AppDrawerScreenTest {
             }
         }
 
-        // When opening the overflow menu
-        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
-
-        // Then there's no row to open it
-        composeRule.onNodeWithTag("drawer_search_overflow_secure_folder").assertDoesNotExist()
+        composeRule.onNodeWithTag("drawer_header_secure_folder").assertDoesNotExist()
     }
 
     @Test
-    fun overflowMenuOpensSecureFolderWhenInstalled() {
+    fun headerOpensSecureFolderWhenInstalled() {
         // Given Secure Folder is installed
         var openedIntent: Intent? = null
         val secureFolderIntent = Intent(Intent.ACTION_MAIN)
@@ -670,16 +771,15 @@ class AppDrawerScreenTest {
             }
         }
 
-        // When opening the overflow menu and tapping "Open Secure Folder"
-        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
-        composeRule.onNodeWithTag("drawer_search_overflow_secure_folder").performClick()
+        // When tapping its button in the header
+        composeRule.onNodeWithTag("drawer_header_secure_folder").performClick()
 
         // Then it launches Secure Folder's own intent
         assertEquals(secureFolderIntent, openedIntent)
     }
 
     @Test
-    fun overflowMenuHasNoPrivateSpaceRowWhenItIsNotConfigured() {
+    fun headerHasNoPrivateSpaceButtonWhenItIsNotConfigured() {
         // Given Private Space isn't configured on this device
         composeRule.setContent {
             FacetLauncherTheme {
@@ -687,16 +787,12 @@ class AppDrawerScreenTest {
             }
         }
 
-        // When opening the overflow menu
-        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
-
-        // Then there's no row for it
-        composeRule.onNodeWithTag("drawer_search_overflow_private_space").assertDoesNotExist()
+        composeRule.onNodeWithTag("drawer_header_private_space").assertDoesNotExist()
     }
 
     @Test
-    fun overflowMenuTapsThroughToPrivateSpaceWhenShown() {
-        // Given Private Space is configured (locked or unlocked — the row itself doesn't branch on which)
+    fun headerTapsThroughToPrivateSpaceWhenShown() {
+        // Given Private Space is configured (locked or unlocked — the button itself doesn't branch on which)
         var clicked = false
         composeRule.setContent {
             FacetLauncherTheme {
@@ -711,28 +807,26 @@ class AppDrawerScreenTest {
             }
         }
 
-        // When opening the overflow menu and tapping "Private Space"
-        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
-        composeRule.onNodeWithTag("drawer_search_overflow_private_space").performClick()
+        // When tapping its button
+        composeRule.onNodeWithTag("drawer_header_private_space").performClick()
 
-        // Then the caller's own click handler fires — it's the one that decides whether that
-        // means opening the screen or triggering the OS unlock flow, based on the actual state
+        // Then the caller's own click handler fires — it decides between opening the screen and the OS unlock flow
         assertEquals(true, clicked)
     }
 
     @Test
-    fun topPositionedSearchBarSitsInTheUpperHalfOfTheScreen() {
-        // Given the drawer rendered with the search bar at the top
+    fun topPositionPutsSearchInTheHeaderWithNoBar() {
         composeRule.setContent {
             FacetLauncherTheme {
                 AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {}), searchBar = DrawerSearchBarConfig(position = SearchBarPosition.TOP))
             }
         }
 
-        // Then it sits in the upper half of the screen
-        val barTop = composeRule.onNodeWithTag("drawer_search_bar").fetchSemanticsNode().boundsInRoot.top
+        composeRule.onNodeWithTag("drawer_heading", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("drawer_search_bar").assertDoesNotExist()
+        val top = composeRule.onNodeWithTag("drawer_search_open").fetchSemanticsNode().boundsInRoot.top
         val screenHeight = composeRule.onRoot().fetchSemanticsNode().boundsInRoot.height
-        assert(barTop < screenHeight / 2) { "expected top-positioned bar (top=$barTop) in the upper half (< ${screenHeight / 2})" }
+        assert(top < screenHeight / 2) { "expected search (top=$top) in the upper half (< ${screenHeight / 2})" }
     }
 
     @Test
@@ -748,6 +842,22 @@ class AppDrawerScreenTest {
         val barTop = composeRule.onNodeWithTag("drawer_search_bar").fetchSemanticsNode().boundsInRoot.top
         val screenHeight = composeRule.onRoot().fetchSemanticsNode().boundsInRoot.height
         assert(barTop > screenHeight / 2) { "expected bottom-positioned bar (top=$barTop) in the lower half (> ${screenHeight / 2})" }
+    }
+
+    @Test
+    fun floatingPositionShowsAButtonThatOpensSearch() {
+        composeRule.setContent {
+            FacetLauncherTheme {
+                AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {}), searchBar = DrawerSearchBarConfig(position = SearchBarPosition.FLOATING))
+            }
+        }
+
+        composeRule.onNodeWithTag("drawer_search_bar").assertDoesNotExist()
+        val top = composeRule.onNodeWithTag("drawer_search_open").fetchSemanticsNode().boundsInRoot.top
+        val screenHeight = composeRule.onRoot().fetchSemanticsNode().boundsInRoot.height
+        assert(top > screenHeight / 2) { "expected the button (top=$top) in the lower half (> ${screenHeight / 2})" }
+        composeRule.onNodeWithTag("drawer_search_open").performClick()
+        composeRule.onNodeWithTag("drawer_search_sheet").assertExists()
     }
 
     @Test

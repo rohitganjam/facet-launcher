@@ -76,6 +76,7 @@ fun HomeScreen(
         modifier = modifier
             .fillMaxSize()
             .onGloballyPositioned {
+                layout.rootCoordinates = it
                 layout.rootSize = it.size
                 layout.rootOriginInRoot = it.positionInRoot()
             }

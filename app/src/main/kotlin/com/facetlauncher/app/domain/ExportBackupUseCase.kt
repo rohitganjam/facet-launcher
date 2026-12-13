@@ -136,6 +136,7 @@ private fun LauncherSettings.toBackupSettings(activeFacetIndex: Int?): BackupSet
     homeAppsFontWeight = homeAppsFontWeight.name,
     recentlyInstalledPosition = recentlyInstalledPosition.name,
     searchSettingsEnabled = searchSettingsEnabled,
+    searchHiddenAppsEnabled = searchHiddenAppsEnabled,
     clockAlignment = clockAlignment.name,
     clockZoneHeightDp = clockZoneHeightDp,
     appListVerticalAlignment = appListVerticalAlignment.name,

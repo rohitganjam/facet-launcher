@@ -26,7 +26,9 @@ import com.facetlauncher.app.data.model.ContactInfo
 import com.facetlauncher.app.data.model.SearchSignals
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppStore
+import com.facetlauncher.app.data.model.DrawerSettingChange
 import com.facetlauncher.app.data.model.LauncherSettings
+import com.facetlauncher.app.data.model.SearchBarPosition
 import com.facetlauncher.app.data.model.NotificationInfo
 import com.facetlauncher.app.data.model.SettingsSearchEntry
 import com.facetlauncher.app.domain.AppNotificationsState
@@ -35,7 +37,10 @@ import com.facetlauncher.app.domain.RankBySearchRelevanceUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -104,7 +109,17 @@ class DrawerViewModelTest {
         addToActiveList: AddToActiveListUseCase = mock(AddToActiveListUseCase::class.java),
         removeFromActiveList: RemoveFromActiveListUseCase = mock(RemoveFromActiveListUseCase::class.java),
         reorderActiveList: ReorderActiveListUseCase = mock(ReorderActiveListUseCase::class.java),
+        launches: Flow<Unit> = flowOf(Unit),
+        mostUsed: List<AppInfo> = emptyList(),
     ): DrawerViewModel {
+        `when`(launchHistoryRepository.observeLaunches()).thenReturn(launches)
+        runBlocking {
+            `when`(launchHistoryRepository.getMostUsedApps(12)).thenReturn(mostUsed)
+            `when`(launchHistoryRepository.getRecentApps(12)).thenReturn(emptyList())
+        }
+        val appRepository = mock(AppRepository::class.java)
+        `when`(appRepository.observeInstalledApps()).thenReturn(flowOf(emptyList()))
+
         val contactPermissionRepository = mock(ContactPermissionRepository::class.java)
         `when`(contactPermissionRepository.isGranted()).thenReturn(contactsPermissionGranted)
 
@@ -121,7 +136,7 @@ class DrawerViewModelTest {
         `when`(privateSpaceRepository.observePrivateSpaceState()).thenReturn(flowOf(privateSpaceState))
 
         return DrawerViewModel(
-            appRepository = mock(AppRepository::class.java),
+            appRepository = appRepository,
             settingsRepository = settingsRepository,
             contactPermissionRepository = contactPermissionRepository,
             contactRepository = contactRepository,
@@ -149,18 +164,40 @@ class DrawerViewModelTest {
     private val message = NotificationInfo(packageName = "com.example.chat", silent = false, key = "k1", title = "Priya", text = "Hi", contentIntent = mock(PendingIntent::class.java))
 
     @Test
-    fun `usage suggestions carry most used and last used apps from Facet's launch history`() = runTest {
+    fun `usage suggestions are ready without anything asking for them`() = runTest {
         // Given an app opened from Facet
         val launchHistory = mock(LaunchHistoryRepository::class.java)
         `when`(launchHistory.observeSearchSignals()).thenReturn(flowOf(SearchSignals.EMPTY))
+
+        // When the drawer's view model is made, as it is with Home
+        val viewModel = drawerViewModel(launchHistoryRepository = launchHistory, mostUsed = listOf(chatApp))
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Then they are there before search is ever opened
+        assertEquals(UsageSuggestions(frequent = listOf(chatApp), lastUsed = emptyList()), viewModel.usageSuggestions.value)
+    }
+
+    @Test
+    fun `usage suggestions are read again after a launch and on return to the launcher`() = runTest {
+        // Given suggestions already read once
+        val launchHistory = mock(LaunchHistoryRepository::class.java)
+        `when`(launchHistory.observeSearchSignals()).thenReturn(flowOf(SearchSignals.EMPTY))
+        val launches = MutableStateFlow(0)
+        val viewModel = drawerViewModel(launchHistoryRepository = launchHistory, launches = launches.map { })
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // When a launch is recorded, then when the launcher comes to the front
+        `when`(launchHistory.getRecentApps(12)).thenReturn(listOf(chatApp))
+        launches.value = 1
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(listOf(chatApp), viewModel.usageSuggestions.value.lastUsed)
+
         `when`(launchHistory.getMostUsedApps(12)).thenReturn(listOf(chatApp))
-        `when`(launchHistory.getRecentApps(12)).thenReturn(emptyList())
+        viewModel.refreshUsageSuggestions()
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // When the sheet asks for suggestions
-        val suggestions = drawerViewModel(launchHistoryRepository = launchHistory).loadUsageSuggestions()
-
-        // Then they are passed through, with no permission involved
-        assertEquals(UsageSuggestions(frequent = listOf(chatApp), lastUsed = emptyList()), suggestions)
+        // Then each change is picked up
+        assertEquals(listOf(chatApp), viewModel.usageSuggestions.value.frequent)
     }
 
     @Test
@@ -407,6 +444,18 @@ class DrawerViewModelTest {
 
         // Then it stays hidden immediately, not just once the setting write is reflected back
         assertEquals(false, viewModel.showContactsSettingPrompt.value)
+    }
+
+    @Test
+    fun `changeSetting saves a change made on the drawer's sheet`() = runTest {
+        val settingsRepository = mock(SettingsRepository::class.java)
+        `when`(settingsRepository.settings).thenReturn(flowOf(LauncherSettings()))
+        val viewModel = drawerViewModel(settingsRepository = settingsRepository)
+
+        viewModel.changeSetting(DrawerSettingChange.SearchPosition(SearchBarPosition.FLOATING))
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        verify(settingsRepository).setSearchBarPosition(SearchBarPosition.FLOATING)
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.home
 
+import com.facetlauncher.app.ui.components.rememberWallpaperLuma
+import com.facetlauncher.app.ui.components.LocalWallpaperLuma
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.foundation.layout.BoxScope
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -8,6 +10,7 @@ import com.facetlauncher.app.ui.components.LocalWallpaperBackdrop
 import com.facetlauncher.app.ui.components.LocalIconGlassSamplesWallpaper
 import com.facetlauncher.app.ui.components.LocalBackdropTint
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
 import android.os.Build
@@ -155,6 +158,7 @@ private fun BoxScope.PreviewGlassScope(copy: ImageBitmap?, tagPrefix: String, co
         LocalHomeTagPrefix provides tagPrefix,
         LocalWallpaperBackdrop provides backdrop.takeIf { copy != null },
         LocalIconGlassSamplesWallpaper provides (copy != null),
+        LocalWallpaperLuma provides rememberWallpaperLuma(copy?.asAndroidBitmap()),
         LocalBackdropTint provides null,
     ) { content() }
 }

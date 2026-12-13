@@ -3,6 +3,8 @@ package com.facetlauncher.app.ui.drawer
 import android.content.Intent
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.data.model.DrawerGroup
 import com.facetlauncher.app.data.model.AppStore
 import com.facetlauncher.app.data.model.AppInfo
@@ -12,6 +14,8 @@ import com.facetlauncher.app.data.model.DrawerFolderDisplayMode
 import com.facetlauncher.app.data.model.DrawerGridDensity
 import com.facetlauncher.app.data.model.DrawerListItemSize
 import com.facetlauncher.app.data.model.DrawerPresentation
+import com.facetlauncher.app.data.model.DrawerSettingChange
+import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.Folder
 import com.facetlauncher.app.data.model.SearchSignals
 import com.facetlauncher.app.data.model.NotificationBadgeStyle
@@ -63,13 +67,15 @@ data class DrawerAppearance(
     val recentlyInstalledPosition: RecentlyInstalledPosition = RecentlyInstalledPosition.SHOW_FIRST,
     /** The groups and each app's group, for the Smart groups layout's tabs and the menu's Category row; null in every other layout. */
     val groups: DrawerGroups? = null,
+    /** Room left after the last item, so it can be scrolled out from under the floating search button. */
+    val bottomClearance: Dp = 0.dp,
 )
 
 /** The drawer's groups in tab order, and the group each app sits in by package name. */
 @Immutable
 data class DrawerGroups(val groups: ImmutableList<DrawerGroup>, val groupOfApp: ImmutableMap<String, Long>)
 
-/** The search bar and what hangs off it: its position, the settings link, and the Secure Folder and Private Space rows. */
+/** Search's position and what the header and its ⋮ sheet offer. */
 @Immutable
 data class DrawerSearchBarConfig(
     val position: SearchBarPosition = SearchBarPosition.TOP,
@@ -85,6 +91,11 @@ data class DrawerSearchBarConfig(
     val onOpenAppVault: (() -> Unit)? = null,
     /** Opens Edit groups; `null` (every layout but Smart groups) leaves its row out of the menu. */
     val onEditGroups: (() -> Unit)? = null,
+    /** Opens the Search screen; `null` leaves out its row in the sheet and its icon in the search field. */
+    val onOpenSearchSettings: (() -> Unit)? = null,
+    /** The settings the ⋮ sheet shows and changes; `null` leaves them out of it. */
+    val settings: LauncherSettings? = null,
+    val onSettingChange: (DrawerSettingChange) -> Unit = {},
     /** Each increase focuses the search field, as if tapped. */
     val focusRequest: Int = 0,
 )
@@ -99,6 +110,8 @@ data class UsageSuggestions(
 /** The contacts and system Settings sections of the search results, and the prompts that ask for what they need. */
 @Immutable
 data class DrawerSearchSources(
+    /** Hidden apps that search looks through too; empty unless the setting is on. */
+    val hiddenApps: ImmutableList<AppInfo> = persistentListOf(),
     val contacts: ImmutableList<ContactInfo> = persistentListOf(),
     val onRequestConnections: suspend (ContactInfo) -> List<ContactConnection> = { emptyList() },
     /** True while the search wants to show contacts but `READ_CONTACTS` isn't granted — see `DrawerViewModel.showContactsPermissionPrompt`'s own doc for the exact condition. */
@@ -110,8 +123,8 @@ data class DrawerSearchSources(
     /** Search's system Settings section (Settings → App Drawer → "Search settings") — see `DrawerViewModel.settingsResults`. */
     val settingsEntries: ImmutableList<SettingsSearchEntry> = persistentListOf(),
     val onSettingsEntryClick: (SettingsSearchEntry) -> Unit = {},
-    /** The search sheet's frequently used and last used apps, asked for each time it opens. */
-    val onRequestUsageSuggestions: suspend () -> UsageSuggestions = { UsageSuggestions() },
+    /** The search sheet's frequently used and last used apps. */
+    val usageSuggestions: UsageSuggestions = UsageSuggestions(),
     /** What search has learned from use, for ranking app results. */
     val searchSignals: SearchSignals = SearchSignals.EMPTY,
     /** The store the no-results screen offers to search; `null` hides the button. */

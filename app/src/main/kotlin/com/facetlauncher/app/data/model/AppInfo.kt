@@ -32,6 +32,8 @@ data class AppInfo(
     val systemCategory: Int = -1,
     /** The category the bundled app list gives this package, or null when it is not on it. */
     val bundledCategory: AppCategory? = null,
+    /** A hidden app turned up by search, which is marked as one. Never set on the installed list itself. */
+    val isHiddenResult: Boolean = false,
 ) {
     /** Unique per installed activity per user — a stable list/reorder key. The same app in a Work Profile shares its package and activity, so those two alone collide. */
     val listKey: String get() = "$packageName/$activityName/${userHandle.hashCode()}"

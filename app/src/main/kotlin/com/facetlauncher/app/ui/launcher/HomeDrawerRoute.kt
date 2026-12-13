@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.ProReason
 import com.facetlauncher.app.data.model.foldersWithoutHidden
+import com.facetlauncher.app.data.model.hiddenForSearch
 import com.facetlauncher.app.data.model.withoutHidden
 import com.facetlauncher.app.ui.components.LocalHomeSwipeGate
 import com.facetlauncher.app.ui.components.LocalIconGlassSamplesWallpaper
@@ -136,6 +137,7 @@ fun HomeDrawerRoute(
         hooks = HomeRouteEffectHooks(
             onResume = {
                 homeViewModel.refresh()
+                drawerViewModel.refreshUsageSuggestions()
                 state.resumeCount++
                 weatherViewModel.onHomeResumed(weatherShown)
             },
@@ -177,8 +179,13 @@ fun HomeDrawerRoute(
     val clockWidgetIsNative by rememberUpdatedState(homeScreenState.widget?.nativeType != null)
     val appListNestedScroll = remember(swipe, homeSwipeBlocked) { swipe.appListNestedScroll(homeSwipeBlocked) }
     val drawerApps = remember(apps, hiddenKeys) { apps.withoutHidden(hiddenKeys).toImmutableList() }
-    val drawerState = rememberHomeDrawerState(drawerViewModel, appMenuNotifications)
-        .copy(apps = drawerApps, workProfiles = launcherUiState.workProfiles, folders = folders, hasHiddenApps = drawerApps.size < apps.size)
+    val baseDrawerState = rememberHomeDrawerState(drawerViewModel, appMenuNotifications)
+    val searchesHidden = baseDrawerState.settings.searchHiddenAppsEnabled
+    val hiddenSearchApps = remember(apps, hiddenKeys, searchesHidden) {
+        (if (searchesHidden) apps.hiddenForSearch(hiddenKeys) else emptyList()).toImmutableList()
+    }
+    val drawerState = baseDrawerState
+        .copy(apps = drawerApps, workProfiles = launcherUiState.workProfiles, folders = folders, hiddenSearchApps = hiddenSearchApps)
     val drawerActions = remember(drawerViewModel, onNavigateToEditGroups) { homeDrawerActions(drawerViewModel).copy(onEditGroups = onNavigateToEditGroups) }
     val activity = LocalActivity.current
 

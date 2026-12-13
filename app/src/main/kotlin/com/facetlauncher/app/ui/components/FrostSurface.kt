@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
+import com.facetlauncher.app.ui.theme.LocalWallpaperContentDark
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -24,12 +25,14 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 fun FrostSurface(fallback: Color, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val parent = LocalWallpaperBackdrop.current
     val dark = LocalIsDarkTheme.current
-    val picture = LocalWallpaperFrost.current?.let { if (dark) it.dark else it.light }
+    val frost = LocalWallpaperFrost.current
+    val picture = frost?.let { if (dark) it.dark else it.light }
     val frosted = parent != null && picture != null
     val wash = remember(dark) { frostSpec(dark).wash }
     val layer = rememberLayerBackdrop()
     val nested = if (parent != null) rememberCombinedBackdrop(parent, layer) else null
     val tint = LocalBackdropTint.current
+    val tones = frost?.takeIf { frosted }?.let { if (dark) it.darkTones else it.lightTones }
     val samplesWallpaper = LocalIconGlassSamplesWallpaper.current
     Box(modifier = modifier) {
         Box(
@@ -49,6 +52,8 @@ fun FrostSurface(fallback: Color, modifier: Modifier = Modifier, content: @Compo
         CompositionLocalProvider(
             LocalWallpaperBackdrop provides if (frosted) nested else parent,
             LocalBackdropTint provides if (frosted) null else tint,
+            LocalBackdropTones provides tones,
+            LocalWallpaperContentDark provides tones?.middleIsDark,
             LocalIconGlassSamplesWallpaper provides (frosted || samplesWallpaper),
         ) { content() }
     }

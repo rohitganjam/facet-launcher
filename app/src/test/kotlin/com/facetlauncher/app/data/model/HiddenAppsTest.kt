@@ -45,4 +45,14 @@ class HiddenAppsTest {
         assertEquals(listOf("b", "a"), merged)
         assertEquals(listOf(notes), listOf(notes).withoutHidden(emptySet()))
     }
+
+    @Test
+    fun `search gets the hidden apps alone, each marked as hidden`() {
+        // Given two apps, one hidden
+        val apps = listOf(chat, maps)
+
+        // Then search is given that one, marked, and nothing when nothing is hidden
+        assertEquals(listOf(chat.copy(isHiddenResult = true)), apps.hiddenForSearch(setOf(chat.vaultKey)))
+        assertEquals(emptyList<AppInfo>(), apps.hiddenForSearch(emptySet()))
+    }
 }

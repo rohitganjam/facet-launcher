@@ -528,6 +528,8 @@ private fun placementActionsFor(
     val removeFromFolderLabel = stringResource(R.string.folder_remove_from_folder)
     val hider = LocalAppHider.current
     val hideLabel = hider?.facetName?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.app_menu_hide_in, it) } ?: stringResource(R.string.app_menu_hide)
+    // Anywhere a hidden app could be placed would leave it out, so its menu offers no placement.
+    if (app.isHiddenResult) return persistentListOf()
     return buildList {
         quickAddState.favoritesAction?.let { action ->
             add(

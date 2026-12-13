@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
@@ -99,6 +100,9 @@ class LaunchHistoryRepository @Inject constructor(
         val usage = appUsageStats?.snapshot() ?: return own
         return (own.keys + usage.lastUsed.keys).associateWith { maxOf(own[it] ?: 0L, usage.lastUsed[it] ?: 0L) }
     }
+
+    /** Emits now and after every change to Facet's record of launches. Android's usage statistics have no such signal. */
+    fun observeLaunches(): Flow<Unit> = dao.observeLaunchCountsSince(windowStart()).map { }
 
     /** With Usage access on, the open counts of the owner profile's apps come from Android's usage events in place of Facet's own. */
     fun observeSearchSignals(): Flow<SearchSignals> = combine(dao.observeSearchPicks(), dao.observeLaunchCountsSince(windowStart())) { picks, counts ->

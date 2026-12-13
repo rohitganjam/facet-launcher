@@ -103,6 +103,7 @@ private object Keys {
     val CALENDAR_COLORS = stringSetPreferencesKey("calendar_colors")
     val SEARCH_CONTACTS_ENABLED = booleanPreferencesKey("search_contacts_enabled")
     val SEARCH_SETTINGS_ENABLED = booleanPreferencesKey("search_settings_enabled")
+    val SEARCH_HIDDEN_APPS_ENABLED = booleanPreferencesKey("search_hidden_apps_enabled")
     val ACCENT_FROM_SYSTEM = booleanPreferencesKey("accent_from_system")
     val CUSTOM_ACCENT_SWATCH = stringPreferencesKey("custom_accent_swatch")
     val WALLPAPER_ACCENT_ROLE = stringPreferencesKey("wallpaper_accent_role")
@@ -209,6 +210,7 @@ class SettingsRepository @Inject constructor(
             }.toMap(),
             searchContactsEnabled = preferences[Keys.SEARCH_CONTACTS_ENABLED] ?: defaults.searchContactsEnabled,
             searchSettingsEnabled = preferences[Keys.SEARCH_SETTINGS_ENABLED] ?: defaults.searchSettingsEnabled,
+            searchHiddenAppsEnabled = preferences[Keys.SEARCH_HIDDEN_APPS_ENABLED] ?: defaults.searchHiddenAppsEnabled,
             accentFromSystem = preferences[Keys.ACCENT_FROM_SYSTEM] ?: defaults.accentFromSystem,
             customAccentSwatch = preferences[Keys.CUSTOM_ACCENT_SWATCH],
             wallpaperAccentRole = preferences[Keys.WALLPAPER_ACCENT_ROLE]?.let { runCatching { WallpaperAccentRole.valueOf(it) }.getOrNull() }
@@ -398,6 +400,10 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setSearchContactsEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.SEARCH_CONTACTS_ENABLED] = enabled }
+    }
+
+    suspend fun setSearchHiddenAppsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.SEARCH_HIDDEN_APPS_ENABLED] = enabled }
     }
 
     suspend fun setSearchSettingsEnabled(enabled: Boolean) {

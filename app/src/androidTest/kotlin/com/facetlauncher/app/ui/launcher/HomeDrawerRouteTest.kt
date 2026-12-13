@@ -38,6 +38,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -573,7 +574,7 @@ class HomeDrawerRouteTest {
         // DataStore, not fakes) make that a genuine, if normally tiny, async gap, so every test
         // needs to wait it out before interacting rather than assuming instant content.
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("drawer_search_bar").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("drawer_header").fetchSemanticsNodes().isNotEmpty()
         }
         // drawer_search_field only tells you DrawerViewModel is up — Home's own favorites list
         // depends on a separate chain through the now-shared facetRepository/settingsRepository:
@@ -1015,6 +1016,22 @@ class HomeDrawerRouteTest {
     }
 
     @Test
+    fun draggingDownOnTheDrawerHeaderReturnsToHome() {
+        // Given the drawer is open
+        setContent()
+        composeRule.onRoot().performTouchInput { swipeUp() }
+        settleAnimation()
+
+        // When dragging its header most of the way down the screen
+        composeRule.onNodeWithTag("drawer_header").performTouchInput { swipe(center, center + Offset(0f, 1200f), durationMillis = 400) }
+        settleAnimation()
+
+        // Then the drawer is pulled out of view
+        composeRule.onNodeWithTag("home_app_list_scroll_region").assertExists()
+        composeRule.onNodeWithTag("alphabet_rail").assertIsNotDisplayed()
+    }
+
+    @Test
     fun lowVelocitySwipePastTwentyPercentStillClosesTheDrawer() {
         // Given the drawer is open, scrolled to the top
         setContent()
@@ -1083,43 +1100,47 @@ class HomeDrawerRouteTest {
     }
 
     @Test
-    fun theDrawerMenuOffersHiddenAppsOnlyOnceAnAppIsHidden() {
+    fun backFromTheSearchScreenReturnsToTheSearchThatOpenedIt() {
+        // Given search open in the drawer with something typed
+        setContent()
+        composeRule.onRoot().performTouchInput { swipeUp() }
+        settleAnimation()
+        composeRule.onNodeWithTag("drawer_search_open").performClick()
+        composeRule.onNodeWithTag("drawer_search_field").performTextInput("mom")
+
+        // When opening the Search screen from the field and pressing Back
+        composeRule.onNodeWithTag("drawer_search_settings").performClick()
+        composeRule.onNodeWithTag("search_settings_screen").assertIsDisplayed()
+        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        settleAnimation()
+
+        // Then the same search is still there
+        composeRule.onNodeWithTag("search_settings_screen").assertDoesNotExist()
+        composeRule.onNodeWithTag("drawer_search_field").assertTextContains("mom")
+    }
+
+    @Test
+    fun theDrawerSheetOffersHiddenAppsEvenBeforeAnythingIsHidden() {
         // Given a facet that hides nothing
         setContent()
         composeRule.onRoot().performTouchInput { swipeUp() }
         settleAnimation()
 
-        // When opening the drawer menu
+        // When opening the drawer's sheet
         composeRule.onNodeWithTag("drawer_search_overflow").performClick()
 
-        // Then there is no Hidden apps row
-        composeRule.onNodeWithTag("drawer_search_overflow_settings").assertExists()
-        composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").assertDoesNotExist()
-    }
-
-    @Test
-    fun theDrawerMenuOffersHiddenAppsWhenTheFacetHidesOne() {
-        // Given a facet that hides an app
-        setContent(hiddenPackages = setOf("com.example.B"))
-        composeRule.onRoot().performTouchInput { swipeUp() }
-        settleAnimation()
-
-        // When opening the drawer menu
-        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
-
-        // Then the Hidden apps row is there
+        // Then the Hidden apps tile is there
         composeRule.onNodeWithTag("drawer_search_overflow_hidden_apps").assertExists()
     }
 
     @Test
     fun systemBackFromPrivateSpaceReturnsToTheDrawerNotHome() {
         // Given the drawer is open with Private Space unlocked, and Private Space itself opened
-        // via the overflow menu
+        // from the header
         setContent(privateSpaceState = PrivateSpaceState.Unlocked)
         composeRule.onRoot().performTouchInput { swipeUp() }
         settleAnimation()
-        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
-        composeRule.onNodeWithTag("drawer_search_overflow_private_space").performClick()
+        composeRule.onNodeWithTag("drawer_header_private_space").performClick()
         settleAnimation()
         composeRule.onNodeWithTag("private_space_screen_overlay").assertIsDisplayed()
 
@@ -1139,15 +1160,14 @@ class HomeDrawerRouteTest {
     }
 
     @Test
-    fun overflowMenuPrivateSpaceRowWhileLockedDoesNotOpenTheScreen() {
-        // Given the drawer is open with Private Space locked (still configured, so the row shows)
+    fun privateSpaceButtonWhileLockedDoesNotOpenTheScreen() {
+        // Given the drawer is open with Private Space locked (still configured, so the button shows)
         setContent(privateSpaceState = PrivateSpaceState.Locked)
         composeRule.onRoot().performTouchInput { swipeUp() }
         settleAnimation()
 
-        // When tapping the "Private Space" row
-        composeRule.onNodeWithTag("drawer_search_overflow").performClick()
-        composeRule.onNodeWithTag("drawer_search_overflow_private_space").performClick()
+        // When tapping the Private Space button
+        composeRule.onNodeWithTag("drawer_header_private_space").performClick()
         settleAnimation()
 
         // Then it doesn't open the screen — a locked space triggers the OS unlock flow instead,

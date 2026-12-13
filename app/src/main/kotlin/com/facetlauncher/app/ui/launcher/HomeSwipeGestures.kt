@@ -24,6 +24,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.ui.home.HomeMenuMode
 import com.facetlauncher.app.ui.theme.FACET_TRANSITION_DURATION_MS
@@ -262,16 +263,39 @@ internal fun Modifier.panelPlacement(direction: SwipeDirection, progress: () -> 
     alpha = panelAlpha(open)
 }
 
-/** A drag on an open panel's own surface along [direction]'s axis: back the way it came closes it, the other way reopens it. */
-internal fun Modifier.panelSurfaceDrag(panel: SwipeAxisState, direction: SwipeDirection): Modifier = pointerInput(panel, direction) {
-    val onDrag = { change: PointerInputChange, amount: Float ->
-        panel.dragBy(amount * direction.fingerSign)
-        change.consume()
+/**
+ * A drag on an open panel's own surface along [direction]'s axis: back the way it came closes it, the other way reopens it. With
+ * [flings], a quick flick decides it too. [blocked] stands it down (a sheet over the panel holds the finger).
+ */
+internal fun Modifier.panelSurfaceDrag(
+    panel: SwipeAxisState,
+    direction: SwipeDirection,
+    flings: Boolean = false,
+    blocked: () -> Boolean = { false },
+): Modifier = pointerInput(panel, direction, flings) {
+    val tracker = VelocityTracker()
+    // Summed deltas: the panel moves with the finger, so the pointer's own position within it barely changes.
+    var travelled = 0f
+    var dragging = false
+    val onStart = { _: Offset ->
+        dragging = !blocked()
+        travelled = 0f
+        tracker.resetTracking()
     }
+    val onDrag = { change: PointerInputChange, amount: Float ->
+        if (dragging) {
+            travelled += amount * direction.fingerSign
+            tracker.addPosition(change.uptimeMillis, Offset(travelled, 0f))
+            panel.dragBy(amount * direction.fingerSign)
+            change.consume()
+        }
+    }
+    val onEnd = { if (dragging) panel.settle(if (flings) tracker.calculateVelocity().x else 0f) }
+    val onCancel = { if (dragging) panel.settle() }
     if (direction.isVertical) {
-        detectVerticalDragGestures(onDragEnd = { panel.settle() }, onDragCancel = { panel.settle() }, onVerticalDrag = onDrag)
+        detectVerticalDragGestures(onDragStart = onStart, onDragEnd = onEnd, onDragCancel = onCancel, onVerticalDrag = onDrag)
     } else {
-        detectHorizontalDragGestures(onDragEnd = { panel.settle() }, onDragCancel = { panel.settle() }, onHorizontalDrag = onDrag)
+        detectHorizontalDragGestures(onDragStart = onStart, onDragEnd = onEnd, onDragCancel = onCancel, onHorizontalDrag = onDrag)
     }
 }
 

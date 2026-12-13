@@ -17,6 +17,9 @@ import com.facetlauncher.app.data.model.WallpaperPalette
  */
 val LocalIsDarkTheme = staticCompositionLocalOf { false }
 
+/** Whether the wallpaper behind this content calls for light text; `null` where the theme decides. */
+val LocalWallpaperContentDark = compositionLocalOf<Boolean?> { null }
+
 /**
  * F11's accent-source settings, provided once at the root by [FacetLauncherTheme] so [Accent]
  * (a plain top-level color, not a composable parameter) can read them without every call site

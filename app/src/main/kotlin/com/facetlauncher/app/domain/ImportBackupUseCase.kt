@@ -249,6 +249,7 @@ class ImportBackupUseCase @Inject constructor(
             setAppListVerticalAlignment(settings.appListVerticalAlignment.toEnumOrDefault(AppListVerticalAlignment.BOTTOM))
             setRecentlyInstalledPosition(settings.recentlyInstalledPosition.toEnumOrDefault(RecentlyInstalledPosition.SHOW_FIRST))
             setSearchSettingsEnabled(settings.searchSettingsEnabled)
+            setSearchHiddenAppsEnabled(settings.searchHiddenAppsEnabled)
             applyClockPlacement(settings)
             setAppListGridColumns(settings.appListGridColumns.toEnumOrDefault(AppListGridColumns.FOUR))
             setAppListGridDisplayMode(settings.appListGridDisplayMode.toEnumOrDefault(AppListGridDisplayMode.ICONS))

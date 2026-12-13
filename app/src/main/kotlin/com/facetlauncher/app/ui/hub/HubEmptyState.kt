@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,14 +19,43 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.R
+import com.facetlauncher.app.ui.components.BackdropEdge
+import com.facetlauncher.app.ui.components.OnWallpaper
 import com.facetlauncher.app.ui.components.TonalButton
 import com.facetlauncher.app.ui.components.dashedBorder
-import com.facetlauncher.app.ui.theme.HomeAppTextColor
-import com.facetlauncher.app.ui.theme.HomeAppTextColorFaint
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
+import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.Muted
-import com.facetlauncher.app.ui.theme.homeAppLabelShadow
-import com.facetlauncher.app.ui.components.HomeText
+
+@Composable
+private fun HubEmptyMessage() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier.width(96.dp).dashedBorder(color = Muted, cornerRadius = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.facet_carousel_add_glyph),
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Light),
+                color = Muted,
+                modifier = Modifier.padding(vertical = 22.dp),
+            )
+        }
+        Text(
+            text = stringResource(R.string.hub_empty_state_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = Ink,
+            modifier = Modifier.padding(top = 22.dp),
+        )
+        Text(
+            text = stringResource(R.string.hub_empty_state_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp).width(250.dp),
+        )
+    }
+}
 
 /** README `4b` — the add affordance is the content, not a caption under a blank grid. */
 @Composable
@@ -35,36 +65,8 @@ fun HubEmptyState(onAddClick: () -> Unit, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 0.dp)
-                .width(96.dp)
-                .dashedBorder(color = HomeAppTextColorFaint, cornerRadius = 12.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            HomeText(
-                text = stringResource(R.string.facet_carousel_add_glyph),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Light,
-                    shadow = homeAppLabelShadow(),
-                ),
-                color = HomeAppTextColorFaint,
-                modifier = Modifier.padding(vertical = 22.dp),
-            )
-        }
-        HomeText(
-            text = stringResource(R.string.hub_empty_state_title),
-            style = MaterialTheme.typography.titleMedium.copy(shadow = homeAppLabelShadow()),
-            color = HomeAppTextColor,
-            modifier = Modifier.padding(top = 22.dp),
-        )
-        HomeText(
-            text = stringResource(R.string.hub_empty_state_subtitle),
-            style = MaterialTheme.typography.bodyMedium.copy(shadow = homeAppLabelShadow()),
-            color = Muted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp).width(250.dp),
-        )
+        // Plain text, no outline or shadow: the colour alone follows the wallpaper.
+        OnWallpaper(BackdropEdge.MIDDLE) { HubEmptyMessage() }
         TonalButton(
             text = stringResource(R.string.hub_widget_picker_title),
             onClick = onAddClick,

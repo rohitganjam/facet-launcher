@@ -59,11 +59,12 @@ fun WallpaperBackdropHost(copy: Bitmap?, modifier: Modifier = Modifier, content:
     val onDraw: ContentDrawScope.() -> Unit = remember(image) { { image?.let { drawImageCropped(it) } } }
     val backdrop = rememberLayerBackdrop(onDraw = onDraw)
     val frost = rememberWallpaperFrost(copy.takeIf { usable })
+    val luma = rememberWallpaperLuma(copy.takeIf { usable })
     Box(modifier = modifier.fillMaxSize()) {
         if (usable && image != null) {
             Box(Modifier.fillMaxSize().layerBackdrop(backdrop))
         }
-        CompositionLocalProvider(LocalWallpaperBackdrop provides backdrop.takeIf { usable }, LocalWallpaperFrost provides frost) { content() }
+        CompositionLocalProvider(LocalWallpaperBackdrop provides backdrop.takeIf { usable }, LocalWallpaperFrost provides frost, LocalWallpaperLuma provides luma) { content() }
     }
 }
 
@@ -78,8 +79,15 @@ private fun rememberWallpaperFrost(copy: Bitmap?): WallpaperFrost? {
         value = copy?.let { WallpaperFrost(light = null, dark = null) }
         value = copy?.let {
             withContext(Dispatchers.Default) {
-                fun frosted(dark: Boolean) = frostSpec(dark).let { spec -> frostedCopy(it, spec.blurDp * density, spec.brightness, spec.saturation).asImageBitmap() }
-                WallpaperFrost(light = frosted(false), dark = frosted(true))
+                fun frosted(dark: Boolean): Pair<ImageBitmap, BackdropTones> {
+                    val spec = frostSpec(dark)
+                    val picture = frostedCopy(it, spec.blurDp * density, spec.brightness, spec.saturation)
+                    val pixels = IntArray(picture.width * picture.height).also { out -> picture.getPixels(out, 0, picture.width, 0, 0, picture.width, picture.height) }
+                    return picture.asImageBitmap() to backdropTones(pixels, picture.width, picture.height, spec.washColor, spec.washTop, spec.washBottom)
+                }
+                val (light, lightTones) = frosted(false)
+                val (dark, darkTones) = frosted(true)
+                WallpaperFrost(light, dark, lightTones, darkTones)
             }
         }
     }.value

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -23,13 +24,17 @@ internal fun HomeRouteEffects(state: HomeRouteState, swipe: HomeSwipeController,
     ResumeEffect(hooks.onResume)
     // What's behind the system bars: wallpaper, except while an opaque picker or the always-dark Private Space covers it.
     val overlays = state.overlays
-    SystemBarsBackdropEffect(
-        when {
-            overlays.showPrivateSpace -> SystemBarsBackdrop.DARK_SURFACE
-            overlays.showWidgetPicker || overlays.showClockWidgetPicker || overlays.showAppVault || overlays.showHiddenApps -> SystemBarsBackdrop.THEME_SURFACE
-            else -> SystemBarsBackdrop.WALLPAPER
-        },
-    )
+    // Home stays composed under some screens, which then say for themselves what is behind the bars.
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    if (lifecycleState.isAtLeast(Lifecycle.State.STARTED)) {
+        SystemBarsBackdropEffect(
+            when {
+                overlays.showPrivateSpace -> SystemBarsBackdrop.DARK_SURFACE
+                overlays.showWidgetPicker || overlays.showClockWidgetPicker || overlays.showAppVault || overlays.showHiddenApps || overlays.showSearchSettings -> SystemBarsBackdrop.THEME_SURFACE
+                else -> SystemBarsBackdrop.WALLPAPER
+            },
+        )
+    }
     HomePressEffect(state, swipe, hooks)
     FocusAndAdjustEffects(state, swipe, open)
     RouteBackHandler(state, swipe, open, hooks.onVaultBack)
@@ -60,7 +65,7 @@ private fun HomePressEffect(state: HomeRouteState, swipe: HomeSwipeController, h
                 homeSwipeGate?.isBlocked != true &&
                 swipe.drawer.progress.value == 0f && swipe.hub.progress.value == 0f && swipe.facet.progress.value == 0f &&
                 state.homeMenuMode == HomeMenuMode.NONE && !overlays.showWidgetPicker &&
-                !overlays.showClockWidgetPicker && !overlays.showPrivateSpace && !overlays.showAppVault && !overlays.showHiddenApps
+                !overlays.showClockWidgetPicker && !overlays.showPrivateSpace && !overlays.showAppVault && !overlays.showHiddenApps && !overlays.showSearchSettings
             focusManager.clearFocus()
             state.homeMenuMode = HomeMenuMode.NONE
             overlays.showClockWidgetPicker = false
@@ -103,6 +108,7 @@ private fun RouteBackHandler(state: HomeRouteState, swipe: HomeSwipeController, 
             overlays.showWidgetPicker -> overlays.showWidgetPicker = false
             overlays.showAppVault -> if (!onVaultBack()) overlays.showAppVault = false
             overlays.showHiddenApps -> overlays.showHiddenApps = false
+            overlays.showSearchSettings -> overlays.showSearchSettings = false
             overlays.showPrivateSpace -> overlays.showPrivateSpace = false
             open.drawer -> coroutineScope.launch { swipe.drawer.close() }
             open.hub -> coroutineScope.launch { swipe.hub.close() }
