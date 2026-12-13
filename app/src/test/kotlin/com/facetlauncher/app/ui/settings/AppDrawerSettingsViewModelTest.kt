@@ -8,6 +8,7 @@ import com.facetlauncher.app.data.model.DrawerFolderDisplayMode
 import com.facetlauncher.app.data.model.DrawerGridDensity
 import com.facetlauncher.app.data.model.DrawerListItemSize
 import com.facetlauncher.app.data.model.DrawerPresentation
+import com.facetlauncher.app.data.model.DrawerSettingChange
 import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.RecentlyInstalledPosition
 import com.facetlauncher.app.data.model.SearchBarPosition
@@ -87,7 +88,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setDrawerPresentation(DrawerPresentation.GRID)
+        viewModel.change(DrawerSettingChange.Presentation(DrawerPresentation.GRID))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setDrawerPresentation(DrawerPresentation.GRID)
@@ -98,7 +99,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setDrawerGridDensity(DrawerGridDensity.SPACIOUS)
+        viewModel.change(DrawerSettingChange.GridDensity(DrawerGridDensity.SPACIOUS))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setDrawerGridDensity(DrawerGridDensity.SPACIOUS)
@@ -109,7 +110,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setDrawerListItemSize(DrawerListItemSize.SPACIOUS)
+        viewModel.change(DrawerSettingChange.ListItemSize(DrawerListItemSize.SPACIOUS))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setDrawerListItemSize(DrawerListItemSize.SPACIOUS)
@@ -120,7 +121,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setShowDrawerIcons(false)
+        viewModel.change(DrawerSettingChange.ShowIcons(false))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setShowDrawerIcons(false)
@@ -131,7 +132,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setShowDrawerLabels(false)
+        viewModel.change(DrawerSettingChange.ShowLabels(false))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setShowDrawerLabels(false)
@@ -142,7 +143,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setSearchContactsEnabled(true)
+        viewModel.change(DrawerSettingChange.SearchContacts(true))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setSearchContactsEnabled(true)
@@ -153,7 +154,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setSearchSettingsEnabled(true)
+        viewModel.change(DrawerSettingChange.SearchSettings(true))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setSearchSettingsEnabled(true)
@@ -164,7 +165,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setSearchBarPosition(SearchBarPosition.BOTTOM)
+        viewModel.change(DrawerSettingChange.SearchPosition(SearchBarPosition.BOTTOM))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setSearchBarPosition(SearchBarPosition.BOTTOM)
@@ -175,7 +176,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setDrawerFolderDisplayMode(DrawerFolderDisplayMode.SHOW_FIRST)
+        viewModel.change(DrawerSettingChange.FolderDisplay(DrawerFolderDisplayMode.SHOW_FIRST))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setDrawerFolderDisplayMode(DrawerFolderDisplayMode.SHOW_FIRST)
@@ -186,7 +187,7 @@ class AppDrawerSettingsViewModelTest {
         val settingsRepository = mock(SettingsRepository::class.java)
         val viewModel = createViewModel(settingsRepository = settingsRepository)
 
-        viewModel.setRecentlyInstalledPosition(RecentlyInstalledPosition.SHOW_LAST)
+        viewModel.change(DrawerSettingChange.RecentlyInstalled(RecentlyInstalledPosition.SHOW_LAST))
         testDispatcher.scheduler.advanceUntilIdle()
 
         verify(settingsRepository).setRecentlyInstalledPosition(RecentlyInstalledPosition.SHOW_LAST)

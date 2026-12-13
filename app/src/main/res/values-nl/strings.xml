@@ -408,6 +408,7 @@
     <string name="drawer_list_item_size_spacious">Ruim</string>
     <string name="search_bar_position_top">Boven</string>
     <string name="search_bar_position_bottom">Onder</string>
+    <string name="search_bar_position_floating">Zwevende knop</string>
     <string name="drawer_folder_display_mode_do_not_show">Niet tonen</string>
     <string name="drawer_folder_display_mode_inline">Mappen tussen de apps tonen</string>
     <string name="drawer_folder_display_mode_show_first">Mappen eerst tonen</string>
@@ -476,7 +477,7 @@
     <string name="app_drawer_search_contacts_subtitle">Contacten tonen in zoekresultaten</string>
     <string name="app_drawer_search_settings_title">Instellingen zoeken</string>
     <string name="app_drawer_search_settings_subtitle">Spring naar systeeminstellingen zoals wifi of Bluetooth</string>
-    <string name="app_drawer_search_bar_position">Positie van de zoekbalk</string>
+    <string name="app_drawer_search_bar_position">Positie van zoeken</string>
     <string name="app_drawer_folders_in_drawer">Mappen in de lade</string>
     <string name="app_drawer_recently_installed_position">Recent geïnstalleerd</string>
     <string name="app_drawer_preview_description">Voorbeeld van de app-lade</string>
@@ -831,9 +832,10 @@
 
     <string name="drawer_tab_personal">Persoonlijk</string>
     <string name="drawer_search_more_options">Meer opties</string>
-    <string name="drawer_search_launcher_settings">Launcher-instellingen</string>
+    <string name="drawer_heading_apps">Apps</string>
+    <string name="drawer_options_title">App-overzicht</string>
+    <string name="drawer_all_settings">Alle instellingen</string>
     <string name="drawer_search_open_secure_folder">Beveiligde map openen</string>
-    <string name="drawer_search_system_settings">Systeeminstellingen</string>
     <string name="drawer_search_private_space">Privéruimte</string>
     <string name="drawer_search_section_apps">APPS</string>
     <string name="drawer_search_section_contacts">CONTACTEN</string>
@@ -1481,4 +1483,10 @@
     <string name="drawer_presentation_tabs">Slimme groepen</string>
     <string name="drawer_group_move_left">Naar links verplaatsen</string>
     <string name="drawer_group_move_right">Naar rechts verplaatsen</string>
+    <string name="search_screen_title">Zoeken</string>
+    <string name="drawer_search_options">Zoekopties</string>
+    <string name="search_summary_contacts_and_settings">Contacten, apparaatinstellingen</string>
+    <string name="search_summary_contacts">Contacten</string>
+    <string name="search_summary_settings">Apparaatinstellingen</string>
+    <string name="search_summary_apps_only">Alleen apps</string>
 </resources>

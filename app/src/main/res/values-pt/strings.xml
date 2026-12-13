@@ -407,6 +407,7 @@
     <string name="drawer_list_item_size_spacious">Espaçoso</string>
     <string name="search_bar_position_top">Superior</string>
     <string name="search_bar_position_bottom">Inferior</string>
+    <string name="search_bar_position_floating">Botão flutuante</string>
     <string name="drawer_folder_display_mode_do_not_show">Não exibir</string>
     <string name="drawer_folder_display_mode_inline">Exibir pastas na lista</string>
     <string name="drawer_folder_display_mode_show_first">Exibir pastas primeiro</string>
@@ -478,7 +479,7 @@
     <string name="app_drawer_search_contacts_subtitle">Ligue, envie mensagem ou WhatsApp direto pelos resultados</string>
     <string name="app_drawer_search_settings_title">Buscar configurações</string>
     <string name="app_drawer_search_settings_subtitle">Vá direto às configurações do sistema, como Wi-Fi ou Bluetooth</string>
-    <string name="app_drawer_search_bar_position">Posição da barra de busca</string>
+    <string name="app_drawer_search_bar_position">Posição da busca</string>
     <string name="app_drawer_folders_in_drawer">Pastas na gaveta</string>
     <string name="app_drawer_recently_installed_position">Instalados recentemente</string>
     <string name="app_drawer_preview_description">Pré-visualização da gaveta de apps</string>
@@ -862,9 +863,10 @@
     <!-- AppDrawerScreen -->
     <string name="drawer_tab_personal">Pessoal</string>
     <string name="drawer_search_more_options">Mais opções</string>
-    <string name="drawer_search_launcher_settings">Configurações do launcher</string>
+    <string name="drawer_heading_apps">Apps</string>
+    <string name="drawer_options_title">Gaveta de apps</string>
+    <string name="drawer_all_settings">Todas as configurações</string>
     <string name="drawer_search_open_secure_folder">Abrir Pasta Segura</string>
-    <string name="drawer_search_system_settings">Configurações do sistema</string>
     <string name="drawer_search_private_space">Espaço Privado</string>
     <string name="drawer_search_section_apps">APPS</string>
     <string name="drawer_search_section_contacts">CONTATOS</string>
@@ -1556,4 +1558,10 @@
     <string name="drawer_presentation_tabs">Grupos inteligentes</string>
     <string name="drawer_group_move_left">Mover para a esquerda</string>
     <string name="drawer_group_move_right">Mover para a direita</string>
+    <string name="search_screen_title">Busca</string>
+    <string name="drawer_search_options">Opções de busca</string>
+    <string name="search_summary_contacts_and_settings">Contatos, configurações do dispositivo</string>
+    <string name="search_summary_contacts">Contatos</string>
+    <string name="search_summary_settings">Configurações do dispositivo</string>
+    <string name="search_summary_apps_only">Somente apps</string>
 </resources>

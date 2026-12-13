@@ -70,6 +70,7 @@ object IconScale {
 enum class SearchBarPosition(@param:StringRes val displayNameRes: Int) {
     TOP(R.string.search_bar_position_top),
     BOTTOM(R.string.search_bar_position_bottom),
+    FLOATING(R.string.search_bar_position_floating),
 }
 
 /**

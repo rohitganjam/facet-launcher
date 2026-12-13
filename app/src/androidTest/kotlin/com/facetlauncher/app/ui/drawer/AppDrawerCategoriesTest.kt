@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -96,6 +97,85 @@ class AppDrawerCategoriesTest {
         composeRule.onNodeWithTag("drawer_category_tab_${ENTERTAINMENT_ID}").assertIsSelected()
         tile(chess).assertIsDisplayed()
         composeRule.onAllNodesWithTag("drawer_grid_tile_${chat.packageName}").assertCountEquals(0)
+    }
+
+    @Test
+    fun `changing group slides the new apps in beside the old ones`() {
+        // Given Social on screen and the clock held
+        setDrawer()
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+
+        // When Entertainment is tapped and the slide is part way
+        tab(ENTERTAINMENT_ID).performClick()
+        composeRule.mainClock.advanceTimeBy(100)
+
+        // Then both groups are on screen, and only the new one once it lands
+        tile(chat).assertExists()
+        tile(chess).assertExists()
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithTag("drawer_grid_tile_${chat.packageName}").assertCountEquals(0)
+        tile(chess).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a second group picked mid slide cancels the first`() {
+        // Given a slide from Social to Entertainment under way
+        setDrawer()
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        tab(ENTERTAINMENT_ID).performClick()
+        composeRule.mainClock.advanceTimeBy(100)
+
+        // When Utilities is tapped before it lands
+        tab(UTILITIES_ID).performClick()
+        composeRule.mainClock.advanceTimeBy(64)
+
+        // Then the slide heads for Utilities instead
+        composeRule.onAllNodesWithTag("drawer_grid_tile_${chess.packageName}").assertCountEquals(0)
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        tile(maps).assertIsDisplayed()
+        composeRule.onAllNodesWithTag("drawer_grid_tile_${chat.packageName}").assertCountEquals(0)
+    }
+
+    @Test
+    fun `a sliding finger changes the apps only once it rests on a group`() {
+        // Given Social on screen and the clock held
+        setDrawer()
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+
+        // When a finger slides to the last tab and has only just got there
+        composeRule.onNodeWithTag("drawer_category_tabs").performTouchInput {
+            down(Offset(width * 0.1f, centerY))
+            moveTo(Offset(width * 0.95f, centerY))
+        }
+        composeRule.mainClock.advanceTimeBy(48)
+
+        // Then the title follows it and the apps have not changed
+        composeRule.onNodeWithTag("drawer_heading", useUnmergedTree = true).assertTextEquals("Utilities")
+        tile(chat).assertExists()
+        composeRule.onAllNodesWithTag("drawer_grid_tile_${maps.packageName}").assertCountEquals(0)
+
+        // When it stays there, still down
+        composeRule.mainClock.advanceTimeBy(600)
+
+        // Then that group's apps are shown
+        tile(maps).assertExists()
+        composeRule.onAllNodesWithTag("drawer_grid_tile_${chat.packageName}").assertCountEquals(0)
+        composeRule.onNodeWithTag("drawer_category_tabs").performTouchInput { up() }
+    }
+
+    @Test
+    fun `the heading names the selected group and says Apps in other layouts`() {
+        setDrawer()
+        composeRule.onNodeWithTag("drawer_heading", useUnmergedTree = true).assertTextEquals("Social")
+
+        composeRule.onNodeWithTag("drawer_category_tab_${ENTERTAINMENT_ID}").performClick()
+
+        composeRule.onNodeWithTag("drawer_heading", useUnmergedTree = true).assertTextEquals("Entertainment")
     }
 
     @Test

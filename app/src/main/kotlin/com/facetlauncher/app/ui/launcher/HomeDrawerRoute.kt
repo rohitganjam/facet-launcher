@@ -136,6 +136,7 @@ fun HomeDrawerRoute(
         hooks = HomeRouteEffectHooks(
             onResume = {
                 homeViewModel.refresh()
+                drawerViewModel.refreshUsageSuggestions()
                 state.resumeCount++
                 weatherViewModel.onHomeResumed(weatherShown)
             },
@@ -178,7 +179,7 @@ fun HomeDrawerRoute(
     val appListNestedScroll = remember(swipe, homeSwipeBlocked) { swipe.appListNestedScroll(homeSwipeBlocked) }
     val drawerApps = remember(apps, hiddenKeys) { apps.withoutHidden(hiddenKeys).toImmutableList() }
     val drawerState = rememberHomeDrawerState(drawerViewModel, appMenuNotifications)
-        .copy(apps = drawerApps, workProfiles = launcherUiState.workProfiles, folders = folders, hasHiddenApps = drawerApps.size < apps.size)
+        .copy(apps = drawerApps, workProfiles = launcherUiState.workProfiles, folders = folders)
     val drawerActions = remember(drawerViewModel, onNavigateToEditGroups) { homeDrawerActions(drawerViewModel).copy(onEditGroups = onNavigateToEditGroups) }
     val activity = LocalActivity.current
 

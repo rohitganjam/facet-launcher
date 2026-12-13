@@ -3,7 +3,9 @@ package com.facetlauncher.app.ui.components
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.R
@@ -21,41 +24,45 @@ import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.ui.theme.homeAppLabelShadow
 
 /**
- * Shared title + live-count-subtitle header, used by every canvas surface (Hub/carousel — reached
- * by a gesture, not a submenu navigation) that needs its own bold identifying title: the Hub
- * ("Facet Hub") and the Switch Facets carousel ("Switch Facets") both use this exact shape —
- * title, a `labelSmall` count subtitle beneath it, and an optional trailing action.
- *
- * One look on both screens: [Ink] title, [Muted] subtitle, and the [homeAppLabelShadow] on both
- * lines, so the text stays legible whatever wallpaper shows through the screen's own scrim.
+ * The title header of every canvas surface (reached by a gesture, not a submenu): the app drawer, the Hub and Switch Facets. A bold
+ * [title], an optional [Muted] count [subtitle] beneath it and the trailing actions, both lines with the [homeAppLabelShadow] so
+ * they stay legible whatever wallpaper shows through the screen's own scrim.
  */
 @Composable
 fun ScreenHeader(
     title: String,
-    subtitle: String,
     modifier: Modifier = Modifier,
-    trailingAction: @Composable () -> Unit = {},
+    titleModifier: Modifier = Modifier,
+    subtitle: String? = null,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+    trailingAction: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        modifier = modifier.fillMaxWidth().padding(contentPadding),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom,
+        // With a count under it the actions line up with that; a title alone is centred on them.
+        verticalAlignment = if (subtitle == null) Alignment.CenterVertically else Alignment.Bottom,
     ) {
         Column {
             HomeText(
                 text = title,
+                modifier = titleModifier,
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontWeight = FontWeight.Bold,
                     shadow = homeAppLabelShadow(),
                 ),
                 color = Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            HomeText(
-                text = subtitle,
-                style = MaterialTheme.typography.labelSmall.copy(shadow = homeAppLabelShadow()),
-                color = Muted,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            if (subtitle != null) {
+                HomeText(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall.copy(shadow = homeAppLabelShadow()),
+                    color = Muted,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
         trailingAction()
     }

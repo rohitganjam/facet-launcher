@@ -5195,3 +5195,13 @@ Phase 7, housekeeping:
 - [x] Edit groups: the 8-group limit note sits above the list, and a disabled text button is drawn in `Faint` by default.
 - [x] Smart groups bar: long-press a group to drag it to another place. Tests: `AppDrawerCategoriesTest`, `DrawerGroupRepositoryTest`.
 - [x] Settings → App Drawer: the Groups row sits under "Show apps as" in the same card. Test: `AppDrawerSettingsScreenTest`.
+- [x] App drawer: heading row (title or group name, ⋮, Secure Folder, Private Space); search position Top icon / Bottom bar / Floating button; the ⋮ opens a sheet with drawer settings that apply live, action tiles and "All settings". Tests: `AppDrawerScreenTest`, `AppDrawerCategoriesTest`, `DrawerViewModelTest`, `AppDrawerSettingsViewModelTest`.
+- [x] The drawer sheet always offers Hidden apps. Test: `HomeDrawerRouteTest`.
+- [x] Search screen (contacts, device settings, Home button opens search), opened by a Search row in the drawer settings and by a sliders icon in the search field. Tests: `SearchSettingsScreenTest`, `SearchSettingsViewModelTest`, `AppDrawerScreenTest`, `AppDrawerSettingsScreenTest`.
+- [x] Top position: the room from the end of the drawer title to the search icon is one button, and search grows out of the icon. Test: `AppDrawerScreenTest`.
+- [x] Search opens over 550ms, and *Frequently used* and *Last used* are kept ready before it is opened. Tests: `DrawerViewModelTest`, `AppDrawerScreenTest`.
+- [x] The drawer title uses the shared Hub and Switch Facets header, without a count line. Test: `AppDrawerScreenTest`.
+- [x] Changing Smart group slides to it, and a new pick cancels the slide in progress. Test: `AppDrawerCategoriesTest`.
+- [x] Sliding along the group bar changes the apps only when the finger rests or lifts, to stop dropped frames. Test: `AppDrawerCategoriesTest`.
+- [x] A downward drag or flick on the drawer's header, or any other part that does not scroll, pulls the drawer closed. Test: `HomeDrawerRouteTest`.
+- [x] From the drawer, the Search screen opens over it, so Back returns to the typed search. Test: `HomeDrawerRouteTest`.

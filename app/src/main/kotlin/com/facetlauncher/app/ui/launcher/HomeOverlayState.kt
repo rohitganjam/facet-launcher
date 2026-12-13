@@ -40,6 +40,7 @@ internal class HomeOverlayState {
 
     /** The active facet's hidden apps, over the app drawer. */
     var showHiddenApps by mutableStateOf(false)
+    var showSearchSettings by mutableStateOf(false)
 
-    val anyOpen: Boolean get() = showWidgetPicker || showClockWidgetPicker || showPrivateSpace || showAppVault || showHiddenApps
+    val anyOpen: Boolean get() = showWidgetPicker || showClockWidgetPicker || showPrivateSpace || showAppVault || showHiddenApps || showSearchSettings
 }

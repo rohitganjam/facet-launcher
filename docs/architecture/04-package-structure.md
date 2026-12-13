@@ -8,7 +8,7 @@ app/src/main/kotlin/com/facetlauncher/app/
 ├── FacetApplication.kt            @HiltAndroidApp
 ├── LauncherActivity.kt            @AndroidEntryPoint — the only Activity; composition root
 │
-├── data/                          (65)  @Singleton Repositories — the only layer that touches
+├── data/                          (66)  @Singleton Repositories — the only layer that touches
 │   │                                    Room, DataStore, or Android framework services
 │   ├── di/                        (9)   Hilt modules: AppModule (also the @ApplicationScope qualifier), DatabaseModule, DataStoreModule, DispatcherModule (@IoDispatcher / @DefaultDispatcher), WidgetModule, EntitlementModule, WeatherModule + the @AutomationDataStore and @EntitlementDataStore qualifiers
 │   ├── icon/                      (4)   The glyph-only and outline icon pictures: IconMasks and IconStyler (pure pixel code), IconLayers (reads an app's themed monochrome layer), StyledIconCache (makes them on demand, off the main thread)
@@ -16,7 +16,7 @@ app/src/main/kotlin/com/facetlauncher/app/
 │   ├── local/                     (30)  Room: FacetDatabase, 15 entities in 12 files (WeatherEntities.kt holds two, LaunchHistoryEntities.kt three), 11 DAOs, Converters, Migrations (+ ClockConfigMigration and FacetDefaultsMigration, the DataStore reads three migrations need), FacetMapping, PlacementCells
 │   ├── places/                    (4)   Place names and cities: CityRepository over the bundled CityList (assets/cities.tsv), PlaceGeocoder + AndroidPlaceGeocoder (the device Geocoder), GeoDistance
 │   ├── weather/                   (7)   The weather forecast: MetWeatherApi (the only network code), MetForecastParser, WeatherRefreshPolicy (the refresh gate), WeatherRepository, WidgetWeatherRepository (a Weather widget's own forecast), WeatherStore + RoomWeatherStore (see 18)
-│   ├── model/                     (70)  Immutable value types & enums shared by every layer
+│   ├── model/                     (71)  Immutable value types & enums shared by every layer
 │   │                                    (AppInfo, PlacedItem, PlacementList, PlacementTarget, LauncherSettings, AppProfile, Clock*Option,
 │   │                                    FacetDeepLink's build/parse pair, …)
 │   ├── widget/                    (3)   AppWidgetRepository + LauncherAppWidgetHost (AppWidgetHost subclass) + WidgetConfigureActivity (invisible trampoline that opens a widget's configure activity)
@@ -51,10 +51,10 @@ app/src/main/kotlin/com/facetlauncher/app/
     │   └── widget/                (3)   ClockWidgetPickerScreen / ClockWidgetPickerViewModel / ClockWidgetPickerTarget (custom clock widget bind flow; Replace a page or Add one)
     ├── vault/                     (2)   AppVaultScreen (stateless: intro, PIN pad, list, Add apps picker), AppVaultViewModel — the App Vault; its overlay is `launcher/HomeAppVaultOverlay`
     ├── hidden/                    (4)   Per-facet hidden apps ([24](24-flow-hidden-apps.md)): HiddenAppsScreen (+ HiddenAppsCallbacks), HiddenAppsViewModel, HiddenAppsRoute; its drawer overlay is `launcher/HomeHiddenAppsOverlay`
-    ├── drawer/                    (14)  AppDrawerScreen / DrawerViewModel, AlphabetRail, ContactConnectionsSheet,
+    ├── drawer/                    (16)  AppDrawerScreen / DrawerViewModel, AlphabetRail, ContactConnectionsSheet,
     │                                    PrivateSpaceScreen / PrivateSpaceViewModel; the drawer's own parts: DrawerBrowseModel (the browse list,
     │                                    built in composition), DrawerListUseCases (the use cases it is handed), DrawerParams, DrawerTab,
-    │                                    DrawerGridLayout, DrawerRailTarget (rail selection → list index), DrawerSearchSheet, SearchResultTiles
+    │                                    DrawerGridLayout, DrawerRailTarget (rail selection → list index), DrawerHeader (heading row, search bar and floating button), DrawerOptionsSheet (the ⋮ sheet), DrawerSearchSheet, SearchResultTiles
     ├── nativewidget/              (9)   The widgets Facet draws itself ([20](20-flow-native-widgets.md)): `NativeWidget` (size → tier → content), `WeatherNativeWidget`, `AgendaNativeWidget`, `NowPlayingNativeWidget`, `NativeWidgetState` (state, actions, Hub environment), `NativeWidgetAccess` (+ `NativeWidgetAccessViewModel`), `NativeWidgetPickerSection`, `LongPressFallback`, previews
     │   └── config/                (2)   NativeWidgetConfigSheet / NativeWidgetConfigViewModel (a widget's own settings)
     ├── hub/                       (13)  HubScreen / HubViewModel / HubUiState, HubGrid, widget tiles, resize/grab gestures
@@ -62,7 +62,7 @@ app/src/main/kotlin/com/facetlauncher/app/
     ├── facets/                    (12)  FacetCarousel, FacetSettings, ManageFacets, FavoritesPicker (screen + VM each); FacetLayoutSheet, FacetLayoutPager, FacetLayoutPreviewViewModel
     ├── dock/                      (2)   DockAppPickerScreen / DockAppPickerViewModel
     ├── onboarding/                (11)  OnboardingScreen / ViewModel / UiState + 5 pages (Facets, Layout, HomeSetup, DrawerSetup, Notifications), OnboardingChrome (progress bar, Back/Next), SetDefaultLauncherSheet
-    └── settings/                  (69)  26 `*Screen.kt` and 23 `*ViewModel.kt` — most settings screens are an `XScreen.kt` + `XViewModel.kt` pair; Appearance is a hub of four screens (`AppearanceSettingsScreen`, `ThemesAndColorsScreen`, `FontsScreen`, `IconsScreen`) sharing `AppearanceSettingsViewModel` (`IconsScreen` adds `IconsViewModel` for its style and icon pack cards) and the `AppearancePreviewCard` wrapper (`AppearancePreview.kt`) over `ui/home/ScaledHomeScreen`
+    └── settings/                  (72)  27 `*Screen.kt` and 24 `*ViewModel.kt` — most settings screens are an `XScreen.kt` + `XViewModel.kt` pair; Appearance is a hub of four screens (`AppearanceSettingsScreen`, `ThemesAndColorsScreen`, `FontsScreen`, `IconsScreen`) sharing `AppearanceSettingsViewModel` (`IconsScreen` adds `IconsViewModel` for its style and icon pack cards) and the `AppearancePreviewCard` wrapper (`AppearancePreview.kt`) over `ui/home/ScaledHomeScreen`
         ├── automation/            (13)  Facet automation: FacetAutomationScreen / ViewModel (rule list), AutomationStrips, RuleEditorSheet / ViewModel / State (draft rule, permission gate), ScheduleFields, TriggerFields, EditorControls, UpgradeSheet, ProPill, PermissionRequest, formatting, previews (`ProPill` lives in `components/`; the Facet Pro screen they open is in `pro/`)
         └── backup/                (3)   BackupRestoreScreen / ViewModel / UiState
 ```
@@ -104,7 +104,7 @@ app/src/test/kotlin/com/facetlauncher/app/          JVM (JUnit4 + Robolectric + 
 │   ├── weather/    6
 │   └── widget/     2
 ├── domain/        78   one test class per use case or helper, for most (pure logic — no Android needed for most; the ones without are listed in 06 §5)
-└── ui/            98   ViewModel tests (dock, drawer, facets, home, hub, launcher, onboarding, pro, settings×9, settings/automation, settings/backup, theme) the rule editor state/formatting tests, and `ClockWidgetTouchGateTest` (Robolectric, raw `MotionEvent`s)
+└── ui/            98   ViewModel tests (dock, drawer, facets, home, hub, launcher, onboarding, pro, settings×10, settings/automation, settings/backup, theme) the rule editor state/formatting tests, and `ClockWidgetTouchGateTest` (Robolectric, raw `MotionEvent`s)
 
 app/src/androidTest/kotlin/com/facetlauncher/app/   Instrumented (Compose UI tests, AVD only)
 ├── data/           2   MediaSessionRepositoryTest + InstalledAppsTestSupport

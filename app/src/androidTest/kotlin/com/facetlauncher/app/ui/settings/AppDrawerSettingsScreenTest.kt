@@ -37,7 +37,7 @@ class AppDrawerSettingsScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun setContent(onBack: () -> Unit = {}, onOpenEditGroups: () -> Unit = {}) {
+    private fun setContent(onBack: () -> Unit = {}, onOpenEditGroups: () -> Unit = {}, onOpenSearchSettings: () -> Unit = {}) {
         composeRule.setContent {
             val context = LocalContext.current
             val viewModel = remember {
@@ -53,7 +53,7 @@ class AppDrawerSettingsScreenTest {
                 )
             }
             FacetLauncherTheme {
-                AppDrawerSettingsScreen(onBack = onBack, onOpenEditGroups = onOpenEditGroups, viewModel = viewModel)
+                AppDrawerSettingsScreen(onBack = onBack, onOpenEditGroups = onOpenEditGroups, onOpenSearchSettings = onOpenSearchSettings, viewModel = viewModel)
             }
         }
     }
@@ -169,6 +169,21 @@ class AppDrawerSettingsScreenTest {
         composeRule.waitUntil(timeoutMillis = 3_000) {
             composeRule.onAllNodesWithText("Bottom").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun theSearchRowSaysWhatSearchCoversAndOpensTheSearchScreen() {
+        // Given a fresh install, where search covers apps only
+        var opened = false
+        setContent(onOpenSearchSettings = { opened = true })
+        composeRule.onNodeWithTag("app_drawer_settings_screen").performScrollToNode(hasTestTag("drawer_search_row"))
+        composeRule.onNodeWithText("Apps only").assertExists()
+
+        // When tapping the row
+        composeRule.onNodeWithTag("drawer_search_row").performClick()
+
+        // Then the Search screen is asked for
+        assertTrue(opened)
     }
 
     @Test

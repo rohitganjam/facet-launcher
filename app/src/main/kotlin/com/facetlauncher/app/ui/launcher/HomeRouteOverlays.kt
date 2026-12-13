@@ -181,6 +181,7 @@ internal fun HomePickerOverlays(
             coroutineScope.launch { swipe.drawer.close() }
         },
     )
+    HomeSearchSettingsOverlay(overlays)
     HomeWidgetPickerOverlay(overlays, onReset = onWidgetPickerReset, onOpen = onWidgetPickerOpen) {
         HubWidgetPickerScreen(onDone = { overlays.showWidgetPicker = false }, onConfigureNewWidget = { overlays.configureRef = it })
     }

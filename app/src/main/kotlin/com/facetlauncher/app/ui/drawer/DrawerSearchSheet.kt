@@ -6,8 +6,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -26,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -38,10 +37,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -53,6 +52,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.AppInfo
@@ -110,6 +110,10 @@ internal fun DrawerSearchSheet(
     modifier: Modifier = Modifier,
     /** No slide out: set when the drawer has already carried the sheet off screen. */
     exitInstantly: Boolean = false,
+    /** Opens the Search screen from the field; `null` leaves its icon out. */
+    onOpenSettings: (() -> Unit)? = null,
+    /** Where the header's search icon is, which the sheet grows out of in the Top position. */
+    revealOrigin: () -> Offset = { Offset.Unspecified },
 ) {
     val focusManager = LocalFocusManager.current
     val close = {
@@ -126,14 +130,16 @@ internal fun DrawerSearchSheet(
     val imeInsets = heldImeBottomPx?.let { WindowInsets(bottom = it) } ?: ime
     if (visible) BlockHomeSwipesWhileShown()
 
-    val atBottom = barPosition == SearchBarPosition.BOTTOM
-    val spec = tween<androidx.compose.ui.unit.IntOffset>(FACET_TRANSITION_DURATION_MS, easing = FacetTransitionEasing)
+    val atBottom = barPosition != SearchBarPosition.TOP
+    val openSpec = tween<IntOffset>(SEARCH_OPEN_DURATION_MS, easing = FacetTransitionEasing)
+    val closeSpec = tween<IntOffset>(FACET_TRANSITION_DURATION_MS, easing = FacetTransitionEasing)
     Box(modifier = modifier.fillMaxSize()) {
         AnimatedVisibility(visible = visible, enter = fadeIn(), exit = if (exitInstantly) ExitTransition.None else fadeOut()) { SheetScrim(close) }
         AnimatedVisibility(
             visible = visible,
-            enter = slideInVertically(spec) { if (atBottom) it else -it },
-            exit = if (exitInstantly) ExitTransition.None else slideOutVertically(spec) { if (atBottom) it else -it },
+            // The Top position has no slide: revealFrom animates it.
+            enter = bottomSheetEnter(atBottom, openSpec),
+            exit = bottomSheetExit(atBottom && !exitInstantly, closeSpec),
             modifier = Modifier.align(if (atBottom) Alignment.BottomCenter else Alignment.TopCenter),
         ) {
             val shape = if (atBottom) {
@@ -141,8 +147,9 @@ internal fun DrawerSearchSheet(
             } else {
                 RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
             }
+            val reveal = revealFrom(revealOrigin, enabled = !atBottom, instantExit = exitInstantly)
             Column(
-                modifier = Modifier
+                modifier = reveal
                     .fillMaxWidth()
                     .fillMaxSize(0.92f)
                     .clip(shape)
@@ -156,7 +163,13 @@ internal fun DrawerSearchSheet(
                 val openTopResult: () -> Unit = {
                     openSearchResult(topSearchResult(query, searchResultApps, sources.contacts, sources.settingsEntries), actions, sources, onContactClick, focusManager)
                 }
-                val field = @Composable { SheetSearchField(query, onQueryChange, close, onSubmit = { openTopResult() }) }
+                val openSettings = onOpenSettings?.let { open ->
+                    {
+                        focusManager.clearFocus()
+                        open()
+                    }
+                }
+                val field = @Composable { SheetSearchField(query, onQueryChange, close, onSubmit = { openTopResult() }, openSettings) }
                 if (!atBottom) field()
                 SheetBody(
                     query, onQueryChange, apps, searchResultApps, searchListState, appearance, actions, sources,
@@ -217,7 +230,7 @@ private fun SheetScrim(onClose: () -> Unit) {
     )
 }
 
-/** The three suggestion sections, as grids. Usage-based ones load from Facet's launch history when the sheet shows. */
+/** The three suggestion sections, as grids. */
 @Composable
 private fun SearchSuggestions(
     apps: ImmutableList<AppInfo>,
@@ -229,9 +242,9 @@ private fun SearchSuggestions(
     listUseCases: DrawerListUseCases,
     listState: LazyListState,
 ) {
-    val requestUsage by rememberUpdatedState(sources.onRequestUsageSuggestions)
-    var usage by remember { mutableStateOf(UsageSuggestions()) }
-    LaunchedEffect(Unit) { usage = requestUsage() }
+    // Held as first seen, so tiles don't move while the sheet shows or closes; taken late only if nothing was ready.
+    var usage by remember { mutableStateOf(sources.usageSuggestions) }
+    if (usage == UsageSuggestions()) usage = sources.usageSuggestions
 
     // Keep only entries the drawer itself lists (not a vaulted or Private Space app).
     val listed = remember(apps) { apps.mapTo(HashSet()) { it.listKey } }
@@ -271,7 +284,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.suggestionSection(
 
 /** The sheet's own field: focused as it opens, a back arrow to close, a clear button once something is typed, and Enter to [onSubmit]. */
 @Composable
-private fun SheetSearchField(query: String, onQueryChange: (String) -> Unit, onClose: () -> Unit, onSubmit: () -> Unit) {
+private fun SheetSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClose: () -> Unit,
+    onSubmit: () -> Unit,
+    onOpenSettings: (() -> Unit)?,
+) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     Row(
@@ -303,6 +322,11 @@ private fun SheetSearchField(query: String, onQueryChange: (String) -> Unit, onC
         if (query.isNotEmpty()) {
             IconButton(onClick = { onQueryChange("") }) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.drawer_search_clear), tint = Muted)
+            }
+        }
+        if (onOpenSettings != null) {
+            IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("drawer_search_settings")) {
+                Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.drawer_search_options), tint = Muted)
             }
         }
     }

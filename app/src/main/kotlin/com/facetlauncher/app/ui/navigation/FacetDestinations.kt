@@ -39,6 +39,7 @@ object FacetDestinations {
     const val ORIENTATION_ALIGNMENT = "orientationAlignment?facetId={facetId}"
     const val APP_DRAWER_SETTINGS = "appDrawerSettings"
     const val EDIT_GROUPS = "editGroups"
+    const val SEARCH_SETTINGS = "searchSettings"
     const val GROUP_APP_PICKER = "groupAppPicker/{groupId}"
     const val WHATS_NEW = "whats_new"
     const val LICENSES = "licenses"

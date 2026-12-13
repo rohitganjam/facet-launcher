@@ -3,7 +3,6 @@ package com.facetlauncher.app.ui.drawer
 import com.facetlauncher.app.ui.components.FrostSurface
 import android.content.Intent
 import android.content.res.Configuration
-import android.provider.Settings
 import android.net.Uri
 import android.provider.ContactsContract
 import androidx.activity.compose.BackHandler
@@ -53,18 +52,16 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Folder as FolderIcon
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
@@ -83,6 +80,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -139,9 +137,8 @@ import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.components.TonalButton
 import com.facetlauncher.app.ui.components.RecencyIcon
 import com.facetlauncher.app.ui.components.RecentlyInstalledIcon
-import com.facetlauncher.app.ui.components.ThemedDropdownMenu
-import com.facetlauncher.app.ui.components.ThemedDropdownMenuItem
 import com.facetlauncher.app.ui.components.longPressReleaseClickable
+import com.facetlauncher.app.ui.components.label
 import com.facetlauncher.app.ui.home.FolderTileGlyph
 import com.facetlauncher.app.ui.theme.Accent
 import com.facetlauncher.app.ui.theme.DrawerAppTextColor
@@ -158,9 +155,13 @@ import com.facetlauncher.app.ui.theme.launcherSystemBarInsets
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val TOUCH_ZONE_HEIGHT_FRACTION = 0.9f
+
+/** The floating search button and its margins. */
+private val SEARCH_BUTTON_CLEARANCE = 80.dp
 
 /**
  * Was `34` — narrower than Android's own recommended minimum touch target of `48.dp` (this
@@ -172,9 +173,9 @@ private const val TOUCH_ZONE_HEIGHT_FRACTION = 0.9f
 private const val EDGE_ZONE_WIDTH_DP = 48
 
 /**
- * App Drawer — List (`1h`) or Grid (`1i`) presentation, per Settings. A rounded-rectangle search
- * bar (`1j`) text-filters the list and can render at the top or bottom (Settings' "Search bar
- * position"); its 3-dot overflow menu is a second entry point into Launcher Settings.
+ * App Drawer — List (`1h`) or Grid (`1i`) presentation, per Settings. Search
+ * (`1j`) text-filters the list and is reached from the header, a bottom bar or a floating button (Settings' "Search
+ * position"); the header's ⋮ opens the drawer's own sheet.
  * Alphabet-jump covers both the right rail (F7) and, always, the same behavior from a left-edge
  * gesture zone (F8) — no second rail is rendered on the left, it's the same touch behavior from
  * a different edge. Both zones span 90% of the drawer height; the visible rail itself wraps its
@@ -236,6 +237,10 @@ fun AppDrawerScreen(
     // The search sheet owns Back while open: it closes and returns to the drawer, which keeps its own BackHandler.
     val search = rememberSearchSheet(searchBar.focusRequest, isDrawerOpen, onQueryChange)
 
+    var optionsOpen by remember { mutableStateOf(false) }
+    // The screen stays composed while the drawer is closed, so the sheet is closed with it.
+    LaunchedEffect(isDrawerOpen) { if (!isDrawerOpen) optionsOpen = false }
+
     // Outer Box so the connections sheet can overlay the entire screen.
     Box(modifier = modifier.fillMaxSize()) {
         // Edge-to-edge is enforced unconditionally at this app's targetSdk (36) — without this, the
@@ -246,7 +251,13 @@ Column(
                 .fillMaxSize()
                 .windowInsetsPadding(launcherSystemBarInsets()),
         ) {
-            if (searchBar.position == SearchBarPosition.TOP) DrawerSearchBar(searchBar, search.show)
+            DrawerHeader(
+                title = categories.selected?.label() ?: stringResource(R.string.drawer_heading_apps),
+                config = searchBar,
+                onSearch = search.show,
+                onMore = { optionsOpen = true },
+                onSearchIconPlace = { search.origin.value = it },
+            )
 
             // Browse-mode only — hidden entirely on a device with no Work Profile, so this is a genuine
             // no-op for the common case.
@@ -259,28 +270,18 @@ Column(
                 )
             }
 
-            // The sheet is modal: hide the list from accessibility (and tests) while it is open.
-            DrawerTabsPager(
-                browse, DrawerBrowseInputs(apps, workProfiles, folderCandidates, appearance, actions, appMenuNotifications, listUseCases), listState, gridState,
-                enabled = workProfiles.isNotEmpty() && !search.isOpen && appearance.presentation != DrawerPresentation.PAGES,
-                modifier = Modifier.weight(1f).then(if (search.isOpen) Modifier.clearAndSetSemantics {} else Modifier),
+            val floating = searchBar.position == SearchBarPosition.FLOATING
+            val shown = if (floating) appearance.copy(bottomClearance = SEARCH_BUTTON_CLEARANCE) else appearance
+            DrawerBrowseArea(
+                categories, browse, DrawerBrowseInputs(apps, workProfiles, folderCandidates, shown, actions, appMenuNotifications, listUseCases), listState, gridState,
+                searchOpen = search.isOpen,
+                onFloatingSearch = search.show.takeIf { floating },
+                modifier = Modifier.weight(1f),
             )
 
-            if (categories.tabs.isNotEmpty()) {
-                DrawerCategoryTabBar(
-                    tabs = categories.tabs,
-                    selected = categories.selected,
-                    onSelect = categories.onSelect,
-                    onReorder = { ids ->
-                        // Pinned, or an untouched selection (the first tab) would pass to whichever group is moved there.
-                        categories.selected?.let(categories.onSelect)
-                        actions.onReorderGroups(ids)
-                    },
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 20.dp),
-                )
-            }
+            DrawerGroupBar(categories, actions.onReorderGroups)
 
-            if (searchBar.position == SearchBarPosition.BOTTOM) DrawerSearchBar(searchBar, search.show)
+            if (searchBar.position == SearchBarPosition.BOTTOM) DrawerSearchBar(search.show)
         }
 }
 
@@ -288,6 +289,8 @@ Column(
             visible = search.isOpen,
             onClose = search.close,
             exitInstantly = search.closedOffScreen,
+            onOpenSettings = searchBar.onOpenSearchSettings,
+            revealOrigin = { search.origin.value },
             query = query,
             onQueryChange = onQueryChange,
             barPosition = searchBar.position,
@@ -305,12 +308,127 @@ Column(
         )
 
         ContactConnectionsOverlay(connectionsSheet.contact, connectionsSheet.connections, connectionsSheet.dismiss, connectionsSheet.closedOffScreen)
+
+        if (optionsOpen) DrawerOptionsSheet(searchBar, onDismiss = { optionsOpen = false })
     }
 }
 
-/** The Categories layout's tabs and the apps of the selected one; with any other layout the tabs are empty and [browseApps] is every app. */
+/** The browse list, with the Floating position's search button over its bottom corner. */
+@Composable
+private fun DrawerBrowseArea(
+    categories: DrawerCategories,
+    browse: DrawerBrowseModel,
+    inputs: DrawerBrowseInputs,
+    listState: LazyListState,
+    gridState: LazyGridState,
+    searchOpen: Boolean,
+    onFloatingSearch: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier) {
+        // The sheet is modal: hide the list from accessibility (and tests) while it is open.
+        val swipesProfiles = inputs.workProfiles.isNotEmpty() && !searchOpen && inputs.appearance.presentation != DrawerPresentation.PAGES
+        DrawerGroupSlide(
+            keys = categories.keys,
+            selected = categories.content?.id,
+            // The group arriving takes over the drawer's own scroll states, which it must find at the top.
+            // Not scrollToItem, which waits for a layout the list or grid not in use never has.
+            onArrive = {
+                listState.requestScrollToItem(0)
+                gridState.requestScrollToItem(0)
+            },
+            modifier = Modifier.fillMaxSize().then(if (searchOpen) Modifier.clearAndSetSemantics {} else Modifier),
+        ) { group, settled ->
+            DrawerGroupPage(group, settled, categories, browse, inputs, listState, gridState, swipesProfiles)
+        }
+        if (onFloatingSearch != null) {
+            // Inset from the end so it stays clear of the alphabet rail.
+            DrawerSearchButton(onFloatingSearch, Modifier.align(Alignment.BottomEnd).padding(end = EDGE_ZONE_WIDTH_DP.dp, bottom = 12.dp))
+        }
+    }
+}
+
+/** One group's apps: the selected group's are [browse], another sliding past builds its own. */
+@Composable
+private fun DrawerGroupPage(
+    group: Long?,
+    settled: Boolean,
+    categories: DrawerCategories,
+    browse: DrawerBrowseModel,
+    inputs: DrawerBrowseInputs,
+    listState: LazyListState,
+    gridState: LazyGridState,
+    swipesProfiles: Boolean,
+) {
+    val selected = group == categories.content?.id
+    val apps = remember(inputs.apps, inputs.appearance.groups, group) {
+        val groups = inputs.appearance.groups
+        if (groups == null || group == null) inputs.apps else inputs.apps.filter { groups.groupOfApp[it.packageName] == group }.toImmutableList()
+    }
+    val groupInputs = remember(inputs, apps) { inputs.withApps(apps) }
+    val model = if (selected) {
+        browse
+    } else {
+        rememberDrawerBrowseModel(
+            apps = apps,
+            workProfiles = inputs.workProfiles,
+            query = "",
+            folderCandidates = inputs.folderCandidates,
+            presentation = inputs.appearance.presentation,
+            folderDisplayMode = inputs.appearance.folderDisplayMode,
+            recentlyInstalledPosition = inputs.appearance.recentlyInstalledPosition,
+            listUseCases = inputs.listUseCases,
+            fixedTab = browse.selectedTab,
+        )
+    }
+    val ownListState = rememberLazyListState()
+    val ownGridState = rememberLazyGridState()
+    DrawerTabsPager(
+        model,
+        groupInputs,
+        if (settled) listState else ownListState,
+        if (settled) gridState else ownGridState,
+        enabled = selected && swipesProfiles,
+        modifier = Modifier.fillMaxSize(),
+    )
+}
+
+/** The Smart groups bar; nothing in any other layout. */
+@Composable
+private fun DrawerGroupBar(categories: DrawerCategories, onReorder: (List<Long>) -> Unit) {
+    if (categories.tabs.isEmpty()) return
+    DrawerCategoryTabBar(
+        tabs = categories.tabs,
+        selected = categories.selected,
+        onSelect = categories.onSelect,
+        onScrubbingChange = categories.onScrubbingChange,
+        onReorder = { ids ->
+            // Pinned, or an untouched selection (the first tab) would pass to whichever group is moved there.
+            categories.selected?.let(categories.onSelect)
+            onReorder(ids)
+        },
+        modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 20.dp),
+    )
+}
+
+/** How long a sliding finger has to stay on a group before its apps are shown. */
+private const val SCRUB_REST_MS = 100L
+
+/**
+ * The Categories layout's tabs and apps; with any other layout the tabs are empty and [browseApps] is every app. [selected] is the
+ * tab picked, [content] the group whose apps show: the same, except while a finger slides along the bar without resting.
+ */
 @Stable
-private class DrawerCategories(val tabs: ImmutableList<DrawerGroup>, val selected: DrawerGroup?, val onSelect: (DrawerGroup) -> Unit, val browseApps: ImmutableList<AppInfo>)
+private class DrawerCategories(
+    val tabs: ImmutableList<DrawerGroup>,
+    val selected: DrawerGroup?,
+    val content: DrawerGroup?,
+    val onSelect: (DrawerGroup) -> Unit,
+    val onScrubbingChange: (Boolean) -> Unit,
+    val browseApps: ImmutableList<AppInfo>,
+) {
+    val keys: ImmutableList<Long> = tabs.map { it.id }.toImmutableList()
+}
 
 @Composable
 private fun rememberDrawerCategories(apps: ImmutableList<AppInfo>, groups: DrawerGroups?, query: String): DrawerCategories {
@@ -323,16 +441,31 @@ private fun rememberDrawerCategories(apps: ImmutableList<AppInfo>, groups: Drawe
     }
     // The tab last picked while it still has apps, else the first one.
     val selected = tabs.firstOrNull { it.id == selectedId } ?: tabs.firstOrNull()
-    // Searching looks through every app, so only browsing is scoped to the tab.
-    val browseApps = remember(apps, groups, selected, query) {
-        if (groups == null || selected == null || query.isNotBlank()) apps else apps.filter { groups.groupOfApp[it.packageName] == selected.id }.toImmutableList()
+    // Building a group's apps for every tab a finger passes over drops frames, so a slide waits for it to rest.
+    var scrubbing by remember { mutableStateOf(false) }
+    var restedId by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(selected?.id, scrubbing) {
+        if (scrubbing) delay(SCRUB_REST_MS)
+        restedId = selected?.id
     }
-    return DrawerCategories(tabs, selected, { selectedId = it.id }, browseApps)
+    val content = if (scrubbing) tabs.firstOrNull { it.id == restedId } ?: selected else selected
+    // Searching looks through every app, so only browsing is scoped to the tab.
+    val browseApps = remember(apps, groups, content, query) {
+        if (groups == null || content == null || query.isNotBlank()) apps else apps.filter { groups.groupOfApp[it.packageName] == content.id }.toImmutableList()
+    }
+    return DrawerCategories(tabs, selected, content, { selectedId = it.id }, { scrubbing = it }, browseApps)
 }
 
 /** Whether the search sheet is open and how to open or close it; closing also clears the query. */
 @Stable
-private class SearchSheetState(val isOpen: Boolean, val closedOffScreen: Boolean, val show: () -> Unit, val close: () -> Unit)
+private class SearchSheetState(
+    val isOpen: Boolean,
+    val closedOffScreen: Boolean,
+    val show: () -> Unit,
+    val close: () -> Unit,
+    /** The header's search icon, in root coordinates. */
+    val origin: MutableState<Offset>,
+)
 
 @Composable
 private fun rememberSearchSheet(focusRequest: Int, isDrawerOpen: Boolean, onQueryChange: (String) -> Unit): SearchSheetState {
@@ -345,7 +478,8 @@ private fun rememberSearchSheet(focusRequest: Int, isDrawerOpen: Boolean, onQuer
     LaunchedEffect(focusRequest) { if (focusRequest > 0) show() }
     // The screen stays composed while the drawer is closed, so reset the sheet then.
     LaunchedEffect(isDrawerOpen) { if (!isDrawerOpen) { closedOffScreen = true; close() } }
-    return SearchSheetState(open, closedOffScreen, show, close)
+    val origin = remember { mutableStateOf(Offset.Unspecified) }
+    return SearchSheetState(open, closedOffScreen, show, close, origin)
 }
 
 /** The connections sheet's state: the contact it is open for and that contact's ways to reach them. */
@@ -594,7 +728,9 @@ private class DrawerBrowseInputs(
     val actions: DrawerItemActions,
     val appMenuNotifications: AppMenuNotifications,
     val listUseCases: DrawerListUseCases,
-)
+) {
+    fun withApps(shown: ImmutableList<AppInfo>) = DrawerBrowseInputs(shown, workProfiles, folderCandidates, appearance, actions, appMenuNotifications, listUseCases)
+}
 
 /** The browse list with profile tabs: a swipe slides to the next tab, whose list is already there beside it. */
 @Composable
@@ -654,126 +790,6 @@ private fun DrawerProfileTabRow(tabs: ImmutableList<DrawerTab>, selected: Drawer
         tagPrefix = "drawer_profile_tab_",
         modifier = modifier,
     )
-}
-
-/**
- * Rounded-rectangle search bar (`1j`). It is a button: tapping it opens the search sheet, where typing happens. The 3-dot overflow
- * menu is a second entry point into Launcher Settings, alongside the long-press sheet.
- */
-@Composable
-private fun DrawerSearchBar(
-    config: DrawerSearchBarConfig,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var menuExpanded by remember { mutableStateOf(false) }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 12.dp)
-            // M3's SearchBar defaults to a fully-rounded (CornerFull) container — see
-            // CLAUDE.md's Material 3 shape section.
-            .clip(CircleShape)
-            .background(Surface)
-            .testTag("drawer_search_bar"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            modifier = Modifier.weight(1f).clickable(onClick = onOpen).padding(vertical = 14.dp).testTag("drawer_search_open"),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = null,
-                tint = Muted,
-                modifier = Modifier.padding(start = 14.dp, end = 16.dp),
-            )
-            Text(text = stringResource(R.string.app_picker_search_apps), style = MaterialTheme.typography.bodyLarge, color = Muted)
-        }
-        Box {
-            IconButton(onClick = { menuExpanded = true }, modifier = Modifier.testTag("drawer_search_overflow")) {
-                Icon(imageVector = Icons.Default.MoreVert, contentDescription = stringResource(R.string.drawer_search_more_options), tint = Muted)
-            }
-            DrawerSearchOverflowMenu(
-                expanded = menuExpanded,
-                onDismiss = { menuExpanded = false },
-                onNavigateToSettings = config.onNavigateToSettings,
-                secureFolderIntent = config.secureFolderIntent,
-                onOpenSecureFolder = config.onOpenSecureFolder,
-                showPrivateSpaceRow = config.showPrivateSpaceRow,
-                onPrivateSpaceRowClick = config.onPrivateSpaceRowClick,
-                onOpenHiddenApps = config.onOpenHiddenApps,
-                onOpenAppVault = config.onOpenAppVault,
-                onEditGroups = config.onEditGroups,
-            )
-        }
-    }
-}
-
-@Composable
-private fun DrawerSearchOverflowMenu(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    onNavigateToSettings: () -> Unit,
-    secureFolderIntent: Intent?,
-    onOpenSecureFolder: (Intent) -> Unit,
-    showPrivateSpaceRow: Boolean,
-    onPrivateSpaceRowClick: () -> Unit,
-    onOpenHiddenApps: (() -> Unit)?,
-    onOpenAppVault: (() -> Unit)?,
-    onEditGroups: (() -> Unit)?,
-) {
-    val context = LocalContext.current
-    ThemedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        ThemedDropdownMenuItem(
-            label = stringResource(R.string.drawer_search_launcher_settings),
-            onClick = { onDismiss(); onNavigateToSettings() },
-            modifier = Modifier.testTag("drawer_search_overflow_settings"),
-        )
-        if (onEditGroups != null) {
-            ThemedDropdownMenuItem(
-                label = stringResource(R.string.drawer_search_edit_groups),
-                onClick = { onDismiss(); onEditGroups() },
-                modifier = Modifier.testTag("drawer_search_overflow_edit_groups"),
-            )
-        }
-        ThemedDropdownMenuItem(
-            label = stringResource(R.string.drawer_search_system_settings),
-            onClick = {
-                onDismiss()
-                context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            },
-            modifier = Modifier.testTag("drawer_search_overflow_system_settings"),
-        )
-        if (secureFolderIntent != null) {
-            ThemedDropdownMenuItem(
-                label = stringResource(R.string.drawer_search_open_secure_folder),
-                onClick = { onDismiss(); onOpenSecureFolder(secureFolderIntent) },
-                modifier = Modifier.testTag("drawer_search_overflow_secure_folder"),
-            )
-        }
-        if (showPrivateSpaceRow) {
-            ThemedDropdownMenuItem(
-                label = stringResource(R.string.drawer_search_private_space),
-                onClick = { onDismiss(); onPrivateSpaceRowClick() },
-                modifier = Modifier.testTag("drawer_search_overflow_private_space"),
-            )
-        }
-        if (onOpenHiddenApps != null) {
-            ThemedDropdownMenuItem(
-                label = stringResource(R.string.app_hiding_title),
-                onClick = { onDismiss(); onOpenHiddenApps() },
-                modifier = Modifier.testTag("drawer_search_overflow_hidden_apps"),
-            )
-        }
-        if (onOpenAppVault != null) {
-            ThemedDropdownMenuItem(
-                label = stringResource(R.string.drawer_search_app_vault),
-                onClick = { onDismiss(); onOpenAppVault() },
-                modifier = Modifier.testTag("drawer_search_overflow_app_vault"),
-            )
-        }
-    }
 }
 
 /**
@@ -1140,7 +1156,7 @@ private fun DrawerListContent(
         // (see chat history), so its own right edge already stops exactly at the rail's touch
         // zone; an extra end padding here just left an empty gap between the two.
         modifier = modifier.padding(start = 48.dp, top = 4.dp),
-        contentPadding = PaddingValues(bottom = 16.dp),
+        contentPadding = PaddingValues(bottom = 16.dp + appearance.bottomClearance),
     ) {
         if (recentlyInstalledPosition == RecentlyInstalledPosition.SHOW_FIRST) recentlyInstalledContent()
         if (folderDisplayMode == DrawerFolderDisplayMode.SHOW_FIRST) pinnedFolderContent()
@@ -1481,7 +1497,7 @@ private fun DrawerGridContent(
             // No right inset — same reasoning as DrawerListContent's identical fix (see chat
             // history): this content is already in a weight(1f) slot next to LetterJumpZone, so
             // its right edge already stops exactly at the rail's touch zone.
-            contentPadding = PaddingValues(start = GRID_START_PADDING, top = GRID_CONTENT_TOP_PADDING, bottom = GRID_CONTENT_BOTTOM_PADDING),
+            contentPadding = PaddingValues(start = GRID_START_PADDING, top = GRID_CONTENT_TOP_PADDING, bottom = GRID_CONTENT_BOTTOM_PADDING + appearance.bottomClearance),
             verticalArrangement = Arrangement.spacedBy(GRID_VERTICAL_SPACING),
             horizontalArrangement = Arrangement.spacedBy(GRID_HORIZONTAL_SPACING),
         ) {

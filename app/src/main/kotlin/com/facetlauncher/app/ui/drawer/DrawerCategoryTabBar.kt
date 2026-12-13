@@ -101,7 +101,7 @@ private val HELD_NAME_GAP = 12.dp
 
 /**
  * The Categories layout's tabs: a pill of category icons along the bottom, with the selected one's highlight sliding between them.
- * A tap or a slide picks a tab; a long-press picks one up to drag it to another place, which [onReorder] saves.
+ * A tap or a slide picks a tab ([onScrubbingChange] says when a finger is sliding); a long-press picks one up to drag it to another place, which [onReorder] saves.
  */
 @Composable
 internal fun DrawerCategoryTabBar(
@@ -110,6 +110,7 @@ internal fun DrawerCategoryTabBar(
     onSelect: (DrawerGroup) -> Unit,
     modifier: Modifier = Modifier,
     onReorder: (List<Long>) -> Unit = {},
+    onScrubbingChange: (Boolean) -> Unit = {},
 ) {
     PickUpReorderHost(
         items = tabs,
@@ -117,7 +118,7 @@ internal fun DrawerCategoryTabBar(
         axis = Orientation.Horizontal,
         enabled = true,
         onReorder = { reordered -> onReorder(reordered.map { it.id }) },
-    ) { shown -> CategoryPill(shown.toImmutableList(), selected, onSelect, onReorder, modifier) }
+    ) { shown -> CategoryPill(shown.toImmutableList(), selected, onSelect, onReorder, onScrubbingChange, modifier) }
 }
 
 @Composable
@@ -126,6 +127,7 @@ private fun CategoryPill(
     selected: DrawerGroup?,
     onSelect: (DrawerGroup) -> Unit,
     onReorder: (List<Long>) -> Unit,
+    onScrubbingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val moving = LocalPickUpReorder.current?.liftedKey != null
@@ -133,6 +135,7 @@ private fun CategoryPill(
     val currentTabs by rememberUpdatedState(tabs)
     val currentSelected by rememberUpdatedState(selected)
     val currentOnSelect by rememberUpdatedState(onSelect)
+    val currentOnScrubbingChange by rememberUpdatedState(onScrubbingChange)
     // By slot, not group: after a move the selected tab's new place is already known.
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
     // The tabs share the pill's width evenly, so the one under the finger is found by position alone.
@@ -159,7 +162,12 @@ private fun CategoryPill(
                 .pointerInput(Unit) {
                     // A tap is handled by the tab itself; dragging along the pill moves the selection with the finger.
                     detectHorizontalDragGestures(
-                        onDragStart = { scrubTo(it.x) },
+                        onDragStart = {
+                            currentOnScrubbingChange(true)
+                            scrubTo(it.x)
+                        },
+                        onDragEnd = { currentOnScrubbingChange(false) },
+                        onDragCancel = { currentOnScrubbingChange(false) },
                         onHorizontalDrag = { change, _ ->
                             scrubTo(change.position.x)
                             change.consume()

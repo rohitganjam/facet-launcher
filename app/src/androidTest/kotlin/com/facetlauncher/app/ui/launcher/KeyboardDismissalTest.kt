@@ -426,7 +426,7 @@ class KeyboardDismissalTest {
         // DataStore, not fakes) make that a genuine, if normally tiny, async gap, so every test
         // needs to wait it out before interacting rather than assuming instant content.
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("drawer_search_bar").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("drawer_header").fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -478,7 +478,7 @@ class KeyboardDismissalTest {
 
         // Then the sheet closes and the drawer is still open
         composeRule.onNodeWithTag("drawer_search_field").assertDoesNotExist()
-        composeRule.onNodeWithTag("drawer_search_bar").assertExists()
+        composeRule.onNodeWithTag("drawer_header").assertExists()
     }
 
     @Test

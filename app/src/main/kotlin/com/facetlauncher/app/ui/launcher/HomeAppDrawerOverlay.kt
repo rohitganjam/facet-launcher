@@ -41,6 +41,7 @@ import com.facetlauncher.app.data.model.ContactInfo
 import com.facetlauncher.app.data.model.DrawerListItemSize
 import com.facetlauncher.app.data.model.DrawerGroup
 import com.facetlauncher.app.data.model.DrawerPresentation
+import com.facetlauncher.app.data.model.DrawerSettingChange
 import com.facetlauncher.app.domain.GroupAssignment
 import com.facetlauncher.app.domain.groupIdsByPackage
 import kotlinx.collections.immutable.persistentMapOf
@@ -92,10 +93,9 @@ internal data class HomeDrawerState(
     val appMenuNotifications: AppMenuNotifications,
     val listUseCases: DrawerListUseCases,
     val searchSignals: SearchSignals = SearchSignals.EMPTY,
+    val usageSuggestions: UsageSuggestions = UsageSuggestions(),
     val groups: ImmutableList<DrawerGroup> = persistentListOf(),
     val groupAssignments: ImmutableMap<String, GroupAssignment> = persistentMapOf(),
-    /** Whether the active facet hides an installed app, which is when the menu offers "Hidden apps". */
-    val hasHiddenApps: Boolean = false,
 )
 
 /** What the drawer asks of its view model, beyond the item actions it shares with Home. */
@@ -106,12 +106,12 @@ internal data class HomeDrawerActions(
     val onRequestConnections: suspend (ContactInfo) -> List<ContactConnection>,
     val onDismissContactsPermissionPrompt: () -> Unit,
     val onEnableContactSearch: () -> Unit,
-    val onRequestUsageSuggestions: suspend () -> UsageSuggestions,
     val appStoreSearchIntent: (AppStore, String) -> Intent,
     /** An app was opened from the search results for this query. */
     val onSearchPick: (AppInfo, String) -> Unit = { _, _ -> },
     val onSetAppGroup: (AppInfo, Long) -> Unit = { _, _ -> },
     val onReorderGroups: (List<Long>) -> Unit = {},
+    val onSettingChange: (DrawerSettingChange) -> Unit = {},
     /** Opens the Edit groups screen, from the drawer menu. */
     val onEditGroups: () -> Unit = {},
 )
@@ -134,6 +134,7 @@ internal fun rememberHomeDrawerState(viewModel: DrawerViewModel, appMenuNotifica
     appMenuNotifications = appMenuNotifications,
     listUseCases = viewModel.listUseCases,
     searchSignals = viewModel.searchSignals.collectAsStateWithLifecycle().value,
+    usageSuggestions = viewModel.usageSuggestions.collectAsStateWithLifecycle().value,
     groups = viewModel.groups.collectAsStateWithLifecycle().value.toImmutableList(),
     groupAssignments = viewModel.groupAssignments.collectAsStateWithLifecycle().value.toImmutableMap(),
 )
@@ -144,11 +145,11 @@ internal fun homeDrawerActions(viewModel: DrawerViewModel) = HomeDrawerActions(
     onRequestConnections = viewModel::getConnections,
     onDismissContactsPermissionPrompt = viewModel::dismissContactsPermissionPrompt,
     onEnableContactSearch = viewModel::enableContactSearch,
-    onRequestUsageSuggestions = viewModel::loadUsageSuggestions,
     appStoreSearchIntent = viewModel::appStoreSearchIntent,
     onSearchPick = viewModel::onSearchPick,
     onSetAppGroup = viewModel::setAppGroup,
     onReorderGroups = viewModel::reorderGroups,
+    onSettingChange = viewModel::changeSetting,
 )
 
 /**
@@ -184,6 +185,7 @@ internal fun HomeAppDrawerOverlay(
             overlays.showPrivateSpace = false
             overlays.showAppVault = false
             overlays.showHiddenApps = false
+            overlays.showSearchSettings = false
         }
     }
     val isSearching = query.isNotBlank()
@@ -214,6 +216,7 @@ internal fun HomeAppDrawerOverlay(
         onOpenPrivateSpace = { overlays.showPrivateSpace = true },
         onOpenAppVault = { overlays.showAppVault = true },
         onOpenHiddenApps = { overlays.showHiddenApps = true },
+        onOpenSearchSettings = { overlays.showSearchSettings = true },
         onNavigateToSettings = onNavigateToSettings,
         isDrawerOpen = isDrawerOpen,
         searchFocusRequest = searchFocusRequest,
@@ -221,8 +224,8 @@ internal fun HomeAppDrawerOverlay(
             .fillMaxSize()
             .panelPlacement(direction) { drawer.progress.value }
             .nestedScroll(scrollConnection)
-            // From any other side, a drag on the drawer's own surface (not its list) closes it too.
-            .then(if (direction == SwipeDirection.UP) Modifier else Modifier.panelSurfaceDrag(drawer, direction)),
+            // A drag on the drawer's own surface (the header, the group bar; not its list) closes it too.
+            .panelSurfaceDrag(drawer, direction, flings = true, blocked = { swipeGate?.isBlocked == true }),
     )
 }
 
@@ -252,6 +255,7 @@ private fun HomeDrawerScreen(
     onOpenPrivateSpace: () -> Unit,
     onOpenAppVault: () -> Unit,
     onOpenHiddenApps: () -> Unit,
+    onOpenSearchSettings: () -> Unit,
     onNavigateToSettings: () -> Unit,
     isDrawerOpen: Boolean,
     searchFocusRequest: Int,
@@ -276,9 +280,12 @@ private fun HomeDrawerScreen(
             onOpenSecureFolder = { intent -> runCatching { context.startActivity(intent) } },
             showPrivateSpaceRow = state.privateSpaceState !is PrivateSpaceState.NotConfigured,
             onPrivateSpaceRowClick = { state.privateSpaceState.onRowClick(onOpenPrivateSpace, actions.onRequestUnlockPrivateSpace) },
-            onOpenHiddenApps = onOpenHiddenApps.takeIf { state.hasHiddenApps },
+            onOpenHiddenApps = onOpenHiddenApps,
             onOpenAppVault = onOpenAppVault,
             onEditGroups = if (settings.drawerPresentation == DrawerPresentation.TABS) actions.onEditGroups else null,
+            onOpenSearchSettings = onOpenSearchSettings,
+            settings = settings,
+            onSettingChange = actions.onSettingChange,
             focusRequest = searchFocusRequest,
         ),
         searchSources = DrawerSearchSources(
@@ -293,7 +300,7 @@ private fun HomeDrawerScreen(
             onContactsSettingPromptClick = actions.onEnableContactSearch,
             settingsEntries = state.settingsEntries,
             onSettingsEntryClick = { entry -> runCatching { context.startActivity(Intent(entry.action)) } },
-            onRequestUsageSuggestions = actions.onRequestUsageSuggestions,
+            usageSuggestions = state.usageSuggestions,
             searchSignals = state.searchSignals,
             appStore = state.appStore,
             onAppStoreSearchClick = { store, q -> runCatching { context.startActivity(actions.appStoreSearchIntent(store, q)) } },

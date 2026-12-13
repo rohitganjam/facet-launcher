@@ -46,6 +46,7 @@ import com.facetlauncher.app.ui.launcher.LauncherViewModel
 import com.facetlauncher.app.ui.pro.FacetProScreen
 import com.facetlauncher.app.ui.settings.AccessibilityAccessExplanationScreen
 import com.facetlauncher.app.ui.settings.AppDrawerSettingsScreen
+import com.facetlauncher.app.ui.settings.SearchSettingsScreen
 import com.facetlauncher.app.ui.settings.AppearanceSettingsScreen
 import com.facetlauncher.app.ui.settings.ClockAccessoriesNavigation
 import com.facetlauncher.app.ui.settings.ClockAccessoriesScreen
@@ -341,7 +342,11 @@ fun FacetNavHost(
                 AppDrawerSettingsScreen(
                     onBack = { navController.popBackStackSafely() },
                     onOpenEditGroups = { navController.navigate(FacetDestinations.EDIT_GROUPS) },
+                    onOpenSearchSettings = { navController.navigate(FacetDestinations.SEARCH_SETTINGS) },
                 )
+            }
+            settingsComposable(FacetDestinations.SEARCH_SETTINGS) {
+                SearchSettingsScreen(onBack = { navController.popBackStackSafely() })
             }
             settingsComposable(
                 FacetDestinations.FACET_CLOCK_STYLE_GALLERY,

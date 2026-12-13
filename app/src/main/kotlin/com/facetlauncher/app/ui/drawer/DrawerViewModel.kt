@@ -30,6 +30,8 @@ import com.facetlauncher.app.data.PrivateSpaceState
 import com.facetlauncher.app.data.SettingsRepository
 import com.facetlauncher.app.data.SystemSettingsRepository
 import com.facetlauncher.app.data.model.DrawerGroup
+import com.facetlauncher.app.data.apply
+import com.facetlauncher.app.data.model.DrawerSettingChange
 import com.facetlauncher.app.domain.GroupAssignment
 import com.facetlauncher.app.data.model.AppInfo
 import com.facetlauncher.app.data.model.AppStore
@@ -70,6 +72,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -124,6 +127,11 @@ class DrawerViewModel @Inject constructor(
     /** The long-press menu's Category row: [app] moves to the group [groupId], in every facet. */
     fun setAppGroup(app: AppInfo, groupId: Long) {
         viewModelScope.launch { drawerGroupRepository?.assign(app.packageName, groupId) }
+    }
+
+    /** Saves a change made on the drawer's ⋮ sheet. */
+    fun changeSetting(change: DrawerSettingChange) {
+        viewModelScope.launch { settingsRepository.apply(change) }
     }
 
     /** Saves the order the Smart groups bar was dragged into. */
@@ -403,11 +411,26 @@ class DrawerViewModel @Inject constructor(
     /** Phase 9's connections sheet — fetched fresh per contact, only when their sheet actually opens (fetched on open like the app menu's notifications). */
     suspend fun getConnections(contact: ContactInfo): List<ContactConnection> = contactRepository.getConnections(contact.id)
 
-    /** The search sheet's usage sections, loaded when it opens, from Facet's own launch history. */
-    suspend fun loadUsageSuggestions(): UsageSuggestions = UsageSuggestions(
-        frequent = launchHistoryRepository.getMostUsedApps(USAGE_SUGGESTIONS_LIMIT, hiddenKeys.value),
-        lastUsed = launchHistoryRepository.getRecentApps(USAGE_SUGGESTIONS_LIMIT, hiddenKeys.value),
-    )
+    private val usageRefresh = MutableStateFlow(0)
+
+    /** For what nothing reports, like Android's usage statistics: called when the launcher comes to the front. */
+    fun refreshUsageSuggestions() {
+        usageRefresh.value++
+    }
+
+    /** The search sheet's usage sections, kept ready before search is opened, however it is opened. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val usageSuggestions: StateFlow<UsageSuggestions> = combine(
+        launchHistoryRepository.observeLaunches(),
+        hiddenKeys,
+        appRepository.observeInstalledApps(),
+        usageRefresh,
+    ) { _, hidden, _, _ -> hidden }.mapLatest { hidden ->
+        UsageSuggestions(
+            frequent = launchHistoryRepository.getMostUsedApps(USAGE_SUGGESTIONS_LIMIT, hidden),
+            lastUsed = launchHistoryRepository.getRecentApps(USAGE_SUGGESTIONS_LIMIT, hidden),
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, UsageSuggestions())
 }
 
 /** Enough for a few rows of any grid density; the sheet trims to its own column count. */
