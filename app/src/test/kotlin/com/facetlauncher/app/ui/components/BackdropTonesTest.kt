@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.components
 
+import com.facetlauncher.app.data.model.GlassStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import org.junit.Assert.assertEquals
@@ -36,5 +37,14 @@ class BackdropTonesTest {
         // Then the wash turns it from a dark backdrop into a light one
         assertEquals(BackdropTones(topIsDark = true, middleIsDark = true, bottomIsDark = true), bare)
         assertEquals(BackdropTones(topIsDark = false, middleIsDark = false, bottomIsDark = false), washed)
+    }
+
+    @Test
+    fun `a panel on a light frost is judged through both the wash and its glass`() {
+        val pixels = IntArray(64) { Color(0xFF9CA4B0).toArgb() }
+        val luma = washedLuma(pixels, 8, 8, Color.White, topAlpha = 0.22f, bottomAlpha = 0.10f)
+
+        assertEquals(false, luma.isDark(0f, 0f, 1f, 1f))
+        assertEquals(true, luma.isDark(0f, 0f, 1f, 1f, glassTint(GlassStyle.SOLID_DARK, Color.Blue, Color.White)))
     }
 }

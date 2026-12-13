@@ -22,6 +22,8 @@ Compose:
     active: true
     allowedCompositionLocals:
       - LocalHomeTagPrefix
+      - LocalWidgetContentDark
+      - LocalFrostLuma
       - LocalClockWidgetHost
       - LocalHomePressedEvent
       - LocalHomeSwipeGate

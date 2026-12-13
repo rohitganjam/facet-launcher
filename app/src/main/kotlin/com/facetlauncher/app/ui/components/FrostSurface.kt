@@ -34,6 +34,7 @@ fun FrostSurface(fallback: Color, modifier: Modifier = Modifier, content: @Compo
     val tint = LocalBackdropTint.current
     val tones = frost?.takeIf { frosted }?.let { if (dark) it.darkTones else it.lightTones }
     val samplesWallpaper = LocalIconGlassSamplesWallpaper.current
+    val luma = frost?.takeIf { frosted }?.luma(dark)
     Box(modifier = modifier) {
         Box(
             modifier = Modifier
@@ -53,6 +54,7 @@ fun FrostSurface(fallback: Color, modifier: Modifier = Modifier, content: @Compo
             LocalWallpaperBackdrop provides if (frosted) nested else parent,
             LocalBackdropTint provides if (frosted) null else tint,
             LocalBackdropTones provides tones,
+            LocalFrostLuma provides luma,
             LocalWallpaperContentDark provides tones?.middleIsDark,
             LocalIconGlassSamplesWallpaper provides (frosted || samplesWallpaper),
         ) { content() }

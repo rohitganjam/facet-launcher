@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,50 @@ private val ClearGlassEdge = Brush.linearGradient(
     listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.35f)),
 )
 
+/** A panel's flat colour, its alpha running from [top] to [bottom]. */
+private class Wash(val color: Color, val top: Float, val bottom: Float = top) {
+    val brush: Brush = fill(top, bottom, color)
+
+    /** The wash as one colour, for judging what reads on it. */
+    val average: Color get() = color.copy(alpha = color.alpha * (top + bottom) / 2)
+}
+
+private val Smoke = Color(0xFF0A0C18)
+
+private val FrostWash = Wash(Color.White, 0.22f, 0.10f)
+private val DarkFrostWash = Wash(Smoke, 0.42f)
+private val BrightWash = Wash(Color.White, 0.38f, 0.24f)
+private val DimWash = Wash(Smoke, 0.50f, 0.34f)
+private val ClearWash = Wash(Color.White, 0.07f, 0.05f)
+private val DarkGlassWash = Wash(Smoke, 0.42f)
+
+private fun accentWash(accent: Color) = Wash(accent, 0.38f, 0.18f)
+
+/** What a panel does to the wallpaper behind it: lifts or lowers its brightness, then lays [wash] over it. */
+@Immutable
+data class GlassTint(val brightness: Float, val wash: Color)
+
+/** The [GlassTint] of [style] as drawn over the wallpaper copy; `null` with no panel. */
+@Composable
+fun glassTint(style: GlassStyle): GlassTint? = glassTint(style, MaterialTheme.colorScheme.primary, Surface)
+
+internal fun glassTint(style: GlassStyle, accent: Color, surface: Color): GlassTint? {
+    fun sampled(look: BackdropLook, wash: Wash) = GlassTint(look.brightness, (look.wash ?: wash).average)
+    return when (style) {
+        GlassStyle.OFF -> null
+        GlassStyle.FROST -> sampled(FrostLook, FrostWash)
+        GlassStyle.DARK_FROST -> sampled(DarkFrostLook, DarkFrostWash)
+        GlassStyle.BRIGHT -> sampled(BrightLook, BrightWash)
+        GlassStyle.DIM -> sampled(DimLook, DimWash)
+        GlassStyle.CLEAR_GLASS -> sampled(ClearLook, ClearWash)
+        GlassStyle.DARK_GLASS -> sampled(DarkGlassLook, DarkGlassWash)
+        GlassStyle.ACCENT -> sampled(AccentLook, accentWash(accent))
+        GlassStyle.THEME -> GlassTint(0f, surface.copy(alpha = THEME_FILL_ALPHA))
+        GlassStyle.SOLID_LIGHT -> GlassTint(0f, LightContent.copy(alpha = THEME_FILL_ALPHA))
+        GlassStyle.SOLID_DARK -> GlassTint(0f, DarkContent.copy(alpha = THEME_FILL_ALPHA))
+    }
+}
+
 /**
  * A frosted-glass panel behind the content, drawn per [style]. It tints rather than blurs, since Compose can't blur the
  * wallpaper behind the window. No-op for [GlassStyle.OFF].
@@ -49,13 +94,13 @@ fun Modifier.glassBackground(style: GlassStyle, shape: Shape = MaterialTheme.sha
     val backdropTint = LocalBackdropTint.current.takeIf { sampleWallpaper }
     return when (style) {
         GlassStyle.OFF -> this
-        GlassStyle.FROST -> glassPanel(shape, fill(0.22f, 0.10f), edge(0.35f, 0.08f), backdrop, FrostLook, backdropTint)
-        GlassStyle.DARK_FROST -> glassPanel(shape, fill(0.42f, 0.42f, Smoke), edge(0.18f, 0.08f), backdrop, DarkFrostLook, backdropTint)
-        GlassStyle.BRIGHT -> glassPanel(shape, fill(0.38f, 0.24f), edge(0.6f, 0.25f), backdrop, BrightLook, backdropTint)
-        GlassStyle.DIM -> glassPanel(shape, fill(0.50f, 0.34f, Smoke), edge(0.30f, 0.12f), backdrop, DimLook, backdropTint)
-        GlassStyle.CLEAR_GLASS -> glassPanel(shape, fill(0.07f, 0.05f), ClearGlassEdge, backdrop, ClearLook, backdropTint)
-        GlassStyle.DARK_GLASS -> glassPanel(shape, fill(0.42f, 0.42f, Smoke), ClearGlassEdge, backdrop, DarkGlassLook, backdropTint)
-        GlassStyle.ACCENT -> glassPanel(shape, fill(0.38f, 0.18f, accent), edge(0.45f, 0.15f, accent), backdrop, AccentLook, backdropTint)
+        GlassStyle.FROST -> glassPanel(shape, FrostWash.brush, edge(0.35f, 0.08f), backdrop, FrostLook, backdropTint)
+        GlassStyle.DARK_FROST -> glassPanel(shape, DarkFrostWash.brush, edge(0.18f, 0.08f), backdrop, DarkFrostLook, backdropTint)
+        GlassStyle.BRIGHT -> glassPanel(shape, BrightWash.brush, edge(0.6f, 0.25f), backdrop, BrightLook, backdropTint)
+        GlassStyle.DIM -> glassPanel(shape, DimWash.brush, edge(0.30f, 0.12f), backdrop, DimLook, backdropTint)
+        GlassStyle.CLEAR_GLASS -> glassPanel(shape, ClearWash.brush, ClearGlassEdge, backdrop, ClearLook, backdropTint)
+        GlassStyle.DARK_GLASS -> glassPanel(shape, DarkGlassWash.brush, ClearGlassEdge, backdrop, DarkGlassLook, backdropTint)
+        GlassStyle.ACCENT -> glassPanel(shape, accentWash(accent).brush, edge(0.45f, 0.15f, accent), backdrop, AccentLook, backdropTint)
         GlassStyle.THEME -> solidPanel(shape, Surface.copy(alpha = THEME_FILL_ALPHA), Hairline)
         GlassStyle.SOLID_LIGHT -> solidPanel(shape, LightContent.copy(alpha = THEME_FILL_ALPHA), LightContent.copy(alpha = THEME_FILL_ALPHA))
         GlassStyle.SOLID_DARK -> solidPanel(shape, DarkContent.copy(alpha = THEME_FILL_ALPHA), DarkContent.copy(alpha = THEME_FILL_ALPHA))
@@ -108,30 +153,28 @@ private fun Modifier.glassPanel(shape: Shape, fill: Brush, edge: Brush, backdrop
             shadow = null,
             onDrawSurface = {
                 backdropTint?.let { drawRect(it) }
-                drawRect(look.glassFill ?: fill)
+                drawRect(look.wash?.brush ?: fill)
             },
         ).border(1.dp, edge, shape)
     }
 
-/** What a style does to the wallpaper copy behind it: how much it blurs, how it brightens and saturates it, and (for a lighter wash than the tint alone) its own fill. */
-private class BackdropLook(val blurDp: Float, val brightness: Float = 0f, val saturation: Float = 1f, val glassFill: Brush? = null, val lens: Boolean = false)
+/** What a style does to the wallpaper copy behind it: how much it blurs, how it brightens and saturates it, and (for a lighter wash than the tint alone) its own [Wash]. */
+private class BackdropLook(val blurDp: Float, val brightness: Float = 0f, val saturation: Float = 1f, val wash: Wash? = null, val lens: Boolean = false)
 
 /** Milky and diffuse: the heaviest blur under a soft white wash, lifting the backdrop a little (Bright does it more). */
 private val FrostLook = BackdropLook(blurDp = 16f, brightness = 0.05f, saturation = 1.5f, lens = true)
-
-private val Smoke = Color(0xFF0A0C18)
 
 /** Dark and calm, with the colour kept close to natural, darkening the backdrop a little (Dim does it more). */
 private val DarkFrostLook = BackdropLook(blurDp = 12f, brightness = -0.05f, saturation = 1.15f, lens = true)
 
 /** Clear glass, darker: the wallpaper stays sharp and bends at the rim, under a dark wash. */
-private val DarkGlassLook = BackdropLook(blurDp = 1.5f, brightness = -0.05f, glassFill = fill(0.30f, 0.30f, Smoke), lens = true)
+private val DarkGlassLook = BackdropLook(blurDp = 1.5f, brightness = -0.05f, wash = Wash(Smoke, 0.30f), lens = true)
 
 /** Crisp and luminous: a light blur, a brightened and more vivid backdrop, and only a thin wash. */
-private val BrightLook = BackdropLook(blurDp = 7f, brightness = 0.10f, saturation = 1.4f, glassFill = fill(0.12f, 0.04f), lens = true)
+private val BrightLook = BackdropLook(blurDp = 7f, brightness = 0.10f, saturation = 1.4f, wash = Wash(Color.White, 0.12f, 0.04f), lens = true)
 
 /** Bright's counterpart: a light blur, a darkened and slightly richer backdrop, and a smoke wash. */
-private val DimLook = BackdropLook(blurDp = 7f, brightness = -0.10f, saturation = 1.2f, glassFill = fill(0.32f, 0.22f, Smoke), lens = true)
+private val DimLook = BackdropLook(blurDp = 7f, brightness = -0.10f, saturation = 1.2f, wash = Wash(Smoke, 0.32f, 0.22f), lens = true)
 
 private val AccentLook = BackdropLook(blurDp = 12f, saturation = 1.5f, lens = true)
 
@@ -144,8 +187,9 @@ internal class FrostSpec(val blurDp: Float, val brightness: Float, val saturatio
 }
 
 internal fun frostSpec(dark: Boolean): FrostSpec =
-    if (dark) FrostSpec(DarkFrostLook.blurDp, DarkFrostLook.brightness, DarkFrostLook.saturation, Smoke, 0.42f, 0.42f)
-    else FrostSpec(FrostLook.blurDp, FrostLook.brightness, FrostLook.saturation, Color.White, 0.22f, 0.10f)
+    if (dark) frostSpec(DarkFrostLook, DarkFrostWash) else frostSpec(FrostLook, FrostWash)
+
+private fun frostSpec(look: BackdropLook, wash: Wash) = FrostSpec(look.blurDp, look.brightness, look.saturation, wash.color, wash.top, wash.bottom)
 
 private const val LENS_HEIGHT_DP = 14f
 private const val LENS_AMOUNT_DP = 24f

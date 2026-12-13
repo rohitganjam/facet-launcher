@@ -87,6 +87,8 @@ fun ClockBlock(
      * and position, not the pre-scale layout the draw-only scale layer would otherwise expose.
      */
     clockBoxModifier: Modifier = Modifier,
+    /** Wraps the events so Home can judge their colours by what is behind them, not behind the clock above; it places them with the modifier it gives. */
+    eventsArea: @Composable (@Composable (Modifier) -> Unit) -> Unit = { it(Modifier) },
     clock: Clock = Clock.systemDefaultZone(),
     locale: Locale = Locale.getDefault(),
     use24HourTime: Boolean = false,
@@ -226,17 +228,19 @@ fun ClockBlock(
     val calendarAlignment = calendarAlignmentFor(clockAlignment, panelOn)
     val eventsBlock: @Composable (Modifier) -> Unit = { alignModifier ->
         if (clockWidgetAppWidgetId == null) { // only the built-in clock carries the events list
-            CalendarEventsBlock(
-                events = events, clock = clock, locale = locale,
-                use24HourTime = use24HourTime, calendarColors = calendarColors,
-                fontFamily = launcherFontOption.fontFamily,
-                textColor = appLabelColorOption.resolve(),
-                fontWeight = homeAppsFontWeight.resolve(),
-                alignment = calendarAlignment,
-                display = calendarDisplay,
-                onEventClick = onEventClick,
-                modifier = alignModifier.longPressFallback(onCalendarLongPress),
-            )
+            eventsArea { area ->
+                CalendarEventsBlock(
+                    events = events, clock = clock, locale = locale,
+                    use24HourTime = use24HourTime, calendarColors = calendarColors,
+                    fontFamily = launcherFontOption.fontFamily,
+                    textColor = appLabelColorOption.resolve(),
+                    fontWeight = homeAppsFontWeight.resolve(),
+                    alignment = calendarAlignment,
+                    display = calendarDisplay,
+                    onEventClick = onEventClick,
+                    modifier = alignModifier.then(area).longPressFallback(onCalendarLongPress),
+                )
+            }
         }
     }
     if (panelOn) {

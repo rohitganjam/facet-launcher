@@ -46,7 +46,7 @@ shortened by `roomLabel`: a Workspace room such as `BLR-Innovate-2-Marie Curie (
 location is left as typed. Small never shows it, and a row with a room counts as taller when working out how many fit.
 
 The widget draws its own backing, a `GlassStyle` panel (`Modifier.glassBackground`, `MaterialTheme.shapes.large`) so it reads over the wallpaper like a
-hosted tile, and insets its content by 8dp. The style is the widget's own (§3a); it defaults to Light frost (`NativeWidgetConfig.DEFAULT_GLASS`), and Off draws none. Widgets also offer three non-glass fills at 60% opacity (`GlassStyle.THEME`, the theme's surface, and the fixed `SOLID_LIGHT` and `SOLID_DARK`); the other glass pickers do not (`GlassStyle.glassOnly`, `GlassBackgroundRow(includeSolid)`). The widget's text colours (`Ink`, `Muted`) follow the theme's light or dark, and `WidgetTextTheme` (Match theme, Light text, Dark text) forces either by providing `LocalIsDarkTheme` over the widget's content only, not the panel; on Solid light and Solid dark the text takes the tone that reads on the fill unless one is chosen.
+hosted tile, and insets its content by 8dp. The style is the widget's own (§3a); it defaults to Light frost (`NativeWidgetConfig.DEFAULT_GLASS`), and Off draws none. Widgets also offer three non-glass fills at 60% opacity (`GlassStyle.THEME`, the theme's surface, and the fixed `SOLID_LIGHT` and `SOLID_DARK`); the other glass pickers do not (`GlassStyle.glassOnly`, `GlassBackgroundRow(includeSolid)`). The widget's text colours (`Ink`, `Muted`) follow the theme's light or dark, except on Home and the Hub, where they follow the wallpaper (on the Hub, its frosted picture) seen through the widget's panel ([21](21-flow-wallpaper-glass.md)); `WidgetTextTheme` (Automatic, Light text, Dark text) forces either by providing `LocalIsDarkTheme` over the widget's content only, not the panel; on Solid light and Solid dark the text takes the tone that reads on the fill unless one is chosen.
 
 ## 3. Data
 
@@ -102,7 +102,7 @@ path, keyed by `NativeWidgetRef` (`Hub(appWidgetId)` or `Home(itemId)`):
 
 - `NativeWidgetConfig` (JSON, a field left out while it follows the launcher; a value that does not parse follows the launcher) stores it: Agenda's chosen calendar ids and all-day choice (an Agenda never follows the launcher: `null` ids mean every calendar,
   calendars added later included, and `null` all-day means shown, so a new Agenda starts on every calendar), Weather's current location or a saved
-  city (`null` follows the launcher's Weather settings); and, for all three widgets, `glass` (its background; `null` is the default, Light frost, and counts as following the launcher) and `textTheme` (`null` is Match theme, also following the launcher). `SetNativeWidgetConfigUseCase` writes either store and
+  city (`null` follows the launcher's Weather settings); and, for all three widgets, `glass` (its background; `null` is the default, Light frost, and counts as following the launcher) and `textTheme` (`null` is Automatic, also following the launcher). `SetNativeWidgetConfigUseCase` writes either store and
   `ObserveNativeWidgetSettingsUseCase` reads it back.
   The config also has a `clock` section (`ClockWidgetConfig`: look, accessories, weather location, and the calendar under it) for the clock page of the
   stack (see `docs/proposals/clock-as-facet-widget.md`): Home, the previews and the clock settings screens read and write it through `resolveFacetStyle` and

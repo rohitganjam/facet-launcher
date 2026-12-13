@@ -960,7 +960,7 @@
     <string name="widget_sheet_activity_settings_subtitle">Apparence</string>
     <string name="native_widget_background">Arrière-plan</string>
     <string name="native_widget_text">Texte</string>
-    <string name="widget_text_auto">Suivre le thème</string>
+    <string name="widget_text_auto">Automatique</string>
     <string name="widget_text_light">Texte clair</string>
     <string name="widget_text_dark">Texte sombre</string>
     <string name="hub_grid_configure_widget">Configurer le widget</string>

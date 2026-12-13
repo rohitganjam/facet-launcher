@@ -1,7 +1,5 @@
 package com.facetlauncher.app.ui.home
 
-import com.facetlauncher.app.ui.theme.LocalWallpaperContentDark
-import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
 import com.facetlauncher.app.ui.theme.AutomaticMuted
 import com.facetlauncher.app.ui.theme.AutomaticInk
 import com.facetlauncher.app.data.model.GlassStyle
@@ -22,13 +20,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import com.facetlauncher.app.ui.components.AreaTone
+import com.facetlauncher.app.ui.components.rememberAreaTone
 import com.facetlauncher.app.ui.components.LocalListAutoScroll
 import com.facetlauncher.app.ui.components.ListAutoScroll
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Rect
 import com.facetlauncher.app.ui.nativewidget.NativeWidgetActions
+import com.facetlauncher.app.data.model.NativeWidgetConfig
 import com.facetlauncher.app.data.model.NativeWidgetRef
+import com.facetlauncher.app.ui.theme.LocalWidgetContentDark
 import com.facetlauncher.app.ui.nativewidget.NativeWidgetPage
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -202,6 +204,12 @@ private fun ClockPage(frame: HomeFrame, page: ClockPageSpec, scaleOriginY: Float
     }
 }
 
+/** A Facet widget page draws its own panel, behind the widget alone; the events under it sit on the bare wallpaper. */
+@Composable
+private fun rememberWidgetTone(frame: HomeFrame, widget: HomeClockWidgetState?): AreaTone? = widget?.takeIf { it.nativeType != null }?.let {
+    rememberAreaTone(frame.state.nativeWidgets.overrides[NativeWidgetRef.Home(it.itemId)]?.glass ?: NativeWidgetConfig.DEFAULT_GLASS, frame.layout) { _ -> frame.layout.rootCoordinates }
+}
+
 // A long list of what the clock block takes, one line each.
 @Composable
 private fun ClockPageContent(frame: HomeFrame, page: ClockPageSpec, scaleOriginY: Float, scaledFootprint: Boolean) {
@@ -215,14 +223,14 @@ private fun ClockPageContent(frame: HomeFrame, page: ClockPageSpec, scaleOriginY
     val callbacks = widgetPageCallbacks(actions, visible)
     val boxSize = if (visible) clockBoxSize(frame) else null
     // A widget page has no glass panel of its own.
-    OnHomeWallpaper(frame, if (widget == null) clock.glass else GlassStyle.OFF) { area ->
-        // Facet's own widgets draw with the theme's colours, so the wallpaper takes the theme's place for them.
-        val dark = LocalWallpaperContentDark.current.takeIf { widget?.nativeType != null } ?: LocalIsDarkTheme.current
-        CompositionLocalProvider(LocalIsDarkTheme provides dark) {
+    val widgetTone = rememberWidgetTone(frame, widget)
+    val blockGlass = if (widget == null) clock.glass else GlassStyle.OFF
+    OnHomeWallpaper(frame, blockGlass) { area ->
+        CompositionLocalProvider(LocalWidgetContentDark provides widgetTone?.dark) {
             ClockBlock(
                 modifier = Modifier.pageShift(frame, page.index),
                 clockContentModifier = if (visible) clockTapModifier(actions.clock) else Modifier,
-                clockBoxModifier = area.then(if (visible) {
+                clockBoxModifier = area.then(widgetTone?.modifier ?: Modifier).then(if (visible) {
                     Modifier.onGloballyPositioned {
                         layout.clockBoxSize = it.size
                         // Without the page swipe's own shift, or the room left of the box would shrink a hosted widget as the page slides.
@@ -231,6 +239,7 @@ private fun ClockPageContent(frame: HomeFrame, page: ClockPageSpec, scaleOriginY
                 } else {
                     Modifier
                 }),
+                eventsArea = { events -> OnHomeWallpaper(frame, blockGlass, events) },
                 use24HourTime = clock.use24HourTime,
                 templateId = clock.templateId,
                 fontOption = clock.fontOption,

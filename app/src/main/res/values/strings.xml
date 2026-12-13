@@ -1036,7 +1036,7 @@
     <string name="widget_sheet_activity_settings_subtitle">How it looks</string>
     <string name="native_widget_background">Background</string>
     <string name="native_widget_text">Text</string>
-    <string name="widget_text_auto">Match theme</string>
+    <string name="widget_text_auto">Automatic</string>
     <string name="widget_text_light">Light text</string>
     <string name="widget_text_dark">Dark text</string>
     <string name="hub_grid_configure_widget">Configure widget</string>

@@ -1,0 +1,48 @@
+package com.facetlauncher.app.ui.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import com.facetlauncher.app.data.model.GlassStyle
+
+/** Whether light content reads better over one area ([dark], `null` where the theme decides), placed by [modifier]. */
+internal class AreaTone(val dark: Boolean?, val modifier: Modifier)
+
+@Composable
+internal fun rememberAreaTone(
+    glass: GlassStyle,
+    rootKey: Any? = null,
+    luma: WallpaperLuma? = LocalWallpaperLuma.current,
+    rootOf: (LayoutCoordinates) -> LayoutCoordinates? = { it.findRootCoordinates() },
+): AreaTone {
+    val latestRootOf by rememberUpdatedState(rootOf)
+    val tint = glassTint(glass)
+    // The same coordinates object comes back after a move, so every report has to count as a change.
+    var placed by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
+    val dark by remember(luma, tint, rootKey) {
+        derivedStateOf {
+            val area = placed?.takeIf { it.isAttached }
+            // The wallpaper copy covers this root, so the area is judged by where it sits in it.
+            val root = area?.let(latestRootOf)?.takeIf { it.isAttached }
+            luma?.let { wallpaperIsDark(it, tint, root, area) }
+        }
+    }
+    return AreaTone(dark, Modifier.onGloballyPositioned { placed = it })
+}
+
+private fun wallpaperIsDark(luma: WallpaperLuma, tint: GlassTint?, root: LayoutCoordinates?, area: LayoutCoordinates?): Boolean? {
+    if (root == null || area == null) return null
+    val bounds = root.localBoundingBoxOf(area, clipBounds = false)
+    val width = root.size.width.toFloat()
+    val height = root.size.height.toFloat()
+    return luma.isDark(bounds.left / width, bounds.top / height, bounds.right / width, bounds.bottom / height, tint)
+}

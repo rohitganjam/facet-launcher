@@ -1,6 +1,7 @@
 package com.facetlauncher.app.ui.nativewidget
 
 import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
+import com.facetlauncher.app.ui.theme.LocalWidgetContentDark
 import com.facetlauncher.app.data.model.WidgetTextTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.annotation.StringRes
@@ -22,7 +23,9 @@ import com.facetlauncher.app.data.model.NativeWidgetRef
 import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.domain.WidgetTier
 import com.facetlauncher.app.domain.tierFor
+import com.facetlauncher.app.ui.components.LocalFrostLuma
 import com.facetlauncher.app.ui.components.glassBackground
+import com.facetlauncher.app.ui.components.rememberAreaTone
 
 /** The inset around a widget's content, matching the 4dp padding hosted widgets get. */
 private val CONTENT_INSET = 8.dp
@@ -60,21 +63,12 @@ fun NativeWidget(
     val shownState = state.withOverride(ref?.let { state.overrides[it] })
     val openWeather = { actions.onOpenWeather(ref) }
     val glass = ref?.let { state.overrides[it]?.glass } ?: NativeWidgetConfig.DEFAULT_GLASS
-    // The text colours follow the theme's light or dark; a widget can force either without touching the panel behind it.
-    val themeIsDark = LocalIsDarkTheme.current
-    val isDarkTheme = when (ref?.let { state.overrides[it]?.textTheme }) {
-        WidgetTextTheme.LIGHT_TEXT -> true
-        WidgetTextTheme.DARK_TEXT -> false
-        // On a fixed solid fill the text takes whichever tone reads on it.
-        else -> when (glass) {
-            GlassStyle.SOLID_LIGHT -> false
-            GlassStyle.SOLID_DARK -> true
-            else -> themeIsDark
-        }
-    }
+    val frostTone = LocalFrostLuma.current?.let { rememberAreaTone(glass, luma = it) }
+    val isDarkTheme = widgetContentIsDark(ref?.let { state.overrides[it]?.textTheme }, glass, frostTone?.dark)
     Box(
         modifier = modifier
             .size(size)
+            .then(frostTone?.modifier ?: Modifier)
             .glassBackground(glass, MaterialTheme.shapes.large, sampleWallpaper = true)
             .testTag("native_widget_${type.name}"),
     ) {
@@ -86,6 +80,19 @@ fun NativeWidget(
             }
         }
     }
+}
+
+/**
+ * Whether the widget draws light text. It follows what is behind its panel (Home's wallpaper, or a frosted backdrop as on the Hub), else the
+ * theme; a widget can force either without touching the panel, and a fixed solid fill takes whichever tone reads on it.
+ */
+@Composable
+private fun widgetContentIsDark(textTheme: WidgetTextTheme?, glass: GlassStyle, frostDark: Boolean?): Boolean = when {
+    textTheme == WidgetTextTheme.LIGHT_TEXT -> true
+    textTheme == WidgetTextTheme.DARK_TEXT -> false
+    glass == GlassStyle.SOLID_LIGHT -> false
+    glass == GlassStyle.SOLID_DARK -> true
+    else -> LocalWidgetContentDark.current ?: frostDark ?: LocalIsDarkTheme.current
 }
 
 @Composable

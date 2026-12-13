@@ -20,6 +20,9 @@ val LocalIsDarkTheme = staticCompositionLocalOf { false }
 /** Whether the wallpaper behind this content calls for light text; `null` where the theme decides. */
 val LocalWallpaperContentDark = compositionLocalOf<Boolean?> { null }
 
+/** The same for a Facet widget on Home, judged through its own panel; its text follows it while its "Text colour" is automatic. */
+val LocalWidgetContentDark = compositionLocalOf<Boolean?> { null }
+
 /**
  * F11's accent-source settings, provided once at the root by [FacetLauncherTheme] so [Accent]
  * (a plain top-level color, not a composable parameter) can read them without every call site
