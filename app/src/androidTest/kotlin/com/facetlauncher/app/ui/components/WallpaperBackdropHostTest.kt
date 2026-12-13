@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,5 +79,34 @@ class WallpaperBackdropHostTest {
         // Then the panel shows the copy
         val pixels = composeRule.onNodeWithTag("panel").captureToImage().toPixelMap()
         assertEquals(Color.Red.toArgb(), pixels[pixels.width / 2, pixels.height / 2].toArgb())
+    }
+
+    @Test
+    fun `brightness answers come and go with the copy and are worked out afresh for a new one`() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        fun plain(color: Color) = Bitmap.createBitmap(40, 80, Bitmap.Config.ARGB_8888).apply { eraseColor(color.toArgb()) }
+        // Given no copy yet, with the window upright as the copies are
+        var current by mutableStateOf<Bitmap?>(null)
+        var dark: Boolean? = null
+        composeRule.setContent {
+            WallpaperBackdropHost(current) {
+                val answer = LocalWallpaperLuma.current?.behindStatusBarIsDark()
+                SideEffect { dark = answer }
+            }
+        }
+        composeRule.waitForIdle()
+        assertEquals(null, dark)
+
+        // When a copy is gained, then there is an answer
+        current = plain(Color.Black)
+        composeRule.waitUntil(timeoutMillis = 5_000) { dark == true }
+
+        // When it is lost, the theme decides again
+        current = null
+        composeRule.waitUntil(timeoutMillis = 5_000) { dark == null }
+
+        // When a different wallpaper is copied, the answer is for that one
+        current = plain(Color.White)
+        composeRule.waitUntil(timeoutMillis = 5_000) { dark == false }
     }
 }

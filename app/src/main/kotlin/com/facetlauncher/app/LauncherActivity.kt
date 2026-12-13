@@ -188,10 +188,15 @@ class LauncherActivity : ComponentActivity() {
         ContextCompat.registerReceiver(this, wallpaperChangedReceiver, IntentFilter(Intent.ACTION_WALLPAPER_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
-    private val wallpaperChanged = WallpaperManager.OnColorsChangedListener { _, _ -> centreWallpaperAfterChange() }
+    private val wallpaperChanged = WallpaperManager.OnColorsChangedListener { _, _ -> onSystemWallpaperChanged() }
 
     private val wallpaperChangedReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = centreWallpaperAfterChange()
+        override fun onReceive(context: Context?, intent: Intent?) = onSystemWallpaperChanged()
+    }
+
+    private fun onSystemWallpaperChanged() {
+        wallpaperBackdropViewModel.onWallpaperChanged()
+        centreWallpaperAfterChange()
     }
 
     /** The system finishes loading a new wallpaper a moment after announcing it, and a load resets the offset, so it is set again a few times. */

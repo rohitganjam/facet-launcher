@@ -13,11 +13,19 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
 /** The brightness of the sharp wallpaper copy on a coarse grid, to judge what sits behind any part of the screen. */
 @Immutable
 class WallpaperLuma private constructor(private val width: Int, private val height: Int, private val pixels: IntArray) {
     private val values = FloatArray(pixels.size) { Color(pixels[it]).luminance() }
+
+    // Answers live as long as this grid, so a new wallpaper starts afresh; a new glass setting is a new tint, and so a new key.
+    private val verdicts = ConcurrentHashMap<Area, Boolean>()
+    private data class Area(val columns: IntRange, val rows: IntRange, val tint: GlassTint?)
+
+    /** How many areas have been worked out rather than remembered. */
+    internal val judgedAreas get() = verdicts.size
 
     /**
      * Whether light content reads better over the given part of the screen, in fractions of its size. A part wholly off to one side (a page
@@ -29,6 +37,10 @@ class WallpaperLuma private constructor(private val width: Int, private val heig
         val onScreen = right > 0f && left < 1f
         val columns = cells(if (onScreen) left else 0f, if (onScreen) right else 1f, width)
         val rows = cells(top, bottom, height)
+        return verdicts.getOrPut(Area(columns, rows, tint)) { judge(columns, rows, tint) }
+    }
+
+    private fun judge(columns: IntRange, rows: IntRange, tint: GlassTint?): Boolean {
         var total = 0f
         for (y in rows) for (x in columns) {
             val index = y * width + x
@@ -36,6 +48,12 @@ class WallpaperLuma private constructor(private val width: Int, private val heig
         }
         return lightContentReadsBetter(total / (rows.count() * columns.count()))
     }
+
+    /** [isDark] for the strip the status bar covers. */
+    fun behindStatusBarIsDark(tint: GlassTint? = null): Boolean? = isDark(0f, 0f, 1f, BAR_STRIP, tint)
+
+    /** [isDark] for the strip the navigation bar covers. */
+    fun behindNavigationBarIsDark(tint: GlassTint? = null): Boolean? = isDark(0f, 1f - BAR_STRIP, 1f, 1f, tint)
 
     private fun cells(from: Float, to: Float, count: Int): IntRange {
         val first = floor(from * count).toInt().coerceIn(0, count - 1)
@@ -57,6 +75,9 @@ val LocalFrostLuma = staticCompositionLocalOf<WallpaperLuma?> { null }
 
 /** `null` where there is no usable wallpaper copy. */
 val LocalWallpaperLuma = staticCompositionLocalOf<WallpaperLuma?> { null }
+
+/** How much of the screen's height a system bar covers, near enough. */
+private const val BAR_STRIP = 0.04f
 
 /** The long side of the grid: fine enough to tell a clock's patch of sky from the ground, small enough to cost nothing. */
 private const val LUMA_LONG_SIDE = 80

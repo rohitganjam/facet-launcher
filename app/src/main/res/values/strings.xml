@@ -550,7 +550,7 @@
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
     <string name="theme_mode_system">System</string>
-    <string name="system_bar_icons_match_theme">Default</string>
+    <string name="system_bar_icons_match_theme">Automatic</string>
     <string name="system_bar_icons_light">Light</string>
     <string name="system_bar_icons_dark">Dark</string>
 

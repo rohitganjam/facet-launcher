@@ -500,7 +500,7 @@
     <string name="theme_mode_light">Clair</string>
     <string name="theme_mode_dark">Sombre</string>
     <string name="theme_mode_system">Système</string>
-    <string name="system_bar_icons_match_theme">Par défaut</string>
+    <string name="system_bar_icons_match_theme">Automatique</string>
     <string name="system_bar_icons_light">Clair</string>
     <string name="system_bar_icons_dark">Sombre</string>
 

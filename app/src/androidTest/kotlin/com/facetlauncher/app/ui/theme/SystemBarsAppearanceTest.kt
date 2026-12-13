@@ -104,4 +104,47 @@ class SystemBarsAppearanceTest {
         assertEquals(true, darkStatusIcons())
         assertEquals(true, darkNavIcons())
     }
+
+    @Test
+    fun `automatic takes each bar from the wallpaper behind it`() {
+        // Given a light theme over a wallpaper that is dark at the top and light at the bottom
+        composeRule.setContent {
+            FacetLauncherTheme(themeMode = ThemeMode.LIGHT) {
+                val state = remember { SystemBarsState() }
+                ProvideSystemBars(SystemBarIconStyle.MATCH_THEME, state) {
+                    SystemBarsBackdropEffect(SystemBarsBackdrop.WALLPAPER, statusBarWallpaperIsDark = true, navigationBarWallpaperIsDark = false)
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(false, darkStatusIcons())
+        assertEquals(true, darkNavIcons())
+    }
+
+    @Test
+    fun `a sheet over the wallpaper decides each bar and is ignored under a solid screen`() {
+        // Given a sheet solid behind the status bar with a dimmed dark wallpaper behind the navigation bar
+        var backdrop by mutableStateOf(SystemBarsBackdrop.WALLPAPER)
+        composeRule.setContent {
+            FacetLauncherTheme(themeMode = ThemeMode.LIGHT) {
+                val state = remember { SystemBarsState() }
+                ProvideSystemBars(SystemBarIconStyle.LIGHT, state) {
+                    SystemBarsBackdropEffect(backdrop)
+                    SystemBarsCoverEffect(SystemBarsCover(SystemBarsBackdrop.THEME_SURFACE, SystemBarsBackdrop.WALLPAPER))
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        // Then the bar over the sheet follows the theme and the one over the wallpaper keeps the forced style
+        assertEquals(true, darkStatusIcons())
+        assertEquals(false, darkNavIcons())
+
+        // And a solid screen over it all takes no notice of the sheet
+        composeRule.runOnUiThread { backdrop = SystemBarsBackdrop.THEME_SURFACE }
+        composeRule.waitForIdle()
+        assertEquals(true, darkStatusIcons())
+        assertEquals(true, darkNavIcons())
+    }
 }

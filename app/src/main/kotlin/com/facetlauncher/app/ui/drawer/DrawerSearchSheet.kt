@@ -65,12 +65,18 @@ import com.facetlauncher.app.data.model.SearchBarPosition
 import com.facetlauncher.app.ui.components.BlockHomeSwipesWhileShown
 import com.facetlauncher.app.ui.components.AppMenuNotifications
 import com.facetlauncher.app.ui.components.DismissOnHomePress
+import com.facetlauncher.app.ui.components.GlassTint
+import com.facetlauncher.app.ui.components.LocalWallpaperFrost
 import com.facetlauncher.app.ui.theme.FACET_TRANSITION_DURATION_MS
 import com.facetlauncher.app.ui.theme.FacetTransitionEasing
 import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.ui.theme.Accent
+import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
 import com.facetlauncher.app.ui.theme.Surface
 import com.facetlauncher.app.ui.theme.SurfaceContainer
+import com.facetlauncher.app.ui.theme.SystemBarsBackdrop
+import com.facetlauncher.app.ui.theme.SystemBarsCover
+import com.facetlauncher.app.ui.theme.SystemBarsCoverEffect
 import com.facetlauncher.app.ui.theme.launcherSystemBarInsets
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -131,6 +137,7 @@ internal fun DrawerSearchSheet(
     if (visible) BlockHomeSwipesWhileShown()
 
     val atBottom = barPosition != SearchBarPosition.TOP
+    if (visible) SearchSheetBarsCover(atBottom)
     val openSpec = tween<IntOffset>(SEARCH_OPEN_DURATION_MS, easing = FacetTransitionEasing)
     val closeSpec = tween<IntOffset>(FACET_TRANSITION_DURATION_MS, easing = FacetTransitionEasing)
     Box(modifier = modifier.fillMaxSize()) {
@@ -219,12 +226,28 @@ private fun SheetBody(
     }
 }
 
+private val SHEET_SCRIM = Color.Black.copy(alpha = 0.4f)
+
+/** The sheet lies behind the bar at its own end; the other bar sits over the scrim, on the frosted drawer. */
+@Composable
+private fun SearchSheetBarsCover(atBottom: Boolean) {
+    val frost = LocalWallpaperFrost.current?.luma(LocalIsDarkTheme.current)
+    val scrim = GlassTint(brightness = 0f, wash = SHEET_SCRIM)
+    SystemBarsCoverEffect(
+        if (atBottom) {
+            SystemBarsCover(SystemBarsBackdrop.WALLPAPER, SystemBarsBackdrop.THEME_SURFACE, statusBarWallpaperIsDark = frost?.behindStatusBarIsDark(scrim))
+        } else {
+            SystemBarsCover(SystemBarsBackdrop.THEME_SURFACE, SystemBarsBackdrop.WALLPAPER, navigationBarWallpaperIsDark = frost?.behindNavigationBarIsDark(scrim))
+        },
+    )
+}
+
 @Composable
 private fun SheetScrim(onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.4f))
+            .background(SHEET_SCRIM)
             .pointerInput(Unit) { detectTapGestures { onClose() } }
             .testTag("drawer_search_scrim"),
     )

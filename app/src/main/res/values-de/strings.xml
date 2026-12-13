@@ -498,7 +498,7 @@
     <string name="theme_mode_light">Hell</string>
     <string name="theme_mode_dark">Dunkel</string>
     <string name="theme_mode_system">System</string>
-    <string name="system_bar_icons_match_theme">Standard</string>
+    <string name="system_bar_icons_match_theme">Automatisch</string>
     <string name="system_bar_icons_light">Hell</string>
     <string name="system_bar_icons_dark">Dunkel</string>
 

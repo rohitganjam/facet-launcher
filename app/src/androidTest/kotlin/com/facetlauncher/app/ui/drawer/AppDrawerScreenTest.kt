@@ -55,6 +55,9 @@ import com.facetlauncher.app.data.model.SearchBarPosition
 import com.facetlauncher.app.data.model.SettingsSearchEntry
 import com.facetlauncher.app.ui.launcher.LocalHomePressedEvent
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
+import com.facetlauncher.app.ui.theme.LocalSystemBarsState
+import com.facetlauncher.app.ui.theme.SystemBarsBackdrop
+import com.facetlauncher.app.ui.theme.SystemBarsState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -319,6 +322,32 @@ class AppDrawerScreenTest {
 
         // Then nothing opens
         assertEquals(null, opened)
+    }
+
+    @Test
+    fun searchSaysWhatItPutsBehindTheSystemBarsWhileOpen() {
+        // Given a drawer with search at the top
+        val bars = SystemBarsState()
+        composeRule.setContent {
+            FacetLauncherTheme {
+                CompositionLocalProvider(LocalSystemBarsState provides bars) {
+                    AppDrawerScreen(apps = apps.toImmutableList(), actions = DrawerItemActions(onAppClick = {}))
+                }
+            }
+        }
+        assertEquals(null, bars.cover)
+
+        // When search opens
+        composeRule.openSearchSheet()
+        composeRule.waitForIdle()
+
+        // Then its panel is behind the status bar and the dimmed drawer behind the navigation bar
+        assertEquals(SystemBarsBackdrop.THEME_SURFACE, bars.cover?.statusBar)
+        assertEquals(SystemBarsBackdrop.WALLPAPER, bars.cover?.navigationBar)
+
+        // And closing it takes that back
+        composeRule.onNodeWithTag("drawer_search_sheet_back").performClick()
+        composeRule.waitUntil(timeoutMillis = 3_000) { bars.cover == null }
     }
 
     @Test

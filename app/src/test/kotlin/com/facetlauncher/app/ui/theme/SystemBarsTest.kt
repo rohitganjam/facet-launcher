@@ -111,4 +111,16 @@ class SystemBarsTest {
             }
         }
     }
+
+    @Test
+    fun `automatic follows the wallpaper behind the bar over the theme`() {
+        assertEquals(true, useLightSystemBarIcons(SystemBarIconStyle.MATCH_THEME, SystemBarsBackdrop.WALLPAPER, isDarkTheme = false, wallpaperIsDark = true))
+        assertEquals(false, useLightSystemBarIcons(SystemBarIconStyle.MATCH_THEME, SystemBarsBackdrop.WALLPAPER, isDarkTheme = true, wallpaperIsDark = false))
+    }
+
+    @Test
+    fun `a forced style and a solid screen ignore the wallpaper`() {
+        assertEquals(false, useLightSystemBarIcons(SystemBarIconStyle.DARK, SystemBarsBackdrop.WALLPAPER, isDarkTheme = false, wallpaperIsDark = true))
+        assertEquals(false, useLightSystemBarIcons(SystemBarIconStyle.MATCH_THEME, SystemBarsBackdrop.THEME_SURFACE, isDarkTheme = false, wallpaperIsDark = true))
+    }
 }

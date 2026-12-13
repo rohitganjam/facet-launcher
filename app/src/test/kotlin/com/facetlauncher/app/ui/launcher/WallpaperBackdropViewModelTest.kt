@@ -143,6 +143,27 @@ class WallpaperBackdropViewModelTest {
     }
 
     @Test
+    fun `a wallpaper changed while on screen drops the copy, and recording the new one brings it back`() = runTest {
+        // Given a copy for wallpaper 1 being shown
+        val copies = FakeCopies(MutableStateFlow(Bitmap.createBitmap(10, 20, Bitmap.Config.ARGB_8888)))
+        val settings = settings().also { it.setWallpaperCopySystemId(1) }
+        val viewModel = WallpaperBackdropViewModel(copies, settings, FakePalette(), noFill())
+        viewModel.observe(this)
+        assertNotNull(viewModel.copy.first { it != null })
+
+        // When the system wallpaper changes with the launcher still in front
+        copies.systemId = 2
+        viewModel.onWallpaperChanged()
+
+        // Then the copy is no longer used
+        assertNull(viewModel.copy.first { it == null })
+
+        // And once a copy of the new wallpaper is recorded it is used again
+        settings.setWallpaperCopySystemId(2)
+        assertNotNull(viewModel.copy.first { it != null })
+    }
+
+    @Test
     fun `the palette follows the copy and Android's colour changes`() = runTest {
         // Given no copy yet
         val stored = MutableStateFlow<Bitmap?>(null)

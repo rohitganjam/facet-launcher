@@ -61,4 +61,25 @@ class WallpaperLumaTest {
             assertEquals(it.name, false, snow.behind(it))
         }
     }
+
+    @Test
+    fun `each system bar is judged on its own strip`() {
+        val rows = 100
+        val luma = WallpaperLuma.of(IntArray(size * rows) { (if (it / size < rows / 2) Color(0xFF101828) else Color(0xFFF2EEE6)).toArgb() }, size, rows)
+
+        assertEquals(true, luma.behindStatusBarIsDark())
+        assertEquals(false, luma.behindNavigationBarIsDark())
+    }
+
+    @Test
+    fun `an area already judged is remembered until the tint changes`() {
+        val luma = WallpaperLuma.of(IntArray(size * size) { Color(0xFF101828).toArgb() }, size, size)
+
+        luma.isDark(0f, 0f, 1f, 0.5f)
+        luma.isDark(0f, 0f, 1f, 0.5f)
+        assertEquals(1, luma.judgedAreas)
+
+        luma.isDark(0f, 0f, 1f, 0.5f, GlassTint(0.2f, Color.White.copy(alpha = 0.5f)))
+        assertEquals(2, luma.judgedAreas)
+    }
 }

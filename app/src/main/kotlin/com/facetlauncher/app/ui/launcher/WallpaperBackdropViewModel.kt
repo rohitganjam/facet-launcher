@@ -57,4 +57,7 @@ class WallpaperBackdropViewModel @Inject constructor(
         wallpaperCopyRepository.recheck()
         resumes.value++
     }
+
+    /** The same check for a wallpaper changed while the launcher is on screen, which no resume follows. */
+    fun onWallpaperChanged() = onResumed()
 }

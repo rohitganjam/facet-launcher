@@ -51,21 +51,24 @@ enum class SystemBarsBackdrop {
     DARK_TOP,
 }
 
-/** `true` for light (white) bar icons. Only [SystemBarsBackdrop.WALLPAPER] honors [style]; the other backdrops have a known color. */
-fun useLightSystemBarIcons(style: SystemBarIconStyle, backdrop: SystemBarsBackdrop, isDarkTheme: Boolean): Boolean =
+/**
+ * `true` for light (white) bar icons. Only [SystemBarsBackdrop.WALLPAPER] honors [style]; the other backdrops have a known color. Automatic
+ * ([SystemBarIconStyle.MATCH_THEME]) follows [wallpaperIsDark], what is behind that bar, or the theme where there is no telling.
+ */
+fun useLightSystemBarIcons(style: SystemBarIconStyle, backdrop: SystemBarsBackdrop, isDarkTheme: Boolean, wallpaperIsDark: Boolean? = null): Boolean =
     when (backdrop) {
         SystemBarsBackdrop.THEME_SURFACE -> isDarkTheme
         SystemBarsBackdrop.DARK_SURFACE, SystemBarsBackdrop.DARK_TOP -> true
         SystemBarsBackdrop.WALLPAPER -> when (style) {
-            SystemBarIconStyle.MATCH_THEME -> isDarkTheme
+            SystemBarIconStyle.MATCH_THEME -> wallpaperIsDark ?: isDarkTheme
             SystemBarIconStyle.LIGHT -> true
             SystemBarIconStyle.DARK -> false
         }
     }
 
 /** Like [useLightSystemBarIcons], but for the navigation bar, which [SystemBarsBackdrop.DARK_TOP] leaves on the theme's surface. */
-fun useLightNavigationBarIcons(style: SystemBarIconStyle, backdrop: SystemBarsBackdrop, isDarkTheme: Boolean): Boolean =
-    if (backdrop == SystemBarsBackdrop.DARK_TOP) isDarkTheme else useLightSystemBarIcons(style, backdrop, isDarkTheme)
+fun useLightNavigationBarIcons(style: SystemBarIconStyle, backdrop: SystemBarsBackdrop, isDarkTheme: Boolean, wallpaperIsDark: Boolean? = null): Boolean =
+    if (backdrop == SystemBarsBackdrop.DARK_TOP) isDarkTheme else useLightSystemBarIcons(style, backdrop, isDarkTheme, wallpaperIsDark)
 
 /** How long a swipe-down reveal keeps a hidden status bar on screen before it hides again. */
 internal const val STATUS_BAR_REVEAL_MILLIS = 3_000L
@@ -77,10 +80,29 @@ internal const val STATUS_BAR_REVEAL_MILLIS = 3_000L
 internal fun isStatusBarHidden(hideSetting: Boolean, backdrop: SystemBarsBackdrop, revealed: Boolean, forced: Boolean = false): Boolean =
     forced || (hideSetting && backdrop == SystemBarsBackdrop.WALLPAPER && !revealed)
 
+/**
+ * What a sheet drawn inside the launcher's own window puts behind each bar: [SystemBarsBackdrop.THEME_SURFACE] under the sheet itself,
+ * [SystemBarsBackdrop.WALLPAPER] under its scrim, judged through it.
+ */
+data class SystemBarsCover(
+    val statusBar: SystemBarsBackdrop,
+    val navigationBar: SystemBarsBackdrop,
+    val statusBarWallpaperIsDark: Boolean? = null,
+    val navigationBarWallpaperIsDark: Boolean? = null,
+)
+
 /** The current screen's [SystemBarsBackdrop], written by whichever screen knows what's behind the bars. */
 @Stable
 class SystemBarsState {
     var backdrop by mutableStateOf(SystemBarsBackdrop.THEME_SURFACE)
+
+    /** Whether the wallpaper behind each bar calls for light icons; `null` where the theme decides. Set with [backdrop]. */
+    var statusBarWallpaperIsDark by mutableStateOf<Boolean?>(null)
+    var navigationBarWallpaperIsDark by mutableStateOf<Boolean?>(null)
+
+    /** Written by [SystemBarsCoverEffect]; counts only while the screen under it shows the wallpaper. */
+    var cover by mutableStateOf<SystemBarsCover?>(null)
+        internal set
 
     /** Mirrors the "hide status bar" setting; written by [ProvideSystemBars]. */
     var hideStatusBar by mutableStateOf(false)
@@ -159,11 +181,27 @@ val LocalLightStatusBarIcons = staticCompositionLocalOf<Boolean?> { null }
  * when it leaves — so a screen only has to say what it is, not clean up after itself.
  */
 @Composable
-fun SystemBarsBackdropEffect(backdrop: SystemBarsBackdrop) {
+fun SystemBarsBackdropEffect(backdrop: SystemBarsBackdrop, statusBarWallpaperIsDark: Boolean? = null, navigationBarWallpaperIsDark: Boolean? = null) {
     val state = LocalSystemBarsState.current ?: return
-    DisposableEffect(state, backdrop) {
+    DisposableEffect(state, backdrop, statusBarWallpaperIsDark, navigationBarWallpaperIsDark) {
         state.backdrop = backdrop
-        onDispose { state.backdrop = SystemBarsBackdrop.THEME_SURFACE }
+        state.statusBarWallpaperIsDark = statusBarWallpaperIsDark
+        state.navigationBarWallpaperIsDark = navigationBarWallpaperIsDark
+        onDispose {
+            state.backdrop = SystemBarsBackdrop.THEME_SURFACE
+            state.statusBarWallpaperIsDark = null
+            state.navigationBarWallpaperIsDark = null
+        }
+    }
+}
+
+/** Declares [cover] over a wallpaper screen for as long as this is composed. */
+@Composable
+fun SystemBarsCoverEffect(cover: SystemBarsCover) {
+    val state = LocalSystemBarsState.current ?: return
+    DisposableEffect(state, cover) {
+        state.cover = cover
+        onDispose { state.cover = null }
     }
 }
 
@@ -179,8 +217,20 @@ fun ProvideSystemBars(
     hideStatusBar: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val lightIcons = useLightSystemBarIcons(style, state.backdrop, LocalIsDarkTheme.current)
-    val lightNavIcons = useLightNavigationBarIcons(style, state.backdrop, LocalIsDarkTheme.current)
+    // A sheet left open under a solid screen says nothing about that screen.
+    val cover = state.cover?.takeIf { state.backdrop == SystemBarsBackdrop.WALLPAPER }
+    val lightIcons = useLightSystemBarIcons(
+        style,
+        cover?.statusBar ?: state.backdrop,
+        LocalIsDarkTheme.current,
+        if (cover != null) cover.statusBarWallpaperIsDark else state.statusBarWallpaperIsDark,
+    )
+    val lightNavIcons = useLightNavigationBarIcons(
+        style,
+        cover?.navigationBar ?: state.backdrop,
+        LocalIsDarkTheme.current,
+        if (cover != null) cover.navigationBarWallpaperIsDark else state.navigationBarWallpaperIsDark,
+    )
     val statusBarHidden = isStatusBarHidden(hideStatusBar, state.backdrop, state.statusBarRevealed, state.statusBarForcedHidden)
     val view = LocalView.current
     // The system re-shows bars after an app switch or a dialog, so the hide is re-applied on resume and window focus, and after a rotation

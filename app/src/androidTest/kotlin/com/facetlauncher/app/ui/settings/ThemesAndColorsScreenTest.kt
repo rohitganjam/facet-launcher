@@ -70,10 +70,10 @@ class ThemesAndColorsScreenTest {
 
     @Test
     fun statusBarIconsDropdownDefaultsToDefaultAndSwitchesToDark() {
-        // Given the screen, "Default" selected by default, in the Theme card under "Launcher theme"
+        // Given the screen, "Automatic" selected by default, in the Theme card under "Launcher theme"
         setContent()
         composeRule.onNodeWithTag("themes_colors_screen").performScrollToNode(hasTestTag("appearance_system_bar_icons_row"))
-        composeRule.onNodeWithTag("appearance_system_bar_icons_row").assertTextContains("Default")
+        composeRule.onNodeWithTag("appearance_system_bar_icons_row").assertTextContains("Automatic")
 
         // When opening the dropdown and choosing "Dark"
         composeRule.onNodeWithTag("appearance_system_bar_icons_row").performClick()

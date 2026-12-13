@@ -822,7 +822,7 @@ its position.
 | Key | Type | Field | Default | Notes |
 |---|---|---|---|---|
 | `theme_mode` | String (`ThemeMode`) | `themeMode` | `SYSTEM` | |
-| `system_bar_icon_style` | String (`SystemBarIconStyle`) | `systemBarIconStyle` | `MATCH_THEME` | status + 3-button nav icon color over the wallpaper; launcher-wide; see 13 §2 |
+| `system_bar_icon_style` | String (`SystemBarIconStyle`) | `systemBarIconStyle` | `MATCH_THEME` | status + 3-button nav icon color over the wallpaper (`MATCH_THEME` = Automatic, from the wallpaper); launcher-wide; see 13 §2 |
 | `accent_from_system` | Boolean | `accentFromSystem` | `true` | Material You / wallpaper accent when true |
 | `custom_accent_swatch` | String (`AccentSwatch.name`) | `customAccentSwatch` | `null` | nullable; parsed to enum in `LauncherActivity` |
 | `wallpaper_accent_role` | String (`WallpaperAccentRole`) | `wallpaperAccentRole` | `PRIMARY` | only meaningful when `accent_from_system` |

@@ -325,10 +325,14 @@ Which color stays legible depends on what's *behind* the bars, so the pure rule
 
 | Backdrop | Declared by | Icons |
 |---|---|---|
-| `WALLPAPER` | `HomeDrawerRoute` (Home, Hub, carousel, Drawer) | the `system_bar_icon_style` setting: `MATCH_THEME` (default) follows the theme, `LIGHT`/`DARK` force it |
+| `WALLPAPER` | `HomeDrawerRoute` (Home, Hub, carousel, Drawer) | the `system_bar_icon_style` setting: `MATCH_THEME` (default, shown as *Automatic*) follows what is behind each bar, or the theme with no wallpaper copy, `LIGHT`/`DARK` force it |
 | `THEME_SURFACE` | the default; `HomeDrawerRoute` while a widget picker covers Home | always follow the theme (the setting is ignored — it could make icons invisible on an opaque screen) |
 | `DARK_SURFACE` | `HomeDrawerRoute` while Private Space shows | always light — `PrivateSpaceTheme` is fixed-dark regardless of theme |
 | `DARK_TOP` | `FacetProScreen` before purchase: a dark hero over a normal page | status bar icons always light; the navigation bar follows the theme (`useLightNavigationBarIcons`), since it sits over the page-coloured bottom bar |
+
+For *Automatic*, `HomeRouteEffects` passes the effect one answer per bar from the top and bottom strips of the wallpaper (`WallpaperLuma.behindStatusBarIsDark` / `behindNavigationBarIsDark`): the sharp copy on Home, the frosted one once the drawer, Hub or facet switcher is more than half way in.
+
+The drawer's search sheet lies inside the launcher's window, so it declares a `SystemBarsCover` (`SystemBarsCoverEffect`) while open: the bar at the sheet's end follows the theme, and the other is judged on the frosted drawer through the sheet's scrim. A cover counts only while the backdrop under it is `WALLPAPER`.
 
 A screen only declares its backdrop (`SystemBarsBackdropEffect`); leaving composition falls back to
 `THEME_SURFACE`, so Settings and onboarding need no code. Bottom sheets are separate windows with
