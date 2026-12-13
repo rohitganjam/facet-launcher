@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -102,15 +101,13 @@ private fun RowScope.ActionTile(icon: ImageVector, label: Int, testTag: String, 
 
 @Composable
 private fun AllSettingsPill(onClick: () -> Unit) {
-    MaterialSurface(onClick = onClick, modifier = Modifier.testTag("drawer_search_overflow_settings"), shape = CircleShape, color = Surface) {
-        Row(Modifier.padding(start = 16.dp, top = 12.dp, end = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = Icons.Default.KeyboardArrowUp, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
-            Text(
-                text = stringResource(R.string.drawer_all_settings),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
+    MaterialSurface(onClick = onClick, modifier = Modifier.fillMaxWidth(0.5f).testTag("drawer_search_overflow_settings"), shape = CircleShape, color = Surface) {
+        Text(
+            text = stringResource(R.string.drawer_all_settings),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+        )
     }
 }

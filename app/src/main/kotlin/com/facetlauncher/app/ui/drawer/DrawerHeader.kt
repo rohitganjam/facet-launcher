@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.SearchBarPosition
+import com.facetlauncher.app.ui.components.BackdropEdge
+import com.facetlauncher.app.ui.components.OnWallpaper
 import com.facetlauncher.app.ui.components.ScreenHeader
 import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.ui.theme.Surface
@@ -62,16 +64,19 @@ internal fun DrawerHeader(
         titleModifier = Modifier.leaving(48.dp * actionCount).testTag("drawer_heading"),
         contentPadding = PaddingValues(start = 24.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
     ) {
-        if (top) SearchArea(onSearch, onSearchIconPlace, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
-        config.secureFolderIntent?.let { intent ->
-            HeaderButton(Icons.Outlined.Shield, stringResource(R.string.drawer_search_open_secure_folder), "drawer_header_secure_folder") {
-                config.onOpenSecureFolder(intent)
+        // The icons take light or dark from the wallpaper, as the title does.
+        OnWallpaper(BackdropEdge.TOP) {
+            if (top) SearchArea(onSearch, onSearchIconPlace, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+            config.secureFolderIntent?.let { intent ->
+                HeaderButton(Icons.Outlined.Shield, stringResource(R.string.drawer_search_open_secure_folder), "drawer_header_secure_folder") {
+                    config.onOpenSecureFolder(intent)
+                }
             }
+            if (config.showPrivateSpaceRow) {
+                HeaderButton(Icons.Outlined.Lock, stringResource(R.string.drawer_search_private_space), "drawer_header_private_space", config.onPrivateSpaceRowClick)
+            }
+            HeaderButton(Icons.Default.MoreVert, stringResource(R.string.drawer_search_more_options), "drawer_search_overflow", onMore)
         }
-        if (config.showPrivateSpaceRow) {
-            HeaderButton(Icons.Outlined.Lock, stringResource(R.string.drawer_search_private_space), "drawer_header_private_space", config.onPrivateSpaceRowClick)
-        }
-        HeaderButton(Icons.Default.MoreVert, stringResource(R.string.drawer_search_more_options), "drawer_search_overflow", onMore)
     }
 }
 

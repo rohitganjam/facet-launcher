@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.home
 
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -60,6 +62,9 @@ internal class HomeScreenLayout {
     /** The root, the clock box, the whole portrait clock block's bottom edge (measured in the same pass as the box), and the app list. */
     var rootSize by mutableStateOf<IntSize?>(null)
     var rootOriginInRoot by mutableStateOf<Offset?>(null)
+
+    /** The root itself, which [OnHomeWallpaper] places its areas against. */
+    var rootCoordinates by mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy())
     var clockBoxSize by mutableStateOf<IntSize?>(null)
     var clockBoxOriginInRoot by mutableStateOf<Offset?>(null)
     var clockBlockBottomInRoot by mutableStateOf<Float?>(null)

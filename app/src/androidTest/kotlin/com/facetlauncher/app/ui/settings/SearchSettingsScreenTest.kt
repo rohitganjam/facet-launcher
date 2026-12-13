@@ -34,6 +34,7 @@ class SearchSettingsScreenTest {
 
         composeRule.onNodeWithTag("search_contacts_toggle").assertIsOff()
         composeRule.onNodeWithTag("search_settings_toggle").assertIsOn()
+        composeRule.onNodeWithTag("search_hidden_apps_toggle").assertIsOff()
         composeRule.onNodeWithTag("search_home_opens_search_toggle").assertIsOff()
     }
 
@@ -43,8 +44,9 @@ class SearchSettingsScreenTest {
 
         composeRule.onNodeWithTag("search_settings_toggle").performClick()
         composeRule.onNodeWithTag("search_home_opens_search_toggle").performClick()
+        composeRule.onNodeWithTag("search_hidden_apps_toggle").performClick()
 
-        assertEquals(listOf<DrawerSettingChange>(DrawerSettingChange.SearchSettings(false)), changes)
+        assertEquals(listOf(DrawerSettingChange.SearchSettings(false), DrawerSettingChange.SearchHiddenApps(true)), changes)
         assertEquals(true, homeOpensSearch)
     }
 }

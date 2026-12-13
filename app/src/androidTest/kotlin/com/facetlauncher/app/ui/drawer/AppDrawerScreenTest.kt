@@ -340,6 +340,33 @@ class AppDrawerScreenTest {
     }
 
     @Test
+    fun aHiddenAppTurnsUpOnlyInSearchAndIsMarked() {
+        // Given a hidden app handed to search alone
+        val hidden = AppInfo(packageName = "com.example.secret", activityName = ".Main", label = "Secret Diary", icon = null, isHiddenResult = true)
+        var query by mutableStateOf("")
+        composeRule.setContent {
+            FacetLauncherTheme {
+                AppDrawerScreen(
+                    apps = apps.toImmutableList(),
+                    actions = DrawerItemActions(onAppClick = {}),
+                    query = query,
+                    onQueryChange = { query = it },
+                    searchSources = DrawerSearchSources(hiddenApps = persistentListOf(hidden)),
+                )
+            }
+        }
+        composeRule.onNodeWithTag("drawer_grid_tile_com.example.secret").assertDoesNotExist()
+
+        // When typing its name
+        composeRule.openSearchSheet()
+        composeRule.onNodeWithTag("drawer_search_field").performTextInput("Secret")
+
+        // Then it is a result, carrying the hidden mark
+        composeRule.onNodeWithTag("drawer_grid_tile_com.example.secret").assertExists()
+        composeRule.onNodeWithTag("hidden_app_badge", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun typingInTheSearchBarFiltersTheAppList() {
         // Given the drawer rendered with the search bar (default position: top)
         var query by mutableStateOf("")

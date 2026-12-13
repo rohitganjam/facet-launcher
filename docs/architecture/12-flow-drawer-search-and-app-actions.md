@@ -171,7 +171,7 @@ list), `consumeWindowInsets(systemBars)` stops the drawer padding for the status
 
 ### 1g. Hidden apps
 
-The active facet's hidden apps are dropped from the drawer's apps and folders (`HomeDrawerRoute`, `DrawerViewModel.hiddenKeys`), so browse and search never list them, and from the search suggestions. The ⋮ sheet has a Hidden apps tile beside the App Vault, always there (`DrawerSearchBarConfig.onOpenHiddenApps`, tag `drawer_search_overflow_hidden_apps`), and an app's long-press menu on the Home route has a "Hide in <facet>" tile (`LocalAppHider`, an `AppHider` carrying the facet's name). See [24](24-flow-hidden-apps.md).
+The active facet's hidden apps are dropped from the drawer's apps and folders (`HomeDrawerRoute`, `DrawerViewModel.hiddenKeys`), so browse and search never list them, and from the search suggestions. With "Search hidden apps" on (`searchHiddenAppsEnabled`, off by default), typed search alone also gets them (`DrawerSearchSources.hiddenApps`), each marked `isHiddenResult`: a crossed eye on the icon (bottom end, opposite the profile badges; after the name in a row without icons) and no placement or Hide tiles in its menu. The ⋮ sheet has a Hidden apps tile beside the App Vault, always there (`DrawerSearchBarConfig.onOpenHiddenApps`, tag `drawer_search_overflow_hidden_apps`), and an app's long-press menu on the Home route has a "Hide in <facet>" tile (`LocalAppHider`, an `AppHider` carrying the facet's name). See [24](24-flow-hidden-apps.md).
 
 ## 2a. The search sheet
 

@@ -121,7 +121,7 @@ private fun ColumnScope.SearchRows(settings: LauncherSettings, onChange: (Drawer
     if (onOpenSearchSettings != null) {
         CardDivider()
         ClickableRow(
-            title = stringResource(R.string.search_screen_title),
+            title = stringResource(R.string.search_settings_row),
             subtitle = stringResource(settings.searchCoverage),
             onClick = onOpenSearchSettings,
             testTag = "drawer_search_row",

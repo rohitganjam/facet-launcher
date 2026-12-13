@@ -11,6 +11,7 @@ suspend fun SettingsRepository.apply(change: DrawerSettingChange) = when (change
     is DrawerSettingChange.ShowLabels -> setShowDrawerLabels(change.enabled)
     is DrawerSettingChange.SearchContacts -> setSearchContactsEnabled(change.enabled)
     is DrawerSettingChange.SearchSettings -> setSearchSettingsEnabled(change.enabled)
+    is DrawerSettingChange.SearchHiddenApps -> setSearchHiddenAppsEnabled(change.enabled)
     is DrawerSettingChange.SearchPosition -> setSearchBarPosition(change.value)
     is DrawerSettingChange.FolderDisplay -> setDrawerFolderDisplayMode(change.value)
     is DrawerSettingChange.RecentlyInstalled -> setRecentlyInstalledPosition(change.value)

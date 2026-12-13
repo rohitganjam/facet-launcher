@@ -5203,5 +5203,9 @@ Phase 7, housekeeping:
 - [x] The drawer title uses the shared Hub and Switch Facets header, without a count line. Test: `AppDrawerScreenTest`.
 - [x] Changing Smart group slides to it, and a new pick cancels the slide in progress. Test: `AppDrawerCategoriesTest`.
 - [x] Sliding along the group bar changes the apps only when the finger rests or lifts, to stop dropped frames. Test: `AppDrawerCategoriesTest`.
+- [x] Header text and icons, and the Smart groups bar, take light or dark from the wallpaper behind them; header counts have no shadow. Test: `BackdropTonesTest`.
+- [x] "Follow theme" is now "Automatic": Home's clock, calendar, accessories, media row, app labels and dock take light or dark from the wallpaper behind them, else the theme. Tests: `WallpaperLumaTest`.
 - [x] A downward drag or flick on the drawer's header, or any other part that does not scroll, pulls the drawer closed. Test: `HomeDrawerRouteTest`.
 - [x] From the drawer, the Search screen opens over it, so Back returns to the typed search. Test: `HomeDrawerRouteTest`.
+- [x] "Search hidden apps" in Search settings (off by default): the active facet's hidden apps turn up in search only, marked with a crossed eye, with no placement actions; App Vault apps never. Tests: `HiddenAppsTest`, `SettingsRepositoryTest`, `ExportBackupUseCaseTest`, `SearchSettingsScreenTest`, `AppDrawerScreenTest`.
+- [x] Launcher settings and Facet settings rise from the bottom when opened from Home and drop back the same way; Home stays loaded under them. Tests: `RisingSettingsTransitionsTest` (which screens rise), `KeptHomeTest` (Home stays built and untouchable under them); the slide itself checked by screen recording on the emulator.

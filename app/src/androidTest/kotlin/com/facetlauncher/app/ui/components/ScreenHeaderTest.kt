@@ -14,6 +14,7 @@ import com.facetlauncher.app.ui.theme.Ink
 import com.facetlauncher.app.ui.theme.Muted
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
@@ -29,7 +30,7 @@ class ScreenHeaderTest {
     }
 
     @Test
-    fun titleIsInkAndSubtitleIsMutedBothWithAShadow() {
+    fun titleIsInkWithAShadowAndSubtitleIsMutedWithout() {
         // Given a plain header
         var ink = Color.Unspecified
         var muted = Color.Unspecified
@@ -41,17 +42,17 @@ class ScreenHeaderTest {
             }
         }
 
-        // Then the title is Ink and the subtitle is Muted, each with a shadow
+        // Then the title is Ink with a shadow, and the subtitle Muted with none, which would muddy small letters
         val title = composeRule.onNodeWithText("Title text").textStyle()
         val subtitle = composeRule.onNodeWithText("Subtitle text").textStyle()
         assertEquals(ink, title.color)
         assertEquals(muted, subtitle.color)
         assertNotNull(title.shadow)
-        assertNotNull(subtitle.shadow)
+        assertNull(subtitle.shadow)
     }
 
     @Test
-    fun hubHeaderUsesTheSameInkMutedAndShadowLook() {
+    fun hubHeaderUsesTheSameInkAndMutedLook() {
         // Given the Hub's header, which the Switch Facets carousel's header matches
         var ink = Color.Unspecified
         var muted = Color.Unspecified
@@ -63,13 +64,13 @@ class ScreenHeaderTest {
             }
         }
 
-        // Then it renders Ink, Muted and shadowed text like ScreenHeader's own
+        // Then it renders the same as ScreenHeader's own
         val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
         val title = composeRule.onNodeWithText(context.getString(R.string.hub_header_title)).textStyle()
         val subtitle = composeRule.onNodeWithText(context.getString(R.string.hub_header_subtitle, 3, HUB_MAX_WIDGETS)).textStyle()
         assertEquals(ink, title.color)
         assertEquals(muted, subtitle.color)
         assertNotNull(title.shadow)
-        assertNotNull(subtitle.shadow)
+        assertNull(subtitle.shadow)
     }
 }

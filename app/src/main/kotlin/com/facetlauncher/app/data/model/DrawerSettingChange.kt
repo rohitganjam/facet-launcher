@@ -9,6 +9,7 @@ sealed interface DrawerSettingChange {
     data class ShowLabels(val enabled: Boolean) : DrawerSettingChange
     data class SearchContacts(val enabled: Boolean) : DrawerSettingChange
     data class SearchSettings(val enabled: Boolean) : DrawerSettingChange
+    data class SearchHiddenApps(val enabled: Boolean) : DrawerSettingChange
     data class SearchPosition(val value: SearchBarPosition) : DrawerSettingChange
     data class FolderDisplay(val value: DrawerFolderDisplayMode) : DrawerSettingChange
     data class RecentlyInstalled(val value: RecentlyInstalledPosition) : DrawerSettingChange

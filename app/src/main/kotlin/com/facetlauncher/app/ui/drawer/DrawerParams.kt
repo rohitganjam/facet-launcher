@@ -110,6 +110,8 @@ data class UsageSuggestions(
 /** The contacts and system Settings sections of the search results, and the prompts that ask for what they need. */
 @Immutable
 data class DrawerSearchSources(
+    /** Hidden apps that search looks through too; empty unless the setting is on. */
+    val hiddenApps: ImmutableList<AppInfo> = persistentListOf(),
     val contacts: ImmutableList<ContactInfo> = persistentListOf(),
     val onRequestConnections: suspend (ContactInfo) -> List<ContactConnection> = { emptyList() },
     /** True while the search wants to show contacts but `READ_CONTACTS` isn't granted — see `DrawerViewModel.showContactsPermissionPrompt`'s own doc for the exact condition. */

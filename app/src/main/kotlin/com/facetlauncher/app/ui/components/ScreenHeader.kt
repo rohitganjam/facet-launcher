@@ -25,8 +25,8 @@ import com.facetlauncher.app.ui.theme.homeAppLabelShadow
 
 /**
  * The title header of every canvas surface (reached by a gesture, not a submenu): the app drawer, the Hub and Switch Facets. A bold
- * [title], an optional [Muted] count [subtitle] beneath it and the trailing actions, both lines with the [homeAppLabelShadow] so
- * they stay legible whatever wallpaper shows through the screen's own scrim.
+ * [title], an optional [Muted] count [subtitle] beneath it and the trailing actions. Both lines take light or dark from the wallpaper
+ * behind them ([OnWallpaper]); the title also has the [homeAppLabelShadow].
  */
 @Composable
 fun ScreenHeader(
@@ -43,25 +43,28 @@ fun ScreenHeader(
         // With a count under it the actions line up with that; a title alone is centred on them.
         verticalAlignment = if (subtitle == null) Alignment.CenterVertically else Alignment.Bottom,
     ) {
-        Column {
-            HomeText(
-                text = title,
-                modifier = titleModifier,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    shadow = homeAppLabelShadow(),
-                ),
-                color = Ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (subtitle != null) {
+        OnWallpaper(BackdropEdge.TOP) {
+            Column {
                 HomeText(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall.copy(shadow = homeAppLabelShadow()),
-                    color = Muted,
-                    modifier = Modifier.padding(top = 4.dp),
+                    text = title,
+                    modifier = titleModifier,
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        shadow = homeAppLabelShadow(),
+                    ),
+                    color = Ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                if (subtitle != null) {
+                    HomeText(
+                        text = subtitle,
+                        // No shadow: it muddies small letters.
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Muted,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
             }
         }
         trailingAction()

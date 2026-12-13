@@ -20,7 +20,7 @@
 
     <string name="clock_font_launcher_default">Standaardlettertype van de launcher</string>
 
-    <string name="clock_color_theme">Thema volgen</string>
+    <string name="clock_color_theme">Automatisch</string>
     <string name="clock_color_light">Licht</string>
     <string name="clock_color_dark">Donker</string>
     <string name="clock_color_accent_primary">Primaire accentkleur</string>
@@ -1484,6 +1484,10 @@
     <string name="drawer_group_move_left">Naar links verplaatsen</string>
     <string name="drawer_group_move_right">Naar rechts verplaatsen</string>
     <string name="search_screen_title">Zoeken</string>
+    <string name="search_settings_row">Zoekinstellingen</string>
+    <string name="search_hidden_apps_title">Verborgen apps doorzoeken</string>
+    <string name="search_hidden_apps_subtitle">Verborgen apps tonen als je ernaar zoekt</string>
+    <string name="search_hidden_app_badge">Verborgen app</string>
     <string name="drawer_search_options">Zoekopties</string>
     <string name="search_summary_contacts_and_settings">Contacten, apparaatinstellingen</string>
     <string name="search_summary_contacts">Contacten</string>

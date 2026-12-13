@@ -419,6 +419,10 @@
         <item quantity="other">%1$d itens</item>
     </plurals>
     <string name="search_screen_title">Pesquisa</string>
+    <string name="search_settings_row">Definições de pesquisa</string>
+    <string name="search_hidden_apps_title">Pesquisar apps ocultas</string>
+    <string name="search_hidden_apps_subtitle">Mostrar as apps ocultas quando as pesquisar</string>
+    <string name="search_hidden_app_badge">App oculta</string>
     <string name="drawer_search_options">Opções de pesquisa</string>
     <string name="search_summary_contacts_and_settings">Contactos, definições do dispositivo</string>
     <string name="search_summary_contacts">Contactos</string>

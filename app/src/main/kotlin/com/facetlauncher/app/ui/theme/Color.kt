@@ -206,7 +206,7 @@ val SuccessColor: Color @Composable get() = if (LocalIsDarkTheme.current) Succes
  * contrasts with the text. A wallpaper-derived tone or a zero-offset blur vanished on light
  * wallpapers; this matches Niagara's clock and labels.
  */
-val HomeAppTextColor: Color @Composable get() = Ink
+val HomeAppTextColor: Color @Composable get() = AutomaticInk
 val HomeAppTextColorFaint: Color @Composable get() = HomeAppTextColor.copy(alpha = 0.3f)
 
 /** [homeTextShadow]'s default blur, in dp, for the clock's large (60–80sp) digits. */
@@ -322,6 +322,13 @@ fun homeAppLabelShadow(): Shadow = homeShadow(SMALL_TEXT_SHADOW_BLUR_RADIUS)
  * not the decorative/disabled use [Faint]'s own doc reserves it for. Mirrors the identical fix
  * `SettingsScreen.kt`'s own `SectionHeader` already made for the same reason (see chat history).
  */
-val DrawerAppTextColor: Color @Composable get() = Ink
-val DrawerHeaderTextColor: Color @Composable get() = Muted
-val DrawerRailTextColor: Color @Composable get() = Muted
+val DrawerAppTextColor: Color @Composable get() = AutomaticInk
+val DrawerHeaderTextColor: Color @Composable get() = AutomaticMuted
+val DrawerRailTextColor: Color @Composable get() = AutomaticMuted
+
+/** [Ink] and [Muted] for content sitting on the wallpaper: it decides where it is known, else the theme. */
+val AutomaticInk: Color @Composable get() = if (isWallpaperContentDark()) InkDark else InkLight
+val AutomaticMuted: Color @Composable get() = if (isWallpaperContentDark()) MutedDark else MutedLight
+
+@Composable
+private fun isWallpaperContentDark(): Boolean = LocalWallpaperContentDark.current ?: LocalIsDarkTheme.current

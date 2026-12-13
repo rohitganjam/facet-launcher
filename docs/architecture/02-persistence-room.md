@@ -580,6 +580,7 @@ erDiagram
         string recently_installed_position "RecentlyInstalledPosition, default SHOW_FIRST"
         boolean search_contacts_enabled "default false"
         boolean search_settings_enabled "default false"
+        boolean search_hidden_apps_enabled "default false"
         boolean notification_dots_enabled "default true"
         boolean home_opens_search "default false"
         boolean double_tap_to_lock "default false"
@@ -717,6 +718,7 @@ DataStore serialises writes and is main-safe; callers `viewModelScope.launch { }
 | `setRecentlyInstalledPosition(RecentlyInstalledPosition)` | `recently_installed_position` | set | `AppDrawerSettingsViewModel` |
 | `setSearchContactsEnabled(Boolean)` | `search_contacts_enabled` | set | `AppDrawerSettingsViewModel`, `DrawerViewModel`, `OnboardingViewModel`, `ImportBackupUseCase` (restore) |
 | `setSearchSettingsEnabled(Boolean)` | `search_settings_enabled` | set | `AppDrawerSettingsViewModel`, `OnboardingViewModel`, `ImportBackupUseCase` (restore) |
+| `setSearchHiddenAppsEnabled(Boolean)` | `search_hidden_apps_enabled` | set | `SearchSettingsViewModel`, `ImportBackupUseCase` (restore) |
 | `setNotificationDotsEnabled(Boolean)` | `notification_dots_enabled` | set | `NotificationSettingsViewModel` (onboarding; a facet writes its own columns), `ImportBackupUseCase` |
 | `setHomeOpensSearch(Boolean)` | `home_opens_search` | set | `GesturesViewModel` |
 | `setDoubleTapToLock(Boolean)` | `double_tap_to_lock` | set | `GesturesViewModel` |
@@ -852,6 +854,7 @@ its position.
 |---|---|---|---|
 | `search_contacts_enabled` | Boolean | `searchContactsEnabled` | `false` |
 | `search_settings_enabled` | Boolean | `searchSettingsEnabled` | `false` |
+| `search_hidden_apps_enabled` | Boolean | `searchHiddenAppsEnabled` | `false` |
 
 #### Gestures
 
@@ -969,7 +972,7 @@ portable, so the widgets are re-added by hand. `BackupCoverageTest` fails when a
 field is neither exported nor in its list of exclusions, so a new column can't be left out of a backup silently.
 `BackupFacet.showWidgetStack`, `showAppList` and `showDock` (default true) and `BackupFacet.notifications` (`BackupFacetNotifications`, null = follow the bundle's `settings`) are additive and defaulted too.
 The clock look and placement, the app list's vertical alignment, `recently_installed_position`,
-`search_settings_enabled` and the landscape clock and list values were added later as defaulted fields,
+`search_settings_enabled`, `search_hidden_apps_enabled` and the landscape clock and list values were added later as defaulted fields,
 without a version bump.
 Then
 `facets: List<BackupFacet>` (each with its own favorites, dock apps, folder placements),

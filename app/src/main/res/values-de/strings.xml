@@ -25,7 +25,7 @@
     <string name="clock_font_launcher_default">Standard-Launcher-Schriftart</string>
 
     <!-- ClockColorOption -->
-    <string name="clock_color_theme">Design folgen</string>
+    <string name="clock_color_theme">Automatisch</string>
     <string name="clock_color_light">Hell</string>
     <string name="clock_color_dark">Dunkel</string>
     <string name="clock_color_accent_primary">Akzent primär</string>
@@ -1539,6 +1539,10 @@
     <string name="drawer_group_move_left">Nach links verschieben</string>
     <string name="drawer_group_move_right">Nach rechts verschieben</string>
     <string name="search_screen_title">Suche</string>
+    <string name="search_settings_row">Sucheinstellungen</string>
+    <string name="search_hidden_apps_title">Ausgeblendete Apps durchsuchen</string>
+    <string name="search_hidden_apps_subtitle">Ausgeblendete Apps bei der Suche anzeigen</string>
+    <string name="search_hidden_app_badge">Ausgeblendete App</string>
     <string name="drawer_search_options">Suchoptionen</string>
     <string name="search_summary_contacts_and_settings">Kontakte, Geräteeinstellungen</string>
     <string name="search_summary_contacts">Kontakte</string>

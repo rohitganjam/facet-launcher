@@ -102,6 +102,14 @@ private fun SearchSettingsCard(settings: LauncherSettings, onChange: (DrawerSett
         )
         CardDivider()
         SettingsToggleRow(
+            title = stringResource(R.string.search_hidden_apps_title),
+            subtitle = stringResource(R.string.search_hidden_apps_subtitle),
+            checked = settings.searchHiddenAppsEnabled,
+            onCheckedChange = { onChange(DrawerSettingChange.SearchHiddenApps(it)) },
+            testTag = "search_hidden_apps_toggle",
+        )
+        CardDivider()
+        SettingsToggleRow(
             title = stringResource(R.string.gesture_home_opens_search_title),
             subtitle = stringResource(R.string.gesture_home_opens_search_subtitle),
             checked = settings.homeOpensSearch,

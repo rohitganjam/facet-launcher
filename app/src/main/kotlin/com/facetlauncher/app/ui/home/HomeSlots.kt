@@ -1,5 +1,10 @@
 package com.facetlauncher.app.ui.home
 
+import com.facetlauncher.app.ui.theme.LocalWallpaperContentDark
+import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
+import com.facetlauncher.app.ui.theme.AutomaticMuted
+import com.facetlauncher.app.ui.theme.AutomaticInk
+import com.facetlauncher.app.data.model.GlassStyle
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
@@ -70,8 +75,6 @@ import com.facetlauncher.app.ui.home.clock.LocalAccessoryLongPress
 import com.facetlauncher.app.ui.home.clock.rememberClockExtraAccessories
 import com.facetlauncher.app.ui.home.clock.LocalBatteryClick
 import com.facetlauncher.app.ui.home.weather.rememberClockWeatherAccessory
-import com.facetlauncher.app.ui.theme.Ink
-import com.facetlauncher.app.ui.theme.Muted
 
 /**
  * The clock, calendar and accessories, or the hosted clock widget. A tap opens the default clock app and a
@@ -211,62 +214,69 @@ private fun ClockPageContent(frame: HomeFrame, page: ClockPageSpec, scaleOriginY
     val widgetSize = if (visible) frame.geometry.effectiveWidgetSizePx else widget?.let(frame::neighborWidgetSizePx)
     val callbacks = widgetPageCallbacks(actions, visible)
     val boxSize = if (visible) clockBoxSize(frame) else null
-    ClockBlock(
-        modifier = Modifier.pageShift(frame, page.index),
-        clockContentModifier = if (visible) clockTapModifier(actions.clock) else Modifier,
-        clockBoxModifier = if (visible) {
-            Modifier.onGloballyPositioned {
-                layout.clockBoxSize = it.size
-                // Without the page swipe's own shift, or the room left of the box would shrink a hosted widget as the page slides.
-                layout.clockBoxOriginInRoot = it.positionInRoot() - Offset(pageShiftPx(frame, page.index), 0f)
-            }
-        } else {
-            Modifier
-        },
-        use24HourTime = clock.use24HourTime,
-        templateId = clock.templateId,
-        fontOption = clock.fontOption,
-        colorOption = clock.colorOption,
-        accentColorOption = clock.accentColorOption,
-        showMeridiem = clock.showMeridiem,
-        dateStyle = clock.dateStyle,
-        glass = clock.glass,
-        clockAlignment = page.alignment,
-        clockScale = frame.geometry.effectiveScale,
-        clockScaleOriginY = scaleOriginY,
-        scaledFootprint = scaledFootprint,
-        clockBoxSize = boxSize,
-        events = state.calendar.events,
-        calendarColors = state.calendar.colors,
-        calendarDisplay = state.calendar.display,
-        homeAppsFontWeight = state.list.look.labelFontWeightOption,
-        appLabelColorOption = state.list.look.labelColorOption,
-        onEventClick = actions.clock.onEventClick,
-        onCalendarLongPress = { actions.clock.onAdjustModeChange(HomeMenuMode.WIDGET_MENU) },
-        onPanelLongPress = { actions.clock.onAdjustModeChange(HomeMenuMode.WIDGET_MENU) },
-        launcherFontOption = clock.launcherFontOption,
-        nextAlarmMillis = state.calendar.nextAlarmMillis,
-        batteryPercent = state.calendar.batteryPercent,
-        isCharging = state.calendar.isCharging,
-        weather = rememberClockWeatherAccessory(state.calendar.weather, actions.clock.onWeatherClick),
-        extraAccessories = rememberClockExtraAccessories(state.calendar.extras, actions.clock.onWaterClick),
-        clockWidgetAppWidgetId = widget?.appWidgetId,
-        clockWidgetOrphaned = widget?.isOrphaned == true,
-        onClockWidgetRemove = callbacks.onRemove,
-        createClockWidgetHostView = actions.widget.createHostView,
-        clockWidgetWidthDp = widgetSize?.let { with(frame.density) { it.x.toDp() } } ?: widget?.widthDp,
-        clockWidgetHeightDp = widgetSize?.let { with(frame.density) { it.y.toDp() } } ?: widget?.heightDp,
-        // The saved size, not the live drag: it only changes once a commit round-trips through Room, and the real provider push must not track every drag frame.
-        clockWidgetCommittedWidthDp = widget?.widthDp,
-        clockWidgetCommittedHeightDp = widget?.heightDp,
-        nativeWidget = widget?.nativeType?.let { NativeWidgetPage(it, state.nativeWidgets, nativeWidgetActions(actions), NativeWidgetRef.Home(widget.itemId)) },
-        onClockWidgetSizeChange = actions.widget.onSizeChange,
-        onClockWidgetLongPress = callbacks.onLongPress,
-        onClockWidgetNestedScrollStart = callbacks.onNestedScrollStart,
-        onClockWidgetLeftoverScroll = callbacks.onLeftoverScroll,
-        onClockWidgetNestedScrollStop = callbacks.onNestedScrollStop,
-        onClockWidgetLeftoverFling = callbacks.onLeftoverFling,
-    )
+    // A widget page has no glass panel of its own.
+    OnHomeWallpaper(frame, if (widget == null) clock.glass else GlassStyle.OFF) { area ->
+        // Facet's own widgets draw with the theme's colours, so the wallpaper takes the theme's place for them.
+        val dark = LocalWallpaperContentDark.current.takeIf { widget?.nativeType != null } ?: LocalIsDarkTheme.current
+        CompositionLocalProvider(LocalIsDarkTheme provides dark) {
+            ClockBlock(
+                modifier = Modifier.pageShift(frame, page.index),
+                clockContentModifier = if (visible) clockTapModifier(actions.clock) else Modifier,
+                clockBoxModifier = area.then(if (visible) {
+                    Modifier.onGloballyPositioned {
+                        layout.clockBoxSize = it.size
+                        // Without the page swipe's own shift, or the room left of the box would shrink a hosted widget as the page slides.
+                        layout.clockBoxOriginInRoot = it.positionInRoot() - Offset(pageShiftPx(frame, page.index), 0f)
+                    }
+                } else {
+                    Modifier
+                }),
+                use24HourTime = clock.use24HourTime,
+                templateId = clock.templateId,
+                fontOption = clock.fontOption,
+                colorOption = clock.colorOption,
+                accentColorOption = clock.accentColorOption,
+                showMeridiem = clock.showMeridiem,
+                dateStyle = clock.dateStyle,
+                glass = clock.glass,
+                clockAlignment = page.alignment,
+                clockScale = frame.geometry.effectiveScale,
+                clockScaleOriginY = scaleOriginY,
+                scaledFootprint = scaledFootprint,
+                clockBoxSize = boxSize,
+                events = state.calendar.events,
+                calendarColors = state.calendar.colors,
+                calendarDisplay = state.calendar.display,
+                homeAppsFontWeight = state.list.look.labelFontWeightOption,
+                appLabelColorOption = state.list.look.labelColorOption,
+                onEventClick = actions.clock.onEventClick,
+                onCalendarLongPress = { actions.clock.onAdjustModeChange(HomeMenuMode.WIDGET_MENU) },
+                onPanelLongPress = { actions.clock.onAdjustModeChange(HomeMenuMode.WIDGET_MENU) },
+                launcherFontOption = clock.launcherFontOption,
+                nextAlarmMillis = state.calendar.nextAlarmMillis,
+                batteryPercent = state.calendar.batteryPercent,
+                isCharging = state.calendar.isCharging,
+                weather = rememberClockWeatherAccessory(state.calendar.weather, actions.clock.onWeatherClick),
+                extraAccessories = rememberClockExtraAccessories(state.calendar.extras, actions.clock.onWaterClick),
+                clockWidgetAppWidgetId = widget?.appWidgetId,
+                clockWidgetOrphaned = widget?.isOrphaned == true,
+                onClockWidgetRemove = callbacks.onRemove,
+                createClockWidgetHostView = actions.widget.createHostView,
+                clockWidgetWidthDp = widgetSize?.let { with(frame.density) { it.x.toDp() } } ?: widget?.widthDp,
+                clockWidgetHeightDp = widgetSize?.let { with(frame.density) { it.y.toDp() } } ?: widget?.heightDp,
+                // The saved size, not the live drag: it only changes once a commit round-trips through Room, and the real provider push must not track every drag frame.
+                clockWidgetCommittedWidthDp = widget?.widthDp,
+                clockWidgetCommittedHeightDp = widget?.heightDp,
+                nativeWidget = widget?.nativeType?.let { NativeWidgetPage(it, state.nativeWidgets, nativeWidgetActions(actions), NativeWidgetRef.Home(widget.itemId)) },
+                onClockWidgetSizeChange = actions.widget.onSizeChange,
+                onClockWidgetLongPress = callbacks.onLongPress,
+                onClockWidgetNestedScrollStart = callbacks.onNestedScrollStart,
+                onClockWidgetLeftoverScroll = callbacks.onLeftoverScroll,
+                onClockWidgetNestedScrollStop = callbacks.onNestedScrollStop,
+                onClockWidgetLeftoverFling = callbacks.onLeftoverFling,
+            )
+        }
+    }
 }
 
 /** What a widget page does with touches: only the visible page acts, the incoming one is for looking at. */
@@ -317,6 +327,7 @@ private fun pageShiftPx(frame: HomeFrame, pageIndex: Int): Float {
 @Composable
 internal fun HomeMediaSlot(frame: HomeFrame, player: MediaPlayerState, modifier: Modifier = Modifier) {
     val media = frame.actions.media
+    OnHomeWallpaper(frame, frame.state.media.glass) { area ->
     MediaPlayerRow(
         state = player,
         showSkipButtons = frame.state.media.showSkipButtons,
@@ -324,11 +335,12 @@ internal fun HomeMediaSlot(frame: HomeFrame, player: MediaPlayerState, modifier:
         onPlayPause = media.onPlayPause,
         onNext = media.onNext,
         onOpen = media.onOpen,
-        labelColor = frame.itemStyle.labelColor,
+        labelColor = frame.areaItemStyle().labelColor,
         labelFontWeight = frame.itemStyle.labelFontWeight,
         glass = frame.state.media.glass,
-        modifier = modifier,
+        modifier = modifier.then(area),
     )
+    }
 }
 
 /**
@@ -341,10 +353,12 @@ internal fun HomeAppListRegion(frame: HomeFrame, maxHeight: Dp, modifier: Modifi
     val scrollState = rememberScrollState()
     var viewport by remember { mutableStateOf(Rect.Zero) }
     val autoScroll = remember(scrollState) { ListAutoScroll(scrollState) { viewport } }
+    OnHomeWallpaper(frame, frame.state.list.glass) { area ->
     Column(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(max = maxHeight)
+            .then(area)
             .onGloballyPositioned {
                 layout.appListSize = it.size
                 layout.appListOriginInRoot = it.positionInRoot()
@@ -368,6 +382,7 @@ internal fun HomeAppListRegion(frame: HomeFrame, maxHeight: Dp, modifier: Modifi
             }
         }
     }
+    }
 }
 
 @Composable
@@ -377,9 +392,11 @@ private fun HomeAppListBody(frame: HomeFrame, maxHeight: Dp) {
     val rowPadding = if (compact) HOME_APP_ROW_COMPACT_VERTICAL_PADDING else HOME_APP_ROW_REGULAR_VERTICAL_PADDING
     val rowIconSize = AppIconSize.scaled(if (compact) AppIconSize.COMPACT else AppIconSize.ICON)
     val position = list.alignment.rowPosition
+    val style = frame.areaItemStyle()
+    val content = remember(frame.listContent, style) { HomeAppListContent(list.items, style, list.glass) }
     when (list.layout) {
         AppListLayout.TWO_COLUMN -> HomeAppTwoColumnList(
-            content = frame.listContent,
+            content = content,
             actions = frame.actions.item,
             columnAlignment = list.alignment.columnAlignment,
             appRowPresentation = list.rowPresentation,
@@ -390,7 +407,7 @@ private fun HomeAppListBody(frame: HomeFrame, maxHeight: Dp) {
                 ?.let { reorder -> { ordered: List<PlacedItem> -> reorder(PlacementList.FAVORITES, ordered) } },
         )
         AppListLayout.GRID -> HomeAppGrid(
-            content = frame.listContent,
+            content = content,
             actions = frame.actions.item,
             columns = gridColumns(frame),
             displayMode = list.gridDisplayMode,
@@ -403,7 +420,7 @@ private fun HomeAppListBody(frame: HomeFrame, maxHeight: Dp) {
             availableHeight = maxHeight,
         )
         AppListLayout.SINGLE_COLUMN -> HomeAppListColumn(
-            content = frame.listContent,
+            content = content,
             actions = frame.actions.item,
             position = position,
             appRowPresentation = list.rowPresentation,
@@ -440,7 +457,13 @@ internal fun HomeDockItems(frame: HomeFrame, displayMode: DockDisplayMode) {
         onReorder = { ordered -> onReorder?.invoke(PlacementList.DOCK, ordered) },
     ) { shown ->
         shown.forEach { item ->
-            key(item.stableKey()) { DockIcon(item = item, displayMode = displayMode, actions = frame.actions.item, style = frame.itemStyle) }
+            key(item.stableKey()) {
+                OnHomeWallpaper(frame, frame.state.dock.glass) { area ->
+                    Box(area, propagateMinConstraints = true) {
+                        DockIcon(item = item, displayMode = displayMode, actions = frame.actions.item, style = frame.areaItemStyle())
+                    }
+                }
+            }
         }
     }
 }
@@ -451,11 +474,11 @@ private fun UsageListHint(modifier: Modifier = Modifier) {
     Text(
         text = stringResource(R.string.home_usage_list_empty),
         style = MaterialTheme.typography.bodyMedium,
-        color = Muted,
+        color = AutomaticMuted,
         modifier = modifier
             .fillMaxWidth()
             .testTag(homeTag("home_usage_list_hint"))
-            .dashedBorder(color = Ink.copy(alpha = 0.16f), cornerRadius = 10.dp)
+            .dashedBorder(color = AutomaticInk.copy(alpha = 0.16f), cornerRadius = 10.dp)
             .padding(horizontal = 13.dp, vertical = 11.dp),
     )
 }

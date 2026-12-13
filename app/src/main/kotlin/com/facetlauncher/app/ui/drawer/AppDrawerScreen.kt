@@ -120,9 +120,12 @@ import com.facetlauncher.app.domain.RecentlyChangedAppsUseCase
 import com.facetlauncher.app.domain.RecentlyInstalledAppsUseCase
 import com.facetlauncher.app.domain.GroupedItems
 import com.facetlauncher.app.ui.components.AppContextMenu
+import com.facetlauncher.app.ui.components.BackdropEdge
+import com.facetlauncher.app.ui.components.OnWallpaper
 import com.facetlauncher.app.ui.components.GroupChoice
 import com.facetlauncher.app.data.model.DrawerGroup
 import com.facetlauncher.app.ui.components.AppIcon
+import com.facetlauncher.app.ui.components.HiddenAppBadge
 import com.facetlauncher.app.ui.components.AppIconSize
 import com.facetlauncher.app.ui.components.AppMenuNotifications
 import com.facetlauncher.app.ui.components.BlockHomeSwipesWhileShown
@@ -230,6 +233,7 @@ fun AppDrawerScreen(
         recentlyInstalledPosition = appearance.recentlyInstalledPosition,
         listUseCases = listUseCases,
         searchSignals = searchSources.searchSignals,
+        hiddenApps = searchSources.hiddenApps,
     )
     val focusManager = LocalFocusManager.current
     val connectionsSheet = rememberConnectionsSheet(searchSources.onRequestConnections, isDrawerOpen)
@@ -397,18 +401,20 @@ private fun DrawerGroupPage(
 @Composable
 private fun DrawerGroupBar(categories: DrawerCategories, onReorder: (List<Long>) -> Unit) {
     if (categories.tabs.isEmpty()) return
-    DrawerCategoryTabBar(
-        tabs = categories.tabs,
-        selected = categories.selected,
-        onSelect = categories.onSelect,
-        onScrubbingChange = categories.onScrubbingChange,
-        onReorder = { ids ->
-            // Pinned, or an untouched selection (the first tab) would pass to whichever group is moved there.
-            categories.selected?.let(categories.onSelect)
-            onReorder(ids)
-        },
-        modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 20.dp),
-    )
+    OnWallpaper(BackdropEdge.BOTTOM) {
+        DrawerCategoryTabBar(
+            tabs = categories.tabs,
+            selected = categories.selected,
+            onSelect = categories.onSelect,
+            onScrubbingChange = categories.onScrubbingChange,
+            onReorder = { ids ->
+                // Pinned, or an untouched selection (the first tab) would pass to whichever group is moved there.
+                categories.selected?.let(categories.onSelect)
+                onReorder(ids)
+            },
+            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 20.dp),
+        )
+    }
 }
 
 /** How long a sliding finger has to stay on a group before its apps are shown. */
@@ -1425,9 +1431,12 @@ private fun DrawerAppRow(
                     contentDescription = null,
                     isWorkApp = app.profile == AppProfile.WORK,
                     isOtherProfileApp = app.profile == AppProfile.OTHER,
+                    isHiddenApp = app.isHiddenResult,
                 )
             }
             Text(text = app.label, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = labelFontWeight), color = DrawerAppTextColor)
+            // With icons off there is no corner for the mark.
+            if (app.isHiddenResult && !appearance.showIcons) HiddenAppBadge(size = 16.dp)
             if (badgeCount != null && badgeCount > 0) NotificationBadge(count = badgeCount, style = appearance.notificationBadgeStyle)
         }
         AppContextMenu(
@@ -1600,6 +1609,7 @@ private fun DrawerGridTile(
             badgeStyle = appearance.notificationBadgeStyle,
             isWorkApp = app.profile == AppProfile.WORK,
             isOtherProfileApp = app.profile == AppProfile.OTHER,
+            isHiddenApp = app.isHiddenResult,
         )
         if (appearance.showLabels) {
             Spacer(modifier = Modifier.height(7.dp))

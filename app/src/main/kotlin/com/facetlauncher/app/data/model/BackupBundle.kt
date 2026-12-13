@@ -177,6 +177,7 @@ data class BackupSettings(
      */
     val recentlyInstalledPosition: String = RecentlyInstalledPosition.SHOW_FIRST.name,
     val searchSettingsEnabled: Boolean = false,
+    val searchHiddenAppsEnabled: Boolean = false,
     val clockAccentColorOption: String = ClockColorOption.ACCENT_PRIMARY.name,
     val clockDateStyle: String = ClockDateStyle.FULL.name,
     /** The clock accessories and weather options, all defaulted. The chosen city is saved; the current location never is. */

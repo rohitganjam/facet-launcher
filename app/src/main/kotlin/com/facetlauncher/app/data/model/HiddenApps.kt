@@ -4,6 +4,10 @@ package com.facetlauncher.app.data.model
 
 fun List<AppInfo>.withoutHidden(hidden: Set<String>): List<AppInfo> = if (hidden.isEmpty()) this else filterNot { it.vaultKey in hidden }
 
+/** The hidden apps, marked, for search to look through as well. */
+fun List<AppInfo>.hiddenForSearch(hidden: Set<String>): List<AppInfo> =
+    if (hidden.isEmpty()) emptyList() else filter { it.vaultKey in hidden }.map { it.copy(isHiddenResult = true) }
+
 fun List<Folder>.foldersWithoutHidden(hidden: Set<String>): List<Folder> =
     if (hidden.isEmpty()) this else map { it.copy(apps = it.apps.withoutHidden(hidden)) }
 

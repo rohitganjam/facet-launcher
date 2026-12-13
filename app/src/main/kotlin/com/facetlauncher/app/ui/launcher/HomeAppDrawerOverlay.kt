@@ -96,6 +96,7 @@ internal data class HomeDrawerState(
     val usageSuggestions: UsageSuggestions = UsageSuggestions(),
     val groups: ImmutableList<DrawerGroup> = persistentListOf(),
     val groupAssignments: ImmutableMap<String, GroupAssignment> = persistentMapOf(),
+    val hiddenSearchApps: ImmutableList<AppInfo> = persistentListOf(),
 )
 
 /** What the drawer asks of its view model, beyond the item actions it shares with Home. */
@@ -289,6 +290,7 @@ private fun HomeDrawerScreen(
             focusRequest = searchFocusRequest,
         ),
         searchSources = DrawerSearchSources(
+            hiddenApps = state.hiddenSearchApps,
             contacts = state.contacts,
             onRequestConnections = actions.onRequestConnections,
             showContactsPermissionPrompt = state.showContactsPermissionPrompt,

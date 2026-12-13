@@ -13,7 +13,7 @@ Room `hidden_apps` (`facetId`, `packageName`, `userId`; all three the primary ke
 | Surface | Where it filters |
 |---|---|
 | Home dock, Favorites, Recents, Most used | `ObserveHomeScreenStateUseCase`. Recents and Most used exclude them before the count limit |
-| Drawer, its search and search suggestions | `HomeDrawerRoute` (apps and folders) and `DrawerViewModel.hiddenKeys` |
+| Drawer, its search and search suggestions | `HomeDrawerRoute` (apps and folders) and `DrawerViewModel.hiddenKeys`. Typed search finds them again when "Search hidden apps" is on ([12](12-flow-drawer-search-and-app-actions.md)); App Vault apps are dropped earlier, by `AppRepository`, so never |
 | Folders on Home and in the drawer | the same helpers; an emptied folder stays |
 | Facet carousel cards | `ObserveFacetPreviewsUseCase` |
 | Settings screens and their previews | `ObservePlacedItemsUseCase.shownItems` |

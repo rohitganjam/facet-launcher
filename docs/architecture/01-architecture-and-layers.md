@@ -178,3 +178,4 @@ fine) rather than via Hilt test modules — see [06-testing.md](06-testing.md).
 `FacetNavHost` owns 34 string-route destinations (`FacetDestinations`); `Home ⇄ Drawer` is *not* a
 nav transition — `HomeDrawerRoute` handles it as a follow-finger gesture inside the `HOME`
 destination, while `Hub`/`Facets`/settings screens are ordinary destinations.
+Screens slide sideways. The one exception is launcher and facet settings opened from Home (its menu, the drawer's sheet, Switch Facets), which rise from the bottom over a still Home and drop back the same way (`RisingSettingsTransitions`). Home is composed under the graph rather than in it (`KeptHome`), and stays composed, unplaced, under a screen that rose from it (and any opened on top of that one): rebuilding it on return took longer than the slide, which was then never drawn.

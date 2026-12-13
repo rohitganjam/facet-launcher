@@ -25,7 +25,7 @@
     <string name="clock_font_launcher_default">Police par défaut du launcher</string>
 
     <!-- ClockColorOption -->
-    <string name="clock_color_theme">Suivre le thème</string>
+    <string name="clock_color_theme">Automatique</string>
     <string name="clock_color_light">Clair</string>
     <string name="clock_color_dark">Sombre</string>
     <string name="clock_color_accent_primary">Accent principal</string>
@@ -1559,6 +1559,10 @@
     <string name="drawer_group_move_left">Déplacer vers la gauche</string>
     <string name="drawer_group_move_right">Déplacer vers la droite</string>
     <string name="search_screen_title">Recherche</string>
+    <string name="search_settings_row">Réglages de recherche</string>
+    <string name="search_hidden_apps_title">Chercher les applis masquées</string>
+    <string name="search_hidden_apps_subtitle">Afficher les applis masquées quand vous les cherchez</string>
+    <string name="search_hidden_app_badge">Appli masquée</string>
     <string name="drawer_search_options">Options de recherche</string>
     <string name="search_summary_contacts_and_settings">Contacts, paramètres de l\'appareil</string>
     <string name="search_summary_contacts">Contacts</string>
