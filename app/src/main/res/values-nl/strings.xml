@@ -929,7 +929,7 @@
     <string name="widget_sheet_activity_settings_subtitle">Uiterlijk</string>
     <string name="native_widget_background">Achtergrond</string>
     <string name="native_widget_text">Tekst</string>
-    <string name="widget_text_auto">Thema volgen</string>
+    <string name="widget_text_auto">Automatisch</string>
     <string name="widget_text_light">Lichte tekst</string>
     <string name="widget_text_dark">Donkere tekst</string>
     <string name="hub_grid_configure_widget">Widget configureren</string>

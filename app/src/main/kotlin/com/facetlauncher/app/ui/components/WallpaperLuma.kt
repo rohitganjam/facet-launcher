@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -15,19 +16,24 @@ import kotlinx.coroutines.withContext
 
 /** The brightness of the sharp wallpaper copy on a coarse grid, to judge what sits behind any part of the screen. */
 @Immutable
-class WallpaperLuma(private val width: Int, private val height: Int, private val values: FloatArray) {
+class WallpaperLuma private constructor(private val width: Int, private val height: Int, private val pixels: IntArray) {
+    private val values = FloatArray(pixels.size) { Color(pixels[it]).luminance() }
 
     /**
      * Whether light content reads better over the given part of the screen, in fractions of its size. A part wholly off to one side (a page
-     * waiting to slide in) is judged across the full width; `null` when it is off the top or bottom.
+     * waiting to slide in) is judged across the full width; `null` when it is off the top or bottom. A [tint] is the panel between the
+     * content and the wallpaper.
      */
-    fun isDark(left: Float, top: Float, right: Float, bottom: Float): Boolean? {
+    fun isDark(left: Float, top: Float, right: Float, bottom: Float, tint: GlassTint? = null): Boolean? {
         if (bottom <= 0f || top >= 1f) return null
         val onScreen = right > 0f && left < 1f
         val columns = cells(if (onScreen) left else 0f, if (onScreen) right else 1f, width)
         val rows = cells(top, bottom, height)
         var total = 0f
-        for (y in rows) for (x in columns) total += values[y * width + x]
+        for (y in rows) for (x in columns) {
+            val index = y * width + x
+            total += if (tint == null) values[index] else tint.luminanceOver(Color(pixels[index]))
+        }
         return lightContentReadsBetter(total / (rows.count() * columns.count()))
     }
 
@@ -36,10 +42,18 @@ class WallpaperLuma(private val width: Int, private val height: Int, private val
         return first..(ceil(to * count).toInt() - 1).coerceIn(first, count - 1)
     }
 
+    private fun GlassTint.luminanceOver(behind: Color): Float {
+        fun lifted(channel: Float) = (channel + brightness).coerceIn(0f, 1f)
+        return wash.compositeOver(Color(lifted(behind.red), lifted(behind.green), lifted(behind.blue))).luminance()
+    }
+
     companion object {
-        fun of(pixels: IntArray, width: Int, height: Int) = WallpaperLuma(width, height, FloatArray(pixels.size) { Color(pixels[it]).luminance() })
+        fun of(pixels: IntArray, width: Int, height: Int) = WallpaperLuma(width, height, pixels.copyOf())
     }
 }
+
+/** The brightness grid of the frosted picture a full-screen panel draws, its wash included; `null` outside one. */
+val LocalFrostLuma = staticCompositionLocalOf<WallpaperLuma?> { null }
 
 /** `null` where there is no usable wallpaper copy. */
 val LocalWallpaperLuma = staticCompositionLocalOf<WallpaperLuma?> { null }

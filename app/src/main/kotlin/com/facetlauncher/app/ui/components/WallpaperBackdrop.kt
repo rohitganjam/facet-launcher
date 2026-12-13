@@ -79,15 +79,17 @@ private fun rememberWallpaperFrost(copy: Bitmap?): WallpaperFrost? {
         value = copy?.let { WallpaperFrost(light = null, dark = null) }
         value = copy?.let {
             withContext(Dispatchers.Default) {
-                fun frosted(dark: Boolean): Pair<ImageBitmap, BackdropTones> {
+                fun frosted(dark: Boolean): Triple<ImageBitmap, BackdropTones, WallpaperLuma> {
                     val spec = frostSpec(dark)
                     val picture = frostedCopy(it, spec.blurDp * density, spec.brightness, spec.saturation)
                     val pixels = IntArray(picture.width * picture.height).also { out -> picture.getPixels(out, 0, picture.width, 0, 0, picture.width, picture.height) }
-                    return picture.asImageBitmap() to backdropTones(pixels, picture.width, picture.height, spec.washColor, spec.washTop, spec.washBottom)
+                    val tones = backdropTones(pixels, picture.width, picture.height, spec.washColor, spec.washTop, spec.washBottom)
+                    val luma = washedLuma(pixels, picture.width, picture.height, spec.washColor, spec.washTop, spec.washBottom)
+                    return Triple(picture.asImageBitmap(), tones, luma)
                 }
-                val (light, lightTones) = frosted(false)
-                val (dark, darkTones) = frosted(true)
-                WallpaperFrost(light, dark, lightTones, darkTones)
+                val (light, lightTones, lightLuma) = frosted(false)
+                val (dark, darkTones, darkLuma) = frosted(true)
+                WallpaperFrost(light, dark, lightTones, darkTones, lightLuma, darkLuma)
             }
         }
     }.value

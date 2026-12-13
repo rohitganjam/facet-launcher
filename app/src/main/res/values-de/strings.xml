@@ -944,7 +944,7 @@
     <string name="widget_sheet_activity_settings_subtitle">Wie es aussieht</string>
     <string name="native_widget_background">Hintergrund</string>
     <string name="native_widget_text">Text</string>
-    <string name="widget_text_auto">Wie das Design</string>
+    <string name="widget_text_auto">Automatisch</string>
     <string name="widget_text_light">Heller Text</string>
     <string name="widget_text_dark">Dunkler Text</string>
     <string name="hub_grid_configure_widget">Widget konfigurieren</string>

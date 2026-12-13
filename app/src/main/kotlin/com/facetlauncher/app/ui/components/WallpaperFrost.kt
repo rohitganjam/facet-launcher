@@ -12,7 +12,16 @@ import kotlin.math.roundToInt
  * of blurring the copy again on every frame. A picture is `null` while it is being made, and the panels use their theme tint until then.
  */
 @Immutable
-class WallpaperFrost(val light: ImageBitmap?, val dark: ImageBitmap?, val lightTones: BackdropTones? = null, val darkTones: BackdropTones? = null)
+class WallpaperFrost(
+    val light: ImageBitmap?,
+    val dark: ImageBitmap?,
+    val lightTones: BackdropTones? = null,
+    val darkTones: BackdropTones? = null,
+    val lightLuma: WallpaperLuma? = null,
+    val darkLuma: WallpaperLuma? = null,
+) {
+    fun luma(dark: Boolean): WallpaperLuma? = if (dark) darkLuma else lightLuma
+}
 
 /** `null` where there is no usable wallpaper copy; see [WallpaperBackdropHost]. */
 val LocalWallpaperFrost = staticCompositionLocalOf<WallpaperFrost?> { null }

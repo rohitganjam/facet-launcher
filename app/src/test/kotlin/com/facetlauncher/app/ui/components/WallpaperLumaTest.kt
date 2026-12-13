@@ -2,6 +2,7 @@ package com.facetlauncher.app.ui.components
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.facetlauncher.app.data.model.GlassStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -31,5 +32,33 @@ class WallpaperLumaTest {
     @Test
     fun `an area off the screen has no answer`() {
         assertNull(luma.isDark(left = 0f, top = 1.2f, right = 1f, bottom = 1.4f))
+    }
+
+    private fun flat(color: Color) = WallpaperLuma.of(IntArray(size * size) { color.toArgb() }, size, size)
+
+    private fun WallpaperLuma.behind(style: GlassStyle) = isDark(0f, 0f, 1f, 1f, glassTint(style, Color(0xFF3366CC), Color.White))
+
+    @Test
+    fun `dark panels turn the content light over a bright wallpaper`() {
+        val sky = flat(Color(0xFF9CA4B0))
+        assertEquals(false, sky.behind(GlassStyle.OFF))
+        listOf(GlassStyle.DARK_FROST, GlassStyle.DIM, GlassStyle.DARK_GLASS, GlassStyle.SOLID_DARK).forEach { assertEquals(it.name, true, sky.behind(it)) }
+    }
+
+    @Test
+    fun `light panels turn the content dark over a dim wallpaper`() {
+        val dusk = flat(Color(0xFF5A6070))
+        assertEquals(true, dusk.behind(GlassStyle.OFF))
+        listOf(GlassStyle.BRIGHT, GlassStyle.SOLID_LIGHT, GlassStyle.THEME).forEach { assertEquals(it.name, false, dusk.behind(it)) }
+    }
+
+    @Test
+    fun `a panel does not hide a very dark or very bright wallpaper`() {
+        val night = flat(Color(0xFF101828))
+        val snow = flat(Color(0xFFF2EEE6))
+        listOf(GlassStyle.FROST, GlassStyle.CLEAR_GLASS, GlassStyle.ACCENT).forEach {
+            assertEquals(it.name, true, night.behind(it))
+            assertEquals(it.name, false, snow.behind(it))
+        }
     }
 }

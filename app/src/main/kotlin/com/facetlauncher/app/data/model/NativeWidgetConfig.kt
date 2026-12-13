@@ -27,7 +27,7 @@ data class NativeWidgetConfig(
     val clock: ClockWidgetConfig? = null,
     /** The panel behind the widget; `null` is the default, [DEFAULT_GLASS]. */
     val glass: GlassStyle? = null,
-    /** Which text colours the widget uses; `null` follows the launcher's theme, like [WidgetTextTheme.AUTO]. */
+    /** Which text colours the widget uses; `null` is [WidgetTextTheme.AUTO]. */
     val textTheme: WidgetTextTheme? = null,
     /** Now playing: the app a tap opens while nothing is playing; `null` is none. */
     val mediaPlayer: MediaPlayerChoice? = null,

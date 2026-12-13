@@ -7,6 +7,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import com.facetlauncher.app.ui.theme.DarkContent
 import com.facetlauncher.app.ui.theme.LightContent
 import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
@@ -56,6 +57,18 @@ internal fun backdropTones(pixels: IntArray, width: Int, height: Int, wash: Colo
         return lightContentReadsBetter(total / count)
     }
     return BackdropTones(topIsDark = isDark(TOP_BAND), middleIsDark = isDark(MIDDLE_BAND), bottomIsDark = isDark(BOTTOM_BAND))
+}
+
+/** The brightness grid of a [width] by [height] frosted picture once [wash] is laid over it, as [backdropTones] sees it. */
+internal fun washedLuma(pixels: IntArray, width: Int, height: Int, wash: Color, topAlpha: Float, bottomAlpha: Float): WallpaperLuma {
+    val columns = (width / SAMPLE_STEP).coerceAtLeast(1)
+    val rows = (height / SAMPLE_STEP).coerceAtLeast(1)
+    val washed = IntArray(columns * rows) {
+        val x = (it % columns) * width / columns
+        val y = (it / columns) * height / rows
+        wash.copy(alpha = topAlpha + (bottomAlpha - topAlpha) * y / height).compositeOver(Color(pixels[y * width + x])).toArgb()
+    }
+    return WallpaperLuma.of(washed, columns, rows)
 }
 
 /** WCAG contrast against a background of [luminance]. */

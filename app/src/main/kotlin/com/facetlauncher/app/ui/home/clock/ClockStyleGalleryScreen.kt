@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.home.clock
 
+import com.facetlauncher.app.ui.theme.LocalWallpaperContentDark
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -83,6 +85,7 @@ import com.facetlauncher.app.data.model.ClockDateStyle
 import com.facetlauncher.app.data.model.ClockFontOption
 import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.GlassStyle
+import com.facetlauncher.app.ui.components.rememberAreaTone
 import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
 import com.facetlauncher.app.ui.components.GlassBackgroundRow
@@ -493,7 +496,8 @@ private fun ClockTemplateCard(
 ) {
     val selected = id == uiState.templateId
     val shape = MaterialTheme.shapes.medium
-    val textColor = uiState.colorOption.resolve()
+    // The card shows the wallpaper through, so the clock in it takes its colours as Home would.
+    val tone = rememberAreaTone(uiState.glass)
     Column(
         modifier = Modifier
             // Not in the measuring copy, which is never placed.
@@ -520,23 +524,30 @@ private fun ClockTemplateCard(
             )
             if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.clock_style_applied), tint = Accent)
         }
-        TemplatePreview(uiState.glass, maxWidth = cardMaxWidth - TemplateCardPadding * 2, tagged = tagged) { ClockDisplay(
-            templateId = id,
-            fontOption = uiState.fontOption,
-            now = sample.now,
-            use24HourTime = uiState.use24HourTime,
-            showMeridiem = uiState.showMeridiem,
-            textColor = textColor,
-            mutedTextColor = textColor,
-            accentColor = uiState.accentColorOption.resolve(),
-            dateStyle = uiState.dateStyle,
-            launcherFontOption = uiState.launcherFontOption,
-            clockAlignment = ClockAlignment.LEFT,
-            nextAlarmMillis = sample.nextAlarmMillis,
-            batteryPercent = SAMPLE_BATTERY_PERCENT,
-            isCharging = false,
-            weather = sample.weather,
-        ) }
+        CompositionLocalProvider(LocalWallpaperContentDark provides tone.dark) {
+            Box(modifier = tone.modifier) {
+                TemplatePreview(uiState.glass, maxWidth = cardMaxWidth - TemplateCardPadding * 2, tagged = tagged) {
+                    val textColor = uiState.colorOption.resolve()
+                    ClockDisplay(
+                        templateId = id,
+                        fontOption = uiState.fontOption,
+                        now = sample.now,
+                        use24HourTime = uiState.use24HourTime,
+                        showMeridiem = uiState.showMeridiem,
+                        textColor = textColor,
+                        mutedTextColor = textColor,
+                        accentColor = uiState.accentColorOption.resolve(),
+                        dateStyle = uiState.dateStyle,
+                        launcherFontOption = uiState.launcherFontOption,
+                        clockAlignment = ClockAlignment.LEFT,
+                        nextAlarmMillis = sample.nextAlarmMillis,
+                        batteryPercent = SAMPLE_BATTERY_PERCENT,
+                        isCharging = false,
+                        weather = sample.weather,
+                    )
+                }
+            }
+        }
     }
 }
 
