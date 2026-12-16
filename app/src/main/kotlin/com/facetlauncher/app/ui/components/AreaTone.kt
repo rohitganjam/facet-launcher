@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -22,14 +23,17 @@ internal fun rememberAreaTone(
     glass: GlassStyle,
     rootKey: Any? = null,
     luma: WallpaperLuma? = LocalWallpaperLuma.current,
+    /** Judge this part of the window (fractions) instead of where the area sits, as a preview of what Home will show. */
+    fixedArea: Rect? = null,
     rootOf: (LayoutCoordinates) -> LayoutCoordinates? = { it.findRootCoordinates() },
 ): AreaTone {
     val latestRootOf by rememberUpdatedState(rootOf)
     val tint = glassTint(glass)
     // The same coordinates object comes back after a move, so every report has to count as a change.
     var placed by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
-    val dark by remember(luma, tint, rootKey) {
+    val dark by remember(luma, tint, rootKey, fixedArea) {
         derivedStateOf {
+            if (fixedArea != null) return@derivedStateOf luma?.isDark(fixedArea.left, fixedArea.top, fixedArea.right, fixedArea.bottom, tint)
             val area = placed?.takeIf { it.isAttached }
             // The wallpaper copy covers this root, so the area is judged by where it sits in it.
             val root = area?.let(latestRootOf)?.takeIf { it.isAttached }

@@ -27,7 +27,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
@@ -71,6 +70,7 @@ import com.facetlauncher.app.R
 import com.facetlauncher.app.data.model.Facet
 import com.facetlauncher.app.data.model.HomeWallpaper
 import com.facetlauncher.app.data.model.ProReason
+import com.facetlauncher.app.ui.components.AppliedBadge
 import com.facetlauncher.app.ui.components.ConfirmDialog
 import com.facetlauncher.app.ui.components.ProPill
 import com.facetlauncher.app.ui.components.ScreenHeader
@@ -535,10 +535,9 @@ private fun FacetPreviewPage(
                 )
             }
             if (isActive) {
-                Icon(
-                    Icons.Default.Check,
+                AppliedBadge(
+                    ring = Surface,
                     contentDescription = stringResource(R.string.facet_carousel_active),
-                    tint = Accent,
                     modifier = Modifier.padding(start = 6.dp).testTag("facet_page_active_${facet.id}"),
                 )
             }

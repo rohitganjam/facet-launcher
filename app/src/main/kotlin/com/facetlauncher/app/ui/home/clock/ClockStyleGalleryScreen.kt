@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -85,7 +84,9 @@ import com.facetlauncher.app.data.model.ClockDateStyle
 import com.facetlauncher.app.data.model.ClockFontOption
 import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.GlassStyle
+import com.facetlauncher.app.ui.components.AppliedBadge
 import com.facetlauncher.app.ui.components.ProvideFrozenGlass
+import com.facetlauncher.app.ui.components.LocalHomeClockArea
 import com.facetlauncher.app.ui.components.rememberAreaTone
 import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
@@ -500,8 +501,8 @@ private fun ClockTemplateCard(
 ) {
     val selected = id == uiState.templateId
     val shape = MaterialTheme.shapes.medium
-    // The card shows the wallpaper through, so the clock in it takes its colours as Home would.
-    val tone = rememberAreaTone(uiState.glass)
+    // The clock takes its colours as Home would, from where Home's clock sits (else from this card).
+    val tone = rememberAreaTone(uiState.glass, fixedArea = LocalHomeClockArea.current?.bounds)
     Column(
         modifier = Modifier
             // Not in the measuring copy, which is never placed.
@@ -526,7 +527,7 @@ private fun ClockTemplateCard(
                 style = MaterialTheme.typography.titleSmall.copy(shadow = homeTextShadow()),
                 color = LightContent,
             )
-            if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.clock_style_applied), tint = Accent)
+            if (selected) AppliedBadge(ring = LightContent)
         }
         CompositionLocalProvider(LocalWallpaperContentDark provides tone.dark) {
             Box(modifier = tone.modifier) {

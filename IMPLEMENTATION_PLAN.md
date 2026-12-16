@@ -5215,3 +5215,5 @@ Phase 7, housekeeping:
 - [x] With drawer search open, the bar over the search sheet follows the theme and the other is judged through the scrim. Tests: `AppDrawerScreenTest`, `SystemBarsAppearanceTest`.
 - [x] A wallpaper changed while the launcher is in front rechecks the copy at once. Tests: `WallpaperBackdropViewModelTest`, `WallpaperBackdropHostTest`.
 - [x] The Clock Style cards draw one frosted picture of the wallpaper, built once, behind their panels instead of live glass, so the template row scrolls smoothly. Tests: `WallpaperFrostTest`, `ClockStyleGalleryScreenTest`.
+- [x] The clock style cards pick "Automatic" text from where Home's clock sits, so a card shows the colour Home will. Tests: `AreaToneTest`, `ClockStyleGalleryScreenTest`.
+- [x] The applied clock style and the applied facet in the carousel are marked with a filled accent disc and check (`AppliedBadge`), easier to spot than a bare check. Tests: `ClockStyleGalleryScreenTest`, `FacetCarouselScreenTest`.

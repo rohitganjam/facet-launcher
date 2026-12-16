@@ -25,6 +25,7 @@ Compose:
       - LocalWidgetContentDark
       - LocalFrostLuma
       - LocalFrozenGlass
+      - LocalHomeClockArea
       - LocalWallpaperCopy
       - LocalClockWidgetHost
       - LocalHomePressedEvent

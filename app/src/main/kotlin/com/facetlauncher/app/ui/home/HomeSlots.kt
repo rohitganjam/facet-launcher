@@ -21,6 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import com.facetlauncher.app.ui.components.AreaTone
+import com.facetlauncher.app.ui.components.HomeClockArea
+import com.facetlauncher.app.ui.components.LocalHomeClockArea
 import com.facetlauncher.app.ui.components.rememberAreaTone
 import com.facetlauncher.app.ui.components.LocalListAutoScroll
 import com.facetlauncher.app.ui.components.ListAutoScroll
@@ -50,6 +52,8 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
@@ -222,6 +226,7 @@ private fun ClockPageContent(frame: HomeFrame, page: ClockPageSpec, scaleOriginY
     val widgetSize = if (visible) frame.geometry.effectiveWidgetSizePx else widget?.let(frame::neighborWidgetSizePx)
     val callbacks = widgetPageCallbacks(actions, visible)
     val boxSize = if (visible) clockBoxSize(frame) else null
+    val homeClockArea = LocalHomeClockArea.current
     // A widget page has no glass panel of its own.
     val widgetTone = rememberWidgetTone(frame, widget)
     val blockGlass = if (widget == null) clock.glass else GlassStyle.OFF
@@ -235,7 +240,7 @@ private fun ClockPageContent(frame: HomeFrame, page: ClockPageSpec, scaleOriginY
                         layout.clockBoxSize = it.size
                         // Without the page swipe's own shift, or the room left of the box would shrink a hosted widget as the page slides.
                         layout.clockBoxOriginInRoot = it.positionInRoot() - Offset(pageShiftPx(frame, page.index), 0f)
-                    }
+                    }.reportsClockArea(homeClockArea) { pageShiftPx(frame, page.index) }
                 } else {
                     Modifier
                 }),
@@ -494,6 +499,19 @@ private fun UsageListHint(modifier: Modifier = Modifier) {
 
 /** Single-column rows share one width: the widest item's, but at least this fraction of the list's width, anchored by the row position. */
 private const val SINGLE_COLUMN_MIN_ROW_WIDTH_FRACTION = 0.5f
+
+/** Tells [held] where the clock sits as it is placed. */
+private fun Modifier.reportsClockArea(held: HomeClockArea?, shiftPx: () -> Float): Modifier =
+    if (held == null) this else onGloballyPositioned { held.bounds = clockAreaIn(it, shiftPx()) }
+
+/** [clock]'s box as fractions of the window, with the page swipe's shift taken out, for a preview to judge the same wallpaper. */
+private fun clockAreaIn(clock: LayoutCoordinates, shiftPx: Float): Rect? {
+    val root = clock.findRootCoordinates().size
+    if (root.width <= 0 || root.height <= 0) return null
+    val origin = clock.positionInRoot()
+    val left = origin.x - shiftPx
+    return Rect(left / root.width, origin.y / root.height, (left + clock.size.width) / root.width, (origin.y + clock.size.height) / root.height)
+}
 
 /** The box the user sized the clock to, live while it is dragged, else the saved one; `null` until the clock has been sized. */
 private fun clockBoxSize(frame: HomeFrame): DpSize? {

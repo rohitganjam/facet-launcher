@@ -64,6 +64,7 @@ fun WallpaperBackdropHost(copy: Bitmap?, modifier: Modifier = Modifier, content:
     val backdrop = rememberLayerBackdrop(onDraw = onDraw)
     val frost = rememberWallpaperFrost(copy.takeIf { usable })
     val luma = rememberWallpaperLuma(copy.takeIf { usable })
+    val homeClockArea = remember { HomeClockArea() }
     Box(modifier = modifier.fillMaxSize()) {
         if (usable && image != null) {
             Box(Modifier.fillMaxSize().layerBackdrop(backdrop))
@@ -73,6 +74,7 @@ fun WallpaperBackdropHost(copy: Bitmap?, modifier: Modifier = Modifier, content:
             LocalWallpaperCopy provides copy.takeIf { usable },
             LocalWallpaperFrost provides frost,
             LocalWallpaperLuma provides luma,
+            LocalHomeClockArea provides homeClockArea,
         ) { content() }
     }
 }
