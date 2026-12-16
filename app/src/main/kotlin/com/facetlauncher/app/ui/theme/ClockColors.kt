@@ -25,3 +25,7 @@ fun ClockColorOption.resolve(): Color = when (this) {
     ClockColorOption.ACCENT_PRIMARY -> accentTonalExtremes().let { (light, dark) -> if (LocalIsDarkTheme.current) dark else light }
     ClockColorOption.ACCENT_SECONDARY -> accentTonalExtremes().let { (light, dark) -> if (LocalIsDarkTheme.current) light else dark }
 }
+
+/** [resolve] for text on a fill the clock paints itself, which the wallpaper does not decide: "Automatic" follows the theme, every other choice is as picked. */
+@Composable
+fun ClockColorOption.resolveOnFill(): Color = if (this == ClockColorOption.THEME) Ink else resolve()

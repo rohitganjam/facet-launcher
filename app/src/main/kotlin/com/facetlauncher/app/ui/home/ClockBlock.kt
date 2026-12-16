@@ -48,6 +48,7 @@ import com.facetlauncher.app.ui.home.clock.ClockWeatherAccessory
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import com.facetlauncher.app.ui.theme.fontFamily
 import com.facetlauncher.app.ui.theme.resolve
+import com.facetlauncher.app.ui.theme.resolveOnFill
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -390,6 +391,8 @@ private fun ClockOrWidgetContent(
                 textColor = colorOption.resolve(),
                 // The date and accessory rows use the clock's own text color at full strength, not a faded tone.
                 mutedTextColor = colorOption.resolve(),
+                onFillTextColor = colorOption.resolveOnFill(),
+                onFillMutedTextColor = colorOption.resolveOnFill(),
                 accentColor = accentColorOption.resolve(),
                 dateStyle = dateStyle,
                 modifier = clockContentModifier,

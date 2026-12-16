@@ -31,6 +31,9 @@ internal data class ClockTemplateData(
     val isCharging: Boolean,
     /** Whether the weather accessory is shown (the item itself comes through [LocalClockWeather]). */
     val hasWeather: Boolean = false,
+    /** [textColor] for text on a fill the template paints itself, which the wallpaper does not decide. */
+    val onFillTextColor: Color = textColor,
+    val onFillMutedTextColor: Color = mutedTextColor,
 ) {
     /** Whether any of the alarm, battery and weather accessories is shown, so a template knows whether to lay out its accessory area at all. */
     val hasAccessories: Boolean get() = nextAlarmText != null || batteryPercent != null || hasWeather

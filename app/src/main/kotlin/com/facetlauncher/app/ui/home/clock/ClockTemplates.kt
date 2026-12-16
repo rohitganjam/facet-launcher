@@ -96,6 +96,9 @@ fun ClockDisplay(
     textColor: Color,
     mutedTextColor: Color,
     modifier: Modifier = Modifier,
+    /** [textColor] and [mutedTextColor] for text on a fill a template paints itself: "Automatic" follows the theme there, not the wallpaper. */
+    onFillTextColor: Color = textColor,
+    onFillMutedTextColor: Color = mutedTextColor,
     /** See [com.facetlauncher.app.data.model.LauncherSettings.clockAccentColorOption] — only templates where [com.facetlauncher.app.data.model.usesAccentColor] is true read this. */
     accentColor: Color = textColor,
     /** Millis since epoch of the system's next alarm, or `null` when none is set — see [com.facetlauncher.app.domain.ObserveClockAccessoriesUseCase]. */
@@ -122,6 +125,8 @@ fun ClockDisplay(
         family = fontOption.resolveFontFamily(launcherFontOption),
         textColor = textColor,
         mutedTextColor = mutedTextColor,
+        onFillTextColor = onFillTextColor,
+        onFillMutedTextColor = onFillMutedTextColor,
         horizontalAlignment = clockAlignment.resolve(),
         dateStyle = dateStyle,
         accentColor = accentColor,
@@ -1186,8 +1191,8 @@ private fun ClockTemplateData.ChipTemplate(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(accentColor)) {}
-                ClockGlyphText(now.format(timeFormatter(use24HourTime, locale)), textColor, 36.sp, family, fontWeight = FontWeight.Medium)
-                if (meridiem != null) MeridiemText(meridiem, family, mutedTextColor)
+                ClockGlyphText(now.format(timeFormatter(use24HourTime, locale)), onFillTextColor, 36.sp, family, fontWeight = FontWeight.Medium)
+                if (meridiem != null) MeridiemText(meridiem, family, onFillMutedTextColor)
             }
         }
         TemplateDateText(now.format(dateFormatter(locale, dateStyle)), family, mutedTextColor)
@@ -1195,7 +1200,7 @@ private fun ClockTemplateData.ChipTemplate(
             val pillModifier = Modifier.clip(CircleShape).background(SurfaceContainer, CircleShape).border(1.dp, Hairline, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp)
             OnSolidFill {
                 ClockAccessoryRow(
-                    nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                    nextAlarmText, batteryPercent, isCharging, family, onFillMutedTextColor,
                     style = AccessoryRowStyle(separator = AccessorySeparator.None, itemModifier = pillModifier, spacing = 7.dp, lineSpacing = 6.dp),
                     fontSize = 14.sp,
                 )
@@ -1278,7 +1283,7 @@ private fun ClockTemplateData.StubTemplate(
     // fillMaxWidth() below resolves against Home's own full screen width instead of this card's
     // content, rendering far wider there than in the Style Gallery's own bounded preview card.
     Column(modifier = modifier.width(IntrinsicSize.Max), horizontalAlignment = horizontalAlignment) {
-        OnSolidFill { StubCard() }
+        OnSolidFill { copy(textColor = onFillTextColor, mutedTextColor = onFillMutedTextColor).StubCard() }
     }
 }
 
@@ -1382,9 +1387,9 @@ private fun ClockTemplateData.DigitCellsTemplate(
     val minuteDigits = now.format(DateTimeFormatter.ofPattern("mm", locale)).toList()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(17.dp), horizontalAlignment = horizontalAlignment) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            hourDigits.forEach { digit -> DigitCell(digit.toString(), family, textColor) }
+            hourDigits.forEach { digit -> DigitCell(digit.toString(), family, onFillTextColor) }
             SeparatorText(stringResource(R.string.clock_template_colon), family, accentColor, 38.sp, fontWeight = FontWeight.Bold)
-            minuteDigits.forEach { digit -> DigitCell(digit.toString(), family, textColor) }
+            minuteDigits.forEach { digit -> DigitCell(digit.toString(), family, onFillTextColor) }
             if (meridiem != null) MeridiemText(meridiem, family, textColor, Modifier.padding(start = 7.dp))
         }
         TemplateDateText(now.format(dateFormatter(locale, dateStyle)).uppercase(locale), family, mutedTextColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.3.sp)
@@ -1392,7 +1397,7 @@ private fun ClockTemplateData.DigitCellsTemplate(
             val cellModifier = Modifier.clip(RoundedCornerShape(8.dp)).background(SurfaceContainer, RoundedCornerShape(8.dp)).border(1.dp, Hairline, RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 6.dp)
             OnSolidFill {
                 ClockAccessoryRow(
-                    nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                    nextAlarmText, batteryPercent, isCharging, family, onFillMutedTextColor,
                     style = AccessoryRowStyle(separator = AccessorySeparator.None, itemModifier = cellModifier, spacing = 6.dp, lineSpacing = 6.dp),
                     fontSize = 14.sp,
                 )
@@ -1607,8 +1612,8 @@ private fun ClockTemplateData.PillPairTemplate(
     val minuteFormatter = DateTimeFormatter.ofPattern("mm", locale)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(17.dp), horizontalAlignment = horizontalAlignment) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            TimePill(now.format(hourFormatter), family, textColor)
-            TimePill(now.format(minuteFormatter), family, textColor)
+            TimePill(now.format(hourFormatter), family, onFillTextColor)
+            TimePill(now.format(minuteFormatter), family, onFillTextColor)
             if (meridiem != null) {
                 Box(
                     modifier = Modifier
@@ -1625,7 +1630,7 @@ private fun ClockTemplateData.PillPairTemplate(
             val pillModifier = Modifier.clip(CircleShape).background(SurfaceContainer, CircleShape).border(1.dp, Hairline, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp)
             OnSolidFill {
                 ClockAccessoryRow(
-                    nextAlarmText, batteryPercent, isCharging, family, mutedTextColor,
+                    nextAlarmText, batteryPercent, isCharging, family, onFillMutedTextColor,
                     style = AccessoryRowStyle(separator = AccessorySeparator.None, itemModifier = pillModifier, spacing = 7.dp, lineSpacing = 6.dp),
                     fontSize = 14.sp,
                 )
@@ -1656,7 +1661,7 @@ private fun ClockTemplateData.ShelfTemplate(
     // RuleMeridiemTemplate's own doc comment explains: without it, the accessory row's
     // fillMaxWidth() below resolves against Home's own full screen width instead of this card's
     // content, rendering far wider there than in the Style Gallery's own bounded preview card.
-    OnSolidFill { ShelfCard(modifier) }
+    OnSolidFill { copy(textColor = onFillTextColor, mutedTextColor = onFillMutedTextColor).ShelfCard(modifier) }
 }
 
 @Composable

@@ -104,6 +104,7 @@ import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.ui.theme.SurfaceContainer
 import com.facetlauncher.app.ui.theme.resolve
+import com.facetlauncher.app.ui.theme.resolveOnFill
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -539,6 +540,8 @@ private fun ClockTemplateCard(
                         showMeridiem = uiState.showMeridiem,
                         textColor = textColor,
                         mutedTextColor = textColor,
+                        onFillTextColor = uiState.colorOption.resolveOnFill(),
+                        onFillMutedTextColor = uiState.colorOption.resolveOnFill(),
                         accentColor = uiState.accentColorOption.resolve(),
                         dateStyle = uiState.dateStyle,
                         launcherFontOption = uiState.launcherFontOption,
