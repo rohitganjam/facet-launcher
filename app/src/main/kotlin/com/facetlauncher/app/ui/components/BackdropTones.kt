@@ -8,8 +8,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import com.facetlauncher.app.ui.theme.DarkContent
-import com.facetlauncher.app.ui.theme.LightContent
 import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
 
 /** Whether light content reads better than dark at the top (headers), middle (lists) and bottom (bars) of a frosted picture. */
@@ -39,7 +37,6 @@ private val TOP_BAND = 0.04f..0.14f
 private val MIDDLE_BAND = 0.18f..0.80f
 private val BOTTOM_BAND = 0.82f..0.96f
 private const val SAMPLE_STEP = 2
-private const val CONTRAST_OFFSET = 0.05f
 
 /** The tones of a [width] by [height] frosted picture once [wash] is laid over it, its alpha running from [topAlpha] to [bottomAlpha]. */
 internal fun backdropTones(pixels: IntArray, width: Int, height: Int, wash: Color, topAlpha: Float, bottomAlpha: Float): BackdropTones {
@@ -71,6 +68,7 @@ internal fun washedLuma(pixels: IntArray, width: Int, height: Int, wash: Color, 
     return WallpaperLuma.of(washed, columns, rows)
 }
 
-/** WCAG contrast against a background of [luminance]. */
-internal fun lightContentReadsBetter(luminance: Float): Boolean =
-    (LightContent.luminance() + CONTRAST_OFFSET) / (luminance + CONTRAST_OFFSET) > (luminance + CONTRAST_OFFSET) / (DarkContent.luminance() + CONTRAST_OFFSET)
+/** Light content holds until the background is clearly bright: past the point of equal contrast (about 0.165), which would flip to dark too early. */
+internal fun lightContentReadsBetter(luminance: Float): Boolean = luminance < LIGHT_CONTENT_LIMIT
+
+private const val LIGHT_CONTENT_LIMIT = 0.2f

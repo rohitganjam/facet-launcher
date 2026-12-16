@@ -47,4 +47,13 @@ class BackdropTonesTest {
         assertEquals(false, luma.isDark(0f, 0f, 1f, 1f))
         assertEquals(true, luma.isDark(0f, 0f, 1f, 1f, glassTint(GlassStyle.SOLID_DARK, Color.Blue, Color.White)))
     }
+
+    @Test
+    fun `light content holds on a mid grey and gives way on a bright one`() {
+        // Given backgrounds of luminance 0.18 (past equal contrast, still mid) and 0.25
+        // When they are judged
+        // Then light content still reads better on the first and dark on the second
+        assertEquals(true, lightContentReadsBetter(0.18f))
+        assertEquals(false, lightContentReadsBetter(0.25f))
+    }
 }
