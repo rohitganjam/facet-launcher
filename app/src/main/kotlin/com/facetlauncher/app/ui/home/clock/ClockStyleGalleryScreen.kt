@@ -85,6 +85,7 @@ import com.facetlauncher.app.data.model.ClockDateStyle
 import com.facetlauncher.app.data.model.ClockFontOption
 import com.facetlauncher.app.data.model.ClockTemplateId
 import com.facetlauncher.app.data.model.GlassStyle
+import com.facetlauncher.app.ui.components.ProvideFrozenGlass
 import com.facetlauncher.app.ui.components.rememberAreaTone
 import com.facetlauncher.app.ui.components.SettingsScreenHeader
 import com.facetlauncher.app.ui.components.CardDivider
@@ -167,6 +168,7 @@ private fun ClockStyleGalleryScreen(
     val listState = rememberLazyListState()
     val rowScroll = rememberScrollState()
     val cardShape = MaterialTheme.shapes.medium
+    val scroll = { listState.firstVisibleItemIndex + listState.firstVisibleItemScrollOffset + rowScroll.value }
 
     StickyHeaderLayout(
         modifier = modifier,
@@ -176,16 +178,17 @@ private fun ClockStyleGalleryScreen(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .fillAroundCards(holes, SurfaceContainer, cardShape) {
-                        listState.firstVisibleItemIndex + listState.firstVisibleItemScrollOffset + rowScroll.value
-                    }
+                    .fillAroundCards(holes, SurfaceContainer, cardShape, scroll)
                     .windowInsetsPadding(WindowInsets.systemBars)
                     .onPlaced { holes.viewport = it }
                     .testTag("clock_style_gallery_list"),
                 contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = headerHeight + 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                item { TemplateCarousel(uiState, controlsEnabled, sample, rowScroll, holes, actions.onTemplateSelect) }
+                item {
+                    // The cards scroll sideways over the wallpaper: their glass is a picture built once, not a blur redone every frame.
+                    ProvideFrozenGlass(uiState.glass, scroll) { TemplateCarousel(uiState, controlsEnabled, sample, rowScroll, holes, actions.onTemplateSelect) }
+                }
                 item { SectionLabel(R.string.clock_style_clock_section) }
                 item { ClockStyleCard(uiState, controlsEnabled, actions) }
                 item { SectionLabel(R.string.clock_style_position_section) }

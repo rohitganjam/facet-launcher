@@ -5214,3 +5214,4 @@ Phase 7, housekeeping:
 - [x] Light or dark answers are remembered per area until the wallpaper or glass setting changes. Test: `WallpaperLumaTest`.
 - [x] With drawer search open, the bar over the search sheet follows the theme and the other is judged through the scrim. Tests: `AppDrawerScreenTest`, `SystemBarsAppearanceTest`.
 - [x] A wallpaper changed while the launcher is in front rechecks the copy at once. Tests: `WallpaperBackdropViewModelTest`, `WallpaperBackdropHostTest`.
+- [x] The Clock Style cards draw one frosted picture of the wallpaper, built once, behind their panels instead of live glass, so the template row scrolls smoothly. Tests: `WallpaperFrostTest`, `ClockStyleGalleryScreenTest`.

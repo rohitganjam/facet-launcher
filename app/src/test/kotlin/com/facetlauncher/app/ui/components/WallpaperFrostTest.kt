@@ -2,6 +2,7 @@ package com.facetlauncher.app.ui.components
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import com.facetlauncher.app.data.model.GlassStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -81,5 +82,34 @@ class WallpaperFrostTest {
         // Then
         assertTrue(abs(Color.red(grey) - Color.green(grey)) <= 1)
         assertTrue(Color.red(vivid) - Color.green(vivid) > 140)
+    }
+
+    @Test
+    fun `a glass style freezes the copy into one picture and a flat style has none`() {
+        // Given a full-size copy
+        val copy = solid(1080, 2340, Color.GRAY)
+
+        // When it is frozen for a glass style and for flat ones
+        val frost = frozenGlassPicture(copy, GlassStyle.DARK_FROST, density = 3f)
+        val off = frozenGlassPicture(copy, GlassStyle.OFF, density = 3f)
+        val theme = frozenGlassPicture(copy, GlassStyle.THEME, density = 3f)
+
+        // Then only the glass style has a picture, kept small
+        assertTrue(frost != null && maxOf(frost.width, frost.height) <= FROST_LONG_SIDE)
+        assertEquals(null, off)
+        assertEquals(null, theme)
+    }
+
+    @Test
+    fun `a clear glass picture keeps more detail than a frost one`() {
+        // Given a full-size copy
+        val copy = solid(1080, 2340, Color.GRAY)
+
+        // When it is frozen as Clear glass and as Dark frost
+        val clear = frozenGlassPicture(copy, GlassStyle.CLEAR_GLASS, density = 3f)!!
+        val frost = frozenGlassPicture(copy, GlassStyle.DARK_FROST, density = 3f)!!
+
+        // Then Clear glass is the larger picture, as it barely blurs
+        assertTrue(maxOf(clear.width, clear.height) > maxOf(frost.width, frost.height))
     }
 }

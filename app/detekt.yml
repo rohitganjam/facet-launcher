@@ -24,6 +24,8 @@ Compose:
       - LocalHomeTagPrefix
       - LocalWidgetContentDark
       - LocalFrostLuma
+      - LocalFrozenGlass
+      - LocalWallpaperCopy
       - LocalClockWidgetHost
       - LocalHomePressedEvent
       - LocalHomeSwipeGate

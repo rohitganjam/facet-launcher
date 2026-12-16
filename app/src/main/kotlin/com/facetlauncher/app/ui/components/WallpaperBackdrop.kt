@@ -12,6 +12,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -31,6 +32,9 @@ import kotlin.math.roundToInt
 
 /** The wallpaper copy glass panels sample, or `null` when there is none (they then draw their plain tint). */
 val LocalWallpaperBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+/** The wallpaper copy itself, for what is built from it once (a frosted picture); `null` where [LocalWallpaperBackdrop] is. */
+val LocalWallpaperCopy = staticCompositionLocalOf<Bitmap?> { null }
 
 /**
  * A flat colour a screen draws over the wallpaper (the Hub's dim), which glass panels on it add to what they blur so the blur matches what the
@@ -64,7 +68,12 @@ fun WallpaperBackdropHost(copy: Bitmap?, modifier: Modifier = Modifier, content:
         if (usable && image != null) {
             Box(Modifier.fillMaxSize().layerBackdrop(backdrop))
         }
-        CompositionLocalProvider(LocalWallpaperBackdrop provides backdrop.takeIf { usable }, LocalWallpaperFrost provides frost, LocalWallpaperLuma provides luma) { content() }
+        CompositionLocalProvider(
+            LocalWallpaperBackdrop provides backdrop.takeIf { usable },
+            LocalWallpaperCopy provides copy.takeIf { usable },
+            LocalWallpaperFrost provides frost,
+            LocalWallpaperLuma provides luma,
+        ) { content() }
     }
 }
 
@@ -96,15 +105,15 @@ private fun rememberWallpaperFrost(copy: Bitmap?): WallpaperFrost? {
 }
 
 /** [image] scaled to cover this scope and centred, as [androidx.compose.ui.layout.ContentScale.Crop] would draw it. */
-internal fun DrawScope.drawImageCropped(image: ImageBitmap) {
-    if (image.width <= 0 || image.height <= 0 || size.isEmpty()) return
-    val scale = max(size.width / image.width, size.height / image.height)
-    val srcWidth = (size.width / scale).roundToInt().coerceIn(1, image.width)
-    val srcHeight = (size.height / scale).roundToInt().coerceIn(1, image.height)
+internal fun DrawScope.drawImageCropped(image: ImageBitmap, into: Size = size) {
+    if (image.width <= 0 || image.height <= 0 || into.isEmpty()) return
+    val scale = max(into.width / image.width, into.height / image.height)
+    val srcWidth = (into.width / scale).roundToInt().coerceIn(1, image.width)
+    val srcHeight = (into.height / scale).roundToInt().coerceIn(1, image.height)
     drawImage(
         image = image,
         srcOffset = IntOffset((image.width - srcWidth) / 2, (image.height - srcHeight) / 2),
         srcSize = IntSize(srcWidth, srcHeight),
-        dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+        dstSize = IntSize(into.width.roundToInt(), into.height.roundToInt()),
     )
 }

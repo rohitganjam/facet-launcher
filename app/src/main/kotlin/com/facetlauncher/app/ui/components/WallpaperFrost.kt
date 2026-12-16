@@ -27,7 +27,7 @@ class WallpaperFrost(
 val LocalWallpaperFrost = staticCompositionLocalOf<WallpaperFrost?> { null }
 
 /** The long side the copy is reduced to before it is blurred: the blur then costs next to nothing and the smooth result stretches back up cleanly. */
-private const val FROST_LONG_SIDE = 320
+internal const val FROST_LONG_SIDE = 320
 private const val BLUR_PASSES = 3
 private const val BYTE_MAX = 255
 private const val OPAQUE = 0xFF shl 24
@@ -36,9 +36,9 @@ private const val OPAQUE = 0xFF shl 24
  * [copy] reduced, blurred by about [blurPx] (measured at the copy's own size), then lifted by [brightness] (added to each channel, 0..1) and
  * made [saturation] times as vivid. Three box passes stand in for the Gaussian blur the live glass uses.
  */
-internal fun frostedCopy(copy: Bitmap, blurPx: Float, brightness: Float, saturation: Float): Bitmap {
+internal fun frostedCopy(copy: Bitmap, blurPx: Float, brightness: Float, saturation: Float, longSide: Int = FROST_LONG_SIDE): Bitmap {
     var small = if (copy.config == Bitmap.Config.HARDWARE) copy.copy(Bitmap.Config.ARGB_8888, false) else copy
-    while (max(small.width, small.height) > FROST_LONG_SIDE && small.width >= 2 && small.height >= 2) {
+    while (max(small.width, small.height) > longSide && small.width >= 2 && small.height >= 2) {
         small = Bitmap.createScaledBitmap(small, small.width / 2, small.height / 2, true)
     }
     val width = small.width

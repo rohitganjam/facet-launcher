@@ -1,19 +1,30 @@
 package com.facetlauncher.app.ui.components
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Immutable
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.data.model.GlassStyle
 import com.facetlauncher.app.ui.theme.Hairline
@@ -92,15 +103,18 @@ fun Modifier.glassBackground(style: GlassStyle, shape: Shape = MaterialTheme.sha
     // Only a caller that opts in samples the wallpaper copy; the rest keep the tint.
     val backdrop = LocalWallpaperBackdrop.current.takeIf { sampleWallpaper }
     val backdropTint = LocalBackdropTint.current.takeIf { sampleWallpaper }
+    // A frozen picture stands in for the live sampling, and only when there is none.
+    val frozen = LocalFrozenGlass.current.takeIf { sampleWallpaper && backdrop == null && it?.style == style }
+    val placed = remember { PlacedPanel() }
     return when (style) {
         GlassStyle.OFF -> this
-        GlassStyle.FROST -> glassPanel(shape, FrostWash.brush, edge(0.35f, 0.08f), backdrop, FrostLook, backdropTint)
-        GlassStyle.DARK_FROST -> glassPanel(shape, DarkFrostWash.brush, edge(0.18f, 0.08f), backdrop, DarkFrostLook, backdropTint)
-        GlassStyle.BRIGHT -> glassPanel(shape, BrightWash.brush, edge(0.6f, 0.25f), backdrop, BrightLook, backdropTint)
-        GlassStyle.DIM -> glassPanel(shape, DimWash.brush, edge(0.30f, 0.12f), backdrop, DimLook, backdropTint)
-        GlassStyle.CLEAR_GLASS -> glassPanel(shape, ClearWash.brush, ClearGlassEdge, backdrop, ClearLook, backdropTint)
-        GlassStyle.DARK_GLASS -> glassPanel(shape, DarkGlassWash.brush, ClearGlassEdge, backdrop, DarkGlassLook, backdropTint)
-        GlassStyle.ACCENT -> glassPanel(shape, accentWash(accent).brush, edge(0.45f, 0.15f, accent), backdrop, AccentLook, backdropTint)
+        GlassStyle.FROST -> glassPanel(shape, FrostWash.brush, edge(0.35f, 0.08f), backdrop, FrostLook, backdropTint, frozen, placed)
+        GlassStyle.DARK_FROST -> glassPanel(shape, DarkFrostWash.brush, edge(0.18f, 0.08f), backdrop, DarkFrostLook, backdropTint, frozen, placed)
+        GlassStyle.BRIGHT -> glassPanel(shape, BrightWash.brush, edge(0.6f, 0.25f), backdrop, BrightLook, backdropTint, frozen, placed)
+        GlassStyle.DIM -> glassPanel(shape, DimWash.brush, edge(0.30f, 0.12f), backdrop, DimLook, backdropTint, frozen, placed)
+        GlassStyle.CLEAR_GLASS -> glassPanel(shape, ClearWash.brush, ClearGlassEdge, backdrop, ClearLook, backdropTint, frozen, placed)
+        GlassStyle.DARK_GLASS -> glassPanel(shape, DarkGlassWash.brush, ClearGlassEdge, backdrop, DarkGlassLook, backdropTint, frozen, placed)
+        GlassStyle.ACCENT -> glassPanel(shape, accentWash(accent).brush, edge(0.45f, 0.15f, accent), backdrop, AccentLook, backdropTint, frozen, placed)
         GlassStyle.THEME -> solidPanel(shape, Surface.copy(alpha = THEME_FILL_ALPHA), Hairline)
         GlassStyle.SOLID_LIGHT -> solidPanel(shape, LightContent.copy(alpha = THEME_FILL_ALPHA), LightContent.copy(alpha = THEME_FILL_ALPHA))
         GlassStyle.SOLID_DARK -> solidPanel(shape, DarkContent.copy(alpha = THEME_FILL_ALPHA), DarkContent.copy(alpha = THEME_FILL_ALPHA))
@@ -136,8 +150,19 @@ fun GlassPanel(style: GlassStyle, shape: Shape, modifier: Modifier = Modifier, c
 
 private fun Modifier.solidPanel(shape: Shape, color: Color, edge: Color): Modifier = clip(shape).background(color).border(1.dp, edge, shape)
 
-private fun Modifier.glassPanel(shape: Shape, fill: Brush, edge: Brush, backdrop: Backdrop?, look: BackdropLook, backdropTint: Color? = null): Modifier =
-    if (backdrop == null) {
+private fun Modifier.glassPanel(
+    shape: Shape,
+    fill: Brush,
+    edge: Brush,
+    backdrop: Backdrop?,
+    look: BackdropLook,
+    backdropTint: Color? = null,
+    frozen: FrozenGlass? = null,
+    placed: PlacedPanel? = null,
+): Modifier =
+    if (backdrop == null && frozen != null && placed != null) {
+        clip(shape).drawFrozen(frozen, placed).background(look.wash?.brush ?: fill).border(1.dp, edge, shape)
+    } else if (backdrop == null) {
         clip(shape).background(fill).border(1.dp, edge, shape)
     } else {
         drawBackdrop(
@@ -157,6 +182,44 @@ private fun Modifier.glassPanel(shape: Shape, fill: Brush, edge: Brush, backdrop
             },
         ).border(1.dp, edge, shape)
     }
+
+/** Where a frozen panel sits, read when it is drawn. */
+private class PlacedPanel {
+    var coordinates: LayoutCoordinates? = null
+}
+
+/** Draws the part of [frozen]'s picture that lies behind this panel, as the wallpaper copy fills the window. */
+private fun Modifier.drawFrozen(frozen: FrozenGlass, placed: PlacedPanel): Modifier =
+    onPlaced { placed.coordinates = it }.drawBehind {
+        frozen.scroll()
+        val here = placed.coordinates?.takeIf { it.isAttached } ?: return@drawBehind
+        val root = here.findRootCoordinates()
+        val origin = root.localPositionOf(here, Offset.Zero)
+        translate(-origin.x, -origin.y) { drawImageCropped(frozen.picture, into = root.size.toSize()) }
+    }
+
+/** The look of [style], if it is a glass at all. */
+private fun lookOf(style: GlassStyle): BackdropLook? = when (style) {
+    GlassStyle.FROST -> FrostLook
+    GlassStyle.DARK_FROST -> DarkFrostLook
+    GlassStyle.BRIGHT -> BrightLook
+    GlassStyle.DIM -> DimLook
+    GlassStyle.CLEAR_GLASS -> ClearLook
+    GlassStyle.DARK_GLASS -> DarkGlassLook
+    GlassStyle.ACCENT -> AccentLook
+    else -> null
+}
+
+/** The long side of a picture for a look that blurs little: at the frost's 320 its softness would show beside the sharp wallpaper. */
+private const val SHARP_LONG_SIDE = 960
+private const val SHARP_BLUR_DP = 4f
+
+/** [copy] as [style] blurs and lifts it, made once; `null` for a style with no glass. The panel's wash and edge are drawn over it live, as they cost nothing. */
+internal fun frozenGlassPicture(copy: Bitmap, style: GlassStyle, density: Float): ImageBitmap? {
+    val look = lookOf(style) ?: return null
+    val longSide = if (look.blurDp < SHARP_BLUR_DP) SHARP_LONG_SIDE else FROST_LONG_SIDE
+    return frostedCopy(copy, look.blurDp * density, look.brightness, look.saturation, longSide).asImageBitmap()
+}
 
 /** What a style does to the wallpaper copy behind it: how much it blurs, how it brightens and saturates it, and (for a lighter wash than the tint alone) its own [Wash]. */
 private class BackdropLook(val blurDp: Float, val brightness: Float = 0f, val saturation: Float = 1f, val wash: Wash? = null, val lens: Boolean = false)
