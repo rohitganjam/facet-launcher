@@ -34,13 +34,13 @@ LOGO = 64
 # crop_top replaces the status-bar crop and scales the phone up to fill the slide height.
 SLIDES = [
     ("facets", "01_facets", "FACETS", "Switch your whole setup in one swipe"),
-    ("home", "02_home", "HOME", "A launcher built around how you use your phone"),
-    ("clock_styles", "03_clock_styles", "HOME & CLOCK", "30+ clock styles, fully re-themeable"),
-    ("drawer", "04_drawer", "APP DRAWER", "List or grid, your call"),
-    ("search", "05_search", "SEARCH", "Find an app or a contact, then act in one tap"),
-    ("widgets", "06_widgets", "WIDGETS", "Widgets have their own home"),
-    ("folders", "07_folders", "FOLDERS", "Group apps your way"),
-    ("appearance", "08_appearance", "APPEARANCE", "Your launcher, your look", 468),
+    ("widgets", "02_widgets", "WIDGETS", "Notes, countdowns and your day, one swipe away"),
+    ("layouts", "03_layouts", "LAYOUTS", "Six layouts, pick one per facet"),
+    ("home", "04_home", "HOME", "A calm home screen with just what matters"),
+    ("automation", "05_automation", "AUTOMATION", "Facets that switch by time and place"),
+    ("clock_styles", "06_clock_styles", "HOME & CLOCK", "30+ clock styles"),
+    ("drawer", "07_drawer", "APP DRAWER", "Smart groups keep your apps in order"),
+    ("search", "08_search", "SEARCH", "Find an app or a contact, then act in one tap"),
 ]
 
 
