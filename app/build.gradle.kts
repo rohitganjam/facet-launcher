@@ -44,7 +44,7 @@ android {
         applicationId = "com.facetlauncher.app"
         minSdk = 30
         targetSdk = 36
-        versionCode = 60
+        versionCode = 61
         versionName = "0.2.13"
         testInstrumentationRunner = "com.facetlauncher.app.HiltTestRunner"
         buildConfigField("String", "UNSPLASH_PROXY_URL", localString("unsplash.proxyUrl"))
