@@ -46,6 +46,15 @@ class WallpaperBackdropViewModel @Inject constructor(
         viewModelScope.launch { combine(wallpaperCopyRepository.currentScreen, resumes) { screen, _ -> screen }.collect { fillMissingCopies() } }
     }
 
+    /**
+     * Whether Android reads the system wallpaper as dark, so wants light text; `null` when it cannot say. Only used where there is no
+     * [copy] to judge area by area.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val systemWallpaperDark: StateFlow<Boolean?> = resumes
+        .mapLatest { wallpaperCopyRepository.systemSupportsDarkText()?.not() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     /** `null` while there is nothing to compute from: the theme then uses the system's Material You. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val palette: StateFlow<WallpaperPalette?> = combine(copy, wallpaperPaletteRepository.systemColorChanges.onStart { emit(Unit) }) { copy, _ -> copy }

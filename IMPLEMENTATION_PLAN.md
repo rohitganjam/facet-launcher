@@ -5216,6 +5216,7 @@ Phase 7, housekeeping:
 - [x] A wallpaper changed while the launcher is in front rechecks the copy at once. Tests: `WallpaperBackdropViewModelTest`, `WallpaperBackdropHostTest`.
 - [x] The Clock Style cards draw one frosted picture of the wallpaper, built once, behind their panels instead of live glass, so the template row scrolls smoothly. Tests: `WallpaperFrostTest`, `ClockStyleGalleryScreenTest`.
 - [x] The clock style cards pick "Automatic" text from where Home's clock sits, so a card shows the colour Home will. Tests: `AreaToneTest`, `ClockStyleGalleryScreenTest`.
+- [x] "Automatic" text: the light-text cut-off is 0.22, calendar events on a clock background take the clock area's colour, and with no wallpaper copy Android's dark-text hint decides (API 31 up). Tests: `BackdropTonesTest`, `EventsAreaTest`, `AreaToneTest`, `WallpaperBackdropViewModelTest`.
 - [x] The applied clock style and the applied facet in the carousel are marked with a filled accent disc and check (`AppliedBadge`), easier to spot than a bare check. Tests: `ClockStyleGalleryScreenTest`, `FacetCarouselScreenTest`.
 - [x] A Countdown widget (Hub and Home stack): days until or since a chosen date, with a note. Tests: `NativeWidgetConfigTest`, `NativeWidgetTest`, `NativeWidgetConfigSheetTest`.
 - [x] A Note widget: one note with an optional title and tickable lines, edited in a sheet, confirmed before removal. Tests: `NoteLinesTest`, `NoteRemovalGuardTest`, `NativeWidgetConfigTest`, `NativeWidgetTest`.

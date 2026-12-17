@@ -71,4 +71,4 @@ internal fun washedLuma(pixels: IntArray, width: Int, height: Int, wash: Color, 
 /** Light content holds until the background is clearly bright: past the point of equal contrast (about 0.165), which would flip to dark too early. */
 internal fun lightContentReadsBetter(luminance: Float): Boolean = luminance < LIGHT_CONTENT_LIMIT
 
-private const val LIGHT_CONTENT_LIMIT = 0.2f
+private const val LIGHT_CONTENT_LIMIT = 0.22f

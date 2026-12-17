@@ -1,5 +1,6 @@
 package com.facetlauncher.app.data
 
+import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -12,6 +13,7 @@ import android.net.Uri
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.hardware.display.DisplayManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Display
@@ -248,6 +250,17 @@ open class WallpaperCopyRepository @Inject constructor(
 
     /** The id of the system wallpaper now; it changes whenever anyone sets a new one, so it tells a stale copy. */
     open fun currentSystemWallpaperId(): Int = runCatching { wallpaperManager.getWallpaperId(WallpaperManager.FLAG_SYSTEM) }.getOrDefault(NO_WALLPAPER_ID)
+
+    /**
+     * Whether Android says the system wallpaper takes dark text, which needs no storage access; `null` when it cannot say (below
+     * API 31, or no colours extracted).
+     */
+    open suspend fun systemSupportsDarkText(): Boolean? = withContext(ioDispatcher) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@withContext null
+        runCatching {
+            wallpaperManager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.let { it.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 }
+        }.getOrNull()
+    }
 
     /** `true` when the wallpaper is a live one: it moves, so a copy, a still frame, can only approximate it. */
     open fun isLiveWallpaper(): Boolean = runCatching { wallpaperManager.wallpaperInfo != null }.getOrDefault(false)

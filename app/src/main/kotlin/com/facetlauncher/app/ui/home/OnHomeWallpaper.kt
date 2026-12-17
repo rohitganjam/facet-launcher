@@ -20,6 +20,12 @@ internal fun OnHomeWallpaper(frame: HomeFrame, glass: GlassStyle, content: @Comp
     CompositionLocalProvider(LocalWallpaperContentDark provides tone.dark) { content(tone.modifier) }
 }
 
+/** The calendar events' area: on the clock's panel they take the colour the clock area was judged, off it they are judged where they sit. */
+@Composable
+internal fun EventsArea(glass: GlassStyle, ownArea: @Composable (@Composable (Modifier) -> Unit) -> Unit, content: @Composable (Modifier) -> Unit) {
+    if (glass == GlassStyle.OFF) ownArea(content) else content(Modifier)
+}
+
 /** [HomeFrame.itemStyle] with the label colour as it resolves here, inside an [OnHomeWallpaper] area. */
 @Composable
 internal fun HomeFrame.areaItemStyle(): HomeItemStyle {

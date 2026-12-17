@@ -17,9 +17,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.facetlauncher.app.ui.components.LocalHomeSwipeGate
 import com.facetlauncher.app.ui.components.LocalWallpaperFrost
 import com.facetlauncher.app.ui.components.LocalWallpaperLuma
-import com.facetlauncher.app.ui.components.WallpaperLuma
 import com.facetlauncher.app.ui.home.HomeMenuMode
 import com.facetlauncher.app.ui.theme.LocalIsDarkTheme
+import com.facetlauncher.app.ui.theme.LocalSystemWallpaperDark
 import com.facetlauncher.app.ui.theme.SystemBarsBackdrop
 import com.facetlauncher.app.ui.theme.SystemBarsBackdropEffect
 import kotlinx.coroutines.launch
@@ -40,8 +40,8 @@ internal fun HomeRouteEffects(state: HomeRouteState, swipe: HomeSwipeController,
                 overlays.showWidgetPicker || overlays.showClockWidgetPicker || overlays.showAppVault || overlays.showHiddenApps || overlays.showSearchSettings -> SystemBarsBackdrop.THEME_SURFACE
                 else -> SystemBarsBackdrop.WALLPAPER
             },
-            statusBarWallpaperIsDark = behindBars?.behindStatusBarIsDark(),
-            navigationBarWallpaperIsDark = behindBars?.behindNavigationBarIsDark(),
+            statusBarWallpaperIsDark = behindBars.statusBarDark,
+            navigationBarWallpaperIsDark = behindBars.navigationBarDark,
         )
     }
     HomePressEffect(state, swipe, hooks)
@@ -49,14 +49,21 @@ internal fun HomeRouteEffects(state: HomeRouteState, swipe: HomeSwipeController,
     RouteBackHandler(state, swipe, open, hooks.onVaultBack)
 }
 
-/** What shows behind the system bars: Home's sharp wallpaper, or the frosted picture once the drawer, Hub or facet switcher covers it. */
+private class BarTones(val statusBarDark: Boolean?, val navigationBarDark: Boolean?)
+
+/**
+ * What shows behind the system bars: Home's sharp wallpaper, or the frosted picture once the drawer, Hub or facet switcher covers it.
+ * Over the sharp wallpaper with no copy of it, Android's one answer stands for both bars.
+ */
 @Composable
-private fun rememberWallpaperBehindBars(swipe: HomeSwipeController): WallpaperLuma? {
+private fun rememberWallpaperBehindBars(swipe: HomeSwipeController): BarTones {
     val frosted by remember(swipe) {
         derivedStateOf { swipe.drawer.progress.value > 0.5f || swipe.hub.progress.value > 0.5f || swipe.facet.progress.value > 0.5f }
     }
     val dark = LocalIsDarkTheme.current
-    return if (frosted) LocalWallpaperFrost.current?.luma(dark) else LocalWallpaperLuma.current
+    val luma = if (frosted) LocalWallpaperFrost.current?.luma(dark) else LocalWallpaperLuma.current
+    val systemDark = LocalSystemWallpaperDark.current.takeIf { !frosted }
+    return if (luma == null) BarTones(systemDark, systemDark) else BarTones(luma.behindStatusBarIsDark(), luma.behindNavigationBarIsDark())
 }
 
 @Composable

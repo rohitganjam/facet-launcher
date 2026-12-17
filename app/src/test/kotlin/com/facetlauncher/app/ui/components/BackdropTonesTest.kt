@@ -54,6 +54,7 @@ class BackdropTonesTest {
         // When they are judged
         // Then light content still reads better on the first and dark on the second
         assertEquals(true, lightContentReadsBetter(0.18f))
+        assertEquals(true, lightContentReadsBetter(0.21f))
         assertEquals(false, lightContentReadsBetter(0.25f))
     }
 }

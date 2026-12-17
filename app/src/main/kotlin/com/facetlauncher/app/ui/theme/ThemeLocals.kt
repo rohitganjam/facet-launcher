@@ -20,6 +20,9 @@ val LocalIsDarkTheme = staticCompositionLocalOf { false }
 /** Whether the wallpaper behind this content calls for light text; `null` where the theme decides. */
 val LocalWallpaperContentDark = compositionLocalOf<Boolean?> { null }
 
+/** Android's one answer for the whole system wallpaper, for when there is no copy to judge; `null` where it cannot say. */
+val LocalSystemWallpaperDark = compositionLocalOf<Boolean?> { null }
+
 /** The same for a Facet widget on Home, judged through its own panel; its text follows it while its "Text colour" is automatic. */
 val LocalWidgetContentDark = compositionLocalOf<Boolean?> { null }
 

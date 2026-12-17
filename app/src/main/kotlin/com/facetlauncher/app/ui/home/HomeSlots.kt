@@ -244,7 +244,7 @@ private fun ClockPageContent(frame: HomeFrame, page: ClockPageSpec, scaleOriginY
                 } else {
                     Modifier
                 }),
-                eventsArea = { events -> OnHomeWallpaper(frame, blockGlass, events) },
+                eventsArea = { events -> EventsArea(blockGlass, { OnHomeWallpaper(frame, blockGlass, it) }, events) },
                 use24HourTime = clock.use24HourTime,
                 templateId = clock.templateId,
                 fontOption = clock.fontOption,

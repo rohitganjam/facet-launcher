@@ -14,6 +14,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.facetlauncher.app.data.model.GlassStyle
+import com.facetlauncher.app.ui.theme.LocalSystemWallpaperDark
 
 /** Whether light content reads better over one area ([dark], `null` where the theme decides), placed by [modifier]. */
 internal class AreaTone(val dark: Boolean?, val modifier: Modifier)
@@ -40,7 +41,16 @@ internal fun rememberAreaTone(
             luma?.let { wallpaperIsDark(it, tint, root, area) }
         }
     }
-    return AreaTone(dark, Modifier.onGloballyPositioned { placed = it })
+    val systemDark = LocalSystemWallpaperDark.current
+    return AreaTone(if (luma == null) toneWithoutCopy(glass, systemDark) else dark, Modifier.onGloballyPositioned { placed = it })
+}
+
+/** With no copy to judge: a solid panel decides for itself, the theme fill is the theme's, and anything see-through goes by [systemDark]. */
+internal fun toneWithoutCopy(glass: GlassStyle, systemDark: Boolean?): Boolean? = when (glass) {
+    GlassStyle.SOLID_LIGHT -> systemDark?.let { false }
+    GlassStyle.SOLID_DARK -> systemDark?.let { true }
+    GlassStyle.THEME -> null
+    else -> systemDark
 }
 
 private fun wallpaperIsDark(luma: WallpaperLuma, tint: GlassTint?, root: LayoutCoordinates?, area: LayoutCoordinates?): Boolean? {

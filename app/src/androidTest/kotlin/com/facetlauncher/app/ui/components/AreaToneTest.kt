@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.facetlauncher.app.data.model.GlassStyle
+import com.facetlauncher.app.ui.theme.LocalSystemWallpaperDark
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -69,6 +70,24 @@ class AreaToneTest {
         // Then the answer follows the fixed part, whatever the area's own position
         assertEquals(false, bottom)
         assertEquals(true, dark)
+    }
+
+    @Test
+    fun without_a_copy_android_s_answer_decides_except_on_a_solid_panel() {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalWallpaperLuma provides null, LocalSystemWallpaperDark provides true) {
+                val tone = rememberAreaTone(glass)
+                SideEffect { dark = tone.dark }
+                Box(tone.modifier.size(80.dp))
+            }
+        }
+        composeRule.waitForIdle()
+        assertEquals(true, dark)
+
+        glass = GlassStyle.SOLID_LIGHT
+
+        composeRule.waitForIdle()
+        assertEquals(false, dark)
     }
 
     @Test

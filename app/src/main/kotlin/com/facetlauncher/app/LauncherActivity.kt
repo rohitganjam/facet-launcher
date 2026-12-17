@@ -48,6 +48,7 @@ import com.facetlauncher.app.ui.home.ClockWidgetHostController
 import com.facetlauncher.app.ui.home.LocalClockWidgetHost
 import com.facetlauncher.app.ui.theme.FacetLauncherTheme
 import com.facetlauncher.app.ui.theme.LocalStyledIconCache
+import com.facetlauncher.app.ui.theme.LocalSystemWallpaperDark
 import com.facetlauncher.app.ui.theme.ProvideSystemBars
 import com.facetlauncher.app.ui.theme.SystemBarsState
 import dagger.hilt.android.AndroidEntryPoint
@@ -100,6 +101,7 @@ class LauncherActivity : ComponentActivity() {
                 LocalAllowLandscape provides uiState.allowLandscape,
                 LocalClockWidgetHost provides clockWidgetHost,
                 LocalStyledIconCache provides styledIconCache,
+                LocalSystemWallpaperDark provides wallpaperBackdropViewModel.systemWallpaperDark.collectAsStateWithLifecycle().value,
             ) {
                 FacetLauncherTheme(
                     themeMode = uiState.themeMode,

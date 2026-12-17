@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -54,6 +55,8 @@ class WallpaperBackdropViewModelTest {
         override val copy: Flow<Bitmap?> = copy
         override suspend fun originalSystemId(): Int? { idChecks++; return null }
         override fun currentSystemWallpaperId() = systemId
+        var darkText: Boolean? = null
+        override suspend fun systemSupportsDarkText() = darkText
     }
 
     /** Computes a palette for any copy and none without one, and counts how often it was asked. */
@@ -161,6 +164,21 @@ class WallpaperBackdropViewModelTest {
         // And once a copy of the new wallpaper is recorded it is used again
         settings.setWallpaperCopySystemId(2)
         assertNotNull(viewModel.copy.first { it != null })
+    }
+
+    @Test
+    fun `Android's dark text hint is turned into the wallpaper's tone and re-read when the wallpaper changes`() = runTest {
+        // Given a wallpaper Android says takes dark text
+        val copies = FakeCopies(MutableStateFlow(null)).apply { darkText = true }
+        val viewModel = WallpaperBackdropViewModel(copies, settings(), FakePalette(), noFill())
+        assertEquals(false, viewModel.systemWallpaperDark.first { it != null })
+
+        // When a dark one replaces it
+        copies.darkText = false
+        viewModel.onWallpaperChanged()
+
+        // Then it reads as dark
+        assertEquals(true, viewModel.systemWallpaperDark.first { it == true })
     }
 
     @Test

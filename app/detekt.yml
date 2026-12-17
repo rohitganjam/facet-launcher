@@ -53,6 +53,7 @@ Compose:
       - LocalWallpaperFrost
       - LocalBackdropTones
       - LocalWallpaperContentDark
+      - LocalSystemWallpaperDark
       - LocalWallpaperLuma
       - LocalCustomAccentSwatch
   CompositionLocalNaming: { active: true }

@@ -4,6 +4,7 @@ import com.facetlauncher.app.ui.components.rememberWallpaperLuma
 import com.facetlauncher.app.ui.components.LocalWallpaperLuma
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.foundation.layout.BoxScope
+import com.facetlauncher.app.ui.theme.LocalSystemWallpaperDark
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.facetlauncher.app.ui.components.LocalWallpaperBackdrop
@@ -159,6 +160,8 @@ private fun BoxScope.PreviewGlassScope(copy: ImageBitmap?, tagPrefix: String, co
         LocalWallpaperBackdrop provides backdrop.takeIf { copy != null },
         LocalIconGlassSamplesWallpaper provides (copy != null),
         LocalWallpaperLuma provides rememberWallpaperLuma(copy?.asAndroidBitmap()),
+        // A preview draws its own stand-in without a copy, so Android's answer about the real wallpaper does not apply.
+        LocalSystemWallpaperDark provides null,
         LocalBackdropTint provides null,
     ) { content() }
 }
