@@ -1,5 +1,6 @@
 package com.facetlauncher.app.data.model
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -205,5 +206,18 @@ class NativeWidgetConfigTest {
         assertTrue(!config.followsLauncher)
         assertEquals(config, decodeNativeWidgetConfig(config.encode()))
         assertNull(NativeWidgetConfig().mediaPlayer)
+    }
+
+    @Test
+    fun `a countdown's note and date round trip`() {
+        // Given a countdown with a note and a date
+        val countdown = CountdownSetting("Trip", LocalDate.of(2027, 3, 14))
+
+        // When encoded and decoded
+        val decoded = decodeNativeWidgetConfig(NativeWidgetConfig(countdown = countdown).encode())
+
+        // Then both come back, and a note alone keeps no date
+        assertEquals(countdown, decoded.countdown)
+        assertEquals(CountdownSetting("Trip"), decodeNativeWidgetConfig(NativeWidgetConfig(countdown = CountdownSetting("Trip")).encode()).countdown)
     }
 }

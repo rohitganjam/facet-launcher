@@ -9,6 +9,7 @@ import kotlinx.collections.immutable.toImmutableList
 import com.facetlauncher.app.data.StepsRepository
 import com.facetlauncher.app.data.WaterState
 import com.facetlauncher.app.data.model.CalendarEvent
+import com.facetlauncher.app.data.model.CountdownSetting
 import com.facetlauncher.app.data.model.NativeWidgetRef
 import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.domain.NativeWidgetOverride
@@ -41,6 +42,8 @@ data class NativeWidgetState(
     val media: HomeMediaState = HomeMediaState(),
     val activity: ActivityWidgetState = ActivityWidgetState(),
     val access: NativeWidgetAccess = NativeWidgetAccess(),
+    /** The Countdown widget's own date and note; only ever set from its override. */
+    val countdown: CountdownSetting? = null,
     /** What each widget set to its own calendars or location shows instead of the above, Hub and Home alike. */
     val overrides: ImmutableMap<NativeWidgetRef, NativeWidgetOverride> = persistentMapOf(),
 )
@@ -83,6 +86,7 @@ fun NativeWidgetState.withOverride(override: NativeWidgetOverride?): NativeWidge
         weather = if (override.weather != null || override.weatherUnavailable) weather.copy(weather = override.weather) else weather,
         calendar = override.events?.let { calendar.copy(events = it.toImmutableList()) } ?: calendar,
         media = media.copy(defaultPlayer = override.mediaPlayer),
+        countdown = override.countdown,
         access = when {
             override.weatherUnavailable -> access.copy(locationMissing = override.locationMissing)
             override.weather != null -> access.copy(locationMissing = false)

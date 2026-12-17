@@ -1493,4 +1493,19 @@
     <string name="search_summary_contacts">Contacten</string>
     <string name="search_summary_settings">Apparaatinstellingen</string>
     <string name="search_summary_apps_only">Alleen apps</string>
+    <string name="native_widget_countdown">Aftellen</string>
+    <string name="widget_sheet_countdown_settings_subtitle">Notitie en datum</string>
+    <string name="native_widget_countdown_note">Notitie</string>
+    <string name="native_widget_countdown_date">Datum</string>
+    <string name="native_widget_countdown_set">Kies een datum</string>
+    <string name="native_widget_countdown_today">Vandaag</string>
+    <plurals name="native_widget_countdown_days_left">
+        <item quantity="one">dag te gaan</item>
+        <item quantity="other">dagen te gaan</item>
+    </plurals>
+    <plurals name="native_widget_countdown_days_ago">
+        <item quantity="one">dag geleden</item>
+        <item quantity="other">dagen geleden</item>
+    </plurals>
+    <string name="preview_countdown_note">Vakantie</string>
 </resources>

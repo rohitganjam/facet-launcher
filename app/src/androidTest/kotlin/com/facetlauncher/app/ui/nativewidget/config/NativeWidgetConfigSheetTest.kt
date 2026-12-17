@@ -1,5 +1,8 @@
 package com.facetlauncher.app.ui.nativewidget.config
 
+import androidx.compose.ui.test.performTextInput
+import com.facetlauncher.app.data.model.CountdownSetting
+import java.time.LocalDate
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -188,5 +191,30 @@ class NativeWidgetConfigSheetTest {
 
         composeRule.onNodeWithTag("hub_widget_config_steps_goal").assertDoesNotExist()
         composeRule.onNodeWithTag("hub_widget_config_water_goal").assertDoesNotExist()
+    }
+
+    @Test
+    fun countdownSavesItsNote() {
+        var saved: NativeWidgetConfig? = null
+        show(NativeWidgetType.COUNTDOWN, NativeWidgetConfig(), onChange = { saved = it })
+
+        composeRule.onNodeWithTag("hub_widget_config_countdown_note").performTextInput("Trip")
+
+        composeRule.waitForIdle()
+        assertEquals("Trip", saved?.countdown?.note)
+    }
+
+    @Test
+    fun countdownDateIsChosenFromADatePicker() {
+        var saved: NativeWidgetConfig? = null
+        val date = LocalDate.of(2027, 3, 14)
+        show(NativeWidgetType.COUNTDOWN, NativeWidgetConfig(countdown = CountdownSetting("Trip", date)), onChange = { saved = it })
+
+        composeRule.onNodeWithTag("hub_widget_config_countdown_date").performClick()
+        composeRule.onNodeWithTag("countdown_date_save").performClick()
+
+        // Then confirming the picker keeps the date it opened on
+        composeRule.waitForIdle()
+        assertEquals(date, saved?.countdown?.date)
     }
 }

@@ -1639,4 +1639,19 @@
     <string name="search_summary_contacts">Contacts</string>
     <string name="search_summary_settings">Device settings</string>
     <string name="search_summary_apps_only">Apps only</string>
+    <string name="native_widget_countdown">Countdown</string>
+    <string name="widget_sheet_countdown_settings_subtitle">Note and date</string>
+    <string name="native_widget_countdown_note">Note</string>
+    <string name="native_widget_countdown_date">Date</string>
+    <string name="native_widget_countdown_set">Set a date</string>
+    <string name="native_widget_countdown_today">Today</string>
+    <plurals name="native_widget_countdown_days_left">
+        <item quantity="one">day left</item>
+        <item quantity="other">days left</item>
+    </plurals>
+    <plurals name="native_widget_countdown_days_ago">
+        <item quantity="one">day ago</item>
+        <item quantity="other">days ago</item>
+    </plurals>
+    <string name="preview_countdown_note">Holiday</string>
 </resources>

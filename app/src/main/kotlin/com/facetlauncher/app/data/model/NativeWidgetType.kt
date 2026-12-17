@@ -17,7 +17,10 @@ enum class NativeWidgetType {
     WATER,
 
     /** The four activity numbers together. */
-    PULSE;
+    PULSE,
+
+    /** Days until (or since) a date the user picks, with their note. */
+    COUNTDOWN;
 
     fun readsSteps() = this == STEPS || this == PULSE
 

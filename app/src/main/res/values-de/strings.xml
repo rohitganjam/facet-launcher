@@ -1548,4 +1548,19 @@
     <string name="search_summary_contacts">Kontakte</string>
     <string name="search_summary_settings">Geräteeinstellungen</string>
     <string name="search_summary_apps_only">Nur Apps</string>
+    <string name="native_widget_countdown">Countdown</string>
+    <string name="widget_sheet_countdown_settings_subtitle">Notiz und Datum</string>
+    <string name="native_widget_countdown_note">Notiz</string>
+    <string name="native_widget_countdown_date">Datum</string>
+    <string name="native_widget_countdown_set">Datum wählen</string>
+    <string name="native_widget_countdown_today">Heute</string>
+    <plurals name="native_widget_countdown_days_left">
+        <item quantity="one">Tag übrig</item>
+        <item quantity="other">Tage übrig</item>
+    </plurals>
+    <plurals name="native_widget_countdown_days_ago">
+        <item quantity="one">Tag her</item>
+        <item quantity="other">Tage her</item>
+    </plurals>
+    <string name="preview_countdown_note">Urlaub</string>
 </resources>

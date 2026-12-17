@@ -5217,3 +5217,4 @@ Phase 7, housekeeping:
 - [x] The Clock Style cards draw one frosted picture of the wallpaper, built once, behind their panels instead of live glass, so the template row scrolls smoothly. Tests: `WallpaperFrostTest`, `ClockStyleGalleryScreenTest`.
 - [x] The clock style cards pick "Automatic" text from where Home's clock sits, so a card shows the colour Home will. Tests: `AreaToneTest`, `ClockStyleGalleryScreenTest`.
 - [x] The applied clock style and the applied facet in the carousel are marked with a filled accent disc and check (`AppliedBadge`), easier to spot than a bare check. Tests: `ClockStyleGalleryScreenTest`, `FacetCarouselScreenTest`.
+- [x] A Countdown widget (Hub and Home stack): days until or since a chosen date, with a note. Tests: `NativeWidgetConfigTest`, `NativeWidgetTest`, `NativeWidgetConfigSheetTest`.

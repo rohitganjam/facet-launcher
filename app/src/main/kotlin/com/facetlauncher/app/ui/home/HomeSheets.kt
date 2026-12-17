@@ -130,6 +130,7 @@ fun WidgetSheetContent(
                                 NativeWidgetType.STEPS -> R.string.widget_sheet_steps_settings_subtitle
                                 NativeWidgetType.WATER -> R.string.widget_sheet_water_settings_subtitle
                                 NativeWidgetType.PULSE -> R.string.widget_sheet_pulse_settings_subtitle
+                                NativeWidgetType.COUNTDOWN -> R.string.widget_sheet_countdown_settings_subtitle
                                 NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS -> R.string.widget_sheet_activity_settings_subtitle
                             },
                         ),

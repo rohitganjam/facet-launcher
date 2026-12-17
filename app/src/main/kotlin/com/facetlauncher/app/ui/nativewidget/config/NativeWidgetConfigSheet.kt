@@ -104,6 +104,7 @@ internal fun NativeWidgetConfigContent(
         ) {
             Text(text = stringResource(type.labelRes()), style = MaterialTheme.typography.titleMedium, color = Ink)
             when (type) {
+                NativeWidgetType.COUNTDOWN -> CountdownConfig(config, onConfigChange)
                 NativeWidgetType.WATER -> WaterHint(R.string.native_widget_water_hint)
                 NativeWidgetType.PULSE -> WaterHint(R.string.native_widget_pulse_water_hint)
                 NativeWidgetType.NOW_PLAYING -> DefaultPlayerRow(config, state.musicApps, onConfigChange)
@@ -127,7 +128,7 @@ internal fun NativeWidgetConfigContent(
             when (type) {
                 NativeWidgetType.AGENDA -> AgendaConfig(config, state, onConfigChange)
                 NativeWidgetType.WEATHER -> WeatherConfig(config, state.savedCities, onConfigChange)
-                NativeWidgetType.NOW_PLAYING, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS -> Unit
+                NativeWidgetType.NOW_PLAYING, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.COUNTDOWN -> Unit
                 NativeWidgetType.STEPS -> StepsGoalRow(state.stepsGoal, onStepsGoalChange)
                 NativeWidgetType.WATER -> WaterGoalRow(state.waterGoal, onWaterGoalChange)
                 NativeWidgetType.PULSE -> {

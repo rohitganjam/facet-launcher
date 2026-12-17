@@ -1,5 +1,10 @@
 package com.facetlauncher.app.ui.nativewidget
 
+import kotlinx.collections.immutable.persistentMapOf
+import com.facetlauncher.app.domain.NativeWidgetOverride
+import com.facetlauncher.app.data.model.NativeWidgetRef
+import com.facetlauncher.app.data.model.CountdownSetting
+import java.time.LocalDate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -437,4 +442,53 @@ class NativeWidgetTest {
     }
 
     private fun ImageBitmap.toPixels() = IntArray(width * height).also { readPixels(it) }
+
+    private fun showCountdown(setting: CountdownSetting?, width: Int = 148, height: Int = 148, onConfigure: (NativeWidgetRef) -> Unit = {}) {
+        composeRule.setContent {
+            FacetLauncherTheme {
+                val ref = NativeWidgetRef.Hub(-1)
+                NativeWidget(
+                    type = NativeWidgetType.COUNTDOWN,
+                    size = DpSize(width.dp, height.dp),
+                    state = NativeWidgetState(overrides = persistentMapOf(ref to NativeWidgetOverride(countdown = setting))),
+                    actions = NativeWidgetActions(onConfigure = onConfigure),
+                    ref = ref,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun countdownShowsTheDaysLeftAndItsNote() {
+        showCountdown(CountdownSetting("Trip", LocalDate.now().plusDays(12)))
+
+        composeRule.onNodeWithText("12").assertExists()
+        composeRule.onNodeWithText("days left").assertExists()
+        composeRule.onNodeWithText("Trip").assertExists()
+    }
+
+    @Test
+    fun countdownSaysTodayOnTheDay() {
+        showCountdown(CountdownSetting(date = LocalDate.now()))
+
+        composeRule.onNodeWithText("Today").assertExists()
+    }
+
+    @Test
+    fun countdownCountsTheDaysSinceAPastDate() {
+        showCountdown(CountdownSetting(date = LocalDate.now().minusDays(1)))
+
+        composeRule.onNodeWithText("day ago").assertExists()
+    }
+
+    @Test
+    fun countdownWithNoDateAsksForOneAndOpensItsSettings() {
+        var configured: NativeWidgetRef? = null
+        showCountdown(setting = null, onConfigure = { configured = it })
+
+        composeRule.onNodeWithText("Set a date").performClick()
+
+        composeRule.waitForIdle()
+        assertEquals(NativeWidgetRef.Hub(-1), configured)
+    }
 }

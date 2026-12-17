@@ -43,6 +43,7 @@ fun NativeWidgetType.labelRes(): Int = when (this) {
     NativeWidgetType.UNLOCKS -> R.string.native_widget_unlocks
     NativeWidgetType.WATER -> R.string.native_widget_water
     NativeWidgetType.PULSE -> R.string.native_widget_pulse
+    NativeWidgetType.COUNTDOWN -> R.string.native_widget_countdown
 }
 
 /**
@@ -75,7 +76,7 @@ fun NativeWidget(
         CompositionLocalProvider(LocalIsDarkTheme provides isDarkTheme) {
             Crossfade(targetState = tier, modifier = Modifier.fillMaxSize().padding(CONTENT_INSET), label = "nativeWidgetTier") { shown ->
                 Box(modifier = Modifier.fillMaxSize().testTag("native_widget_tier_${shown.name}")) {
-                    NativeWidgetContent(type, shown, size, shownState, actions, openWeather)
+                    NativeWidgetContent(type, shown, size, shownState, actions, openWeather) { ref?.let(actions.onConfigure) }
                 }
             }
         }
@@ -96,7 +97,7 @@ private fun widgetContentIsDark(textTheme: WidgetTextTheme?, glass: GlassStyle, 
 }
 
 @Composable
-private fun NativeWidgetContent(type: NativeWidgetType, tier: WidgetTier, size: DpSize, state: NativeWidgetState, actions: NativeWidgetActions, onOpenWeather: () -> Unit) {
+private fun NativeWidgetContent(type: NativeWidgetType, tier: WidgetTier, size: DpSize, state: NativeWidgetState, actions: NativeWidgetActions, onOpenWeather: () -> Unit, onConfigure: () -> Unit) {
     val inner = DpSize(size.width - CONTENT_INSET * 2, size.height - CONTENT_INSET * 2)
     when (type) {
         NativeWidgetType.WEATHER -> WeatherNativeWidget(tier, inner, state.weather, onOpenWeather, state.access.locationMissing, actions.onRequestLocationAccess)
@@ -104,5 +105,6 @@ private fun NativeWidgetContent(type: NativeWidgetType, tier: WidgetTier, size: 
         NativeWidgetType.NOW_PLAYING -> NowPlayingNativeWidget(inner, state.media, actions.media, state.access.notificationsMissing, actions.onRequestNotificationAccess)
         NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER, NativeWidgetType.PULSE ->
             ActivityNativeWidget(type, tier, inner, state, actions)
+        NativeWidgetType.COUNTDOWN -> CountdownNativeWidget(tier, inner, state.countdown, onConfigure)
     }
 }
