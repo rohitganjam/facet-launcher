@@ -35,7 +35,7 @@ LOGO = 64
 SLIDES = [
     ("facets", "01_facets", "FACETS", "Switch your whole setup in one swipe"),
     ("widgets", "02_widgets", "WIDGETS", "Notes, countdowns and your day, one swipe away"),
-    ("layouts", "03_layouts", "LAYOUTS", "Six layouts, pick one per facet"),
+    ("layouts", "03_layouts", "LAYOUTS", "Six layouts to choose from"),
     ("home", "04_home", "HOME", "A calm home screen with just what matters"),
     ("automation", "05_automation", "AUTOMATION", "Facets that switch by time and place"),
     ("clock_styles", "06_clock_styles", "HOME & CLOCK", "30+ clock styles"),
