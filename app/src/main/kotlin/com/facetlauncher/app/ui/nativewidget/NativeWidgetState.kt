@@ -12,6 +12,7 @@ import com.facetlauncher.app.data.model.CalendarEvent
 import com.facetlauncher.app.data.model.CountdownSetting
 import com.facetlauncher.app.data.model.NativeWidgetRef
 import com.facetlauncher.app.data.model.NativeWidgetType
+import com.facetlauncher.app.data.model.NoteContent
 import com.facetlauncher.app.domain.NativeWidgetOverride
 import com.facetlauncher.app.ui.home.HomeCalendarState
 import com.facetlauncher.app.ui.home.HomeMediaActions
@@ -44,6 +45,8 @@ data class NativeWidgetState(
     val access: NativeWidgetAccess = NativeWidgetAccess(),
     /** The Countdown widget's own date and note; only ever set from its override. */
     val countdown: CountdownSetting? = null,
+    /** The Note widget's own text; only ever set from its override. */
+    val note: NoteContent? = null,
     /** What each widget set to its own calendars or location shows instead of the above, Hub and Home alike. */
     val overrides: ImmutableMap<NativeWidgetRef, NativeWidgetOverride> = persistentMapOf(),
 )
@@ -66,6 +69,8 @@ data class NativeWidgetActions(
     val onAddWater: () -> Unit = {},
     /** A double tap on a Water widget: one glass back. */
     val onRemoveWater: () -> Unit = {},
+    /** A Note widget's text changed, in its editor or by ticking an item. */
+    val onNoteChange: (NativeWidgetRef, NoteContent) -> Unit = { _, _ -> },
 )
 
 /** A native widget on a Home clock page: which widget, and what it reads and does. */
@@ -87,6 +92,7 @@ fun NativeWidgetState.withOverride(override: NativeWidgetOverride?): NativeWidge
         calendar = override.events?.let { calendar.copy(events = it.toImmutableList()) } ?: calendar,
         media = media.copy(defaultPlayer = override.mediaPlayer),
         countdown = override.countdown,
+        note = override.note,
         access = when {
             override.weatherUnavailable -> access.copy(locationMissing = override.locationMissing)
             override.weather != null -> access.copy(locationMissing = false)

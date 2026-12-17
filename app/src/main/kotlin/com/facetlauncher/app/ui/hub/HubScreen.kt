@@ -1,5 +1,7 @@
 package com.facetlauncher.app.ui.hub
 
+import com.facetlauncher.app.data.model.NativeWidgetRef
+import com.facetlauncher.app.ui.nativewidget.rememberNoteRemovalGuard
 import com.facetlauncher.app.ui.components.FrostSurface
 import com.facetlauncher.app.ui.components.LocalBackdropTint
 import androidx.compose.runtime.CompositionLocalProvider
@@ -141,6 +143,11 @@ private fun HubBody(
     onWidgetResize: (appWidgetId: Int, row: Int, col: Int, colSpan: Int, rowSpan: Int) -> Unit,
     nativeWidgets: NativeWidgetEnvironment,
 ) {
+    // The long-press menu's Remove and the drop on the trash both come through here.
+    val noteGuard = rememberNoteRemovalGuard()
+    val remove = { appWidgetId: Int ->
+        noteGuard.remove(nativeWidgets.state.overrides[NativeWidgetRef.Hub(appWidgetId)]?.note != null) { onWidgetDroppedOnTrash(appWidgetId) }
+    }
     Box(modifier = Modifier.fillMaxSize().padding(top = headerHeight)) {
         if (uiState.isEmpty) {
             HubEmptyState(onAddClick = onAddClick)
@@ -161,7 +168,7 @@ private fun HubBody(
                         onRemoveOrphan = onRemoveOrphan,
                         onKeepOrphanSpace = onKeepOrphanSpace,
                         onWidgetDrop = onLandscapeWidgetDrop,
-                        onWidgetDroppedOnTrash = onWidgetDroppedOnTrash,
+                        onWidgetDroppedOnTrash = remove,
                         onWidgetResize = onLandscapeWidgetResize,
                         modifier = Modifier.weight(1f),
                         nativeWidgets = nativeWidgets,
@@ -175,7 +182,7 @@ private fun HubBody(
                         onRemoveOrphan = onRemoveOrphan,
                         onKeepOrphanSpace = onKeepOrphanSpace,
                         onWidgetDrop = onWidgetDrop,
-                        onWidgetDroppedOnTrash = onWidgetDroppedOnTrash,
+                        onWidgetDroppedOnTrash = remove,
                         onWidgetResize = onWidgetResize,
                         modifier = Modifier.weight(1f),
                         nativeWidgets = nativeWidgets,

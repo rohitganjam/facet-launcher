@@ -128,7 +128,7 @@ internal fun NativeWidgetConfigContent(
             when (type) {
                 NativeWidgetType.AGENDA -> AgendaConfig(config, state, onConfigChange)
                 NativeWidgetType.WEATHER -> WeatherConfig(config, state.savedCities, onConfigChange)
-                NativeWidgetType.NOW_PLAYING, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.COUNTDOWN -> Unit
+                NativeWidgetType.NOW_PLAYING, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.COUNTDOWN, NativeWidgetType.NOTE -> Unit
                 NativeWidgetType.STEPS -> StepsGoalRow(state.stepsGoal, onStepsGoalChange)
                 NativeWidgetType.WATER -> WaterGoalRow(state.waterGoal, onWaterGoalChange)
                 NativeWidgetType.PULSE -> {

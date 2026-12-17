@@ -1,7 +1,7 @@
 # 20 — Flow: widgets Facet draws itself (Hub and Home stack)
 
 A *native widget* is a widget the app draws in Compose, as opposed to an `AppWidgetHost` widget from an installed
-app (see [10](10-flow-hub-widgets.md)). There are nine, `NativeWidgetType`: `WEATHER`, `AGENDA`, `NOW_PLAYING`, and the five activity widgets `STEPS`, `SCREEN_TIME`, `UNLOCKS`, `WATER`, `PULSE` (§5a), and `COUNTDOWN` (§5b).
+app (see [10](10-flow-hub-widgets.md)). There are ten, `NativeWidgetType`: `WEATHER`, `AGENDA`, `NOW_PLAYING`, and the five activity widgets `STEPS`, `SCREEN_TIME`, `UNLOCKS`, `WATER`, `PULSE` (§5a), `COUNTDOWN` (§5b) and `NOTE` (§5c).
 They sit in the same two places hosted widgets do and behave the same way there: the Hub grid and Home's clock stack.
 
 ## 1. Storage
@@ -41,6 +41,7 @@ follow the room.
 | Steps, Screen time, Unlocks, Water | the icon and the number | a ring (filled to the goal for Steps and Water, none for the other two) around the icon and number, the name under it | the ring or icon beside the name, a big number and, for Steps and Water, the goal line (`activityTier`: ≥ 140dp each way, ≥ 220 × 140) | 1×1 | 2×2 |
 | Pulse | all four numbers in a 2×2 grid (below 220dp wide) | same | one row of four (≥ 220dp wide) | 2×2 | 4×2 |
 | Countdown | the days and "days left" or "days ago" (beside the note or date in a short, wide box) | the same, larger, with the note | the number beside the note and the full date (`activityTier`) | 1×1 | 2×2 |
+| Note | the title or first line, then items left or the next line | as many lines as fit | the whole note, scrolling (≥ 220 × 140) | 2×1 | 2×2 |
 
 The agenda's room line is `CalendarEvent.location` (`EVENT_LOCATION`, read with the other instance columns, no new permission),
 shortened by `roomLabel`: a Workspace room such as `BLR-Innovate-2-Marie Curie (4)` shows as `Marie Curie (4)`; a plain
@@ -91,6 +92,18 @@ Both are the widget's own (`CountdownSetting` in `NativeWidgetConfig`, stored as
 there is no launcher-wide value, no permission and no repository. It reaches the widget through the override map (§3a) as
 `NativeWidgetState.countdown`, and the day count is worked out where it is drawn from `rememberTickingNow`, so it moves at
 midnight. A tap opens its settings (`CountdownConfig`: the note, and a Material date picker). The note and date travel in a backup.
+
+### 5c. Note
+
+One note per widget (`NoteContent` in `NativeWidgetConfig`, stored as `noteTitle` and `noteBody`), with no permission or
+repository of its own. A body line starting `☐ ` or `☑ ` is a checklist item (`domain/NoteLines.kt`), so a note stays one
+string: the widget's boxes tick in place, and the editor continues a list on Enter. An empty widget opens the editor on a
+tap anywhere, a filled one only from its pencil button. `NoteEditorSheet` (half the screen, growing with the note up to 92%; the keyboard comes up by itself only for a new note) is held by `NativeWidget`, outside the widget's
+light or dark override, and saves on every keystroke through `NativeWidgetActions.onNoteChange` →
+`NativeWidgetAccessViewModel.saveNote` → `SetNoteUseCase` (one write at a time). Adding one opens no settings; its
+settings sheet has only Background and Text. Removing or replacing a widget with a filled note asks first
+(`NoteRemovalGuard`, used by the Hub, Home's widget sheet and the stack screen); deleting a facet takes its notes with it
+under the facet's own confirmation. The note travels in a backup as readable text.
 
 Now playing: a placed widget works with no setting, but it is configurable at any size (its default player, below), so adding one opens its settings like the others. `ObserveHomeScreenStateUseCase` listens for sessions while a facet shows the
 media row **or** a Now playing widget is on the Hub or in any facet's clock stack, and the state builder hands the widget the
@@ -189,7 +202,7 @@ A Weather widget's own location (`BackupWidgetPlacement.nativeWidgetConfig`) tra
 
 ## 6. Tests
 
-`NativeWidgetSizingTest` (tiers at Hub spans and Home sizes), `NativeWidgetConfigTest`, `ClockStackRepositoryTest`, `WidgetPlacementRepositoryTest`,
+`NativeWidgetSizingTest` (tiers at Hub spans and Home sizes), `NativeWidgetConfigTest`, `NoteLinesTest`, `NoteRemovalGuardTest`, `ClockStackRepositoryTest`, `WidgetPlacementRepositoryTest`,
 `ObserveHubStateUseCaseTest`, `DeleteWidgetUseCaseTest`, `AddClockStackItemUseCaseTest`, `ReplaceClockStackItemUseCaseTest`,
 `HubWidgetPickerViewModelTest`, `ClockWidgetPickerViewModelTest`, `HomeScreenStateBuilderTest`, `ImportBackupUseCaseTest`,
 `BackupCoverageTest`, `FacetDatabaseMigrationTest.migration37To38…`, and the Compose tests in `ui/nativewidget/`.

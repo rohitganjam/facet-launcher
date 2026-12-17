@@ -37,6 +37,9 @@ import com.facetlauncher.app.ui.components.TextActionButton
 import com.facetlauncher.app.ui.settings.openUsageAccessSettings
 import com.facetlauncher.app.ui.theme.Muted
 import com.facetlauncher.app.data.model.NativeWidgetRef
+import com.facetlauncher.app.data.model.NoteContent
+import com.facetlauncher.app.domain.SetNoteUseCase
+import kotlinx.coroutines.launch
 import com.facetlauncher.app.domain.NativeWidgetOverride
 import com.facetlauncher.app.domain.NativeWidgetOverrides
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -75,6 +78,7 @@ class NativeWidgetAccessViewModel @Inject constructor(
     private val stepsRepository: StepsRepository,
     private val usageRepository: UsageRepository,
     observeOverrides: NativeWidgetOverrides,
+    private val setNote: SetNoteUseCase,
 ) : ViewModel() {
 
     private val recheck = MutableStateFlow(0)
@@ -94,6 +98,11 @@ class NativeWidgetAccessViewModel @Inject constructor(
         .map { it.toImmutableMap() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), persistentMapOf())
 
+    /** A Note widget's text, saved from the widget itself or its editor. */
+    fun saveNote(ref: NativeWidgetRef, note: NoteContent) {
+        viewModelScope.launch { setNote(ref, note) }
+    }
+
     fun refresh() {
         recheck.value += 1
     }
@@ -110,6 +119,7 @@ data class NativeWidgetAccessControls(
     val requestNotificationAccess: () -> Unit = {},
     val requestActivity: () -> Unit = {},
     val requestUsageAccess: () -> Unit = {},
+    val saveNote: (NativeWidgetRef, NoteContent) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -131,6 +141,7 @@ fun rememberNativeWidgetAccess(viewModel: NativeWidgetAccessViewModel = hiltView
         requestCalendar = { calendar.launch(Manifest.permission.READ_CALENDAR) },
         requestLocation = { location.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
         overrides = overrides,
+        saveNote = viewModel::saveNote,
         requestActivity = { activity.launch(Manifest.permission.ACTIVITY_RECOGNITION) },
         requestUsageAccess = { context.openUsageAccessSettings() },
     )

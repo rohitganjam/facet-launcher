@@ -1,5 +1,8 @@
 package com.facetlauncher.app.ui.home
 
+import com.facetlauncher.app.data.model.NativeWidgetRef
+import com.facetlauncher.app.ui.nativewidget.NoteRemovalGuard
+import com.facetlauncher.app.ui.nativewidget.rememberNoteRemovalGuard
 import com.facetlauncher.app.domain.ListAlignment
 import android.content.res.Configuration
 import androidx.compose.animation.core.Animatable
@@ -89,7 +92,12 @@ fun HomeScreen(
         ClockAdjustPills(adjustEnv, adjusting = clock.adjustMode == HomeMenuMode.ADJUST, landscape = frame.isLandscape)
         HomeBoundsReporting(frame)
         if (clock.adjustMode == HomeMenuMode.MENU) HomeMenuSheet(state.clockStack, actions.clock)
-        if (clock.adjustMode == HomeMenuMode.WIDGET_MENU) WidgetSheet(state.clockStack, state.widget, actions.clock)
+        // Outside the sheet, which has closed by the time its Remove or Replace asks to be confirmed.
+        val noteGuard = rememberNoteRemovalGuard()
+        if (clock.adjustMode == HomeMenuMode.WIDGET_MENU) {
+            val hasNote = state.widget?.let { state.nativeWidgets.overrides[NativeWidgetRef.Home(it.itemId)]?.note } != null
+            WidgetSheet(state.clockStack, state.widget, actions.clock.confirmingNoteRemoval(noteGuard, hasNote))
+        }
     }
 }
 
@@ -203,3 +211,9 @@ private fun HomeScreenTextOnlyPresentationPreview() {
         )
     }
 }
+
+/** Replacing or removing a page that holds a note asks first. */
+private fun HomeClockActions.confirmingNoteRemoval(guard: NoteRemovalGuard, hasNote: Boolean) = copy(
+    onRemoveWidgetClick = { guard.remove(hasNote, onRemoveWidgetClick) },
+    onReplaceWidgetClick = { guard.remove(hasNote, onReplaceWidgetClick) },
+)

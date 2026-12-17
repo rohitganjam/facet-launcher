@@ -1,5 +1,6 @@
 package com.facetlauncher.app.ui.home.stack
 
+import com.facetlauncher.app.ui.nativewidget.rememberNoteRemovalGuard
 import com.facetlauncher.app.ui.components.ShowOnHomeCard
 import android.content.res.Configuration
 import android.widget.Toast
@@ -118,6 +119,7 @@ fun ClockStackScreen(
     var configureRef by remember { mutableStateOf<NativeWidgetRef?>(null) }
     // A widget's own configure screen: nothing to read back, the host view redraws itself.
     val configureLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+    val noteGuard = rememberNoteRemovalGuard()
     CopyFromFacetSystemScreens(viewModel.copyEvents, viewModel::onCopyBindResult, viewModel::onCopyConfigureResult)
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -125,7 +127,7 @@ fun ClockStackScreen(
             uiState = uiState,
             onBack = onBack,
             onReorder = viewModel::reorder,
-            onRemove = viewModel::remove,
+            onRemove = { id -> noteGuard.remove(uiState.rows.any { it.id == id && it.hasNote }) { viewModel.remove(id) } },
             onCopyFromFacet = viewModel::copyFromFacet,
             onShownChange = viewModel::setShownOnHome,
             onConfigure = { row ->

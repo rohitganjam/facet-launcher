@@ -15,6 +15,11 @@ sealed interface WidgetWeatherLocation {
 /** The music app a Now playing widget opens while nothing is playing; [label] is the name it had when chosen. */
 data class MediaPlayerChoice(val packageName: String, val label: String)
 
+/** What a Note widget holds; a [body] line starting with a box mark is a checklist item (see `domain/NoteLines.kt`). */
+data class NoteContent(val title: String = "", val body: String = "") {
+    val isEmpty: Boolean get() = title.isBlank() && body.isBlank()
+}
+
 /** What a Countdown widget counts to: [date] is `null` until the user picks one. */
 data class CountdownSetting(val note: String? = null, val date: LocalDate? = null)
 
@@ -37,8 +42,10 @@ data class NativeWidgetConfig(
     val mediaPlayer: MediaPlayerChoice? = null,
     /** Countdown: its own date and note; there is no launcher-wide one to follow. */
     val countdown: CountdownSetting? = null,
+    /** Note: what is written in it; `null` is nothing. */
+    val note: NoteContent? = null,
 ) {
-    val followsLauncher: Boolean get() = calendarIds == null && showAllDayEvents == null && weatherLocation == null && clock == null && glass == null && textTheme == null && mediaPlayer == null && countdown == null
+    val followsLauncher: Boolean get() = calendarIds == null && showAllDayEvents == null && weatherLocation == null && clock == null && glass == null && textTheme == null && mediaPlayer == null && countdown == null && note == null
 
     companion object {
         val DEFAULT_GLASS = GlassStyle.FROST
@@ -59,6 +66,8 @@ private data class StoredConfig(
     val countdownNote: String? = null,
     /** An epoch day. */
     val countdownDay: Long? = null,
+    val noteTitle: String? = null,
+    val noteBody: String? = null,
 )
 
 /** A clock's settings, every enum by name; a name this version does not know reads as that field's default. */
@@ -103,7 +112,7 @@ private val configJson = Json { ignoreUnknownKeys = true }
 /** The stored form: JSON, or `null` when the widget follows the launcher. */
 fun NativeWidgetConfig.encode(): String? {
     if (followsLauncher) return null
-    return configJson.encodeToString(StoredConfig(calendarIds?.sorted(), showAllDayEvents, weatherLocation?.toStored(), clock?.toStored(), glass?.name, textTheme?.name, mediaPlayer?.packageName, mediaPlayer?.label, countdown?.note, countdown?.date?.toEpochDay()))
+    return configJson.encodeToString(StoredConfig(calendarIds?.sorted(), showAllDayEvents, weatherLocation?.toStored(), clock?.toStored(), glass?.name, textTheme?.name, mediaPlayer?.packageName, mediaPlayer?.label, countdown?.note, countdown?.date?.toEpochDay(), note?.title, note?.body))
 }
 
 private fun WidgetWeatherLocation.toStored(): StoredWeather = when (this) {
@@ -148,6 +157,7 @@ fun decodeNativeWidgetConfig(encoded: String?): NativeWidgetConfig {
         textTheme = stored.textTheme?.let { name -> WidgetTextTheme.entries.firstOrNull { it.name == name } },
         mediaPlayer = stored.playerPackage?.let { MediaPlayerChoice(it, stored.playerLabel ?: it) },
         countdown = stored.countdown(),
+        note = NoteContent(stored.noteTitle.orEmpty(), stored.noteBody.orEmpty()).takeUnless { it.isEmpty },
     )
 }
 

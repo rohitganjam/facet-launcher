@@ -12,6 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.facetlauncher.app.data.model.NoteContent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.DpSize
@@ -44,6 +49,7 @@ fun NativeWidgetType.labelRes(): Int = when (this) {
     NativeWidgetType.WATER -> R.string.native_widget_water
     NativeWidgetType.PULSE -> R.string.native_widget_pulse
     NativeWidgetType.COUNTDOWN -> R.string.native_widget_countdown
+    NativeWidgetType.NOTE -> R.string.native_widget_note
 }
 
 /**
@@ -66,6 +72,8 @@ fun NativeWidget(
     val glass = ref?.let { state.overrides[it]?.glass } ?: NativeWidgetConfig.DEFAULT_GLASS
     val frostTone = LocalFrostLuma.current?.let { rememberAreaTone(glass, luma = it) }
     val isDarkTheme = widgetContentIsDark(ref?.let { state.overrides[it]?.textTheme }, glass, frostTone?.dark)
+    // Held out here: the editor follows the app's theme, not the light or dark the widget takes from what is behind it.
+    var editingNote by rememberSaveable { mutableStateOf(false) }
     Box(
         modifier = modifier
             .size(size)
@@ -76,10 +84,15 @@ fun NativeWidget(
         CompositionLocalProvider(LocalIsDarkTheme provides isDarkTheme) {
             Crossfade(targetState = tier, modifier = Modifier.fillMaxSize().padding(CONTENT_INSET), label = "nativeWidgetTier") { shown ->
                 Box(modifier = Modifier.fillMaxSize().testTag("native_widget_tier_${shown.name}")) {
-                    NativeWidgetContent(type, shown, size, shownState, actions, openWeather) { ref?.let(actions.onConfigure) }
+                    NativeWidgetContent(type, shown, size, shownState, actions, openWeather, { ref?.let(actions.onConfigure) }) {
+                        if (it == null) editingNote = true else ref?.let { widget -> actions.onNoteChange(widget, it) }
+                    }
                 }
             }
         }
+    }
+    if (editingNote && ref != null) {
+        NoteEditorSheet(note = shownState.note ?: NoteContent(), onChange = { actions.onNoteChange(ref, it) }, onDismiss = { editingNote = false })
     }
 }
 
@@ -97,7 +110,10 @@ private fun widgetContentIsDark(textTheme: WidgetTextTheme?, glass: GlassStyle, 
 }
 
 @Composable
-private fun NativeWidgetContent(type: NativeWidgetType, tier: WidgetTier, size: DpSize, state: NativeWidgetState, actions: NativeWidgetActions, onOpenWeather: () -> Unit, onConfigure: () -> Unit) {
+private fun NativeWidgetContent(type: NativeWidgetType, tier: WidgetTier, size: DpSize, state: NativeWidgetState, actions: NativeWidgetActions, onOpenWeather: () -> Unit, onConfigure: () -> Unit,
+    /** A Note's text: a new value to save, or `null` to open its editor. */
+    onNote: (NoteContent?) -> Unit,
+) {
     val inner = DpSize(size.width - CONTENT_INSET * 2, size.height - CONTENT_INSET * 2)
     when (type) {
         NativeWidgetType.WEATHER -> WeatherNativeWidget(tier, inner, state.weather, onOpenWeather, state.access.locationMissing, actions.onRequestLocationAccess)
@@ -106,5 +122,6 @@ private fun NativeWidgetContent(type: NativeWidgetType, tier: WidgetTier, size: 
         NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER, NativeWidgetType.PULSE ->
             ActivityNativeWidget(type, tier, inner, state, actions)
         NativeWidgetType.COUNTDOWN -> CountdownNativeWidget(tier, inner, state.countdown, onConfigure)
+        NativeWidgetType.NOTE -> NoteNativeWidget(tier, state.note, onEdit = { onNote(null) }, onChange = { onNote(it) })
     }
 }

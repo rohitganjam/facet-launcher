@@ -220,4 +220,12 @@ class NativeWidgetConfigTest {
         assertEquals(countdown, decoded.countdown)
         assertEquals(CountdownSetting("Trip"), decodeNativeWidgetConfig(NativeWidgetConfig(countdown = CountdownSetting("Trip")).encode()).countdown)
     }
+
+    @Test
+    fun `a note round trips and an empty one stores nothing`() {
+        val note = NoteContent("Shop", "Milk\n☐ Bread")
+
+        assertEquals(note, decodeNativeWidgetConfig(NativeWidgetConfig(note = note).encode()).note)
+        assertNull(decodeNativeWidgetConfig("{\"noteTitle\":\"\",\"noteBody\":\"\"}").note)
+    }
 }

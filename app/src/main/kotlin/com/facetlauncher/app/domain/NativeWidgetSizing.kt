@@ -17,7 +17,7 @@ private fun spanDp(count: Int) = NOMINAL_CELL_DP * count + NOMINAL_GAP_DP * (cou
 /** The smallest span the Hub lets [type] shrink to: the smallest size at which its [WidgetTier.SMALL] layout still reads. */
 fun NativeWidgetType.minSpan(): WidgetSpan = when (this) {
     NativeWidgetType.WEATHER -> WidgetSpan(1, 1)
-    NativeWidgetType.AGENDA -> WidgetSpan(2, 1)
+    NativeWidgetType.AGENDA, NativeWidgetType.NOTE -> WidgetSpan(2, 1)
     NativeWidgetType.NOW_PLAYING -> WidgetSpan(1, 1)
     NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER, NativeWidgetType.COUNTDOWN -> WidgetSpan(1, 1)
     NativeWidgetType.PULSE -> WidgetSpan(2, 2)
@@ -28,7 +28,7 @@ fun NativeWidgetType.defaultSpan(): WidgetSpan = when (this) {
     NativeWidgetType.WEATHER -> WidgetSpan(2, 2)
     NativeWidgetType.AGENDA -> WidgetSpan(3, 2)
     NativeWidgetType.NOW_PLAYING -> WidgetSpan(4, 1)
-    NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER, NativeWidgetType.COUNTDOWN -> WidgetSpan(2, 2)
+    NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER, NativeWidgetType.COUNTDOWN, NativeWidgetType.NOTE -> WidgetSpan(2, 2)
     NativeWidgetType.PULSE -> WidgetSpan(4, 2)
 }
 
@@ -41,6 +41,8 @@ fun NativeWidgetType.defaultSizeDp(): Pair<Int, Int> = defaultSpan().let { spanD
 /** Whether [this] has settings of its own to offer at this size: Weather and Agenda from [WidgetTier.MEDIUM] up, since the small layouts show too little for a choice to matter; the widgets with a goal, Countdown (its date) and Now playing (its default player), always. */
 fun NativeWidgetType.isConfigurable(widthDp: Int, heightDp: Int): Boolean = when (this) {
     NativeWidgetType.NOW_PLAYING, NativeWidgetType.STEPS, NativeWidgetType.WATER, NativeWidgetType.PULSE, NativeWidgetType.COUNTDOWN -> true
+    // A new note opens nothing: it has no setting it needs before it is useful.
+    NativeWidgetType.NOTE -> false
     else -> tierFor(widthDp, heightDp) != WidgetTier.SMALL
 }
 
@@ -48,6 +50,7 @@ fun NativeWidgetType.isConfigurable(widthDp: Int, heightDp: Int): Boolean = when
 fun NativeWidgetType.tierFor(widthDp: Int, heightDp: Int): WidgetTier = when (this) {
     NativeWidgetType.WEATHER -> weatherTier(widthDp, heightDp)
     NativeWidgetType.AGENDA -> agendaTier(widthDp, heightDp)
+    NativeWidgetType.NOTE -> noteTier(widthDp, heightDp)
     NativeWidgetType.NOW_PLAYING -> nowPlayingTier(widthDp, heightDp)
     NativeWidgetType.STEPS, NativeWidgetType.SCREEN_TIME, NativeWidgetType.UNLOCKS, NativeWidgetType.WATER, NativeWidgetType.COUNTDOWN -> activityTier(widthDp, heightDp)
     NativeWidgetType.PULSE -> if (widthDp >= 220) WidgetTier.LARGE else WidgetTier.SMALL
@@ -56,6 +59,13 @@ fun NativeWidgetType.tierFor(widthDp: Int, heightDp: Int): WidgetTier = when (th
 private fun weatherTier(w: Int, h: Int) = when {
     w >= 220 && h >= 140 -> WidgetTier.LARGE
     w >= 140 || h >= 140 -> WidgetTier.MEDIUM
+    else -> WidgetTier.SMALL
+}
+
+/** A note shows its first line while short, what fits from a 2x2, and all of it, scrolling, when also wide. */
+private fun noteTier(w: Int, h: Int) = when {
+    w >= 220 && h >= 140 -> WidgetTier.LARGE
+    h >= 140 -> WidgetTier.MEDIUM
     else -> WidgetTier.SMALL
 }
 

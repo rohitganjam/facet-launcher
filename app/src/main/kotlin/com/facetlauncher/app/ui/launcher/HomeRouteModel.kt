@@ -147,6 +147,7 @@ internal fun homeRouteScreenActions(
             onRequestNotificationAccess = widgetAccess.requestNotificationAccess,
             onRequestActivityAccess = widgetAccess.requestActivity,
             onRequestUsageAccess = widgetAccess.requestUsageAccess,
+            onNoteChange = widgetAccess.saveNote,
         ),
     )
 }

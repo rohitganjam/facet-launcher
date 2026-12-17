@@ -20,7 +20,10 @@ enum class NativeWidgetType {
     PULSE,
 
     /** Days until (or since) a date the user picks, with their note. */
-    COUNTDOWN;
+    COUNTDOWN,
+
+    /** A note the user writes, with lines that can be ticked. */
+    NOTE;
 
     fun readsSteps() = this == STEPS || this == PULSE
 

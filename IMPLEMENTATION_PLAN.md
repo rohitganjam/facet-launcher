@@ -5218,3 +5218,4 @@ Phase 7, housekeeping:
 - [x] The clock style cards pick "Automatic" text from where Home's clock sits, so a card shows the colour Home will. Tests: `AreaToneTest`, `ClockStyleGalleryScreenTest`.
 - [x] The applied clock style and the applied facet in the carousel are marked with a filled accent disc and check (`AppliedBadge`), easier to spot than a bare check. Tests: `ClockStyleGalleryScreenTest`, `FacetCarouselScreenTest`.
 - [x] A Countdown widget (Hub and Home stack): days until or since a chosen date, with a note. Tests: `NativeWidgetConfigTest`, `NativeWidgetTest`, `NativeWidgetConfigSheetTest`.
+- [x] A Note widget: one note with an optional title and tickable lines, edited in a sheet, confirmed before removal. Tests: `NoteLinesTest`, `NoteRemovalGuardTest`, `NativeWidgetConfigTest`, `NativeWidgetTest`.

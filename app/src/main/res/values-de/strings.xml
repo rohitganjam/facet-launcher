@@ -1563,4 +1563,23 @@
         <item quantity="other">Tage her</item>
     </plurals>
     <string name="preview_countdown_note">Urlaub</string>
+    <string name="native_widget_note">Notiz</string>
+    <string name="widget_sheet_note_settings_subtitle">Hintergrund und Text</string>
+    <string name="native_widget_note_add">Tippen, um eine Notiz hinzuzufügen</string>
+    <string name="native_widget_note_edit">Notiz bearbeiten</string>
+    <string name="native_widget_note_title_hint">Titel</string>
+    <string name="native_widget_note_body_hint">Notiz schreiben</string>
+    <string name="native_widget_note_checklist">Checkbox</string>
+    <string name="native_widget_note_clear_ticked">Erledigte löschen</string>
+    <plurals name="native_widget_note_items_left">
+        <item quantity="one">%1$d Eintrag offen</item>
+        <item quantity="other">%1$d Einträge offen</item>
+    </plurals>
+    <string name="native_widget_note_remove_title">Diese Notiz entfernen?</string>
+    <string name="native_widget_note_remove_message">Der Text wird gelöscht.</string>
+    <string name="preview_note_title">Einkauf</string>
+    <string name="preview_note_first">Milch</string>
+    <string name="preview_note_second">Brot</string>
+    <string name="native_widget_note_clear">Leeren</string>
+    <string name="native_widget_note_clear_title">Diese Notiz leeren?</string>
 </resources>

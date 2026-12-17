@@ -22,6 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.mock
+import com.facetlauncher.app.domain.SetNoteUseCase
 import org.mockito.Mockito.`when`
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -47,7 +48,7 @@ class NativeWidgetAccessViewModelTest {
         val settings = mock(SettingsRepository::class.java)
         `when`(settings.settings).thenReturn(flowOf(LauncherSettings(weatherLocationMode = mode)))
         `when`(usage.isGranted()).thenReturn(usageGranted)
-        return NativeWidgetAccessViewModel(settings, calendar, location, notifications, steps, usage, NativeWidgetOverrides { flowOf(emptyMap()) })
+        return NativeWidgetAccessViewModel(settings, calendar, location, notifications, steps, usage, NativeWidgetOverrides { flowOf(emptyMap()) }, mock(SetNoteUseCase::class.java))
     }
 
     @Test

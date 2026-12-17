@@ -1583,4 +1583,23 @@
         <item quantity="other">días atrás</item>
     </plurals>
     <string name="preview_countdown_note">Vacaciones</string>
+    <string name="native_widget_note">Nota</string>
+    <string name="widget_sheet_note_settings_subtitle">Fondo y texto</string>
+    <string name="native_widget_note_add">Toca para añadir una nota</string>
+    <string name="native_widget_note_edit">Editar nota</string>
+    <string name="native_widget_note_title_hint">Título</string>
+    <string name="native_widget_note_body_hint">Escribe una nota</string>
+    <string name="native_widget_note_checklist">Casilla</string>
+    <string name="native_widget_note_clear_ticked">Borrar marcados</string>
+    <plurals name="native_widget_note_items_left">
+        <item quantity="one">%1$d elemento pendiente</item>
+        <item quantity="other">%1$d elementos pendientes</item>
+    </plurals>
+    <string name="native_widget_note_remove_title">¿Quitar esta nota?</string>
+    <string name="native_widget_note_remove_message">Se borrará su texto.</string>
+    <string name="preview_note_title">Compras</string>
+    <string name="preview_note_first">Leche</string>
+    <string name="preview_note_second">Pan</string>
+    <string name="native_widget_note_clear">Borrar</string>
+    <string name="native_widget_note_clear_title">¿Borrar esta nota?</string>
 </resources>

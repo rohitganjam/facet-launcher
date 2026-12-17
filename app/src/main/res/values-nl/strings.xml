@@ -1508,4 +1508,23 @@
         <item quantity="other">dagen geleden</item>
     </plurals>
     <string name="preview_countdown_note">Vakantie</string>
+    <string name="native_widget_note">Notitie</string>
+    <string name="widget_sheet_note_settings_subtitle">Achtergrond en tekst</string>
+    <string name="native_widget_note_add">Tik om een notitie toe te voegen</string>
+    <string name="native_widget_note_edit">Notitie bewerken</string>
+    <string name="native_widget_note_title_hint">Titel</string>
+    <string name="native_widget_note_body_hint">Schrijf een notitie</string>
+    <string name="native_widget_note_checklist">Selectievakje</string>
+    <string name="native_widget_note_clear_ticked">Afgevinkte wissen</string>
+    <plurals name="native_widget_note_items_left">
+        <item quantity="one">%1$d item over</item>
+        <item quantity="other">%1$d items over</item>
+    </plurals>
+    <string name="native_widget_note_remove_title">Deze notitie verwijderen?</string>
+    <string name="native_widget_note_remove_message">De tekst wordt gewist.</string>
+    <string name="preview_note_title">Boodschappen</string>
+    <string name="preview_note_first">Melk</string>
+    <string name="preview_note_second">Brood</string>
+    <string name="native_widget_note_clear">Wissen</string>
+    <string name="native_widget_note_clear_title">Deze notitie wissen?</string>
 </resources>

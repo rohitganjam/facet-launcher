@@ -15,6 +15,7 @@ import com.facetlauncher.app.data.model.Facet
 import com.facetlauncher.app.data.model.ClockStackItemKind
 import com.facetlauncher.app.data.model.MAX_CLOCK_STACK_ITEMS
 import com.facetlauncher.app.data.model.NativeWidgetType
+import com.facetlauncher.app.data.model.decodeNativeWidgetConfig
 import com.facetlauncher.app.data.model.NO_ACTIVE_FACET_ID
 import com.facetlauncher.app.data.model.clockStackLimit
 import com.facetlauncher.app.data.widget.AppWidgetRepository
@@ -53,6 +54,8 @@ data class ClockStackRow(
     val providerName: String?,
     /** The clock opens Appearance; a widget can be configured only if its provider declares a configure activity. */
     val canConfigure: Boolean,
+    /** A Note with something written in it: removing it asks first. */
+    val hasNote: Boolean = false,
 )
 
 @Immutable
@@ -122,6 +125,7 @@ class ClockStackViewModel @Inject constructor(
         nativeWidgetType = nativeWidgetType,
         providerName = appWidgetId?.let { appWidgetRepository.getProviderLabel(it) },
         canConfigure = appWidgetId?.let { configureIntent(it) != null } ?: (kind == ClockStackItemKind.CLOCK),
+        hasNote = nativeWidgetType == NativeWidgetType.NOTE && decodeNativeWidgetConfig(nativeWidgetConfig).note != null,
     )
 
     /** Read when an action runs, not from [uiState] (which only holds a value while something collects it). */

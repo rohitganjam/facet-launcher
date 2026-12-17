@@ -1,5 +1,11 @@
 package com.facetlauncher.app.ui.nativewidget
 
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.performTextInput
+import com.facetlauncher.app.data.model.NoteContent
 import kotlinx.collections.immutable.persistentMapOf
 import com.facetlauncher.app.domain.NativeWidgetOverride
 import com.facetlauncher.app.data.model.NativeWidgetRef
@@ -490,5 +496,100 @@ class NativeWidgetTest {
 
         composeRule.waitForIdle()
         assertEquals(NativeWidgetRef.Hub(-1), configured)
+    }
+
+    private fun showNote(note: NoteContent?, onChange: (NoteContent) -> Unit = {}) {
+        composeRule.setContent {
+            FacetLauncherTheme {
+                val ref = NativeWidgetRef.Hub(-1)
+                NativeWidget(
+                    type = NativeWidgetType.NOTE,
+                    size = DpSize(148.dp, 148.dp),
+                    state = NativeWidgetState(overrides = persistentMapOf(ref to NativeWidgetOverride(note = note))),
+                    actions = NativeWidgetActions(onNoteChange = { _, changed -> onChange(changed) }),
+                    ref = ref,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun anEmptyNoteOpensItsEditorOnATap() {
+        showNote(null)
+
+        composeRule.onNodeWithTag("note_widget_empty").performClick()
+
+        composeRule.onNodeWithTag("note_editor").assertExists()
+    }
+
+    @Test
+    fun aFilledNoteOpensItsEditorOnlyFromTheEditButton() {
+        showNote(NoteContent("Shop", "Milk"))
+
+        composeRule.onNodeWithText("Milk").performClick()
+        composeRule.onNodeWithTag("note_editor").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("note_widget_edit").performClick()
+        composeRule.onNodeWithTag("note_editor").assertExists()
+    }
+
+    @Test
+    fun tickingAChecklistItemSavesIt() {
+        var saved: NoteContent? = null
+        showNote(NoteContent(body = "☐ Milk"), onChange = { saved = it })
+
+        composeRule.onNodeWithTag("note_widget_box_0").performClick()
+
+        composeRule.waitForIdle()
+        assertEquals("☑ Milk", saved?.body)
+    }
+
+    @Test
+    fun theEditorSavesAsItIsTypedIn() {
+        var saved: NoteContent? = null
+        showNote(null, onChange = { saved = it })
+        composeRule.onNodeWithTag("note_widget_empty").performClick()
+
+        composeRule.onNodeWithTag("note_editor_body").performTextInput("Call home")
+
+        composeRule.waitForIdle()
+        assertEquals("Call home", saved?.body)
+    }
+
+    @Test
+    fun aNewNoteStartsAtItsTitleAndEnterMovesToTheNote() {
+        showNote(null)
+        composeRule.onNodeWithTag("note_widget_empty").performClick()
+        composeRule.onNodeWithTag("note_editor_title").assertIsFocused()
+
+        composeRule.onNodeWithTag("note_editor_title").performImeAction()
+
+        composeRule.onNodeWithTag("note_editor_body").assertIsFocused()
+    }
+
+    @Test
+    fun theCheckboxChipShowsWhetherTheLineHasOne() {
+        showNote(null)
+        composeRule.onNodeWithTag("note_widget_empty").performClick()
+        composeRule.onNodeWithTag("note_editor_checklist").assertIsNotSelected()
+
+        composeRule.onNodeWithTag("note_editor_checklist").performClick()
+
+        composeRule.onNodeWithTag("note_editor_checklist").assertIsSelected()
+    }
+
+    @Test
+    fun clearingANoteAsksFirstThenEmptiesIt() {
+        var saved: NoteContent? = null
+        showNote(NoteContent("Shop", "Milk"), onChange = { saved = it })
+        composeRule.onNodeWithTag("note_widget_edit").performClick()
+
+        composeRule.onNodeWithTag("note_editor_clear_all").performClick()
+        composeRule.waitForIdle()
+        assertEquals(null, saved)
+        composeRule.onNodeWithTag("confirm_dialog_confirm").performClick()
+
+        composeRule.waitForIdle()
+        assertEquals(NoteContent(), saved)
     }
 }

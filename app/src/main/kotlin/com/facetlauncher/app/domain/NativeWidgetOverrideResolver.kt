@@ -10,6 +10,7 @@ import com.facetlauncher.app.data.model.LauncherSettings
 import com.facetlauncher.app.data.model.MediaPlayerChoice
 import com.facetlauncher.app.data.model.NativeWidgetConfig
 import com.facetlauncher.app.data.model.NativeWidgetType
+import com.facetlauncher.app.data.model.NoteContent
 import com.facetlauncher.app.data.model.WeatherLocationMode
 import com.facetlauncher.app.data.model.WeatherPlace
 import com.facetlauncher.app.data.model.WidgetTextTheme
@@ -38,6 +39,8 @@ data class NativeWidgetOverride(
     val mediaPlayer: MediaPlayerChoice? = null,
     /** Countdown: the widget's own date and note. */
     val countdown: CountdownSetting? = null,
+    /** Note: what the widget holds. */
+    val note: NoteContent? = null,
 )
 
 /** One native widget's own setting, as stored: [key] says which widget, [encodedConfig] is what `NativeWidgetConfig` encodes. */
@@ -59,9 +62,9 @@ class NativeWidgetOverrideResolver @Inject constructor(
     suspend fun <K> resolve(widgets: List<NativeWidgetSetting<K>>, settings: LauncherSettings): Map<K, NativeWidgetOverride> =
         widgets.mapNotNull { setting ->
             val config = decodeNativeWidgetConfig(setting.encodedConfig)
-            val override = overrideFor(setting.type, config, settings)?.copy(glass = config.glass, textTheme = config.textTheme, mediaPlayer = config.mediaPlayer, countdown = config.countdown)
-                ?: NativeWidgetOverride(glass = config.glass, textTheme = config.textTheme, mediaPlayer = config.mediaPlayer, countdown = config.countdown)
-                    .takeIf { config.glass != null || config.textTheme != null || config.mediaPlayer != null || config.countdown != null }
+            val override = overrideFor(setting.type, config, settings)?.copy(glass = config.glass, textTheme = config.textTheme, mediaPlayer = config.mediaPlayer, countdown = config.countdown, note = config.note)
+                ?: NativeWidgetOverride(glass = config.glass, textTheme = config.textTheme, mediaPlayer = config.mediaPlayer, countdown = config.countdown, note = config.note)
+                    .takeIf { config.glass != null || config.textTheme != null || config.mediaPlayer != null || config.countdown != null || config.note != null }
             override?.let { setting.key to it }
         }.toMap()
 

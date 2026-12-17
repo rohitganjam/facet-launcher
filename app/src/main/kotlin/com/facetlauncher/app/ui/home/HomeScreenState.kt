@@ -25,6 +25,7 @@ import com.facetlauncher.app.data.model.CalendarDisplayOptions
 import com.facetlauncher.app.data.model.CalendarEvent
 import com.facetlauncher.app.data.model.ClockAlignment
 import com.facetlauncher.app.data.model.NativeWidgetRef
+import com.facetlauncher.app.data.model.NoteContent
 import com.facetlauncher.app.data.model.NativeWidgetType
 import com.facetlauncher.app.ui.nativewidget.NativeWidgetState
 import com.facetlauncher.app.data.model.ClockColorOption
@@ -225,6 +226,7 @@ data class HomeClockActions(
     val onRequestNotificationAccess: () -> Unit = {},
     val onRequestActivityAccess: () -> Unit = {},
     val onRequestUsageAccess: () -> Unit = {},
+    val onNoteChange: (NativeWidgetRef, NoteContent) -> Unit = { _, _ -> },
     val onBatteryClick: () -> Unit = {},
     /** The clock's own sheet: the full-screen clock style options, and the calendar settings. */
     val onClockStylesClick: () -> Unit = {},
